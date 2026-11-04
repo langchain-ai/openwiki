@@ -1,0 +1,31 @@
+src/generation/repository-run.ts
+  s_859c743a04f404::t_15a1336e3f70c6 14,905,907-918,927
+test/generation/repository-run.test.ts
+  s_859c743a04f404::t_37b5de4c25c9e8 1181-1194
+  s_859c743a04f404::t_15a1336e3f70c6 1158-1159,1165-1180,1195-1206
+src/agent/utils.ts
+  s_859c743a04f404::t_24d7353345fd96 1031-1034,1095
+  s_859c743a04f404::t_15a1336e3f70c6 1029-1030,1035,1037-1054,1056,1058-1078,1080-1094,1096-1118,1120,1147-1149
+  s_859c743a04f404::t_3d7be31abedab0 1079
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba5e8e3598eb388e40042579e417ab64464fe2ec",
+  "prompts": {},
+  "humans": {
+    "h_f78d33d4280f3f": {
+      "author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  },
+  "sessions": {
+    "s_859c743a04f404": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1a3de-af0e-7a41-9f39-10eac47993ed",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}
