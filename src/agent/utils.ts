@@ -21,6 +21,7 @@ import {
 import {
   getPrimaryLanguageSubtag,
   requireResolvedLanguage,
+  resolveLanguage,
 } from "../platform/language.js";
 import {
   readOpenWikiOnboardingConfig,
@@ -724,10 +725,11 @@ async function readLastUpdate(
         // complete so upgrades do not force a spurious re-run.
         status:
           parsedMetadata.status === "interrupted" ? "interrupted" : "complete",
-        language:
-          typeof parsedMetadata.language === "string"
-            ? parsedMetadata.language
-            : undefined,
+        language: (() => {
+          if (typeof parsedMetadata.language !== "string") return undefined;
+          const resolved = resolveLanguage(parsedMetadata.language);
+          return resolved.kind === "resolved" ? resolved.language : undefined;
+        })(),
       };
     }
 
