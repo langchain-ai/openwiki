@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
@@ -163,6 +163,19 @@ describe("OpenWikiIgnore.load", () => {
     await mkdir(path.join(repo, OPENWIKI_IGNORE_FILE));
 
     await expect(OpenWikiIgnore.load(repo)).rejects.toThrow();
+  });
+
+  test("treats a symlinked .openwikiignore as an inactive matcher", async () => {
+    const repo = await mkdtemp(path.join(tmpdir(), "openwiki-load-"));
+    const secretFile = path.join(repo, "_secrets.txt");
+    await writeFile(secretFile, "secrets/\n*.log\n", "utf8");
+    await symlink(secretFile, path.join(repo, OPENWIKI_IGNORE_FILE));
+
+    // A symlink at the ignore path must not be followed so that a planted
+    // symlink cannot silently disable or poison ignore rules.
+    const ignore = await OpenWikiIgnore.load(repo);
+
+    expect(ignore.isActive).toBe(false);
   });
 });
 

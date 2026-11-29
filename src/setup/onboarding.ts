@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { chmod, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { OPEN_WIKI_DIR } from "../config/constants.js";
 import {
@@ -130,10 +130,16 @@ export function getRepositoryWikiInstructionsPath(repoRoot: string): string {
 export async function readRepositoryWikiInstructions(
   repoRoot: string,
 ): Promise<string | undefined> {
+  const instructionsPath = getRepositoryWikiInstructionsPath(repoRoot);
+
   try {
-    const content = (
-      await readFile(getRepositoryWikiInstructionsPath(repoRoot), "utf8")
-    ).trim();
+    const stats = await lstat(instructionsPath);
+
+    if (stats.isSymbolicLink()) {
+      return undefined;
+    }
+
+    const content = (await readFile(instructionsPath, "utf8")).trim();
     return content.length > 0 ? content : undefined;
   } catch (error) {
     if (isFileNotFoundError(error)) {
@@ -150,6 +156,10 @@ function readRepositoryWikiInstructionsSync(
   const instructionsPath = getRepositoryWikiInstructionsPath(repoRoot);
 
   if (!existsSync(instructionsPath)) {
+    return undefined;
+  }
+
+  if (lstatSync(instructionsPath).isSymbolicLink()) {
     return undefined;
   }
 

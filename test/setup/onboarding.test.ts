@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -717,6 +717,27 @@ describe("readRepositoryWikiInstructions edge cases", () => {
       await expect(
         onboarding.readRepositoryWikiInstructions(repo),
       ).rejects.toThrow();
+    } finally {
+      await rm(repo, { force: true, recursive: true });
+    }
+  });
+
+  test("returns undefined when the instructions file is a symlink", async () => {
+    const home = await createTempHome();
+    const repo = await mkdtemp(path.join(tmpdir(), "openwiki-repo-"));
+    const secretFile = path.join(home, "secret.txt");
+    const onboarding = await loadOnboardingModule(home);
+
+    try {
+      await writeFile(secretFile, "secret-content\n", "utf8");
+      const instructionsPath =
+        onboarding.getRepositoryWikiInstructionsPath(repo);
+      await mkdir(path.dirname(instructionsPath), { recursive: true });
+      await symlink(secretFile, instructionsPath);
+
+      await expect(
+        onboarding.readRepositoryWikiInstructions(repo),
+      ).resolves.toBeUndefined();
     } finally {
       await rm(repo, { force: true, recursive: true });
     }

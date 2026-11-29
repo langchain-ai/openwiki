@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -79,6 +79,40 @@ describe("getUpdateNoopStatus degenerate cases", () => {
       // Valid JSON but missing the required fields readLastUpdate checks: it is
       // rejected as if there were no prior run at all.
       await writeMetadata(repo, { note: "not real metadata" });
+
+      expect(await getUpdateNoopStatus(repo)).toEqual({
+        shouldSkip: false,
+        reason: "missing previous update git head",
+      });
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("treats a symlinked .last-update.json as no prior update", async () => {
+    const repo = await createGitRepo();
+
+    try {
+      // Plant a valid metadata file outside the repo and symlink it in. The
+      // loader must not follow the symlink so a repository cannot supply
+      // crafted metadata via a planted symlink.
+      const externalFile = path.join(repo, "_external-metadata.json");
+      await writeFile(
+        externalFile,
+        JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          command: "update",
+          model: "test-model",
+          gitHead: "0000000000000000000000000000000000000000",
+          status: "complete",
+        }) + "\n",
+        "utf8",
+      );
+      await mkdir(path.join(repo, "openwiki"), { recursive: true });
+      await symlink(
+        externalFile,
+        path.join(repo, "openwiki", ".last-update.json"),
+      );
 
       expect(await getUpdateNoopStatus(repo)).toEqual({
         shouldSkip: false,

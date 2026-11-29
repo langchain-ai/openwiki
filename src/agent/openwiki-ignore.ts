@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
 
@@ -216,12 +216,16 @@ export class OpenWikiIgnore {
    * @param cwd - Absolute path to the repository root to read the file from.
    */
   static async load(cwd: string): Promise<OpenWikiIgnore> {
-    try {
-      const contents = await readFile(
-        path.join(cwd, OPENWIKI_IGNORE_FILE),
-        "utf8",
-      );
+    const ignorePath = path.join(cwd, OPENWIKI_IGNORE_FILE);
 
+    try {
+      const stats = await lstat(ignorePath);
+
+      if (stats.isSymbolicLink()) {
+        return OpenWikiIgnore.parse("");
+      }
+
+      const contents = await readFile(ignorePath, "utf8");
       return OpenWikiIgnore.parse(contents);
     } catch (error) {
       if (isFileNotFoundError(error)) {

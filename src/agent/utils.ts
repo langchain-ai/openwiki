@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { OPEN_WIKI_DIR, UPDATE_METADATA_PATH } from "../config/constants.js";
@@ -268,6 +268,12 @@ async function readLastUpdate(
   const metadataFile = getMetadataFilePath(cwd, outputMode);
 
   try {
+    const stats = await lstat(metadataFile);
+
+    if (stats.isSymbolicLink()) {
+      return null;
+    }
+
     const rawMetadata = await readFile(metadataFile, "utf8");
     const parsedMetadata = JSON.parse(rawMetadata) as Partial<UpdateMetadata>;
 
