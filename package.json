@@ -65,7 +65,8 @@
     "stamp:channel": "node scripts/stamp-build-channel.cjs",
     "start": "node dist/cli/cli.js",
     "test": "pnpm run typecheck && pnpm run build && pnpm run coverage",
-    "typecheck": "node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json && node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.client.json"
+    "typecheck": "node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json && node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.client.json",
+    "prepare": "husky"
   },
   "dependencies": {
     "@anthropic-ai/vertex-sdk": "^1.1.0",
@@ -112,12 +113,14 @@
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.0.3",
     "@eslint/js": "^10.0.1",
+    "@gglint/cli": "^0.5.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.4.0",
     "@types/react": "^19.3.0",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.9.1",
+    "husky": "9.1.7",
     "ink-testing-library": "^4.0.0",
     "jsdom": "^30.0.1",
     "mermaid": "^12.2.0",
