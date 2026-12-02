@@ -401,6 +401,25 @@ export function getRepositoryRunSourceCheckpoint(
 export async function beginRepositoryRun(
   input: BeginRepositoryRunInput,
 ): Promise<BeginRepositoryRunResult> {
+  const result = await activateRepositoryRun(input);
+  if (!("run" in result)) return result;
+  return {
+    run: result.run,
+    view: await toActiveBeginView(result.run, result.resumed),
+  };
+}
+
+/**
+ * Restores the durable run or starts a new one, without building a planning view.
+ *
+ * @param input - Repository, mode, context, actor, and optional test clock.
+ * @returns Active state and whether it was resumed, or a clean update no-op.
+ */
+export async function activateRepositoryRun(
+  input: BeginRepositoryRunInput,
+): Promise<
+  { run: ActiveRepositoryRun; resumed: boolean } | { view: NoopBeginView }
+> {
   const now = input.now ?? (() => new Date());
   // Reject an unrecognized language before touching the repository. Falling
   // back to English here would persist the wrong language in run state, and
@@ -419,7 +438,7 @@ export async function beginRepositoryRun(
 
   const persisted = await readRepositoryRunState(input.root);
   if (persisted) {
-    return resumeRepositoryRun(input, persisted);
+    return { run: await resumeRepositoryRun(input, persisted), resumed: true };
   }
 
   const context = await createRunContext(
@@ -604,10 +623,7 @@ export async function beginRepositoryRun(
       ignore,
       claimsRuntime,
     };
-    return {
-      run,
-      view: await toActiveBeginView(run, false),
-    };
+    return { run, resumed: false };
   } catch (error) {
     if (replacement && !replacementCommitted) {
       // A rolled-back init must never leave resumable state for the discarded
@@ -641,12 +657,12 @@ function isNotFoundBackendError(error: string): boolean {
  *
  * @param input - Current begin request used to validate the durable owner.
  * @param state - Valid persisted repository run state.
- * @returns Reconstructed active run and host-facing resume view.
+ * @returns Reconstructed active run.
  */
 async function resumeRepositoryRun(
   input: BeginRepositoryRunInput,
   state: RepositoryRunState,
-): Promise<BeginRepositoryRunResult> {
+): Promise<ActiveRepositoryRun> {
   let activeState = state;
   if (state.mode !== input.mode) {
     throw new RepositoryRunError(
@@ -730,16 +746,12 @@ async function resumeRepositoryRun(
     throw new Error("Repository Claims runtime was not prepared.");
   }
 
-  const run: ActiveRepositoryRun = {
+  return {
     root: input.root,
     state: activeState,
     backend,
     ignore,
     claimsRuntime,
-  };
-  return {
-    run,
-    view: await toActiveBeginView(run, true),
   };
 }
 
@@ -837,17 +849,37 @@ function createRepositoryBackend(
 }
 
 /**
+ * Identifies the active run and reports durable progress without repository I/O.
+ *
+ * @param run - Active repository run.
+ * @param resumed - Whether this session restored the run from disk.
+ * @returns The fields shared by compact and detailed begin responses.
+ */
+export function toRunProgress(run: ActiveRepositoryRun, resumed: boolean) {
+  const { state } = run;
+  return {
+    status: "active" as const,
+    resumed,
+    runId: state.runId,
+    phase: state.phase,
+    completedPages:
+      state.plan?.pages.filter(({ status }) => status === "complete").length ??
+      0,
+    ...(state.plan ? { totalPages: state.plan.pages.length } : {}),
+  };
+}
+
+/**
  * Projects process-local run state into the host/model-facing begin response.
  *
  * @param run - Active process-local repository run.
  * @param resumed - Whether the run was rebuilt from durable state.
  * @returns Planning/generation view with changed paths and Claims issues.
  */
-async function toActiveBeginView(
+export async function toActiveBeginView(
   run: ActiveRepositoryRun,
   resumed: boolean,
 ): Promise<ActiveBeginView> {
-  const pages = run.state.plan?.pages ?? [];
   const pageUpdateWindows =
     run.state.mode === "update"
       ? await getRepositoryPageUpdateWindows(
@@ -860,21 +892,16 @@ async function toActiveBeginView(
     ...new Set(pageUpdateWindows.flatMap((window) => window.changedPaths)),
   ].sort(compareCodeUnits);
   return {
-    status: "active",
-    runId: run.state.runId,
+    ...toRunProgress(run, resumed),
     root: run.root,
     mode: run.state.mode,
     language: run.state.language,
     languageChanged: run.state.languageChanged,
-    phase: run.state.phase,
-    resumed,
     lastUpdate: run.state.previousLastUpdate,
     ...(run.state.wikiGoal ? { wikiGoal: run.state.wikiGoal } : {}),
     changedPaths,
     pageUpdateWindows,
     claimIssues: run.claimsRuntime.issues,
-    completedPages: pages.filter(({ status }) => status === "complete").length,
-    ...(run.state.plan ? { totalPages: pages.length } : {}),
   };
 }
 

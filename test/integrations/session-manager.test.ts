@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import type {
   ActiveBeginView,
   NextRepositoryPageResult,
@@ -12,6 +12,8 @@ import {
   type HostActiveBeginView,
 } from "../../src/integrations/core/begin-view.ts";
 import { HostSessionManager } from "../../src/integrations/core/session-manager.ts";
+
+import * as gitUtils from "../../src/agent/utils.ts";
 
 const RUN_TIMESTAMP = "2026-08-24T12:00:00.000Z";
 const temporaryRoots: string[] = [];
@@ -291,6 +293,67 @@ describe("HostSessionManager", () => {
     ).resolves.toMatchObject({
       status: "pending",
       job: { path: "/openwiki/quickstart.md" },
+    });
+  });
+
+  test("a new host can resume an update and submit its page without looking up planning windows", async () => {
+    const root = await createDriftedRepository(1);
+    const begin = { root, mode: "update" as const, compactResume: true };
+    const first = createManager();
+    const started = (await first.begin(begin)) as HostActiveBeginView;
+    expect(started.resumed).toBe(false);
+    expect(started.changedPaths).toContain("src/file-0.ts");
+    await first.submitPlan({
+      runId: started.runId,
+      pages: [
+        {
+          path: "/openwiki/quickstart.md",
+          title: "Quickstart",
+          purpose: "Refresh the guide.",
+        },
+      ],
+    });
+    const job = (await first.nextPage({
+      runId: started.runId,
+    })) as NextRepositoryPageResult;
+    if (job.status !== "pending") throw new Error("Expected pending page.");
+
+    const second = createManager();
+    const lookup = vi.spyOn(gitUtils, "getRepositoryChangedPaths");
+    try {
+      const tool = second
+        .tools()
+        .find(({ name }) => name === "openwiki_begin")!;
+      expect(await tool.handle(begin)).toEqual({
+        status: "active",
+        resumed: true,
+        runId: started.runId,
+        phase: "generating",
+        completedPages: 0,
+        totalPages: 1,
+      });
+      expect(lookup).not.toHaveBeenCalled();
+      const full = (await createManager().begin({
+        root,
+        mode: "update",
+      })) as HostActiveBeginView;
+      expect(full.pageUpdateWindows.length).toBeGreaterThan(0);
+      expect(lookup).toHaveBeenCalled();
+    } finally {
+      lookup.mockRestore();
+    }
+    await second.submitPage({
+      runId: started.runId,
+      jobId: job.job.id,
+      claims: [
+        {
+          statement: "The repository is introduced by its README.",
+          evidence: [{ resource: "repo://README.md" }],
+        },
+      ],
+    });
+    await expect(second.nextPage({ runId: started.runId })).resolves.toEqual({
+      status: "complete",
     });
   });
 
