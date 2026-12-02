@@ -1,6 +1,8 @@
 import { RepositoryRunError } from "../../generation/errors.js";
 import {
-  beginRepositoryRun,
+  activateRepositoryRun,
+  toActiveBeginView,
+  toRunProgress,
   finishRepositoryRun,
   inspectRepositoryPageClaims,
   nextRepositoryPage,
@@ -129,7 +131,7 @@ export class HostSessionManager {
   async begin(input: BeginRequest): Promise<unknown> {
     return this.runOperation(async () => {
       const root = await resolveRepositoryRoot(input.root);
-      const result = await beginRepositoryRun({
+      const result = await activateRepositoryRun({
         root,
         mode: input.mode,
         language: input.language,
@@ -146,8 +148,14 @@ export class HostSessionManager {
         return result.view;
       }
 
+      const view =
+        input.compactResume && result.resumed
+          ? toRunProgress(result.run, true)
+          : toHostActiveBeginView(
+              await toActiveBeginView(result.run, result.resumed),
+            );
       this.active = result.run;
-      return toHostActiveBeginView(result.view);
+      return view;
     });
   }
 
