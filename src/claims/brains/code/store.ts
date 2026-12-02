@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  access,
+  constants,
   lstat,
   mkdir,
   readFile,
@@ -11,6 +13,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { writeTextAtomic } from "../../../integrations/install/atomic-file.js";
 import {
   ClaimsPageMissingError,
   ClaimsPersistenceError,
@@ -260,9 +263,8 @@ export class ClaimsStore {
 
   /**
    * Writes one existing generated Markdown page after resolving it through the
-   * Claims path-containment gate. Writing the resolved regular file directly
-   * preserves its permissions and prevents path aliases from redirecting the
-   * projection outside the repository.
+   * Claims path-containment gate. Publish the complete projection with a rename
+   * so an interrupted write leaves the previous page readable.
    *
    * @param page - Virtual generated-page path.
    * @param content - Complete replacement Markdown.
@@ -277,7 +279,10 @@ export class ClaimsStore {
       );
     }
     try {
-      await writeFile(physicalPage, content, "utf8");
+      // Replacing a directory entry only requires write access to its parent.
+      // Keep the existing requirement that the page itself be writable.
+      await access(physicalPage, constants.W_OK);
+      await writeTextAtomic(physicalPage, content);
     } catch (error) {
       throw new ClaimsPersistenceError(
         `Unable to write ${normalizedPage}: ${toErrorMessage(error)}`,
