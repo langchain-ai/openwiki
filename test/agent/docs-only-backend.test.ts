@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
@@ -535,6 +535,92 @@ describe("OpenWikiLocalShellBackend", () => {
     expect(grep.matches ?? []).toEqual([]);
     const gitGlob = await backend.glob("**/*", "/.git");
     expect(gitGlob.error ?? gitGlob.files).toBeTruthy();
+  });
+
+  test("denies access through symlinks that resolve into credential state", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, ".git"), { recursive: true });
+    await writeFile(
+      path.join(rootDir, ".git", "config"),
+      "[remote]\n  url = https://ci-token@github.com\n",
+      "utf8",
+    );
+    await mkdir(path.join(rootDir, "docs"), { recursive: true });
+    await writeFile(
+      path.join(rootDir, "docs", "index.md"),
+      "# Docs\n",
+      "utf8",
+    );
+    // A benign-named repository-controlled link over credential material.
+    await symlink(
+      path.join(rootDir, ".git", "config"),
+      path.join(rootDir, "docs", "cache.txt"),
+    );
+    // A link that leaves the repository root entirely.
+    await writeFile(
+      path.join(path.dirname(rootDir), "outside-secret.txt"),
+      "outside the repository root\n",
+      "utf8",
+    );
+    await symlink(
+      path.join(path.dirname(rootDir), "outside-secret.txt"),
+      path.join(rootDir, "docs", "outside.txt"),
+    );
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: false,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+    });
+
+    const read = await backend.read("/docs/cache.txt");
+    expect(read.error).toContain("unavailable to the agent");
+    const readRaw = await backend.readRaw("/docs/cache.txt");
+    expect(readRaw.error).toContain("unavailable to the agent");
+    const readOutside = await backend.read("/docs/outside.txt");
+    expect(readOutside.error).toContain("unavailable to the agent");
+
+    await expect(
+      backend.downloadFiles(["/docs/cache.txt", "/docs/index.md"]),
+    ).resolves.toEqual([
+      expect.objectContaining({ error: "permission_denied", content: null }),
+      expect.objectContaining({ path: "/docs/index.md" }),
+    ]);
+
+    // Writes are confined to openwiki/ in repository mode; a link inside that
+    // tree still cannot point at credential material.
+    await mkdir(path.join(rootDir, "openwiki"), { recursive: true });
+    await symlink(
+      path.join(rootDir, ".git", "config"),
+      path.join(rootDir, "openwiki", "cache.txt"),
+    );
+    const writeThroughLink = await backend.write(
+      "/openwiki/cache.txt",
+      "tampered",
+    );
+    expect(writeThroughLink.error).toContain("unavailable to the agent");
+    const editThroughLink = await backend.edit(
+      "/openwiki/cache.txt",
+      "a",
+      "b",
+    );
+    expect(editThroughLink.error).toContain("unavailable to the agent");
+    const deleteThroughLink = await backend.delete("/openwiki/cache.txt");
+    expect(deleteThroughLink.error).toContain("unavailable to the agent");
+
+    const grep = await backend.grep("ci-token");
+    expect(grep.matches ?? []).toEqual([]);
+    const grepDocs = await backend.grep("Docs");
+    expect(grepDocs.matches?.map((match) => match.path)).toEqual([
+      "/docs/index.md",
+    ]);
+
+    // The file itself is untouched: the link still points at the original content.
+    expect(await readFile(path.join(rootDir, ".git", "config"), "utf8")).toContain(
+      "ci-token",
+    );
+    const plainRead = await backend.read("/docs/index.md");
+    expect(plainRead.error).toBeUndefined();
   });
 
   test("confines glob search paths and patterns to the repository root", async () => {

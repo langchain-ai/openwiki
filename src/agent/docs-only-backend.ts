@@ -1,3 +1,4 @@
+import { realpath } from "node:fs/promises";
 import path from "node:path";
 import { expand as expandBraces } from "brace-expansion";
 import {
@@ -353,7 +354,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     const error =
       this.getIgnoredPathError(filePath) ??
       this.getClaimsOwnershipError(filePath) ??
-      this.getCredentialBoundaryError(filePath);
+      this.getCredentialBoundaryError(filePath) ??
+      (await this.getSymlinkBoundaryError(filePath));
 
     if (error) {
       return { error };
@@ -371,7 +373,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     const error =
       this.getIgnoredPathError(filePath) ??
       this.getClaimsOwnershipError(filePath) ??
-      this.getCredentialBoundaryError(filePath);
+      this.getCredentialBoundaryError(filePath) ??
+      (await this.getSymlinkBoundaryError(filePath));
 
     if (error) {
       return { error };
@@ -394,7 +397,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getIgnoredPathError(filePath) ??
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
-      this.getDocsOnlyWriteError(filePath);
+      this.getDocsOnlyWriteError(filePath) ??
+      (await this.getSymlinkBoundaryError(filePath));
 
     if (error) {
       return { error };
@@ -420,7 +424,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getIgnoredPathError(filePath) ??
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
-      this.getDocsOnlyWriteError(filePath);
+      this.getDocsOnlyWriteError(filePath) ??
+      (await this.getSymlinkBoundaryError(filePath));
 
     if (error) {
       return { error };
@@ -446,7 +451,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getIgnoredPathError(filePath) ??
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
-      this.getDocsOnlyWriteError(filePath);
+      this.getDocsOnlyWriteError(filePath) ??
+      (await this.getSymlinkBoundaryError(filePath));
     if (error) {
       return { error };
     }
@@ -502,15 +508,24 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
 
     const result = await super.grep(pattern, dirPath ?? undefined, glob);
 
-    return {
-      ...result,
-      matches: result.matches?.filter(
-        (match) =>
-          !this.openWikiIgnore.ignores(match.path) &&
-          !this.isClaimsPath(match.path) &&
-          !isCredentialStatePath(match.path),
-      ),
-    };
+    const matches = [];
+    for (const match of result.matches ?? []) {
+      if (this.openWikiIgnore.ignores(match.path)) {
+        continue;
+      }
+      if (this.isClaimsPath(match.path)) {
+        continue;
+      }
+      if (isCredentialStatePath(match.path)) {
+        continue;
+      }
+      if (await this.getSymlinkBoundaryError(match.path)) {
+        continue;
+      }
+      matches.push(match);
+    }
+
+    return { ...result, matches };
   }
 
   /**
@@ -612,9 +627,18 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   override async uploadFiles(
     files: Array<[string, Uint8Array]>,
   ): Promise<FileUploadResponse[]> {
-    const allowedFiles = files.filter(
-      ([filePath]) => !this.isWriteBlocked(filePath),
-    );
+    const allowedFiles: Array<[string, Uint8Array]> = [];
+    const symlinkDeniedUploads = new Set<string>();
+    for (const file of files) {
+      if (this.isWriteBlocked(file[0])) {
+        continue;
+      }
+      if (await this.getSymlinkBoundaryError(file[0])) {
+        symlinkDeniedUploads.add(file[0]);
+        continue;
+      }
+      allowedFiles.push(file);
+    }
 
     if (allowedFiles.length === files.length) {
       return super.uploadFiles(files);
@@ -626,7 +650,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     );
 
     return files.map(([filePath]) => {
-      if (this.isWriteBlocked(filePath)) {
+      if (this.isWriteBlocked(filePath) || symlinkDeniedUploads.has(filePath)) {
         return { error: "permission_denied", path: filePath };
       }
 
@@ -643,12 +667,22 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   override async downloadFiles(
     paths: string[],
   ): Promise<FileDownloadResponse[]> {
-    const allowedPaths = paths.filter(
-      (filePath) =>
-        !this.openWikiIgnore.ignores(filePath) &&
-        !this.isClaimsPath(filePath) &&
-        !isCredentialStatePath(filePath),
-    );
+    const allowedPaths: string[] = [];
+    const symlinkDeniedPaths = new Set<string>();
+    for (const filePath of paths) {
+      if (
+        this.openWikiIgnore.ignores(filePath) ||
+        this.isClaimsPath(filePath) ||
+        isCredentialStatePath(filePath)
+      ) {
+        continue;
+      }
+      if (await this.getSymlinkBoundaryError(filePath)) {
+        symlinkDeniedPaths.add(filePath);
+        continue;
+      }
+      allowedPaths.push(filePath);
+    }
 
     if (allowedPaths.length === paths.length) {
       return super.downloadFiles(paths);
@@ -663,7 +697,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       if (
         this.openWikiIgnore.ignores(filePath) ||
         this.isClaimsPath(filePath) ||
-        isCredentialStatePath(filePath)
+        isCredentialStatePath(filePath) ||
+        symlinkDeniedPaths.has(filePath)
       ) {
         return { content: null, error: "permission_denied", path: filePath };
       }
@@ -785,6 +820,43 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     }
 
     return `Git internals and credential files are private repository state and unavailable to the agent: ${filePath}`;
+  }
+
+  /**
+   * Returns a refusal when the path resolves through a repository-controlled
+   * symlink into credential state or outside the repository root.
+   *
+   * The lexical checks see only the virtual path; a benign-named link such as
+   * `docs/cache.txt` pointing at `.git/config` sails past them while the
+   * underlying filesystem operation follows the link. The real path decides:
+   * what is read, written or listed is what the link resolves to.
+   *
+   * @param filePath - Candidate virtual repository path.
+   * @returns Boundary error, or `null` when generic access is allowed.
+   */
+  private async getSymlinkBoundaryError(
+    filePath: string,
+  ): Promise<string | null> {
+    const hostPath = path.join(this.cwd, normalizeVirtualPath(filePath));
+    let realPath: string;
+    let rootRealPath: string;
+    try {
+      [realPath, rootRealPath] = await Promise.all([
+        realpath(hostPath),
+        realpath(this.cwd),
+      ]);
+    } catch {
+      return null; // A path that does not resolve is left to the operation to report.
+    }
+    const relative = path.relative(rootRealPath, realPath);
+    if (
+      path.isAbsolute(relative) ||
+      relative.split(path.sep).includes("..") ||
+      isCredentialStatePath(relative)
+    ) {
+      return `Git internals and credential files are private repository state and unavailable to the agent: ${filePath}`;
+    }
+    return null;
   }
 
   /**
