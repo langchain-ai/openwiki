@@ -15,6 +15,8 @@ tags:
     pmset,
   ]
 sources:
+  - id: openwiki-source-3c0400fdd30d346d70175158
+    resource: repo://.changeset/quiet-gitlab-credentials.md
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-aef084bf3022fb942ad29b90
@@ -35,12 +37,14 @@ sources:
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-05T08:05:08.847Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.9.0
+    at: 2026-12-05T08:05:08.847Z
 ---
 
 # CI Scheduling and Self-Update
@@ -226,6 +230,46 @@ and the workflow file), branched under `openwiki/update` (GitHub) or
 (`AGENTS.md` and `CLAUDE.md` are optional); the explicit `git diff --quiet` check
 in the GitLab and Bitbucket examples lists the fixed path set including the
 workflow file.
+
+#### GitLab push authentication
+
+The GitLab example pushes the update branch through an **ephemeral credential
+helper** rather than embedding the token in the remote URL. This keeps the
+`OPENWIKI_GITLAB_TOKEN` out of both the push URL (where it would persist in
+`.git/config`) and the CI job's shell trace. The push block does the following:
+
+1. **Disables tracing.** `set +x` suppresses command echoing while the helper
+   can read the token, so the token value never appears in the job log.
+2. **Writes an ephemeral helper.** A temporary script is written to a `mktemp`
+   file and `chmod 700`'d. The script's `get` case prints
+   `username=oauth2` and `password=$OPENWIKI_GITLAB_TOKEN`; it is created with a
+   quoted heredoc (`<<'EOF'`) so the token reference is not expanded at write
+   time. A `trap 'rm -f "$credential_helper"' EXIT` ensures cleanup on any exit.
+3. **Pushes via the helper.** The push invokes
+   `git -c credential.helper= -c credential.helper="$credential_helper" push
+   "https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "$OPENWIKI_BRANCH"`,
+   clearing any inherited `credential.helper` first and then setting the
+   ephemeral one. Git calls the helper to supply `oauth2`/`$OPENWIKI_GITLAB_TOKEN`
+   at authentication time, so the token never appears in the URL or in
+   `.git/config`.
+4. **Cleans up.** After the push, the helper file is `rm`'d and the trap is
+   cleared (`trap - EXIT`).
+
+The merge request itself is then opened through the GitLab REST API with
+`PRIVATE-TOKEN: ${OPENWIKI_GITLAB_TOKEN}`. The `OPENWIKI_GITLAB_TOKEN` should be
+configured as a protected, masked CI/CD variable. The rationale for the ephemeral
+helper — credentials must not persist in remote URLs or appear under shell
+tracing — is recorded in the `.changeset/quiet-gitlab-credentials.md` changeset.
+The `test/gitlab-example-security.test.ts` test pins these guarantees: the
+example must not match a `user@host` URL, and must contain `set +x`,
+`credential.helper="$credential_helper"`, `<<'EOF'`,
+`"$OPENWIKI_GITLAB_TOKEN"`, and the push URL
+`"https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"`.
+
+The Bitbucket example, by contrast, pushes with
+`https://x-token-auth:${OPENWIKI_BITBUCKET_TOKEN}@…` because Bitbucket's
+`x-token-auth` URL scheme is the documented way to push with an app password and
+the token is not persisted beyond the one push command.
 
 The GitHub example also models a **failure-tolerant** run. The `openwiki code
 --update` step sets `continue-on-error: true` so a failed generation does not
