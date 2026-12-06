@@ -35,12 +35,14 @@ sources:
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T08:05:15.108Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.9.0
+    at: 2026-12-06T08:05:15.108Z
 ---
 
 # CI Scheduling and Self-Update
@@ -211,7 +213,12 @@ Every example follows the same shape:
    `git diff --quiet` over the documentation paths (`openwiki`, `AGENTS.md`,
    `CLAUDE.md`, and the workflow file) and exit early with "OpenWiki is already up
    to date." when there is no diff; otherwise they create a branch, commit,
-   push, and open a merge/pull request through the provider's REST API.
+   push, and open a merge/pull request through the provider's REST API. The two
+   providers authenticate the push differently: the Bitbucket example embeds the
+   access token directly in the remote URL
+   (`https://x-token-auth:${OPENWIKI_BITBUCKET_TOKEN}@bitbucket.org/…`), whereas
+   the GitLab example keeps the token out of the remote URL entirely by writing
+   an ephemeral credential helper (see the GitLab authentication note below).
 4. **Annotate and propagate the outcome.** All GitHub workflows emit a run
    notice linking the created PR (`::notice title=OpenWiki update pull request`)
    when a PR was opened, then a trailing **"Propagate OpenWiki failure"** step
@@ -330,6 +337,43 @@ changes to executable workflow files.
   CI/CD → Schedules settings.
 - **Bitbucket Pipelines** likewise relies on a repository Pipeline schedule that
   invokes the `openwiki-update` custom pipeline.
+
+#### GitLab push authentication
+
+The GitLab example deliberately keeps the `OPENWIKI_GITLAB_TOKEN` (which you
+configure as a protected, masked CI/CD variable) out of the remote URL and out
+of traced commands. Instead of embedding the token in `git push`'s URL the way
+the Bitbucket example does, it writes a throwaway credential helper and lets Git
+invoke it:
+
+1. `set +x` disables shell tracing so the helper body — which prints the token —
+   is never echoed.
+2. A new credential-helper script is created with `mktemp`, `chmod 700`, and a
+   quoted heredoc (`<<'EOF'`) whose `get` case prints
+   `username=oauth2` / `password=$OPENWIKI_GITLAB_TOKEN`. The quoted heredoc
+   prevents the shell from expanding `$OPENWIKI_GITLAB_TOKEN` at write time; Git
+   expands it when it runs the helper.
+3. `trap 'rm -f "$credential_helper"' EXIT` removes the helper when the step
+   ends, whether it succeeded or failed.
+4. The push runs `git -c credential.helper= -c credential.helper="$credential_helper"`
+   against `https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git`. The empty first
+   `credential.helper=` clears any inherited helpers so only the ephemeral one
+   is consulted; the token never reaches the remote URL.
+5. After the push the helper is removed explicitly (`rm -f`) and the trap is
+   cleared (`trap - EXIT`).
+
+The merge request is then opened through the GitLab REST API with
+`PRIVATE-TOKEN: ${OPENWIKI_GITLAB_TOKEN}` against
+`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests`, supplying
+`source_branch`, `target_branch` (`CI_DEFAULT_BRANCH`), `title`, and
+`description` as form fields.
+
+This credential-helper layout is pinned by `test/gitlab-example-security.test.ts`,
+which parses the example and asserts the invariants that keep the token out of
+remote URLs and traced commands: no `https://user@host` URL appears, `set +x` is
+present, `credential.helper="$credential_helper"` is present, the quoted heredoc
+`<<'EOF'` is present, `"$OPENWIKI_GITLAB_TOKEN"` is present, and the push targets
+`https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git`.
 
 The live GitHub workflow also builds OpenWiki from the checked-out source and
 runs `node dist/cli/cli.js code --update` rather than the published package, so

@@ -16,8 +16,14 @@ sources:
     resource: repo://evals/ledger/run/runner.test.ts
   - id: openwiki-source-33844b1c2c98eca457fd6142
     resource: repo://evals/ledger/tsconfig.json
+  - id: openwiki-source-d9da31b32fa9d32e1fa4564b
+    resource: repo://examples/openwiki-update.gitlab-ci.yml
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
+  - id: openwiki-source-a953060a04ccefcf777de48e
+    resource: repo://src/agent/index.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
     resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-69abc6f0f641147820a274bc
@@ -32,6 +38,8 @@ sources:
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-eab9328975981f427c4218d0
     resource: repo://src/integrations/mcp/server.ts
+  - id: openwiki-source-0770fdf80fcdcaa96b06ee77
+    resource: repo://test/agent/conversation-history-offload.test.ts
   - id: openwiki-source-76702f01df0808033c14cf17
     resource: repo://test/agent/create-model-entra.test.ts
   - id: openwiki-source-21fe6d4741a8225393c37599
@@ -110,6 +118,8 @@ sources:
     resource: repo://test/generation/run-state.test.ts
   - id: openwiki-source-a0cec66bd3bed0c13c668ff0
     resource: repo://test/git-repo-connector.test.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-caa199fea0a0f4f89151a0c8
     resource: repo://test/ingest-all-connectors.test.ts
   - id: openwiki-source-224b03172757408e1b558fa7
@@ -150,10 +160,10 @@ sources:
     resource: repo://tsconfig.json
   - id: openwiki-source-fbadcd8591b65031efaaedce
     resource: repo://vitest.config.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T08:05:15.108Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+    at: 2026-12-06T08:05:15.108Z
 ---
 
 # Testing Guide
@@ -301,7 +311,7 @@ matching path. The most important mappings:
 
 | Test directory                                                                                                                                            | Source subsystem it validates                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, and worker-response coercion), update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
+| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, the agent backend (`createAgentBackend`'s conversation-history offload and pre-routing glob/grep safety guards), prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, and worker-response coercion), update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
 | `test/claims/`                                                                                                                                            | `src/claims/` — grounded-claim core, the code claim brain, and evidence resolution                            |
 | `test/connectors/`                                                                                                                                        | `src/connectors/` — connector config, resilient fetch, MCP client/runtime, and per-source ingestion           |
 | `test/generation/`                                                                                                                                        | `src/generation/` — repository run lifecycle (including per-baseline fast-forward caching, the commit-messages-since-baseline planner context, and begin-view bounding), page planning, page-manifest persistence, and run-state persistence                                 |
@@ -321,7 +331,9 @@ Related architecture and subsystem pages: the
 ### Agent: the repository runner and its prompts
 
 The repository runner (`runNativeRepositoryGeneration` in
-`src/agent/repository-runner.ts`) drives the planner and the page workers, and
+`src/agent/repository-runner.ts`; see the
+[Agent Runtime](../architecture/agent-runtime.md) page for the full lifecycle)
+drives the planner and the page workers, and
 its test (`test/agent/repository-runner.test.ts`) is the broadest exercise of
 that control flow. The test mocks `deepagents` and
 `src/generation/repository-run.js` through a `vi.hoisted` harness that arms
@@ -498,6 +510,52 @@ shape that arrives mid-stream with no HTTP status), while a
 as a rate limit — and `parseWorkerToolEvent` is tested to
 forward only approved worker tool lifecycle events (`read_file`, `write_file`,
 `grep`, …) while dropping `execute`/`task` and `messages`-channel narration.
+
+A dedicated `test/agent/conversation-history-offload.test.ts` exercises
+`createAgentBackend`'s `OpenWikiCompositeBackend` (from `src/agent/agent-backend.ts`)
+end-to-end against a temp `OpenWikiLocalShellBackend`. It is the suite that
+pins the agent backend's **pre-routing glob/grep safety guards**, the
+**conversation-history offload** contract, and the **agent-layer deny rules**:
+
+- **Pre-routing glob/grep safety.** A parenthesized glob pattern is rejected
+  before it ever reaches a dependency matcher (`+(*)`, `*(a*)`, `**/+(*a).ts`,
+  `{+(*a),*.ts}`, `\\+\\(*a\\)`, `[+](a+)+$`, …) — both `backend.glob` and
+  `backend.grep` return a `disabled for safety` tool error and the underlying
+  `CompositeBackend` method is never called, for all three roots (`/`,
+  `/skills/`, and the `CONVERSATION_HISTORY_MOUNT`). A pattern with more than
+  `MAX_GLOB_BRACE_NESTING === 100` brace levels (a 101-deep `{…}` nest, or the
+  same nesting inside a `[…]` class) is rejected as `too deep` before routing,
+  while an ordinary filter such as `src/*.{ts,tsx}` or `src/**/*.{ts,tsx}` is
+  passed through untouched, and an ordinary `grep` (literal needle, no glob) is
+  forwarded to the backend. A **broad-glob call-stack-overflow fallback** turns
+  a `RangeError("Maximum call stack size exceeded")` thrown by the underlying
+  backend's `glob` into a bounded `Glob search was too broad` tool error so a
+  pathological broad pattern surfaces to the model rather than crashing the
+  worker.
+- **Conversation-history offload lands outside the repo.** In **docs-only**
+  mode the summarization middleware's offload (`${CONVERSATION_HISTORY_MOUNT}session_19c647c9.md`)
+  is permitted: it writes to the out-of-repo `historyDir`, a follow-up offload
+  appends through `edit`, and the agent can read the offloaded history back
+  through the same virtual path — while `conversation_history` is **never**
+  created under the documented repository. The docs-only write guard stays
+  intact for non-offload writes (`/AGENTS.md` is refused with
+  `Refused path: /AGENTS.md` while `/openwiki/architecture.md` is allowed). In
+  **chat** (non-docs-only) mode the same offload still lands in `historyDir`
+  outside the workspace rather than under the repo.
+- **Agent-layer deny rules.** `AGENT_FILESYSTEM_PERMISSIONS` carries exactly
+  one `deny` write rule for the history mount
+  (`${CONVERSATION_HISTORY_MOUNT}**`) and keeps the `/skills/**` mount
+  read-only too, so the model's own filesystem tools cannot write into the
+  mounts even though the summarization middleware (which writes through the
+  backend directly) is unaffected.
+- **Mount-prefix invariant.** `CONVERSATION_HISTORY_MOUNT`
+  (`"/conversation_history/"`, from `src/agent/agent-backend.ts`) is kept in
+  sync with deepagents' `createSummarizationMiddleware` default
+  `historyPathPrefix` by hand, because `createDeepAgent` exposes no override.
+  A `mount prefix matches deepagents' historyPathPrefix default` test drives
+  the installed middleware without a `historyPathPrefix` and captures the path
+  it actually offloads to, so a dependency bump that moves the default fails
+  the test rather than silently reintroducing #496.
 
 The remaining agent tests guard the prompts and adjacent surfaces:
 
@@ -732,6 +790,19 @@ streams:
   failure is surfaced as a warning, both streams were still attempted, and state
   is still written. A complementary case where every stream fails asserts the
   run yields an `error` status (not a benign skip) with the per-stream warning.
+- `test/gitlab-example-security.test.ts` guards the checked-in
+  `examples/openwiki-update.gitlab-ci.yml` GitLab push step documented on the
+  [CI Scheduling](../operations/ci-scheduling.md) page. It parses the example
+  as YAML and asserts the credential contract holds: the example contains no
+  token-in-URL pattern (`https?://<user>@` is absent), traces are disabled
+  while the temporary helper can read the token (`set +x`), the push uses the
+  ephemeral credential-helper form
+  (`credential.helper="$credential_helper"`), the helper is written through a
+  quoted heredoc (`<<'EOF'`) whose `$OPENWIKI_GITLAB_TOKEN` reference is the
+  only place the token appears, and the push target is
+  `https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git` — so a change to the
+  example that regresses any of these fails this test rather than leaking a
+  token into a remote URL or a traced command.
 - `test/openrouter-debug-fetch.test.ts` pins the OpenRouter debug-fetch
   concurrency contract (issue #411): `ChatOpenRouter` calls `globalThis.fetch`
   directly, so `installOpenRouterDebugFetch` patches the global. The test
@@ -1341,6 +1412,8 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Git-repo connector incremental diff:** `pnpm exec vitest run test/git-repo-connector.test.ts`.
 - **Connector failure isolation (ingest-all):** `pnpm exec vitest run test/ingest-all-connectors.test.ts`.
 - **X connector stream isolation:** `pnpm exec vitest run test/x-connector-stream-isolation.test.ts`.
+- **GitLab CI example credential contract:** `pnpm exec vitest run test/gitlab-example-security.test.ts` (guards `examples/openwiki-update.gitlab-ci.yml`'s ephemeral-credential push step — no token in remote URLs, `set +x`, `credential.helper="$credential_helper"`, the `<<'EOF'` heredoc, the `$OPENWIKI_GITLAB_TOKEN` reference, and the `https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git` push target; cross-linked to the [CI Scheduling](../operations/ci-scheduling.md) page).
+- **Agent backend conversation-history offload and safety guards:** `pnpm exec vitest run test/agent/conversation-history-offload.test.ts` (parenthesized-pattern rejection, brace-nesting >100 rejection, ordinary-filter/literal-grep passthrough, broad-glob call-stack-overflow fallback, history offload outside the repo for docs-only and chat modes, the docs-only write guard, the agent-layer history/skills mount deny rules, and the `CONVERSATION_HISTORY_MOUNT` ↔ deepagents default mount-prefix invariant; cross-linked to the [Agent Runtime](../architecture/agent-runtime.md) page).
 - **OpenRouter debug-fetch concurrency (incl. override-aware capture):** `pnpm exec vitest run test/openrouter-debug-fetch.test.ts` (global-fetch patching, reference-counted restore, per-run failure capture, the `captures failures from an overridden OPENROUTER_BASE_URL` override-aware case, transient-404 retry, and malformed-success classification).
 - **A single named test:** `pnpm exec vitest run test/config -t "treats whitespace-only overrides as unset"`.
 - **Ink components:** `pnpm exec vitest run test/cli/components/`, or `-t "Panel"`/`-t "Rows"` for the shared primitives (`test/cli/components/primitives.test.tsx`), or `pnpm exec vitest run test/cli/components/wiki-workspace-manager.test.tsx` for the interactive workspace-selection keyboard flow.
