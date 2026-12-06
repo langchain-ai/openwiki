@@ -1,15 +1,17 @@
 import {
+  chmod,
   mkdir,
   mkdtemp,
   readFile,
   readdir,
   rm,
+  stat,
   symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ClaimsStore } from "../../../../src/claims/brains/code/store.ts";
 import { CODE_CLAIMS_SCHEMA_VERSION } from "../../../../src/claims/brains/code/types.ts";
 import type { PageClaims } from "../../../../src/claims/brains/code/types.ts";
@@ -17,6 +19,11 @@ import {
   ClaimsPersistenceError,
   ClaimsPersistenceSecurityError,
 } from "../../../../src/claims/core/errors.ts";
+
+vi.mock(import("node:fs/promises"), async (importOriginal) => {
+  const fs = await importOriginal();
+  return { ...fs, writeFile: vi.fn(fs.writeFile) };
+});
 
 /**
  * Valid deterministic page hash used by validation fixtures.
@@ -115,6 +122,57 @@ describe("ClaimsStore", () => {
       "/openwiki/quickstart.md",
     ]);
   });
+
+  test("keeps the complete page when a Markdown write fails partway through", async () => {
+    await writeFixture("openwiki/page.md", "# Previous page\n");
+    const store = new ClaimsStore(rootDir);
+    const page = "/openwiki/page.md";
+    const fs =
+      await vi.importActual<typeof import("node:fs/promises")>(
+        "node:fs/promises",
+      );
+    vi.mocked(writeFile).mockImplementationOnce(
+      async (file, _data, options) => {
+        await fs.writeFile(file, "# Part", options);
+        throw new Error("injected partial write");
+      },
+    );
+
+    await expect(
+      store.writeMarkdown(page, "# Replacement page\n"),
+    ).rejects.toThrow("injected partial write");
+    await expect(store.readMarkdown(page)).resolves.toBe("# Previous page\n");
+    await expect(readdir(path.join(rootDir, "openwiki"))).resolves.toEqual([
+      "page.md",
+    ]);
+  });
+
+  test.skipIf(process.platform === "win32")(
+    "preserves existing Markdown permissions on replacement",
+    async () => {
+      await writeFixture("openwiki/page.md", "# Before\n");
+      const file = path.join(rootDir, "openwiki/page.md");
+      await chmod(file, 0o660);
+      const store = new ClaimsStore(rootDir);
+      await store.writeMarkdown("/openwiki/page.md", "# After\n");
+      expect((await stat(file)).mode & 0o777).toBe(0o660);
+      await expect(readFile(file, "utf8")).resolves.toBe("# After\n");
+    },
+  );
+
+  test.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "a writable directory does not make a read-only page writable",
+    async () => {
+      await writeFixture("openwiki/page.md", "# Before\n");
+      const file = path.join(rootDir, "openwiki/page.md");
+      await chmod(file, 0o444);
+      const store = new ClaimsStore(rootDir);
+      await expect(
+        store.writeMarkdown("/openwiki/page.md", "# After\n"),
+      ).rejects.toThrow(ClaimsPersistenceError);
+      await expect(readFile(file, "utf8")).resolves.toBe("# Before\n");
+    },
+  );
 
   test("round-trips stable pretty JSON through atomic writes", async () => {
     await writeFixture("openwiki/concepts/claims.md", "# Claims\n");
@@ -350,6 +408,9 @@ describe("ClaimsStore", () => {
     );
     const store = new ClaimsStore(rootDir);
 
+    await expect(
+      store.writeMarkdown("/openwiki/page.md", "# Updated"),
+    ).rejects.toThrow(ClaimsPersistenceSecurityError);
     await expect(store.hashPage("/openwiki/page.md")).rejects.toThrow(
       ClaimsPersistenceSecurityError,
     );
