@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:16a5b271de28114ef64db7b8801b6ff09fb5c40342d7936d7027d8069287b919",
+  "pageVersion": "sha256:6e589fcc2cb985d5b4185a0f9b9fbd227006c04540e968c97502e4c0907f8b65",
   "claims": [
     {
       "id": "claim_b135795717474452be15e901f67a507f",
@@ -268,11 +268,23 @@
     },
     {
       "id": "claim_87cc3f5537bc499b9868678a5fdb4c26",
-      "statement": "createAgentBackend wraps the wiki backend in an OpenWikiCompositeBackend that adds two read-only virtual mounts, /conversation_history/ for DeepAgents history offload and /skills/ for bundled skills, and converts DeepAgents' recoverable broad-glob recursion overflow into a bounded model-facing narrow-your-search error.",
+      "statement": "createAgentBackend wraps the wiki backend in an OpenWikiCompositeBackend that adds two read-only virtual mounts, /conversation_history/ (CONVERSATION_HISTORY_MOUNT) for DeepAgents history offload and /skills/ for bundled skills, both denied for agent-layer writes via AGENT_FILESYSTEM_PERMISSIONS so prompt-injected content cannot persist into the mounts (the summarization middleware writes through the backend directly and is unaffected). OpenWikiCompositeBackend overrides glob and grep to call globPatternError before delegating: it rejects parenthesized patterns (+(*), *(a*), etc.) with 'Parenthesized glob patterns are disabled for safety…' and rejects brace nesting deeper than MAX_GLOB_BRACE_NESTING (100) with 'Glob pattern nesting is too deep…', guarding an unpatched picomatch denial-of-service; literal grep queries and ordinary file filters (src/**/*.{ts,tsx}, *.{ts,tsx}) pass through unchanged. After the pre-check the glob override still converts DeepAgents' recoverable broad-glob RangeError 'Maximum call stack size exceeded' into a bounded model-facing 'Glob search was too broad…' error.",
       "evidence": [
         {
+          "resource": "repo://src/agent/agent-backend.ts#L53-L60",
+          "version": "repo-lines-v1:sha256:3152c03867bef691a3c74eb7fb48f2f94d8a8733f10a5e43eaeb33b0c2e8a708:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRhMjE1ZjY3OThhMjQ1OTVmODVmYjI0M2RiOTA0YTM2ZTg5M2JhYmRkNGM2YjNjODU3YzM1MzEzNzgxNTQ5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg5MmNkZmIxYjFhZWUyNmRlZDViZTNhM2Y0Y2QyY2UzZGU4ZDc5MWZiZTNkYmY3MWIzYjI0NDhjMzJkMTQxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE1OWQ0YzYzOGIxNWEyMGM1ZjE0ZWNlNDAyMWU2ODFhOTNhOWU2YzJjNzhhNjM2NzhhODM4MDVjNWRjMjMyMSJ9"
+        },
+        {
           "resource": "repo://src/agent/agent-backend.ts#L84-L138",
-          "version": "repo-lines-v1:sha256:011aeee1a5001cdba35f6a6e2488762450632f5cacc9046ed0af8f282b2304c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmE4Yjg3ZTBmYjM0ODIwZDY0NTY5ODQzYmE1YzNhMWRlMjZkNGE4Y2Y4MTU4OWEzYTliYzQxNWFlOTgwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMGIxNjkyZTQ2ZmI4ODA0YmQ3N2QyNjczYzk0ODQ2MjJmZjdjNGFmYWNiOGVjOTIzNjkwYzliNzRlZGVhOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:584e2a2d4870866a2213066e9cf5cccc54718d36569006cf34577e7ed315d881:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTUxZjdhNjM5OGZmOWZiOGMzZjc1NzM1NDdjMGFlNGRlMDk4MjMyMTExMjIxYzM0OGQ2N2Q1YzhkNzIxNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzExMjdmN2Y1ZjE3MTdiOTZlN2U5NzY5MGE3ZDE4MWE1MDcyMzdmY2FkMTg4NDBiYmIwOTM0MDIyYTkyMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkZDFjNDJiMWM3N2UwM2UwZjJlYTE4OWU5MWI3YjYxZjYxMGYyZjVkYTg1MDFlYzQ0YmYxOTY1ZmM0MmZlYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NWRiNmM0N2NhMDYzNzNjMWE1NzMzM2QyZjk1MjRkNjZjM2I2ZmMwMmMxZjBiMTgyMTUxYTcyODM4OGM3ZjgifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L200-L226",
+          "version": "repo-lines-v1:sha256:542e46f624a97dc91fe93292dd6e0cff2ab4d0cee254002ce3364df0c24c3425:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMTM0NDFkNjk5ZTcyMzBlY2RiYTgzNjNlZGE4NDljNTYxYWYzZDQ2NmI5NDllZmE1MzBjMWE4MThkZmFjMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5OGZmNGE5M2QxODVhMTdlOTUyYzU2N2Q5MzlmYzliOTViN2JjMzRmMjc4OGE5NzcyNGFhNjE2YzVmOGIzOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmMDk1YTA3MjAyMDU5MjU4ZTk4ZTUwNTI1Mjk4NTI1ZDZlYWFhODBjMDhjMDU4OTA3NWViOWVhOTFmMDJmZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3M2Q4MTVkMWUzYWE0YThiMWQ4NGRlMDFkZTA5MmRiMGM0OWVmY2NhNmQzMTZiNmIzMWEzNDUwOGIwYTQ5YmMifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L46-L137",
+          "version": "repo-lines-v1:sha256:130593787b0d17fbc8629359a1f2e1dc4a014ff524e5ed4b34e02cf07954346d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MzJhOWI0ZDBiMzE5OTcyMDY5ZjZiNTliYTM5ZjZiOWNjY2U4ZmE0NjIwMjJmODliMjI0MGYxN2RjZjY3NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZjFmOGE5MDcyMmYxYzBjZWJlMDM3NzhlNzA0ODc4YWMxYzdlNTBiNzBiOWFkNDg4Yzc0MjVmOWMwYTgyMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMzVkZTI3YTAwN2E4MmQ2YWJmNDBiNDk3ZTlkODkzZjdhODQ0YTJkYjczYWM4NTMzZTZhMTQ0ODYzNmNhZTQifQ"
         }
       ]
     },
@@ -281,7 +293,7 @@
       "statement": "AGENT_FILESYSTEM_PERMISSIONS deny writes under /skills/** and the conversation-history mount, and these permissions are passed to createDeepAgent so the agent cannot mutate the bundled skills or offloaded history.",
       "evidence": [
         {
-          "resource": "repo://src/agent/agent-backend.ts#L53-L60",
+          "resource": "repo://src/agent/agent-backend.ts#L65-L72",
           "version": "repo-lines-v1:sha256:4ecdbd7235f075582b17776050ba8c5edae5fc6d3ed1c10a92bc7fecb4879fbc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUzNjVmZThlMmQ0ZWM0ZTYzZmM4MjY1NmJlOTZkNzE0NzgyMWMxM2UxMmRjNjRhNzgyMTI0YTMyMzEzOTIzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyZDJjMGQ2ZGM1ZTc0ZDkyZmExNGI5MWRiZWEyNjQwOTBiZWIzNWZkYjkxODhkOWIzNDExODFkY2U5ZjRjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNhMzYzOGU5ZmQ4ZGI1OGUyZmIyNTg5YWZjNmJhMDAxOTBjZjYwMTM0NDI3MjM4MmJmMmY0ODVhYzk5MjkxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE2MTU4ZTU0ODk2NDRkNzFlYjJmYjdiNWFjYTJhYTU0MmE0NTJlYmEyNmVjMjFjNzA0Y2M3OWQzMjc3OTRjMyJ9"
         },
         {
@@ -857,6 +869,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-11T08:06:00.631Z"
+    "at": "2026-12-06T08:05:15.108Z"
   }
 }
