@@ -662,7 +662,7 @@ When `OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API=true` is also set, the effort
 
 <br/>
 
-**EXAONE.** Set `OPENWIKI_PROVIDER=exaone` and `EXAONE_API_KEY`. The default model, K-EXAONE 2.5, retains reasoning across tool calls. Optionally set `OPENWIKI_REASONING_EFFORT` to `low`, `medium`, `high`, or `max`.
+**EXAONE.** Set `OPENWIKI_PROVIDER=exaone` and `EXAONE_API_KEY`. The default model, K-EXAONE, retains reasoning across tool calls. Optionally set `OPENWIKI_REASONING_EFFORT` to `low`, `high`, or `max`.
 
 **Alternative base URLs.** Route a provider at a self-hosted or proxied gateway by setting its base URL alongside its key: `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `BASETEN_BASE_URL`, `FIREWORKS_BASE_URL`, `NVIDIA_BASE_URL`, `MISTRAL_BASE_URL`, `EXAONE_BASE_URL`, `COPILOT_BASE_URL`, or `OPENROUTER_BASE_URL` (for example, OpenRouter's regional `https://us.openrouter.ai/api/v1`). The `openai` provider routes tool calls through the Responses API (`/v1/responses`), which is useful for gateways that expose it.
 

@@ -388,7 +388,7 @@ export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
     baseURL: "https://api.exaone.ai/v1",
     baseUrlEnvKey: EXAONE_BASE_URL_ENV_KEY,
     label: "EXAONE",
-    modelOptions: [{ id: "k-exaone_v2.5", label: "K-EXAONE 2.5" }],
+    modelOptions: [{ id: "k-exaone", label: "K-EXAONE" }],
   },
   nebius: {
     apiKeyEnvKey: NEBIUS_API_KEY_ENV_KEY,

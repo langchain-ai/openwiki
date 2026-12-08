@@ -3,6 +3,7 @@ import { ChatExaone } from "langchain-exaone";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { createModel } from "../../src/agent/index.ts";
+import { getReasoningCapability } from "../../src/config/reasoning.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -12,7 +13,7 @@ afterEach(() => {
 test("EXAONE preserves reasoning through a tool call and forwards the requested effort", async () => {
   vi.stubEnv("EXAONE_API_KEY", "exaone-test-key");
   vi.stubEnv("EXAONE_BASE_URL", "https://example.test/v1");
-  vi.stubEnv("OPENWIKI_REASONING_EFFORT", "medium");
+  vi.stubEnv("OPENWIKI_REASONING_EFFORT", "high");
 
   const requests: Array<{ url: string; init?: RequestInit }> = [];
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
@@ -36,7 +37,7 @@ test("EXAONE preserves reasoning through a tool call and forwards the requested 
     return Promise.resolve(
       Response.json({
         id: "test",
-        model: "k-exaone_v2.5",
+        model: "k-exaone",
         choices: [
           {
             index: 0,
@@ -48,7 +49,7 @@ test("EXAONE preserves reasoning through a tool call and forwards the requested 
     );
   });
 
-  const model = createModel("exaone", "k-exaone_v2.5", 0, 2048);
+  const model = createModel("exaone", "k-exaone", 0, 2048);
   expect(model).toBeInstanceOf(ChatExaone);
 
   const prompt = new HumanMessage("Summarize the README.");
@@ -70,8 +71,8 @@ test("EXAONE preserves reasoning through a tool call and forwards the requested 
   if (typeof body !== "string")
     throw new Error("Expected a JSON request body.");
   expect(JSON.parse(body)).toMatchObject({
-    model: "k-exaone_v2.5",
-    reasoning_effort: "medium",
+    model: "k-exaone",
+    reasoning_effort: "high",
     max_tokens: 2048,
     chat_template_kwargs: { preserve_thinking: true },
     messages: [
@@ -90,7 +91,21 @@ test("EXAONE requires its own key rather than falling back to an OpenAI key", ()
   vi.stubEnv("EXAONE_API_KEY", "");
   vi.stubEnv("OPENAI_API_KEY", "ambient-openai-key");
   vi.stubEnv("OPENWIKI_REASONING_EFFORT", undefined);
-  expect(() => createModel("exaone", "k-exaone_v2.5", 0)).toThrow(
+  expect(() => createModel("exaone", "k-exaone", 0)).toThrow(
     "EXAONE_API_KEY is required",
   );
+});
+
+test("EXAONE exposes supported effort levels for current and legacy IDs", () => {
+  expect(getReasoningCapability("exaone", "k-exaone")?.values).toEqual([
+    "low",
+    "high",
+    "max",
+  ]);
+  expect(getReasoningCapability("exaone", "k-exaone_v2.5")?.values).toEqual([
+    "low",
+    "medium",
+    "high",
+    "max",
+  ]);
 });
