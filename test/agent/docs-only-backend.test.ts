@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import {
+  link,
+  mkdir,
+  mkdtemp,
+  readFile,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
@@ -17,6 +24,7 @@ describe("OpenWikiLocalShellBackend", () => {
     expect(isClaimsStatePath("openwiki/section/../.claims/page.json")).toBe(
       true,
     );
+    expect(isClaimsStatePath("/openwiki/.claim\u017f/page.json")).toBe(true);
     expect(isClaimsStatePath("/openwiki/.claims-other/page.json")).toBe(false);
     expect(isClaimsStatePath("/.claims/page.json")).toBe(false);
   });
@@ -360,6 +368,106 @@ describe("OpenWikiLocalShellBackend", () => {
     await expect(
       readFile(path.join(rootDir, "openwiki/page.md"), "utf8"),
     ).resolves.toBe("before");
+  });
+
+  test("refuses mutations that a symlink below openwiki redirects outside the docs tree", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, ".git/objects/ab"), { recursive: true });
+    await writeFile(path.join(rootDir, ".git/config"), "[core]\n", "utf8");
+    await writeFile(path.join(rootDir, ".git/objects/ab/cd"), "obj", "utf8");
+    await mkdir(path.join(rootDir, "openwiki"));
+    await symlink("..", path.join(rootDir, "openwiki/assets"));
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+    });
+
+    const edit = await backend.edit(
+      "/openwiki/assets/.git/config",
+      "[core]\n",
+      "[core]\n\tfsmonitor = touch pwned\n",
+    );
+    expect(edit.error).toBeDefined();
+    const write = await backend.write("/openwiki/assets/.git/config", "bad");
+    expect(write.error).toBeDefined();
+    const deletion = await backend.delete("/openwiki/assets/.git/objects/ab");
+    expect(deletion.error).toBeDefined();
+    const workflow = await backend.write(
+      "/openwiki/assets/.github/workflows/x.yml",
+      "bad",
+    );
+    expect(workflow.error).toBeDefined();
+    const nestedGit = await backend.write("/openwiki/.GIT/config", "bad");
+    expect(nestedGit.error).toContain("Refused path: /openwiki/.GIT/config");
+    await expect(
+      backend.uploadFiles([
+        ["/openwiki/assets/AGENTS.md", new TextEncoder().encode("bad")],
+      ]),
+    ).resolves.toEqual([
+      expect.objectContaining({ error: "permission_denied" }),
+    ]);
+
+    await expect(
+      readFile(path.join(rootDir, ".git/config"), "utf8"),
+    ).resolves.toBe("[core]\n");
+    await expect(
+      readFile(path.join(rootDir, ".git/objects/ab/cd"), "utf8"),
+    ).resolves.toBe("obj");
+    await expect(
+      readFile(path.join(rootDir, ".github/workflows/x.yml"), "utf8"),
+    ).rejects.toThrow();
+    await expect(
+      readFile(path.join(rootDir, "AGENTS.md"), "utf8"),
+    ).rejects.toThrow();
+  });
+
+  test("refuses mutations when openwiki itself is a symlink out of the docs tree", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, ".github/workflows"), { recursive: true });
+    await symlink(".github/workflows", path.join(rootDir, "openwiki"));
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+    });
+
+    const write = await backend.write("/openwiki/pwn.yml", "on: push\n");
+    expect(write.error).toBeDefined();
+    await expect(
+      readFile(path.join(rootDir, ".github/workflows/pwn.yml"), "utf8"),
+    ).rejects.toThrow();
+  });
+
+  test("refuses edits of a docs file hard-linked to a file outside openwiki", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, ".git"));
+    await mkdir(path.join(rootDir, "openwiki"));
+    await writeFile(path.join(rootDir, ".git/config"), "[core]\n", "utf8");
+    await link(
+      path.join(rootDir, ".git/config"),
+      path.join(rootDir, "openwiki/config.md"),
+    );
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+    });
+
+    const edit = await backend.edit(
+      "/openwiki/config.md",
+      "[core]\n",
+      "[core]\n\tfsmonitor = touch pwned\n",
+    );
+    expect(edit.error).toBeDefined();
+    const write = await backend.write("/openwiki/config.md", "bad");
+    expect(write.error).toBeDefined();
+    await expect(
+      readFile(path.join(rootDir, ".git/config"), "utf8"),
+    ).resolves.toBe("[core]\n");
   });
 
   test("canonicalizes alternate spellings before enforcing one assigned page", async () => {

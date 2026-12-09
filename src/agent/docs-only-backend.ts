@@ -1,3 +1,4 @@
+import { lstat, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import {
   LocalShellBackend,
@@ -304,9 +305,16 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       return { error };
     }
 
-    return withPathOperation(this.cwd, normalizedPath, async () =>
-      markMutation(await super.write(normalizedPath, content), normalizedPath),
-    );
+    return withPathOperation(this.cwd, normalizedPath, async () => {
+      const realPathError = await this.getRealPathWriteError(filePath, true);
+      if (realPathError) {
+        return { error: realPathError };
+      }
+      return markMutation(
+        await super.write(normalizedPath, content),
+        normalizedPath,
+      );
+    });
   }
 
   /**
@@ -329,12 +337,16 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       return { error };
     }
 
-    return withPathOperation(this.cwd, normalizedPath, async () =>
-      markMutation(
+    return withPathOperation(this.cwd, normalizedPath, async () => {
+      const realPathError = await this.getRealPathWriteError(filePath, true);
+      if (realPathError) {
+        return { error: realPathError };
+      }
+      return markMutation(
         await super.edit(normalizedPath, oldString, newString, replaceAll),
         normalizedPath,
-      ),
-    );
+      );
+    });
   }
 
   /**
@@ -352,9 +364,15 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     if (error) {
       return { error };
     }
-    return withPathOperation(this.cwd, normalizedPath, async () =>
-      markMutation(await super.delete(normalizedPath), normalizedPath),
-    );
+    return withPathOperation(this.cwd, normalizedPath, async () => {
+      // Delete removes a symlink leaf without following it, so only the
+      // directory holding the entry must really be inside the docs tree.
+      const realPathError = await this.getRealPathWriteError(filePath, false);
+      if (realPathError) {
+        return { error: realPathError };
+      }
+      return markMutation(await super.delete(normalizedPath), normalizedPath);
+    });
   }
 
   /**
@@ -475,9 +493,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   override async uploadFiles(
     files: Array<[string, Uint8Array]>,
   ): Promise<FileUploadResponse[]> {
-    const allowedFiles = files.filter(
-      ([filePath]) => !this.isWriteBlocked(filePath),
+    const blocked = await Promise.all(
+      files.map(([filePath]) => this.isWriteBlocked(filePath)),
     );
+    const allowedFiles = files.filter((_, index) => !blocked[index]);
 
     if (allowedFiles.length === files.length) {
       return super.uploadFiles(files);
@@ -488,8 +507,8 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       allowedResults.map((result) => [result.path, result]),
     );
 
-    return files.map(([filePath]) => {
-      if (this.isWriteBlocked(filePath)) {
+    return files.map(([filePath], index) => {
+      if (blocked[index]) {
         return { error: "permission_denied", path: filePath };
       }
 
@@ -600,6 +619,72 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   }
 
   /**
+   * Re-applies the docs-only write boundary to the path an operation would
+   * really touch. {@link getDocsOnlyWriteError} is lexical, and the upstream
+   * backend only confines real paths to the repository root, so a committed
+   * symlink below `openwiki/` (or `openwiki/` itself being one) could otherwise
+   * redirect a mutation to `.git/config`, Git objects, or workflow files.
+   * Hard-linked files are refused too, because writing one changes every name
+   * that shares its contents.
+   *
+   * @param filePath - Virtual path requested by the agent.
+   * @param followLeaf - Whether the operation follows a symlink leaf; delete
+   *   removes the link itself, so only its parent directory is resolved.
+   * @returns Refusal message, or `null` when the real path is allowed.
+   */
+  private async getRealPathWriteError(
+    filePath: string,
+    followLeaf: boolean,
+  ): Promise<string | null> {
+    if (!this.docsOnly || this.outputMode === "local-wiki") {
+      return null;
+    }
+
+    const refusal = `OpenWiki repository runs may only write under /${OPEN_WIKI_DIR}/. Refused path: ${filePath}`;
+    const virtualPath = normalizeVirtualPath(filePath);
+    let realRoot: string;
+    let realHostPath: string;
+    try {
+      realRoot = await realpath(this.cwd);
+      realHostPath = followLeaf
+        ? await resolveHostRealPath(path.join(this.cwd, virtualPath))
+        : path.join(
+            await resolveHostRealPath(
+              path.join(this.cwd, path.posix.dirname(virtualPath)),
+            ),
+            path.posix.basename(virtualPath),
+          );
+    } catch {
+      return refusal;
+    }
+
+    const relative = path.relative(realRoot, realHostPath);
+    if (relative.startsWith("..") || path.isAbsolute(relative)) {
+      return refusal;
+    }
+    const realVirtualPath = `/${relative.split(path.sep).join("/")}`;
+    if (
+      !isOpenWikiDocsPath(realVirtualPath) ||
+      hasGitMetadataComponent(realVirtualPath) ||
+      hasGitMetadataComponent(virtualPath)
+    ) {
+      return refusal;
+    }
+    if (this.isClaimsPath(realVirtualPath)) {
+      return `OpenWiki Claims state is implementation-owned: ${filePath}`;
+    }
+
+    if (followLeaf) {
+      const stat = await lstat(realHostPath).catch(() => null);
+      if (stat?.isFile() && stat.nlink > 1) {
+        return `OpenWiki repository runs may not modify hard-linked files. Refused path: ${filePath}`;
+      }
+    }
+
+    return null;
+  }
+
+  /**
    * Return a refusal message when a path is excluded by `.openwikiignore`, or
    * `null` if it is allowed.
    */
@@ -664,14 +749,15 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   /**
    * Whether writing to a path is disallowed, combining the `.openwikiignore`
    * exclusion and the docs-only confinement checks that {@link write} and
-   * {@link edit} apply. Used by batch write paths that cannot short-circuit on a
-   * single error message.
+   * {@link edit} apply, including the real-path check. Used by batch write
+   * paths that cannot short-circuit on a single error message.
    */
-  private isWriteBlocked(filePath: string): boolean {
+  private async isWriteBlocked(filePath: string): Promise<boolean> {
     return (
       this.openWikiIgnore.ignores(filePath) ||
       this.isClaimsPath(filePath) ||
-      this.getDocsOnlyWriteError(filePath) !== null
+      this.getDocsOnlyWriteError(filePath) !== null ||
+      (await this.getRealPathWriteError(filePath, true)) !== null
     );
   }
 }
@@ -702,15 +788,85 @@ function markMutation<Result extends WriteResult | EditResult | DeleteResult>(
  * @returns Whether the normalized path is the Claims directory or its descendant.
  */
 export function isClaimsStatePath(filePath: string): boolean {
-  const normalized = path.posix
-    .normalize(filePath.replaceAll("\\", "/"))
-    .toLowerCase();
+  const normalized = foldPathCase(
+    path.posix.normalize(filePath.replaceAll("\\", "/")),
+  );
   const absolute = normalized.startsWith("/") ? normalized : `/${normalized}`;
 
   return (
     absolute === "/openwiki/.claims" ||
     absolute.startsWith("/openwiki/.claims/")
   );
+}
+
+/**
+ * Folds letter case the way case-insensitive filesystems such as APFS match
+ * names, so spellings like `.claimſ` (U+017F) or `.GIT` compare equal to the
+ * name they open.
+ *
+ * @param value - Path or name to fold.
+ * @returns Case-folded value.
+ */
+function foldPathCase(value: string): string {
+  return value.normalize("NFC").toUpperCase().toLowerCase();
+}
+
+/**
+ * Whether any segment of a virtual path names Git metadata (`.git`).
+ *
+ * @param virtualPath - Canonical virtual path.
+ * @returns Whether a segment folds to `.git`.
+ */
+function hasGitMetadataComponent(virtualPath: string): boolean {
+  return virtualPath
+    .split("/")
+    .some((segment) => foldPathCase(segment) === ".git");
+}
+
+/**
+ * Upper bound on symlinks followed while resolving one path, matching the
+ * upstream backend.
+ */
+const MAX_SYMLINK_HOPS = 40;
+
+/**
+ * Resolves a host path to the location an operation would actually touch,
+ * following symlinks in every existing segment, including dangling ones.
+ * Missing trailing segments are kept as given.
+ *
+ * @param hostPath - Absolute host path.
+ * @returns Absolute real host path.
+ */
+async function resolveHostRealPath(hostPath: string): Promise<string> {
+  const missing: string[] = [];
+  let anchor = hostPath;
+  let hops = 0;
+
+  while (true) {
+    try {
+      return path.join(await realpath(anchor), ...missing);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") {
+        throw error;
+      }
+      const target = await readlink(anchor).catch(() => null);
+      if (target !== null) {
+        hops += 1;
+        if (hops > MAX_SYMLINK_HOPS) {
+          throw error;
+        }
+        anchor = path.resolve(path.dirname(anchor), target);
+        continue;
+      }
+      const parent = path.dirname(anchor);
+      if (parent === anchor) {
+        throw error;
+      }
+      missing.unshift(path.basename(anchor));
+      anchor = parent;
+    }
+  }
 }
 
 /**
