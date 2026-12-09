@@ -282,6 +282,11 @@ describe("formatEnvironmentDebugValue", () => {
     ["BEDROCK_AWS_ACCESS_KEY_ID", "bedrock-access-id-123"],
     ["BEDROCK_AWS_SECRET_ACCESS_KEY", "bedrock-secret-abcdef123456"],
     ["BEDROCK_AWS_SESSION_TOKEN", "bedrock-session-abcdef123456"],
+    [
+      "OPENAI_COMPATIBLE_HEADERS",
+      '{"Authorization":"Bearer secret-abcdef123456"}',
+    ],
+    ["OPENAI_COMPATIBLE_HEADERS", '{"Authorization":"Bearer secret-abcdef123456"}'],
   ])("does not preview %s", (envKey, secretValue) => {
     const result = formatEnvironmentDebugValue(envKey, secretValue);
 
