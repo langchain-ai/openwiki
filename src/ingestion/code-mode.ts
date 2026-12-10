@@ -529,6 +529,23 @@ function createWorkflowProviderEnv(env: NodeJS.ProcessEnv): string {
   return lines.join("\n          ");
 }
 
+/**
+ * LangSmith tracing for the scheduled run follows the author's local choice.
+ * Turning it on unconditionally would upload every run's prompts wherever a
+ * repo secret named LANGSMITH_API_KEY happens to exist.
+ */
+function createWorkflowTracingEnv(env: NodeJS.ProcessEnv): string {
+  if (env.LANGCHAIN_TRACING_V2 !== "true") {
+    return 'LANGCHAIN_TRACING_V2: "false"';
+  }
+  return [
+    "# Trace this workflow's own OpenWiki run to LangSmith.",
+    "LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}",
+    "LANGCHAIN_PROJECT: openwiki",
+    'LANGCHAIN_TRACING_V2: "true"',
+  ].join("\n          ");
+}
+
 function createCodeModeWorkflow(
   cronExpression: string,
   env: NodeJS.ProcessEnv,
@@ -575,10 +592,7 @@ jobs:
           # For extra workspaces, add OPENWIKI_LANGSMITH_API_KEY_2, _3, ... as repo
           # secrets and env entries here.
           OPENWIKI_LANGSMITH_API_KEY: \${{ secrets.OPENWIKI_LANGSMITH_API_KEY }}
-          # Optional: also trace this workflow's own OpenWiki run to LangSmith.
-          LANGSMITH_API_KEY: \${{ secrets.LANGSMITH_API_KEY }}
-          LANGCHAIN_PROJECT: openwiki
-          LANGCHAIN_TRACING_V2: "true"
+          ${createWorkflowTracingEnv(env)}
 
       - name: Remove transient OpenWiki run state
         if: \${{ !cancelled() }}
