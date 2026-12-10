@@ -878,6 +878,59 @@ describe("repository wiki retrieval", () => {
     ).rejects.toThrow("non-structural Markdown path");
   });
 
+  test("excludes pages whose status is not current but keeps drafts", async () => {
+    // OKF §5.4: a value outside the vocabulary is not stable, so it is excluded
+    // like `deprecated`; `draft` is still current knowledge.
+    const root = await createRoot();
+    for (const [name, status] of [
+      ["reviewed", "reviewed"],
+      ["draft", "draft"],
+    ]) {
+      await writeFile(
+        path.join(root, `openwiki/architecture/${name}.md`),
+        page({
+          title: name,
+          description: `${name} notes.`,
+          source: `src/${name}.ts`,
+          body: `## Notes\n\n${name}only`,
+        }).replace("type: guide", `type: guide\nstatus: ${status}`),
+        "utf8",
+      );
+    }
+
+    await expect(searchWiki(root, { query: "reviewedonly" })).resolves.toEqual({
+      results: [],
+    });
+    const drafts = requireSearchResults(
+      await searchWiki(root, { query: "draftonly" }),
+    );
+    expect(drafts.results.flatMap((result) => result.ref)).toEqual([
+      "openwiki/architecture/draft.md#notes",
+    ]);
+  });
+
+  test("searches a scalar tags value as one tag", async () => {
+    // OKF §11.2 rule 2: a scalar `tags` value is one tag.
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, "openwiki/architecture/service.md"),
+      page({
+        title: "Service",
+        description: "Service operation guide.",
+        source: "src/service.ts",
+        body: "## Logging\n\nLogs go to stdout.",
+      }).replace("type: guide", "type: guide\ntags: zanzibar"),
+      "utf8",
+    );
+
+    const response = requireSearchResults(
+      await searchWiki(root, { query: "zanzibar" }),
+    );
+    expect(response.results.flatMap((result) => result.ref)).toEqual([
+      "openwiki/architecture/service.md#logging",
+    ]);
+  });
+
   test("read rejects structural pages and unknown sections", async () => {
     const root = await createRoot();
     await writeFile(path.join(root, "openwiki/index.md"), "# Index\n", "utf8");

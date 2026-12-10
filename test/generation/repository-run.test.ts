@@ -2405,6 +2405,7 @@ describe("finishRepositoryRun", () => {
       generated: { by: ACTOR.producerActor, at: STARTED_AT },
       producer_extension: "keep",
       sources: [expect.objectContaining({ resource: "repo://README.md" })],
+      status: "reviewed",
       tags: ["docs"],
       title: "Quickstart",
       type: "Guide",
@@ -2414,7 +2415,6 @@ describe("finishRepositoryRun", () => {
       "description",
       "resource",
       "timestamp",
-      "status",
       "stale_after",
     ]) {
       expect(fields).not.toHaveProperty(field);

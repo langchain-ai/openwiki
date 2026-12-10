@@ -1,7 +1,10 @@
 import { marked, type Token, type Tokens } from "marked";
 import { ClaimsStore } from "../claims/brains/code/store.js";
 import { normalizeWikiPagePath } from "../claims/brains/code/paths.js";
-import { parseFrontmatterFields } from "../okf/frontmatter.js";
+import {
+  isCurrentOkfStatus,
+  parseFrontmatterFields,
+} from "../okf/frontmatter.js";
 import {
   resolveReadableWiki,
   resolveWikiSearchScope,
@@ -820,14 +823,14 @@ function searchUnits(
   wiki: string,
 ): SearchUnit[] {
   const fields = parseFrontmatterFields(markdown) ?? {};
-  if (fields.status === "deprecated") return [];
+  if (!isCurrentOkfStatus(fields.status)) return [];
   const body = markdownBody(markdown);
   if (!body) return [];
 
   const relativePage = page.slice(1);
   const title = stringField(fields.title) ?? relativePage;
   const description = stringField(fields.description) ?? "";
-  const tags = stringArray(fields.tags);
+  const tags = tagList(fields.tags);
   const sourcePaths = sourceResources(fields).map(repositoryPathFromResource);
   const tokens = marked.lexer(body);
   const headings = headingSections(tokens);
@@ -1281,12 +1284,14 @@ function stringField(value: unknown): string | undefined {
 }
 
 /**
- * Narrows a frontmatter field to its string array members.
+ * Reads a frontmatter `tags` value as a list of string tags. A scalar string is
+ * one tag and is never split at commas (OKF §11.2 rule 2).
  *
  * @param value - Unknown parsed frontmatter value.
- * @returns String members in their original order.
+ * @returns String tags in their original order.
  */
-function stringArray(value: unknown): string[] {
+function tagList(value: unknown): string[] {
+  if (typeof value === "string") return value.trim() ? [value] : [];
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : [];
