@@ -66,6 +66,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(@cfworker/json-schema@4.1.1)(supports-color@7.2.0)(zod@4.6.7)
+      brace-expansion:
+        specifier: 5.0.12
+        version: 5.0.12
       ci-info:
         specifier: ^4.4.0
         version: 4.4.0
