@@ -118,6 +118,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.13.0(supports-color@7.2.0))
+      '@gglint/cli':
+        specifier: ^0.5.1
+        version: 0.5.1
       '@types/better-sqlite3':
         specifier: ^9.6.0
         version: 9.6.0
@@ -136,6 +139,9 @@ importers:
       eslint:
         specifier: ^10.9.1
         version: 10.13.0(supports-color@7.2.0)
+      husky:
+        specifier: 9.1.7
+        version: 9.1.7
       ink-testing-library:
         specifier: ^4.0.0
         version: 4.0.0(@types/react@19.3.0)
@@ -732,6 +738,41 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@gglint/cli-darwin-arm64@0.5.1':
+    resolution: {integrity: sha512-t4hQ2OX4z56l0JiP5h2PLmrH6SvAt9LssEldrNsk2VyY4tqvShFuRRia5rmIgg6Wtdx+GakbRVZnSievx7WNUQ==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@gglint/cli-darwin-x64@0.5.1':
+    resolution: {integrity: sha512-KAHt+V6qM3hV6fEx+amp9E1LHxQ5gaLZbSSpDVkensUobS8lzaOwfgsgQqX8CPxXyC7jfehhh5no0vK+qyPelw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@gglint/cli-linux-arm64@0.5.1':
+    resolution: {integrity: sha512-FO3D0K7Hz1s1XhR+w4rcefQYCktE/ZjXUO0ddwxY/SWQToO9ZzoLpUWNrJwkNybo1xszzx+YWIkV51jENoTWlw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@gglint/cli-linux-x64@0.5.1':
+    resolution: {integrity: sha512-8hzAOwMWnFOMKIZe9D+Yuosz7k2afb3HOkb6SDIeeZ40RzhW27V2zJLaWJvqv76jnkbP5ji6LRJam+7ubPHAKw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@gglint/cli-win32-arm64@0.5.1':
+    resolution: {integrity: sha512-xIjfLZgwzm8ku8u7wyqSc06PP410/Rhnzoq0mUKILFmvaNHO5yrkludil1zmPO/eTTOusrlCyw1518doeJcMQg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@gglint/cli-win32-x64@0.5.1':
+    resolution: {integrity: sha512-Joc/T3u2sYKwlH+/GkxT612weY0xQ6Phb9ab+LnJRvxsi8DW+PAoIKxR6M0Tf/vMNQ1WzZr817X34XBysS4zQQ==}
+    cpu: [x64]
+    os: [win32]
+
+  '@gglint/cli@0.5.1':
+    resolution: {integrity: sha512-JrVABnLir4neHO1c6monGmi4+Nk8PfZQ/D5+QTeDVOh6k3HrTlS3bJedM3iAlS2nnfiyo+5nrYl/eE+fMiKsCQ==}
+    engines: {node: '>=14'}
+    hasBin: true
 
   '@hono/node-server@2.1.6':
     resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
@@ -2226,6 +2267,11 @@ packages:
 
   human-id@4.2.1:
     resolution: {integrity: sha512-zPGsiS+dWoTZtZ4AtpA9Y+BdSFSNWvnouNlWNoUFyAM6xHOHmdCvqO3k8AIbdamCOv4gUFUVNPf6rJFfc4UiJw==}
+    hasBin: true
+
+  husky@9.1.7:
+    resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
+    engines: {node: '>=18'}
     hasBin: true
 
   iconv-lite@0.6.3:
@@ -4083,6 +4129,33 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
+  '@gglint/cli-darwin-arm64@0.5.1':
+    optional: true
+
+  '@gglint/cli-darwin-x64@0.5.1':
+    optional: true
+
+  '@gglint/cli-linux-arm64@0.5.1':
+    optional: true
+
+  '@gglint/cli-linux-x64@0.5.1':
+    optional: true
+
+  '@gglint/cli-win32-arm64@0.5.1':
+    optional: true
+
+  '@gglint/cli-win32-x64@0.5.1':
+    optional: true
+
+  '@gglint/cli@0.5.1':
+    optionalDependencies:
+      '@gglint/cli-darwin-arm64': 0.5.1
+      '@gglint/cli-darwin-x64': 0.5.1
+      '@gglint/cli-linux-arm64': 0.5.1
+      '@gglint/cli-linux-x64': 0.5.1
+      '@gglint/cli-win32-arm64': 0.5.1
+      '@gglint/cli-win32-x64': 0.5.1
+
   '@hono/node-server@2.1.6(hono@4.13.16)':
     dependencies:
       hono: 4.13.16
@@ -5666,6 +5739,8 @@ snapshots:
       - supports-color
 
   human-id@4.2.1: {}
+
+  husky@9.1.7: {}
 
   iconv-lite@0.6.3:
     dependencies:
