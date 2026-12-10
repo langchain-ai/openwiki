@@ -50,6 +50,9 @@ export interface BeginRequest {
    * Whether update no-op detection must be bypassed.
    */
   force?: boolean;
+
+  /** Return only run identity and progress when reconnecting to an existing run. */
+  compactResume?: boolean;
 }
 
 /**
@@ -73,6 +76,12 @@ export const BeginInput: z.ZodType<BeginRequest> = z
       'BCP-47 code, e.g. "ko" (not "Korean").',
     ).optional(),
     force: z.boolean().optional(),
+    compactResume: z
+      .boolean()
+      .describe(
+        "On resume, return only run identity, phase, and page counts. Omit planning details and skip their Git queries. Fresh runs still return the full view.",
+      )
+      .optional(),
   })
   .strict();
 
