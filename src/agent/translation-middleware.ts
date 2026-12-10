@@ -374,7 +374,7 @@ const OUTPUT_TOKEN_LIMIT_STOP_REASONS = new Set(["length", "max_tokens"]);
  * @param metadata - The model response's `response_metadata`.
  * @returns Whether the response is incomplete because of the output limit.
  */
-function stoppedAtOutputTokenLimit(
+export function stoppedAtOutputTokenLimit(
   metadata: Record<string, unknown> | undefined,
 ): boolean {
   if (!metadata) return false;
