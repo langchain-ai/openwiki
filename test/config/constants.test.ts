@@ -24,12 +24,14 @@ import {
   getProvidersForKnownModelId,
   isModelIdForOtherProvider,
   isValidBaseUrl,
+  isValidOpenAiCompatibleHeaders,
   isValidProviderBaseUrl,
   isValidModelId,
   isValidProvider,
   MISTRAL_BASE_URL_ENV_KEY,
   NEBIUS_BASE_URL,
   NVIDIA_BASE_URL_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   normalizeModelId,
   normalizeProvider,
   providerRequiresApiKey,
@@ -42,6 +44,7 @@ import {
   providerUsesStreaming,
   resolveConfiguredProvider,
   resolveMaxOutputTokens,
+  resolveOpenAiCompatibleHeaders,
   resolveOpenAiCompatibleReasoningEffortSupported,
   resolveOpenAiCompatibleStreaming,
   resolveOpenAiCompatibleUseResponsesApi,
@@ -1363,5 +1366,99 @@ describe("isModelIdForOtherProvider", () => {
     expect(isModelIdForOtherProvider("  claude-opus-4-8  ", "openai")).toBe(
       true,
     );
+  });
+});
+
+describe("resolveOpenAiCompatibleHeaders", () => {
+  test("returns undefined when unset, blank, or an empty object", () => {
+    expect(resolveOpenAiCompatibleHeaders({})).toBeUndefined();
+    expect(
+      resolveOpenAiCompatibleHeaders({
+        [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: "",
+      }),
+    ).toBeUndefined();
+    expect(
+      resolveOpenAiCompatibleHeaders({
+        [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: "   \t\n  ",
+      }),
+    ).toBeUndefined();
+    expect(
+      resolveOpenAiCompatibleHeaders({
+        [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: "{}",
+      }),
+    ).toBeUndefined();
+  });
+
+  test("parses a valid JSON object of custom headers", () => {
+    expect(
+      resolveOpenAiCompatibleHeaders({
+        [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]:
+          '  {"x-opencode-session":"ses_openwiki_123","X-Title":"OpenWiki"}  ',
+      }),
+    ).toEqual({
+      "x-opencode-session": "ses_openwiki_123",
+      "X-Title": "OpenWiki",
+    });
+  });
+
+  test("rejects malformed JSON and non-object JSON values", () => {
+    for (const value of ["not-json", "{bad: 1}", "[]", "null", '"str"', "42"]) {
+      expect(() =>
+        resolveOpenAiCompatibleHeaders({
+          [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: value,
+        }),
+      ).toThrow(/OPENAI_COMPATIBLE_HEADERS/u);
+    }
+  });
+
+  test("rejects non-string header values and control characters", () => {
+    for (const value of [
+      '{"x-count":1}',
+      '{"x-flag":true}',
+      '{"x-null":null}',
+      '{"x-nested":{}}',
+      '{"x-crlf":"a\\r\\nb"}',
+      '{"x-lf":"a\\nb"}',
+      '{"x-nul":"a\\u0000b"}',
+      '{"x-non-latin1":"value-🚀"}',
+    ]) {
+      expect(() =>
+        resolveOpenAiCompatibleHeaders({
+          [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: value,
+        }),
+      ).toThrow(/OPENAI_COMPATIBLE_HEADERS/u);
+    }
+  });
+
+  test("rejects invalid HTTP header names", () => {
+    for (const value of [
+      '{"":"value"}',
+      '{"bad header":"value"}',
+      '{"bad:header":"value"}',
+      '{"__proto__":"value"}',
+    ]) {
+      expect(() =>
+        resolveOpenAiCompatibleHeaders({
+          [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: value,
+        }),
+      ).toThrow(/OPENAI_COMPATIBLE_HEADERS/u);
+    }
+  });
+});
+
+describe("isValidOpenAiCompatibleHeaders", () => {
+  test("accepts blank values and valid JSON header objects", () => {
+    expect(isValidOpenAiCompatibleHeaders("")).toBe(true);
+    expect(isValidOpenAiCompatibleHeaders("{}")).toBe(true);
+    expect(
+      isValidOpenAiCompatibleHeaders('{"x-opencode-session":"ses_123"}'),
+    ).toBe(true);
+  });
+
+  test("rejects malformed or non-string header configs", () => {
+    expect(isValidOpenAiCompatibleHeaders("not-json")).toBe(false);
+    expect(isValidOpenAiCompatibleHeaders('["x-a"]')).toBe(false);
+    expect(isValidOpenAiCompatibleHeaders('{"x-num":123}')).toBe(false);
+    expect(isValidOpenAiCompatibleHeaders('{"bad header":"ok"}')).toBe(false);
   });
 });

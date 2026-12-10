@@ -35,6 +35,7 @@ export const OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY =
   "OPENWIKI_OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED";
 export const OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY =
   "OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES";
+export const OPENAI_COMPATIBLE_HEADERS_ENV_KEY = "OPENAI_COMPATIBLE_HEADERS";
 export const OPENAI_CHATGPT_ACCESS_TOKEN_ENV_KEY =
   "OPENAI_CHATGPT_ACCESS_TOKEN";
 export const OPENAI_CHATGPT_REFRESH_TOKEN_ENV_KEY =
@@ -1307,6 +1308,83 @@ export function resolveOpenAiCompatibleStreaming(
     env[OPENAI_COMPATIBLE_STREAMING_ENV_KEY]?.trim().toLowerCase() ===
     TRUE_ENV_VALUE
   );
+}
+
+const HTTP_HEADER_NAME_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/u;
+
+function hasInvalidHeaderValueChar(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+
+    if ((code <= 0x1f && code !== 0x09) || code === 0x7f || code > 0xff) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Parse custom HTTP headers for the `openai-compatible` provider from a JSON
+ * object in `OPENAI_COMPATIBLE_HEADERS`.
+ *
+ * Returns `undefined` when unset, blank, or an empty object (`{}`).
+ */
+export function resolveOpenAiCompatibleHeaders(
+  env: NodeJS.ProcessEnv = process.env,
+): Record<string, string> | undefined {
+  const raw = env[OPENAI_COMPATIBLE_HEADERS_ENV_KEY]?.trim();
+
+  if (!raw) {
+    return undefined;
+  }
+
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(
+      `${OPENAI_COMPATIBLE_HEADERS_ENV_KEY} must be a valid JSON object mapping header names to string values.`,
+    );
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(
+      `${OPENAI_COMPATIBLE_HEADERS_ENV_KEY} must be a JSON object mapping header names to string values.`,
+    );
+  }
+
+  const headers: Record<string, string> = {};
+
+  for (const [name, value] of Object.entries(parsed)) {
+    if (name === "__proto__" || !HTTP_HEADER_NAME_PATTERN.test(name)) {
+      throw new Error(
+        `${OPENAI_COMPATIBLE_HEADERS_ENV_KEY} contains invalid header name "${name}".`,
+      );
+    }
+
+    if (typeof value !== "string" || hasInvalidHeaderValueChar(value)) {
+      throw new Error(
+        `${OPENAI_COMPATIBLE_HEADERS_ENV_KEY} header "${name}" must have a valid string value.`,
+      );
+    }
+
+    headers[name] = value;
+  }
+
+  return Object.keys(headers).length > 0 ? headers : undefined;
+}
+
+export function isValidOpenAiCompatibleHeaders(value: string): boolean {
+  try {
+    resolveOpenAiCompatibleHeaders({
+      [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: value,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Caps per-request output tokens for OpenRouter. Without a cap, OpenRouter's
