@@ -176,12 +176,13 @@ export function formatBrokenLinkStamp(href: string, message: string): string {
 
 /**
  * Removes prior broken-link stamps so revalidation starts from clean content.
+ * The document's line ending is preserved.
  */
 export function stripBrokenLinkStamps(content: string): string {
   return content
     .split(/\r?\n/u)
     .filter((line) => !BROKEN_LINK_STAMP_PATTERN.test(line))
-    .join("\n");
+    .join(detectLineEnding(content));
 }
 
 /**
@@ -210,7 +211,15 @@ export function stampBrokenLinks(
     lines.splice(lineNumber - 1, 0, ...stamps);
   }
 
-  return lines.join("\n");
+  return lines.join(detectLineEnding(content));
+}
+
+/**
+ * Returns the line ending a document uses, so rewriting it does not convert a
+ * CRLF page to LF (which would rewrite every CRLF page on every run).
+ */
+function detectLineEnding(content: string): string {
+  return content.includes("\r\n") ? "\r\n" : "\n";
 }
 
 /**
