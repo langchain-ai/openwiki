@@ -629,4 +629,40 @@ describe("broken link stamp helpers", () => {
     ]);
     expect(restamped).toBe(content);
   });
+
+  test("preserves CRLF line endings when stripping and stamping", () => {
+    const stamp = formatBrokenLinkStamp(
+      "./missing.md",
+      'file "./missing.md" does not exist',
+    );
+    const content = `${stamp}\r\nBroken [link](./missing.md).\r\n`;
+    const cleaned = stripBrokenLinkStamps(content);
+    expect(cleaned).toBe("Broken [link](./missing.md).\r\n");
+
+    const restamped = stampBrokenLinks(cleaned, [
+      {
+        href: "./missing.md",
+        line: 1,
+        message: 'file "./missing.md" does not exist',
+        sourcePath: "/openwiki/quickstart.md",
+      },
+    ]);
+    expect(restamped).toBe(content);
+  });
+
+  test("leaves CRLF pages with no broken links untouched", async () => {
+    const { backend, rootDir } = await setupWiki();
+    const page = "# Quickstart\r\n\r\nSee [overview](./overview.md).\r\n";
+    await backend.write("/openwiki/quickstart.md", page);
+    await backend.write("/openwiki/overview.md", "# Overview\r\n");
+    const edit = vi.spyOn(backend, "edit");
+
+    const report = await validateWikiInternalLinks(backend, "repository");
+
+    expect(report).toMatchObject({ issuesFound: 0, stampedFiles: [] });
+    expect(edit).not.toHaveBeenCalled();
+    await expect(
+      readFile(path.join(rootDir, "openwiki/quickstart.md"), "utf8"),
+    ).resolves.toBe(page);
+  });
 });
