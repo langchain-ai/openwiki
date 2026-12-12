@@ -35,12 +35,14 @@ sources:
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-12T08:06:34.998Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.9.0
+    at: 2026-12-12T08:06:34.998Z
 ---
 
 # CI Scheduling and Self-Update
@@ -212,6 +214,31 @@ Every example follows the same shape:
    `CLAUDE.md`, and the workflow file) and exit early with "OpenWiki is already up
    to date." when there is no diff; otherwise they create a branch, commit,
    push, and open a merge/pull request through the provider's REST API.
+
+##### GitLab push credentials
+
+The GitLab example authenticates its push without ever putting the token in the
+remote URL. `OPENWIKI_GITLAB_TOKEN` is a protected, masked CI/CD variable. The
+step writes an **ephemeral git credential helper** to a `mktemp` file, disables
+shell tracing with `set +x` while that helper can read the token, overrides
+`git credential.helper` to the temp script (which prints `username=oauth2` and
+`password=$OPENWIKI_GITLAB_TOKEN`), and pushes to the bare
+`https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git` URL — no embedded credentials.
+The helper script is written with a single-quoted heredoc (`<<'EOF'`) so the
+shell never expands `$OPENWIKI_GITLAB_TOKEN` at write time, and a
+`trap 'rm -f "$credential_helper"' EXIT` removes the helper when the step ends.
+The merge request itself is opened through the GitLab v4 REST API
+(`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests`) with a
+`PRIVATE-TOKEN: ${OPENWIKI_GITLAB_TOKEN}` header.
+
+The rationale is security: push credentials must never persist in remote URLs
+or leak under shell tracing. Because `OPENWIKI_GITLAB_TOKEN` is masked, the
+helper's `printf` of `password=$OPENWIKI_GITLAB_TOKEN` would be redacted in any
+trace, and `set +x` keeps even that invocation out of trace output. The
+Bitbucket example, by contrast, still pushes with
+`https://x-token-auth:${OPENWIKI_BITBUCKET_TOKEN}@bitbucket.org/...`, so its
+token travels in the remote URL; that example predates the GitLab hardening and
+has not yet been migrated to the credential-helper pattern.
 4. **Annotate and propagate the outcome.** All GitHub workflows emit a run
    notice linking the created PR (`::notice title=OpenWiki update pull request`)
    when a PR was opened, then a trailing **"Propagate OpenWiki failure"** step
@@ -346,7 +373,9 @@ workflow file with `git checkout --
 .github/workflows/openwiki-update.yml` after the run because `code --update`
 regenerates that file from an internal template and would otherwise drop the
 fork guard; the discard runs `if: ${{ !cancelled() }}` so the guard survives
-whether the run succeeded or failed.
+whether the run succeeded or failed. Its key action pins are
+`actions/setup-node@…# v7.1.0`, `pnpm/action-setup@…# v6.1.1`, and
+`peter-evans/create-pull-request@…# v8.1.3`.
 
 The dogfood run is currently configured for OpenRouter with the model
 `z-ai/glm-5.2` (`OPENWIKI_PROVIDER: openrouter`, `OPENWIKI_MODEL_ID:
@@ -386,6 +415,17 @@ belong in integration tests):
   on an unparseable expression rather than returning junk.
 - `getSavedPowerScheduleStatus` — returns `null` when no `pmset` schedule is
   saved and mirrors the saved `pmset` fields into a status object otherwise.
+
+The GitLab credential pattern is pinned as an invariant by
+`test/gitlab-example-security.test.ts`, which parses
+`examples/openwiki-update.gitlab-ci.yml` and asserts the example contains no
+`https://user@host` credential-in-URL form (`expect(example).not.toMatch(/https?:\/\/[^/\s]+@/u)`),
+contains `set +x`, contains `credential.helper="$credential_helper"`, contains
+the single-quoted heredoc `<<'EOF'`, contains the token reference
+`"$OPENWIKI_GITLAB_TOKEN"`, and contains the bare push URL
+`push "https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"`. If any future edit
+re-introduces an embedded-credential URL, drops tracing suppression, or stops
+using the credential helper, this test fails.
 
 The shared LangSmith thread grouping that gives one trace thread per update is
 pinned by the repository-runner suite, not the scheduling suite; see
