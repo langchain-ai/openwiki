@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { lstat, readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import {
   getProviderAuthMethod,
@@ -14,6 +14,10 @@ import {
   resolveOpenAiCompatibleStreaming,
 } from "../config/constants.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
+import {
+  assertNoSymlinkPath,
+  writeTextFileSafely,
+} from "../platform/safe-write.js";
 import { createConnectorRegistry } from "../connectors/registry.js";
 import { UPDATE_METADATA_PATH } from "../config/constants.js";
 import { createConnectorSynthesisGuidance } from "./ingestion.js";
@@ -103,6 +107,8 @@ async function ensureCodeModeWorkflow(
     "openwiki-update.yml",
   );
 
+  await assertNoSymlinkPath(cwd, workflowPath);
+
   try {
     await readFile(workflowPath, "utf8");
     return;
@@ -112,11 +118,10 @@ async function ensureCodeModeWorkflow(
     }
   }
 
-  await mkdir(path.dirname(workflowPath), { recursive: true });
-  await writeFile(
+  await writeTextFileSafely(
+    cwd,
     workflowPath,
     createCodeModeWorkflow(cronExpression, env),
-    "utf8",
   );
 }
 
@@ -214,24 +219,52 @@ async function readLastUpdatedAt(
 }
 
 async function writeCodeModeAgentSnippets(cwd: string): Promise<void> {
+  const agentsPath = path.join(cwd, "AGENTS.md");
+  const claudePath = path.join(cwd, "CLAUDE.md");
+  await assertNoSymlinkPath(cwd, agentsPath);
+
+  // Some repositories make CLAUDE.md a symlink to the in-repo AGENTS.md.
+  // Allow that alias and skip writing CLAUDE.md directly (AGENTS.md already
+  // carries the full instructions); reject any other symlink on CLAUDE.md.
+  let claudeAliasesAgents = false;
+  try {
+    const claudeEntry = await lstat(claudePath);
+    if (claudeEntry.isSymbolicLink()) {
+      const sameFile = await resolvesToSameFile(agentsPath, claudePath);
+      if (sameFile) {
+        const [realAgents, realClaude] = await Promise.all([
+          realpath(agentsPath),
+          realpath(claudePath),
+        ]);
+        claudeAliasesAgents = realAgents === realClaude;
+      }
+      if (!claudeAliasesAgents) {
+        await assertNoSymlinkPath(cwd, claudePath);
+      }
+    }
+  } catch (error) {
+    if (!isFileNotFoundError(error)) {
+      throw error;
+    }
+  }
+
   const agentsSnippet = createCodeModeAgentsSnippet();
-  // Some repositories make CLAUDE.md a link to AGENTS.md. There the import
-  // would point the file at itself, so the block carries the instructions
-  // instead of referring to them.
-  const claudeSnippet = (await resolvesToSameFile(
-    path.join(cwd, "AGENTS.md"),
-    path.join(cwd, "CLAUDE.md"),
-  ))
-    ? agentsSnippet
-    : createCodeModeClaudeSnippet();
+  const claudeSnippet =
+    claudeAliasesAgents || (await resolvesToSameFile(agentsPath, claudePath))
+      ? agentsSnippet
+      : createCodeModeClaudeSnippet();
   const snippetByFile: Record<string, string> = {
     "AGENTS.md": agentsSnippet,
     "CLAUDE.md": claudeSnippet,
   };
-  // Prepare and validate both files before writing either one. If one file has
-  // malformed markers, setup fails without partially refreshing its sibling.
+  const targetFiles = claudeAliasesAgents
+    ? (["AGENTS.md"] as const)
+    : CODE_MODE_AGENT_FILES;
+
+  // Prepare and validate target files before writing any of them. If one file
+  // has malformed markers, setup fails without partially refreshing its sibling.
   const updates = await Promise.all(
-    CODE_MODE_AGENT_FILES.map((fileName) =>
+    targetFiles.map((fileName) =>
       prepareCodeModeAgentSnippet(
         path.join(cwd, fileName),
         snippetByFile[fileName] ?? agentsSnippet,
@@ -240,10 +273,10 @@ async function writeCodeModeAgentSnippets(cwd: string): Promise<void> {
   );
 
   await Promise.all(
-    updates.map(({ agentsPath, nextContent }) =>
+    updates.map(({ agentsPath: targetPath, nextContent }) =>
       nextContent === undefined
         ? Promise.resolve()
-        : writeFile(agentsPath, nextContent, "utf8"),
+        : writeTextFileSafely(cwd, targetPath, nextContent),
     ),
   );
 }
