@@ -1,11 +1,11 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { PersistedPreparedWikiState } from "../agent/wiki-finalizer.js";
 import type { UpdateMetadata } from "../agent/types.js";
 import { OPEN_WIKI_DIR } from "../config/constants.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
+import { writeTextFileSafely } from "../platform/safe-write.js";
 import { RepositoryRunError } from "./errors.js";
 
 /**
@@ -345,18 +345,7 @@ export async function writeRepositoryRunState(
 ): Promise<void> {
   RepositoryRunStateSchema.parse(state);
   const file = repositoryRunStatePath(root);
-  await mkdir(path.dirname(file), { recursive: true });
-
-  const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
-  try {
-    await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, {
-      encoding: "utf8",
-      flag: "wx",
-    });
-    await rename(temporary, file);
-  } finally {
-    await rm(temporary, { force: true }).catch(() => undefined);
-  }
+  await writeTextFileSafely(root, file, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 /**

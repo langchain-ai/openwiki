@@ -1,11 +1,11 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { normalizeWikiPagePath } from "../claims/brains/code/paths.js";
 import { ClaimsStore } from "../claims/brains/code/store.js";
 import { PAGE_MANIFEST_PATH } from "../config/constants.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
+import { writeTextFileSafely } from "../platform/safe-write.js";
 import { RepositoryRunError } from "./errors.js";
 
 export const REPOSITORY_PAGE_MANIFEST_SCHEMA_VERSION = 1 as const;
@@ -159,17 +159,11 @@ export async function writeRepositoryPageManifest(
   assertCanonicalManifestPages(ordered);
 
   const file = repositoryPageManifestPath(root);
-  await mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
-  try {
-    await writeFile(temporary, `${JSON.stringify(ordered, null, 2)}\n`, {
-      encoding: "utf8",
-      flag: "wx",
-    });
-    await rename(temporary, file);
-  } finally {
-    await rm(temporary, { force: true }).catch(() => undefined);
-  }
+  await writeTextFileSafely(
+    root,
+    file,
+    `${JSON.stringify(ordered, null, 2)}\n`,
+  );
 }
 
 /**
