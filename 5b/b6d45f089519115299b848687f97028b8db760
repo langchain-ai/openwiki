@@ -1,0 +1,25 @@
+.changeset/bound-worker-transcript.md
+  s_e0c6a33f8aa1fa::t_8d32a1272e00b2 5
+README.md
+  s_e0c6a33f8aa1fa::t_5a0f5f1cc1b968 688
+src/agent/repository-runner.ts
+  s_e0c6a33f8aa1fa::t_357c07826ac1fc 322-323,327-329,331-334,338,342-344,346-355,357-367,369,372-373,375-402,404-427,429,431-435,438-452,456-458,460,463-464,466-470,483
+test/agent/repository-runner.test.ts
+  s_e0c6a33f8aa1fa::t_7752ad5105fa8d 1050-1056,1059,1061,1063,1065-1068,1070-1079,1081,1084,1086-1089,1091-1095,1097-1105,1108,1110-1112,1114-1118,1121-1126,1128-1133,1135-1138,1140-1141,1144,1146-1150,1154-1174,1177-1184,1186-1194,1196-1213,1215-1219,1223-1224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5bb6d45f089519115299b848687f97028b8db760",
+  "prompts": {},
+  "sessions": {
+    "s_e0c6a33f8aa1fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df316005-3af0-48ed-a12d-b4079c0aee5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}
