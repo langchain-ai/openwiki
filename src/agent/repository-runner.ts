@@ -21,7 +21,10 @@ import {
 } from "deepagents";
 import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
-import { resolveTraceThreadId } from "../config/constants.js";
+import {
+  OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  resolveTraceThreadId,
+} from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
 import {
   beginRepositoryRun,
@@ -121,13 +124,16 @@ const NO_DELEGATION_MIDDLEWARE = createMiddleware({
 // When a model response stops at the output-token limit or emits only
 // unparseable tool calls (AIMessage.invalid_tool_calls with empty tool_calls),
 // LangGraph's default router treats empty tool_calls as a finished turn and
-// exits silently. Retry in-place a bounded number of times with a concise
+// exits silently. The planner can also end its turn in plain text before any
+// plan was accepted. Retry in-place a bounded number of times with a concise
 // correction prompt (never echoing truncated args) and fail clearly if retries
 // are exhausted.
 const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
 const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
 
 type IncompleteWorkerResponse = {
+  /** The turn ended in plain text before the worker's completion tool succeeded. */
+  endedWithoutCompletion: boolean;
   hitOutputLimit: boolean;
   invalidToolCalls: InvalidToolCall[];
   truncatedToolNames: string[];
@@ -139,9 +145,15 @@ type IncompleteWorkerResponse = {
  *
  * Placed outside {@link NO_DELEGATION_MIDDLEWARE} so generic assistant
  * responses are already coerced to `AIMessage` before inspection.
+ *
+ * @param completionTool - The worker's completion tool.
+ * @param hasCompleted - When given, a plain-text turn that ends before this
+ *   returns true is also retried. A worker that stops after its completion
+ *   tool succeeded passes through.
  */
 function createWorkerToolCallRecoveryMiddleware(
   completionTool: "submit_plan" | "submit_page",
+  hasCompleted?: () => boolean,
 ) {
   return createMiddleware({
     name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
@@ -165,7 +177,10 @@ function createWorkerToolCallRecoveryMiddleware(
           return response;
         }
 
-        const failure = classifyIncompleteWorkerResponse(response);
+        const failure = classifyIncompleteWorkerResponse(
+          response,
+          hasCompleted,
+        );
         if (!failure) {
           return response;
         }
@@ -190,12 +205,26 @@ function createWorkerToolCallRecoveryMiddleware(
 
 function classifyIncompleteWorkerResponse(
   response: AIMessage,
+  hasCompleted?: () => boolean,
 ): IncompleteWorkerResponse | null {
   const hitOutputLimit = stoppedAtOutputTokenLimit(response.response_metadata);
   const invalidToolCalls = response.invalid_tool_calls ?? [];
   const hasValidToolCalls = (response.tool_calls?.length ?? 0) > 0;
 
-  if (!hitOutputLimit && (hasValidToolCalls || invalidToolCalls.length === 0)) {
+  if (!hitOutputLimit && hasValidToolCalls) {
+    return null;
+  }
+
+  const endedWithoutCompletion =
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    hasCompleted !== undefined &&
+    !hasCompleted();
+  if (
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    !endedWithoutCompletion
+  ) {
     return null;
   }
 
@@ -210,7 +239,12 @@ function classifyIncompleteWorkerResponse(
       )
     : [];
 
-  return { hitOutputLimit, invalidToolCalls, truncatedToolNames };
+  return {
+    endedWithoutCompletion,
+    hitOutputLimit,
+    invalidToolCalls,
+    truncatedToolNames,
+  };
 }
 
 function summarizeInvalidToolCalls(
@@ -234,6 +268,10 @@ function buildIncompleteToolCallRetryPrompt(
   completionTool: "submit_plan" | "submit_page",
   failure: IncompleteWorkerResponse,
 ): string {
+  if (failure.endedWithoutCompletion) {
+    return `You ended your turn without calling ${completionTool}. Your work is only recorded once ${completionTool} succeeds, so call ${completionTool} now.`;
+  }
+
   if (failure.hitOutputLimit) {
     const toolList = failure.truncatedToolNames.join(", ");
     const suffix =
@@ -252,9 +290,13 @@ function formatIncompleteWorkerResponseError(
   failure: IncompleteWorkerResponse,
 ): string {
   const workerKind = completionTool === "submit_plan" ? "planning" : "page";
+  if (failure.endedWithoutCompletion) {
+    return `Repository ${workerKind} worker ended its turn without calling ${completionTool}, even after ${MAX_INCOMPLETE_TOOL_CALL_RETRIES} reminders.`;
+  }
+
   if (failure.hitOutputLimit) {
     const toolList = failure.truncatedToolNames.join(", ");
-    return `Repository ${workerKind} worker stopped at the output-token limit without a valid tool call${toolList ? ` (${toolList})` : ""}.`;
+    return `Repository ${workerKind} worker stopped at the output-token limit without a valid tool call${toolList ? ` (${toolList})` : ""}. If this keeps happening, raise ${OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY}.`;
   }
 
   const summary = summarizeInvalidToolCalls(failure.invalidToolCalls);
@@ -667,7 +709,7 @@ async function runPlanningAgent(
         tools: PLANNER_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_plan"),
-      createWorkerToolCallRecoveryMiddleware("submit_plan"),
+      createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
