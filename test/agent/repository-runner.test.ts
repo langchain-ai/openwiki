@@ -1047,200 +1047,181 @@ describe("runNativeRepositoryGeneration", () => {
     ]);
   });
 
-  test("bounds historical tool results strictly before the latest AIMessage", () => {
-    const historicalLargeResult = "A".repeat(5000);
-    const freshLargeResult = "B".repeat(5000);
-
-    const messages = [
-      new ChatMessage({ role: "user", content: "Document page" }),
+  /** One worker turn: an assistant tool call and its result. */
+  function toolTurn(
+    id: string,
+    result: string,
+    args: Record<string, unknown> = { path: `src/${id}.ts` },
+  ): [AIMessage, ToolMessage] {
+    return [
       new AIMessage({
         content: "",
-        tool_calls: [
-          {
-            id: "call_read_1",
-            name: "read_file",
-            args: { path: "src/a.ts" },
-          },
-        ],
+        tool_calls: [{ id, name: "read_file", args }],
       }),
-      new ToolMessage({
-        tool_call_id: "call_read_1",
-        name: "read_file",
-        content: historicalLargeResult,
-      }),
-      new AIMessage({
-        content: "",
-        tool_calls: [
-          {
-            id: "call_read_2",
-            name: "read_file",
-            args: { path: "src/b.ts" },
-          },
-        ],
-      }),
-      new ToolMessage({
-        tool_call_id: "call_read_2",
-        name: "read_file",
-        content: freshLargeResult,
-      }),
+      new ToolMessage({ tool_call_id: id, name: "read_file", content: result }),
     ];
+  }
 
-    const bounded = boundTranscriptMessages(messages);
+  function contentOf(message: BaseMessage | undefined): string {
+    const content = message?.content ?? "";
+    return typeof content === "string" ? content : JSON.stringify(content);
+  }
 
-    expect(bounded).toHaveLength(5);
-    // Historical tool message is bounded
-    const historicalBounded = bounded[2] as ToolMessage;
-    expect(historicalBounded.name).toBe("read_file");
-    expect(historicalBounded.tool_call_id).toBe("call_read_1");
-    expect(historicalBounded.content).toBe(
-      `${"A".repeat(DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)}\n\n[... Omitted 3000 characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS.]`,
-    );
-
-    // Fresh tool message for active turn is preserved in full
-    const freshToolMsg = bounded[4] as ToolMessage;
-    expect(freshToolMsg.content).toBe(freshLargeResult);
-  });
-
-  test("preserves tool results smaller than the threshold untouched", () => {
-    const smallContent = "Small file content: 123";
+  test("leaves the transcript unchanged while it fits the budget", () => {
     const messages = [
-      new ChatMessage({ role: "user", content: "Document page" }),
-      new AIMessage({
-        content: "",
-        tool_calls: [
-          {
-            id: "call_read_1",
-            name: "read_file",
-            args: { path: "src/a.ts" },
-          },
-        ],
-      }),
-      new ToolMessage({
-        tool_call_id: "call_read_1",
-        name: "read_file",
-        content: smallContent,
-      }),
-      new AIMessage({ content: "Next step" }),
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      ...toolTurn("b", "B".repeat(5_000)),
     ];
 
-    const bounded = boundTranscriptMessages(messages);
-    expect(bounded[2]).toBe(messages[2]);
-    expect((bounded[2] as ToolMessage).content).toBe(smallContent);
-  });
+    const bounded = boundTranscriptMessages(messages, {
+      maxInputTokens: 10_000,
+    });
 
-  test("leaves initial messages untouched when no AIMessage exists yet", () => {
-    const messages = [
-      new ChatMessage({ role: "user", content: "Initial user prompt" }),
-    ];
-    const bounded = boundTranscriptMessages(messages);
     expect(bounded).toEqual(messages);
   });
 
-  test("bounds historical tool results with array content blocks", () => {
-    const largeBlockText = "C".repeat(4000);
+  test("cuts earlier tool results oldest first until the transcript fits", () => {
     const messages = [
-      new ChatMessage({ role: "user", content: "Document page" }),
-      new AIMessage({
-        content: "",
-        tool_calls: [
-          {
-            id: "call_read_1",
-            name: "read_file",
-            args: { path: "src/c.ts" },
-          },
-        ],
-      }),
-      new ToolMessage({
-        tool_call_id: "call_read_1",
-        name: "read_file",
-        content: [{ type: "text", text: largeBlockText }],
-      }),
-      new AIMessage({ content: "Working..." }),
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      ...toolTurn("b", "B".repeat(5_000)),
+      ...toolTurn("c", "C".repeat(5_000)),
+    ];
+    // About 15,300 estimated characters against a 3,200-token (12,800
+    // character) budget: cutting the oldest result is enough.
+    const bounded = boundTranscriptMessages(messages, {
+      maxInputTokens: 3_200,
+    });
+
+    expect(contentOf(bounded[2])).toBe(
+      `${"A".repeat(DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)}\n\n[... Omitted 3000 characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`,
+    );
+    expect(bounded[2]).toMatchObject({
+      name: "read_file",
+      tool_call_id: "a",
+    });
+    expect(contentOf(bounded[4])).toBe("B".repeat(5_000));
+    expect(contentOf(bounded[6])).toBe("C".repeat(5_000));
+  });
+
+  test("never cuts the current turn's tool results", () => {
+    const messages = [
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      ...toolTurn("b", "B".repeat(5_000)),
     ];
 
-    const bounded = boundTranscriptMessages(messages);
-    const boundedTool = bounded[2] as ToolMessage;
-    expect(boundedTool.content).toContain(
-      `Omitted ${4000 - DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT} characters`,
+    const bounded = boundTranscriptMessages(messages, { maxInputTokens: 1 });
+
+    expect(contentOf(bounded[2])).toContain("Omitted 3000 characters");
+    expect(contentOf(bounded[4])).toBe("B".repeat(5_000));
+  });
+
+  test("keeps earlier cuts identical as the transcript grows", () => {
+    const firstTurns = [
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      ...toolTurn("b", "B".repeat(5_000)),
+      ...toolTurn("c", "C".repeat(5_000)),
+    ];
+    const options = { maxInputTokens: 3_200 };
+    const before = boundTranscriptMessages(firstTurns, options);
+    const after = boundTranscriptMessages(
+      [...firstTurns, ...toolTurn("d", "D".repeat(5_000))],
+      options,
+    );
+
+    // Everything sent before is sent again unchanged, except results that
+    // are newly cut, which come after every earlier cut.
+    expect(after.slice(0, 3).map(contentOf)).toEqual(
+      before.slice(0, 3).map(contentOf),
+    );
+    expect(contentOf(after[4])).toContain("Omitted 3000 characters");
+    expect(contentOf(after[8])).toBe("D".repeat(5_000));
+  });
+
+  test("counts the system prompt and tool-call arguments toward the budget", () => {
+    const messages = [
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      ...toolTurn("write", "Wrote the page.", {
+        path: "/openwiki/page.md",
+        content: "P".repeat(5_000),
+      }),
+    ];
+
+    expect(
+      contentOf(
+        boundTranscriptMessages(messages, { maxInputTokens: 2_500 })[2],
+      ),
+    ).toContain("Omitted 3000 characters");
+    expect(
+      contentOf(
+        boundTranscriptMessages(messages.slice(0, 3), {
+          maxInputTokens: 1_500,
+          systemPrompt: "S".repeat(5_000),
+        })[2],
+      ),
+    ).toBe("A".repeat(5_000));
+    expect(
+      contentOf(
+        boundTranscriptMessages(
+          [...messages.slice(0, 3), new AIMessage("Done.")],
+          { maxInputTokens: 2_500, systemPrompt: "S".repeat(5_000) },
+        )[2],
+      ),
+    ).toContain("Omitted 3000 characters");
+  });
+
+  test("cuts earlier tool results made of content blocks", () => {
+    const [call, result] = toolTurn("a", "");
+    const blockResult = new ToolMessage({
+      tool_call_id: result.tool_call_id,
+      name: "read_file",
+      content: [
+        { type: "text", text: "X".repeat(3_000) },
+        { type: "text", text: "Y".repeat(3_000) },
+      ],
+    });
+    const messages = [
+      new HumanMessage("Document the page."),
+      call,
+      blockResult,
+      new AIMessage("Done."),
+    ];
+
+    const bounded = boundTranscriptMessages(messages, { maxInputTokens: 1 });
+
+    expect(contentOf(bounded[2])).toBe(
+      `${"X".repeat(2_000)}\n\n[... Omitted 4000 characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`,
     );
   });
 
-  test("tightens bounding when maxInputTokens budget is exceeded", () => {
-    const result1 = "X".repeat(3000);
-    const result2 = "Y".repeat(3000);
-
-    const messages = [
-      new ChatMessage({ role: "user", content: "Document page" }),
-      new AIMessage({
-        content: "",
-        tool_calls: [{ id: "call_1", name: "read_file", args: {} }],
-      }),
-      new ToolMessage({
-        tool_call_id: "call_1",
-        name: "read_file",
-        content: result1,
-      }),
-      new AIMessage({
-        content: "",
-        tool_calls: [{ id: "call_2", name: "read_file", args: {} }],
-      }),
-      new ToolMessage({
-        tool_call_id: "call_2",
-        name: "read_file",
-        content: result2,
-      }),
-      new AIMessage({ content: "Final turn" }),
-    ];
-
-    // Total content is > 6000 chars. Setting maxInputTokens = 500 (~2000 chars target)
-    // tightens the per-tool char limit below DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000).
-    const bounded = boundTranscriptMessages(messages, { maxInputTokens: 500 });
-    const tool1 = bounded[2] as ToolMessage;
-    const tool2 = bounded[4] as ToolMessage;
-
-    expect(tool1.content).toContain("Omitted");
-    expect(tool2.content).toContain("Omitted");
-    // Both should be tightened to targetPerTool = Math.floor(2000 / (2 * 2)) = 500 chars
-    expect((tool1.content as string).startsWith("X".repeat(500))).toBe(true);
-    expect((tool2.content as string).startsWith("Y".repeat(500))).toBe(true);
-  });
-
-  test("createTranscriptBoundingMiddleware intercepts model calls and bounds transcript", async () => {
-    const middleware = createTranscriptBoundingMiddleware();
-    const historicalLarge = "Z".repeat(3500);
-
-    const request = {
-      messages: [
-        new ChatMessage({ role: "user", content: "start" }),
-        new AIMessage({
-          content: "",
-          tool_calls: [{ id: "c1", name: "read_file", args: {} }],
-        }),
-        new ToolMessage({
-          tool_call_id: "c1",
-          name: "read_file",
-          content: historicalLarge,
-        }),
-        new AIMessage({ content: "step 2" }),
-      ],
-      tools: [],
+  test("bounds the transcript the middleware sends using the request's system prompt", async () => {
+    const middleware = createTranscriptBoundingMiddleware(2_500) as {
+      wrapModelCall?: (
+        request: unknown,
+        handler: (request: { messages: BaseMessage[] }) => Promise<unknown>,
+      ) => Promise<unknown>;
     };
+    const messages = [
+      new HumanMessage("Document the page."),
+      ...toolTurn("a", "A".repeat(5_000)),
+      new AIMessage("Done."),
+    ];
+    let seen: BaseMessage[] = [];
 
-    const wrapModelCall = middleware.wrapModelCall;
-    expect(wrapModelCall).toBeDefined();
-
-    let seenMessages: unknown[] = [];
-    await wrapModelCall!(
-      request as unknown as Parameters<NonNullable<typeof wrapModelCall>>[0],
-      (nextRequest) => {
-        seenMessages = nextRequest.messages;
-        return Promise.resolve(new AIMessage({ content: "done" }));
+    await middleware.wrapModelCall?.(
+      { messages, systemPrompt: "S".repeat(5_000), tools: [] },
+      (next) => {
+        seen = next.messages;
+        return Promise.resolve(new AIMessage("ok"));
       },
     );
 
-    expect(seenMessages).toHaveLength(4);
-    const boundedTool = seenMessages[2] as ToolMessage;
-    expect(boundedTool.content).toContain("Omitted 1500 characters");
+    expect(contentOf(seen[2])).toContain("Omitted 3000 characters");
+    expect(contentOf(messages[2])).toBe("A".repeat(5_000));
   });
 
   test("registers tool-call recovery middleware on planner and page workers", async () => {

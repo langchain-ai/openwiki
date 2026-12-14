@@ -319,195 +319,155 @@ function submissionLimit(toolName: "submit_plan" | "submit_page") {
 }
 
 /**
- * Default maximum character length retained for a single tool result from a previous turn.
- * Subsequent turns keep up to this limit plus an omission notice. Fresh tool results
- * from the active turn are always preserved in full.
+ * Characters an earlier tool result keeps once it is cut to fit
+ * `OPENWIKI_MAX_INPUT_TOKENS`. Results at or under this length are never cut.
  */
 export const DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT = 2_000;
 
-export interface TranscriptBoundingOptions {
-  /**
-   * Maximum characters allowed for a tool result from a previous turn.
-   *
-   * @default 2000
-   */
-  maxHistoricalToolResultChars?: number;
+/** Rough characters per token, used to estimate prompt size without a tokenizer. */
+const ESTIMATED_CHARS_PER_TOKEN = 4;
 
-  /**
-   * Optional upper bound on estimated total prompt input tokens across messages.
-   * When specified and the estimated transcript token count exceeds this budget,
-   * historical tool results are compacted further to fit within budget.
-   */
-  maxInputTokens?: number;
+export interface TranscriptBoundingOptions {
+  /** Estimated prompt budget, in tokens. */
+  maxInputTokens: number;
+  /** System prompt sent alongside the messages, counted toward the budget. */
+  systemPrompt?: string;
 }
 
 function createHistoricalToolOmissionNotice(omittedChars: number): string {
-  return `\n\n[... Omitted ${omittedChars} characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS.]`;
+  return `\n\n[... Omitted ${omittedChars} characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`;
 }
 
 /**
- * Bounds historical tool results in a worker transcript so subsequent model turns
- * do not resend full source file bodies and tool transcripts.
+ * Estimates the characters a message contributes to the prompt, including the
+ * arguments of an assistant's tool calls, where `write_file` and `edit_file`
+ * carry whole page bodies.
+ */
+function estimatedMessageChars(message: BaseMessage): number {
+  const contentChars =
+    typeof message.content === "string"
+      ? message.content.length
+      : JSON.stringify(message.content ?? "").length;
+  const toolCallChars = AIMessage.isInstance(message)
+    ? JSON.stringify(message.tool_calls ?? []).length
+    : 0;
+  return contentChars + toolCallChars;
+}
+
+function toolResultText(content: ToolMessage["content"]): string {
+  if (typeof content === "string") return content;
+  let text = "";
+  for (const block of content as readonly unknown[]) {
+    if (typeof block === "string") {
+      text += block;
+    } else if (
+      block !== null &&
+      typeof block === "object" &&
+      "text" in block &&
+      typeof block.text === "string"
+    ) {
+      text += block.text;
+    }
+  }
+  return text;
+}
+
+/**
+ * Cuts one tool result to its fixed historical form. The result depends only
+ * on the message itself, so a message cut on one turn is cut identically on
+ * every later turn.
  *
- * A ToolMessage is considered historical if it precedes the latest AIMessage in
- * the transcript (meaning the model already received and processed it in a prior
- * turn). ToolMessages following the latest AIMessage are fresh results for the
- * active turn and are preserved in full.
+ * @returns The cut message, or `undefined` when the result is already short.
+ */
+function cutHistoricalToolResult(
+  message: ToolMessage,
+): ToolMessage | undefined {
+  const text = toolResultText(message.content);
+  if (text.length <= DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)
+    return undefined;
+
+  return new ToolMessage({
+    content:
+      text.slice(0, DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT) +
+      createHistoricalToolOmissionNotice(
+        text.length - DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT,
+      ),
+    name: message.name,
+    tool_call_id: message.tool_call_id,
+    additional_kwargs: message.additional_kwargs,
+    response_metadata: message.response_metadata,
+    id: message.id,
+    status: message.status,
+  });
+}
+
+/**
+ * Fits a worker transcript within an estimated prompt budget by cutting tool
+ * results from earlier turns, oldest first.
+ *
+ * Nothing changes while the estimate fits. Once it doesn't, earlier tool
+ * results are cut one at a time, from the start of the transcript, until it
+ * fits or none are left. Tool results after the latest assistant message
+ * belong to the current turn and are never cut. A worker transcript only grows
+ * between model calls, so the cut set only extends forward and the prompt
+ * prefix sent on earlier turns stays the same, which keeps provider prompt
+ * caching effective.
+ *
+ * @param messages - Transcript about to be sent to the model.
+ * @param options - Prompt budget and the system prompt that counts toward it.
+ * @returns The transcript to send, cut where needed.
  */
 export function boundTranscriptMessages(
   messages: readonly BaseMessage[],
-  options?: TranscriptBoundingOptions,
+  options: TranscriptBoundingOptions,
 ): BaseMessage[] {
-  if (messages.length === 0) {
-    return [];
+  const budgetChars = options.maxInputTokens * ESTIMATED_CHARS_PER_TOKEN;
+  let estimatedChars = options.systemPrompt?.length ?? 0;
+  for (const message of messages) {
+    estimatedChars += estimatedMessageChars(message);
   }
+  if (estimatedChars <= budgetChars) return [...messages];
 
-  let lastAiIndex = -1;
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const msg = messages[i];
-    if (
-      AIMessage.isInstance(msg) ||
-      (msg as { _getType?: () => string })._getType?.() === "ai"
-    ) {
-      lastAiIndex = i;
+  let latestAiIndex = -1;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (AIMessage.isInstance(messages[index])) {
+      latestAiIndex = index;
       break;
     }
   }
-
-  if (lastAiIndex === -1) {
-    return [...messages];
+  const bounded = [...messages];
+  for (
+    let index = 0;
+    index < latestAiIndex && estimatedChars > budgetChars;
+    index += 1
+  ) {
+    const message = bounded[index];
+    if (!ToolMessage.isInstance(message)) continue;
+    const cut = cutHistoricalToolResult(message);
+    if (!cut) continue;
+    estimatedChars -=
+      estimatedMessageChars(message) - estimatedMessageChars(cut);
+    bounded[index] = cut;
   }
-
-  let charLimit =
-    options?.maxHistoricalToolResultChars ??
-    DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT;
-
-  if (options?.maxInputTokens && options.maxInputTokens > 0) {
-    const targetChars = options.maxInputTokens * 4;
-    let totalChars = 0;
-    let historicalToolCount = 0;
-
-    for (let i = 0; i < messages.length; i += 1) {
-      const msg = messages[i];
-      const len =
-        typeof msg.content === "string"
-          ? msg.content.length
-          : JSON.stringify(msg.content ?? "").length;
-      totalChars += len;
-      if (
-        i < lastAiIndex &&
-        (ToolMessage.isInstance(msg) ||
-          (msg as { _getType?: () => string })._getType?.() === "tool")
-      ) {
-        historicalToolCount += 1;
-      }
-    }
-
-    if (totalChars > targetChars && historicalToolCount > 0) {
-      const targetPerTool = Math.floor(targetChars / (historicalToolCount * 2));
-      charLimit = Math.max(200, Math.min(charLimit, targetPerTool));
-    }
-  }
-
-  let modified = false;
-  const bounded: BaseMessage[] = [];
-
-  for (let i = 0; i < messages.length; i += 1) {
-    const msg = messages[i];
-    const isHistorical =
-      i < lastAiIndex &&
-      (ToolMessage.isInstance(msg) ||
-        (msg as { _getType?: () => string })._getType?.() === "tool");
-
-    if (!isHistorical) {
-      bounded.push(msg);
-      continue;
-    }
-
-    const toolMsg = msg as ToolMessage;
-
-    if (typeof toolMsg.content === "string") {
-      if (toolMsg.content.length > charLimit) {
-        const omittedChars = toolMsg.content.length - charLimit;
-        const boundedContent =
-          toolMsg.content.slice(0, charLimit) +
-          createHistoricalToolOmissionNotice(omittedChars);
-
-        bounded.push(
-          new ToolMessage({
-            content: boundedContent,
-            name: toolMsg.name,
-            tool_call_id: toolMsg.tool_call_id,
-            additional_kwargs: toolMsg.additional_kwargs,
-            response_metadata: toolMsg.response_metadata,
-            id: toolMsg.id,
-            status: toolMsg.status,
-          }),
-        );
-        modified = true;
-        continue;
-      }
-    } else if (Array.isArray(toolMsg.content)) {
-      let combinedText = "";
-      for (const block of toolMsg.content as readonly unknown[]) {
-        if (typeof block === "string") {
-          combinedText = `${combinedText}${block}`;
-        } else if (
-          block !== null &&
-          typeof block === "object" &&
-          "text" in block &&
-          typeof block.text === "string"
-        ) {
-          combinedText = `${combinedText}${block.text}`;
-        }
-      }
-
-      if (combinedText.length > charLimit) {
-        const omittedChars = combinedText.length - charLimit;
-        const boundedText =
-          combinedText.slice(0, charLimit) +
-          createHistoricalToolOmissionNotice(omittedChars);
-
-        bounded.push(
-          new ToolMessage({
-            content: boundedText,
-            name: toolMsg.name,
-            tool_call_id: toolMsg.tool_call_id,
-            additional_kwargs: toolMsg.additional_kwargs,
-            response_metadata: toolMsg.response_metadata,
-            id: toolMsg.id,
-            status: toolMsg.status,
-          }),
-        );
-        modified = true;
-        continue;
-      }
-    }
-
-    bounded.push(msg);
-  }
-
-  return modified ? bounded : [...messages];
+  return bounded;
 }
 
 /**
- * Intercepts repository worker model calls to bound accumulated historical tool results
- * before the messages are sent to the provider.
+ * Intercepts repository worker model calls to fit the transcript within the
+ * prompt budget before it is sent to the provider. Stored agent state keeps
+ * every tool result in full.
  */
-export function createTranscriptBoundingMiddleware(
-  options?: TranscriptBoundingOptions,
-) {
+export function createTranscriptBoundingMiddleware(maxInputTokens: number) {
   return createMiddleware({
     name: "OpenWikiTranscriptBounding",
-    wrapModelCall: async (request, handler) => {
-      const messages = request.messages ?? [];
-      const boundedMessages = boundTranscriptMessages(messages, options);
-
-      return handler({
+    wrapModelCall: async (request, handler) =>
+      handler({
         ...request,
-        messages: boundedMessages,
-      });
-    },
+        messages: boundTranscriptMessages(request.messages ?? [], {
+          maxInputTokens,
+          systemPrompt: request.systemPrompt,
+        }),
+      }),
   });
 }
 
@@ -520,7 +480,7 @@ function transcriptBoundingMiddleware(maxInputTokens?: number) {
 
   return budget === undefined
     ? []
-    : [createTranscriptBoundingMiddleware({ maxInputTokens: budget })];
+    : [createTranscriptBoundingMiddleware(budget)];
 }
 
 type PendingPageJob = Extract<
