@@ -52,6 +52,9 @@ describe("createOpenWikiAgent", () => {
     vi.stubEnv("OPENAI_COMPATIBLE_BASE_URL", "https://gateway.example/v1");
     vi.stubEnv("OPENWIKI_OPENAI_COMPATIBLE_STREAMING", "true");
     vi.stubEnv("OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API", "false");
+    // Tracing would consume the mocked fetch responses meant for the model.
+    vi.stubEnv("LANGSMITH_TRACING", "false");
+    vi.stubEnv("LANGCHAIN_TRACING_V2", "false");
     vi.spyOn(ChatOpenAICompletions.prototype, "getNumTokens").mockResolvedValue(
       1,
     );
