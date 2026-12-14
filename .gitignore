@@ -31,3 +31,4 @@ __pycache__/
 # KEB: run output and checked-out benchmark source repos are never committed.
 evals/ledger/.results/
 evals/ledger/benchmarks/*/repo/
+.claude/settings.local.json
