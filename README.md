@@ -654,6 +654,8 @@ OPENWIKI_REASONING_EFFORT=high
 
 When `OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API=true` is also set, the effort is sent through the Responses API reasoning field. Otherwise it is sent as the chat-completions `reasoning_effort` model argument.
 
+Set `OPENAI_COMPATIBLE_HEADERS` to a JSON object when your endpoint requires custom HTTP headers (for example `OPENAI_COMPATIBLE_HEADERS='{"x-opencode-session":"ses_openwiki_123"}'`).
+
 </details>
 
 <details>

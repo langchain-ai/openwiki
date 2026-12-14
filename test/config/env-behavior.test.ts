@@ -22,6 +22,7 @@ import {
   OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY,
   OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY,
   OPENAI_COMPATIBLE_STREAMING_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY,
   OPENAI_API_KEY_ENV_KEY,
   OPENROUTER_API_KEY_ENV_KEY,
@@ -70,6 +71,7 @@ const KEYS_UNDER_TEST = [
   OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY,
   OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY,
   OPENAI_COMPATIBLE_STREAMING_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY,
   OPENAI_API_KEY_ENV_KEY,
   OPENROUTER_API_KEY_ENV_KEY,
@@ -656,6 +658,47 @@ describe("getCredentialDiagnostics", () => {
 
     expect(entry?.preview).toBe('"not-a-url"');
     expect(entry?.warnings).toContain("invalid base URL");
+  });
+
+  test("masks OPENAI_COMPATIBLE_HEADERS as secret and allows valid JSON without quote warnings", async () => {
+    await env.saveOpenWikiEnv({
+      [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]:
+        '{"x-opencode-session":"ses_openwiki_123"}',
+    });
+
+    const diagnostics = await env.getCredentialDiagnostics();
+    const entry = diagnostics.find(
+      (item) => item.key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
+    );
+
+    expect(entry?.preview).not.toContain("x-opencode-session");
+    expect(entry?.preview).not.toContain("ses_openwiki");
+    expect(entry?.warnings).toEqual([]);
+  });
+
+  test("flags invalid OPENAI_COMPATIBLE_HEADERS with a custom headers warning", async () => {
+    await env.saveOpenWikiEnv({
+      [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: "not-json",
+    });
+
+    const diagnostics = await env.getCredentialDiagnostics();
+    const entry = diagnostics.find(
+      (item) => item.key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
+    );
+
+    expect(entry?.warnings).toContain("invalid custom headers");
+  });
+
+  test("round-trips JSON header strings through saveOpenWikiEnv and loadOpenWikiEnv", async () => {
+    const rawHeaders = '{"x-opencode-session":"ses_openwiki_123"}';
+    await env.saveOpenWikiEnv({
+      [OPENAI_COMPATIBLE_HEADERS_ENV_KEY]: rawHeaders,
+    });
+
+    delete process.env[OPENAI_COMPATIBLE_HEADERS_ENV_KEY];
+    await env.loadOpenWikiEnv();
+
+    expect(process.env[OPENAI_COMPATIBLE_HEADERS_ENV_KEY]).toBe(rawHeaders);
   });
 
   test("surfaces and validates the OpenAI-compatible Responses API opt-in", async () => {

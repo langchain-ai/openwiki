@@ -40,10 +40,12 @@ import {
   OPENAI_COMPATIBLE_BASE_URL_ENV_KEY,
   OPENAI_COMPATIBLE_AUTH_ENV_KEY,
   OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY,
   OPENAI_COMPATIBLE_STREAMING_ENV_KEY,
   OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY,
   OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY,
+  isValidOpenAiCompatibleHeaders,
   OPENWIKI_GOOGLE_ACCESS_TOKEN_ENV_KEY,
   OPENWIKI_GOOGLE_CLIENT_ID_ENV_KEY,
   OPENWIKI_GOOGLE_CLIENT_SECRET_ENV_KEY,
@@ -139,6 +141,7 @@ export const MANAGED_ENV_KEYS = [
   OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY,
   OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY,
   OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   ANTHROPIC_API_KEY_ENV_KEY,
   ANTHROPIC_BASE_URL_ENV_KEY,
   GEMINI_API_KEY_ENV_KEY,
@@ -433,20 +436,24 @@ function createCredentialDiagnostic(
                 ? getOpenRouterMaxTokensWarnings(value)
                 : key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY
                   ? getStreamIdleTimeoutWarnings(value, provider)
-                  : key === OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY ||
-                      key === OPENAI_COMPATIBLE_STREAMING_ENV_KEY ||
-                      key === OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY ||
-                      key ===
-                        OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY
-                    ? getBooleanWarnings(value)
-                    : key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY
-                      ? getRetryAttemptsWarnings(value)
-                      : key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY
-                        ? getPageConcurrencyWarnings(value)
-                        : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
-                          ? getReasoningEffortWarnings(value)
-                          : (getBaseUrlDiagnosticWarnings(key, value) ??
-                            getCredentialWarnings(value)),
+                  : key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY
+                    ? isValidOpenAiCompatibleHeaders(value)
+                      ? []
+                      : ["invalid custom headers"]
+                    : key === OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY ||
+                        key === OPENAI_COMPATIBLE_STREAMING_ENV_KEY ||
+                        key === OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY ||
+                        key ===
+                          OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY
+                      ? getBooleanWarnings(value)
+                      : key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY
+                        ? getRetryAttemptsWarnings(value)
+                        : key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY
+                          ? getPageConcurrencyWarnings(value)
+                          : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
+                            ? getReasoningEffortWarnings(value)
+                            : (getBaseUrlDiagnosticWarnings(key, value) ??
+                              getCredentialWarnings(value)),
   };
 }
 
