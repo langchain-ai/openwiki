@@ -1,8 +1,10 @@
 import {
   AIMessage,
   AIMessageChunk,
+  type BaseMessage,
   ChatMessage,
   ChatMessageChunk,
+  HumanMessage,
   ToolMessage,
 } from "@langchain/core/messages";
 import {
@@ -46,6 +48,7 @@ type CompletionTool = {
 
 type ModelToolRequest = {
   tools: Array<{ name: string }>;
+  messages?: BaseMessage[];
 };
 
 type CapturedMiddleware = {
@@ -632,6 +635,19 @@ async function getNoDelegationWrapModelCall(): Promise<
   return wrapModelCall;
 }
 
+async function getToolCallRecoveryWrapModelCall(
+  agentIndex = 0,
+): Promise<NonNullable<CapturedMiddleware["wrapModelCall"]>> {
+  await runHarness();
+  const recoveryMiddleware = harness.agentOptions[agentIndex]?.middleware.find(
+    ({ name }) => name?.startsWith("OpenWikiWorkerToolCallRecovery["),
+  );
+  if (!recoveryMiddleware?.wrapModelCall) {
+    throw new Error("Expected the worker tool-call recovery middleware.");
+  }
+  return recoveryMiddleware.wrapModelCall;
+}
+
 beforeEach(() => {
   harness.agentOptions = [];
   harness.streamConfigs = [];
@@ -985,6 +1001,217 @@ describe("runNativeRepositoryGeneration", () => {
 
     expect(response).toBe(genericUserResponse);
     expect(AIMessage.isInstance(response)).toBe(false);
+  });
+
+  test("registers tool-call recovery middleware on planner and page workers", async () => {
+    await runHarness();
+
+    expect(
+      harness.agentOptions.map(({ middleware }) =>
+        middleware
+          .map(({ name }) => name)
+          .filter((name) =>
+            name?.startsWith("OpenWikiWorkerToolCallRecovery["),
+          ),
+      ),
+    ).toEqual([
+      ["OpenWikiWorkerToolCallRecovery[submit_plan]"],
+      ["OpenWikiWorkerToolCallRecovery[submit_page]"],
+      ["OpenWikiWorkerToolCallRecovery[submit_page]"],
+    ]);
+  });
+
+  test("retries malformed invalid_tool_calls without echoing truncated args", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
+    const seenRequests: ModelToolRequest[] = [];
+    const malformedArgs =
+      '{"deletePages":["/openwiki/a.md"], "pages" string="false">[]}}';
+    const validResponse = new AIMessage({
+      content: "",
+      tool_calls: [
+        {
+          id: "call_valid_plan",
+          name: "submit_plan",
+          args: { pages: [] },
+        },
+      ],
+    });
+
+    const response = await wrapModelCall(
+      {
+        tools: [{ name: "submit_plan" }],
+        messages: [new HumanMessage("Plan this repository wiki now.")],
+      },
+      (next) => {
+        seenRequests.push(next);
+        if (seenRequests.length === 1) {
+          return Promise.resolve(
+            new AIMessage({
+              content: "",
+              tool_calls: [],
+              invalid_tool_calls: [
+                {
+                  id: "call_bad_plan",
+                  name: "submit_plan",
+                  args: malformedArgs,
+                  error: "Malformed args.",
+                  type: "invalid_tool_call",
+                },
+              ],
+            }),
+          );
+        }
+        return Promise.resolve(validResponse);
+      },
+    );
+
+    expect(response).toBe(validResponse);
+    expect(seenRequests).toHaveLength(2);
+    const retryMessages = seenRequests[1]?.messages ?? [];
+    expect(retryMessages).toHaveLength(2);
+    const retryText = retryMessages[1]?.text ?? "";
+    expect(retryText).toContain("submit_plan: Malformed args.");
+    expect(retryText).not.toContain(malformedArgs);
+  });
+
+  test("retries responses cut off at the output-token limit even when tool_calls holds empty fallback args", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
+    const seenRequests: ModelToolRequest[] = [];
+    const validResponse = new AIMessage({
+      content: "",
+      tool_calls: [
+        {
+          id: "call_concise_plan",
+          name: "submit_plan",
+          args: { pages: [] },
+        },
+      ],
+    });
+
+    const response = await wrapModelCall(
+      {
+        tools: [{ name: "submit_plan" }],
+        messages: [new HumanMessage("Plan this repository wiki now.")],
+      },
+      (next) => {
+        seenRequests.push(next);
+        if (seenRequests.length === 1) {
+          return Promise.resolve(
+            new AIMessage({
+              content: "",
+              tool_calls: [
+                {
+                  id: "call_truncated_empty",
+                  name: "submit_plan",
+                  args: {},
+                },
+              ],
+              response_metadata: { stop_reason: "max_tokens" },
+            }),
+          );
+        }
+        return Promise.resolve(validResponse);
+      },
+    );
+
+    expect(response).toBe(validResponse);
+    expect(seenRequests).toHaveLength(2);
+    const retryText = seenRequests[1]?.messages?.at(-1)?.text ?? "";
+    expect(retryText).toContain("output-token limit");
+    expect(retryText).toContain("submit_plan");
+    expect(retryText).toContain("more concise plan");
+  });
+
+  test("throws an actionable error when invalid_tool_calls exhaust recovery retries", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
+    const rawContentSecret = '{"path":"/openwiki/secret-payload.md"}';
+    let calls = 0;
+
+    await expect(
+      wrapModelCall(
+        {
+          tools: [{ name: "submit_plan" }],
+          messages: [new HumanMessage("Plan this repository wiki now.")],
+        },
+        () => {
+          calls += 1;
+          return Promise.resolve(
+            new AIMessage({
+              content: "",
+              tool_calls: [],
+              invalid_tool_calls: [
+                {
+                  id: "call_bad",
+                  name: "submit_plan",
+                  args: rawContentSecret,
+                  error: "Malformed args.",
+                  type: "invalid_tool_call",
+                },
+              ],
+            }),
+          );
+        },
+      ),
+    ).rejects.toThrow(
+      "Repository planning worker produced invalid tool calls without a valid tool call (submit_plan: Malformed args.).",
+    );
+    expect(calls).toBe(3);
+  });
+
+  test("throws an actionable error when output-token truncation exhausts recovery retries on a page worker", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(1);
+    let calls = 0;
+
+    await expect(
+      wrapModelCall(
+        {
+          tools: [{ name: "write_file" }, { name: "submit_page" }],
+          messages: [new HumanMessage("Document the assigned page.")],
+        },
+        () => {
+          calls += 1;
+          return Promise.resolve(
+            new AIMessage({
+              content: "",
+              tool_calls: [],
+              invalid_tool_calls: [
+                {
+                  id: "call_cut",
+                  name: "write_file",
+                  args: '{"content":"# partial',
+                  error: "Unexpected end of JSON input",
+                  type: "invalid_tool_call",
+                },
+              ],
+              response_metadata: { finish_reason: "length" },
+            }),
+          );
+        },
+      ),
+    ).rejects.toThrow(
+      "Repository page worker stopped at the output-token limit without a valid tool call (write_file).",
+    );
+    expect(calls).toBe(3);
+  });
+
+  test("does not intercept a normal plain-text completion without invalid tool calls or output truncation", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
+    const finalMessage = new AIMessage({
+      content: "Plan is already installed.",
+      tool_calls: [],
+      invalid_tool_calls: [],
+      response_metadata: { stop_reason: "end_turn" },
+    });
+
+    const response = await wrapModelCall(
+      {
+        tools: [{ name: "submit_plan" }],
+        messages: [new HumanMessage("Stop planning.")],
+      },
+      () => Promise.resolve(finalMessage),
+    );
+
+    expect(response).toBe(finalMessage);
   });
 
   test("resumes a durable queue without recreating the planner", async () => {
