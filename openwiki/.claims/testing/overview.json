@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e1821469c61ed43277dacbb584b7ab336f674d3b82932b9f99eba5fad64913b5",
+  "pageVersion": "sha256:afa4e0ec1c04188cac6fdf8bc17e05e237bd363e0c883d8ebd40e4e984e1b7f6",
   "claims": [
     {
       "id": "claim_fe4e1fc83ccd4d9290e42536a6e48032",
@@ -1167,10 +1167,94 @@
           "version": "repo-lines-v1:sha256:a81e4abfa91a7d642230f877cd7e17db7dde0d58fd5521c9a608caed35e27200:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNDcwNmNjMWU0M2E1NGE4NDM0ZjA4OWM2NzhiMmIzYjY5OTRjNGM5MmEyNjdmNzg4YWI3ZjAzNWY4Y2MyNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMGEwY2NiN2QyNWI1NmVlNzdjYTQzZjAxOTBkMDVhZjhhOTUyYzNjNWVjNDQ2Y2ZlZThjMzY5NDc1YzliMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNmI5MTY1MzQwOTU5ODIwZDZmYjQ4OTZlYjlmYjNhNTYyMzIxZjUwZDdmOGZkMTcxNjIzM2RmMDRjZDhiMjAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f9af0f078d5d4cec872034cda14b62ef",
+      "statement": "createAgentBackend (src/agent/agent-backend.ts) returns an OpenWikiCompositeBackend that pre-validates glob/grep patterns before routing to deepagents: patterns with unescaped brace nesting exceeding 100 (MAX_GLOB_BRACE_NESTING) return 'Glob pattern nesting is too deep. Retry with a simpler pattern.' without calling the underlying glob/grep, any pattern containing parentheses returns 'Parenthesized glob patterns are disabled for safety. Retry with simple wildcards or separate searches.', and a glob whose underlying expansion throws RangeError('Maximum call stack size exceeded') is caught and returned as 'Glob search was too broad. Retry with a narrower path or pattern.'",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L106-L158",
+          "version": "repo-lines-v1:sha256:7443f30d1f3cce0062fc6911d5cd6c63e25d4b3537dbbc82862987a556d43355:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMjI2MTUzMTczZDExNDA2MjNkZTVkYjM0ZWJlYzUzZGQ0ZTMzYTc0ZDBjMThiZmU5OGRlOTY0MzAxM2ZjM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YmRhMjhjNjFlZTEwNDM0NzMwNDliZWU4M2M1MDgyNWY0ZGQyZDM0MWIyMWFmYWEzN2QyNTdlNDY4NDMwZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L30-L49",
+          "version": "repo-lines-v1:sha256:87f4cc84e3adef3a114420d7301aa272bd678e2b83d760529af1961119aaab59:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOWEyZjY1YzYxYWQxYzhhOTI0ZjdmNzEyZWVkZjYwNDI4YTc0MjkyOTBkYjFkMWEwOTY4MTJlZmFmMmQ2NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZDFkMjQ1YjEyZmZkYzIxMTc1NDUzYWQ3MWNlYjE1ZmJhNjQxNzA4ZDIzMjNkNTllYWU4Mzk3NmVhMWYzMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4OTJjZGZiMWIxYWVlMjZkZWQ1YmUzYTNmNGNkMmNlM2RlOGQ3OTFmYmUzZGJmNzFiM2IyNDQ4YzMyZDE0MWEifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L26-L103",
+          "version": "repo-lines-v1:sha256:b216bc5145f3fad9cea56e2dde9e644d5513a7919d899f6ad24c3e52501dab31:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMzQxZGJiMzdlZjdiM2M3ZDEwYmRjZjA2YTFjMjI0MDA0YzYzN2MxMTNlMjc2YzI2NWI1MTBiZjk2ODU4NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5Y2FhNGEwMmFkNDg0YzdhODNhZjUyODc3NDA4MWIwYjM2MzQ3ZWUyMDZiNWE4YjI5YjEyOTAyYzdkZWNkZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMzllODRlY2QxNmMyZTYxYTg4YTliNTAyODIxMWRkMTI2MDgwYTY4M2NmYmE4MTQyOWY5MjZjOTVhY2M1OWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e513f966da0443fa73071d8a10055ad",
+      "statement": "CONVERSATION_HISTORY_MOUNT is '/conversation_history/', the fixed deepagents history-offload mount; createAgentBackend mounts a virtual FilesystemBackend rooted at historyDir there and a skills mount at '/skills/', and AGENT_FILESYSTEM_PERMISSIONS denies agent-layer write operations to '${CONVERSATION_HISTORY_MOUNT}**' and '/skills/**' so model filesystem tools cannot write into either mount (the summarization middleware writes through the backend directly and is unaffected)",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L100-L130",
+          "version": "repo-lines-v1:sha256:c6a3b99bf1fc3ff4cce9999cfc12b7d8ba675cf4bd50f007f73abc104edb670d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhODE2NDJkOTk1Yjk5YWE0ODI1YmEyMmY3Nzc4ZDU4NDgzZmJlZWI5ZTE4OWRjNTBjNGEwOTJiMjk3YjkxMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiM2NkYjE4MWUxZTgyZTEwYjk5ZWFlYWVkZDQyN2IyZmQzNGFmNGYwNTliNDU3MjY0NThmZjVlNThkMjJhOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMWE5ZDMwNGNlMTIxN2ExZTkwYzI2MGU1NDQ3YzYwZmMxNTRiNTk1NjkwZWExZDMxYjk2YzY4OWQ4YzkxYTMifQ"
+        },
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L24-L27",
+          "version": "repo-lines-v1:sha256:b97b3ffb46c9e995cc3564f8d251609415943462ffa91938b5d955954e11baa0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I4MDA2YmY4MmM3YmU3Y2Q1NWJlOGZhMjE5ZjkzZDNhMTI2NTA0ZTUxZGQxNWUwYzFhN2MzMzY1Yjk0NjZiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYxZGIzOGY4MjZmMzQyNDMxMWQzY2RjNjk5NGJjOGQzMGU5OGRkNGViMTc2NzU4NjI3NDI2NmU4ZDA5YTZiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGI1ZDY2NmI0MDMzMzRmMzMwYmY0OGRlNWE1ZWM1MmZmMjljYzRlY2Y5ZTkyYWQ1YTNiNzIyYjJmNDFmYzhlNyJ9"
+        },
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L65-L79",
+          "version": "repo-lines-v1:sha256:68251ace32cc2801b310aceb5f8fec3b98a637d06c9da724741d305cc8ad0c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MzY1ZmU4ZTJkNGVjNGU2M2ZjODI2NTZiZTk2ZDcxNDc4MjFjMTNlMTJkYzY0YTc4MjEyNGEzMjMxMzkyM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNTlkMDUwYjdkYThmOGQ3OTBhOWU4ZGJiZWNmYWZhNDBiMzZjNWVkMmUyNTVhZDIyNTQ1MjZiZWFkMjVlYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjYTM2MzhlOWZkOGRiNThlMmZiMjU4OWFmYzZiYTAwMTkwY2Y2MDEzNDQyNzIzODJiZjJmNDg1YWM5OTI5MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNTViNmE4YTZiNTkzOGJiNmM4ZGJhNWI3ODRlYTRlNzYwYzVlYjI2MmRlNDNiZTYxZDkyMDEzMmEzMWUxNmMifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L213-L241",
+          "version": "repo-lines-v1:sha256:a9e921e1ee0f66b40df797dfa3be036d4ce3d82491cd86e634abf7d7177b22ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMWIyZmI4MjU5YjNiOTk5YzM2NmFhNTE1MWZhYTMyNTMzOTY4OWYwYjlkYTcwOGQxYWQxZDdjMmFkOTZkZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOTlhMjdjNzU5NGY2NTVmZGYxZWQwNTM4NTk5ZjJlMWJlOWUyNjYwYjk5NmI4ZTZmODlmNmEwODc1ZjA0ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1YjJkOTMzYzE3OGRkODlmYjAwMjg3M2U1NDFkMDc3ZDE1MDRjMzk4MDU4ZGNkOTYxYjc0MDI3NWJiNzA2YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ffeb97fb6aa54d369dfe304ed5a17e99",
+      "statement": "test/agent/conversation-history-offload.test.ts pins the conversation-history offload contract: writes through the backend to ${CONVERSATION_HISTORY_MOUNT}<file>.md land in historyDir outside the documented repository (no 'conversation_history' directory appears in the repo), edits append to the same file and reads return the offloaded content, and the offload works in both docs-only and chat modes while the docs-only guard still refuses non-offload writes like /AGENTS.md",
+      "evidence": [
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L105-L208",
+          "version": "repo-lines-v1:sha256:4d840b75956907857aff135ac1d84d9071a7da73f0569b356949f19d3bf7e1f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMWQxZGZkMjFkZmJkZDM3OWQ2NDE0NWUzZTI2NWIzNzI2NjA2NTc2YTIzYjcwNTU4YjRhZGYzNTRlZjc3ZDJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3YmFiNmE4NDIxY2RlOTg0N2NiODVkYThlMDZiN2MzODE3OGQ3MjM0YmUzN2ZlZWZmMWFkZjhhNmM5NGQ5NDk2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMTY0ODVjYmFjNGY5MTM1ZjE1OTI4MjIzNmY2NzJmN2FiNTExY2UyODcwZDMzMmFkNjc0NjM3YTk2ZjdmY2U1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNDNhNTU1OGU0MmRiMTdlN2FmMzgzYjYyOGY4YjA0NmNkYTlhOWQ0NDQzNjBjYjE3ZmFkY2QxN2JjYWJhOGVjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a0a99e53582400fadbe8e0b43852def",
+      "statement": "test/agent/conversation-history-offload.test.ts keeps CONVERSATION_HISTORY_MOUNT in sync with deepagents' summarization middleware historyPathPrefix default by driving createSummarizationMiddleware without a historyPathPrefix override and asserting the offload path's posix.dirname + '/' equals CONVERSATION_HISTORY_MOUNT, so a dependency bump that moves the default fails the test rather than silently diverging",
+      "evidence": [
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L243-L261",
+          "version": "repo-lines-v1:sha256:75c0210a3019c7ddd4287fa893bc247cf8e1a746b743e4d98ffe3e557a140fda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTkyODBmNjE1NmMxZjY1MWI1MjJiMWIxODYxNjNiNjZkYjQ1YWRiZmE5YmM2NzFiZWQwNzM1MjllZWMxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZjE3N2QzY2ZkY2JlZmMxZGQwNjIzNWY4NjAxNzRkYTVkOGM3NGE3MTIxYmFkNjQ3NWEyZWFjZjA1NmJjZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab3d6c879ba3430d9357f18a17c3706a",
+      "statement": "test/gitlab-example-security.test.ts reads examples/openwiki-update.gitlab-ci.yml, parses it as YAML, and asserts the credential-hygiene invariants: openwiki_update.script is a YAML array, the file matches no URL-embedded-credential pattern (https?://[^/\\s]+@), and it contains 'set +x', credential.helper=\"$credential_helper\", a <<'EOF' quoted heredoc, \"$OPENWIKI_GITLAB_TOKEN\", and the credential-less push URL 'https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git'",
+      "evidence": [
+        {
+          "resource": "repo://examples/openwiki-update.gitlab-ci.yml#L20-L60",
+          "version": "repo-lines-v1:sha256:c879471c3c4f23dbe8058fcfa983df1f68c07bbe15a16989cfc2e500f74ff2ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZTljZTA0NDZlODA4YjI2MjMzOGNjYTFjMDI2ZTY0MDJiMWU0MWU2M2M3ZGMzMDU1M2IzNWNjMjg0MzdhY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNTgxMjJlNjNhNGJjZTc5Njk5YjYyODU4NjhlYTkwZGI5YmVkZDJjNDBlMWJkODUxZDU2YjA3MDM2ZjJiNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZWY1MGY1NmRkYTQ0NTM4ODljN2ZhMjQ3NDBmZDhkNTI1NjkxMWNjZTYzYWJkMmZjMzA0NzBhYjIzMjNjMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/gitlab-example-security.test.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:3f18612241bbc244a8c82eef7d1ce17d14e1ac194934f1c796f45b8a557ab5b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYmFiYTYzODM0OWFiMGU5MGQ0Yzc5OTY4Nzc3ZDk4YTE3YjMwNTU1MmI1NjhlYzA3YzM2MmFhMjA5N2U3ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd8de902c3d844feb1be90fc7f3fb126",
+      "statement": "examples/openwiki-update.gitlab-ci.yml keeps push credentials out of remote URLs by disabling tracing (set +x), writing a temporary credential helper via a quoted heredoc (<<'EOF') that prints the OPENWIKI_GITLAB_TOKEN as a git password, and pushing with git -c credential.helper= -c credential.helper=\"$credential_helper\" push \"https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git\" rather than embedding a token in the URL",
+      "evidence": [
+        {
+          "resource": "repo://examples/openwiki-update.gitlab-ci.yml#L20-L48",
+          "version": "repo-lines-v1:sha256:43023b6488fdc313c62ea6c1c6cade3801f5dc5dc0fb4f209cbd7b167badaca0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZTljZTA0NDZlODA4YjI2MjMzOGNjYTFjMDI2ZTY0MDJiMWU0MWU2M2M3ZGMzMDU1M2IzNWNjMjg0MzdhY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiM2E1ZTFhOWVjNWVkNjg4NjRkY2NlYjM1NDZjMGYwM2Y0MDk5NjM5MmQ3NjAxMjhiOTdkY2E5OGMyOGZlMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZWY1MGY1NmRkYTQ0NTM4ODljN2ZhMjQ3NDBmZDhkNTI1NjkxMWNjZTYzYWJkMmZjMzA0NzBhYjIzMjNjMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4OTY0NjIyYjY0ZWQ5NTZhM2NmNDJkOThhZTliMDE2NTI2OTgzMTVlMDc4NjNhMzMwOTU5YTYyNDc1MDZhMmQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-11T08:06:00.631Z"
+    "at": "2026-12-14T08:08:10.953Z"
   }
 }

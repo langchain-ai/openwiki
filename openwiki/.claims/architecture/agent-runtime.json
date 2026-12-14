@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:16a5b271de28114ef64db7b8801b6ff09fb5c40342d7936d7027d8069287b919",
+  "pageVersion": "sha256:99ef849d86e0cd089151510e5bdf6c9912d12f364efc0597104188d52f2856b7",
   "claims": [
     {
       "id": "claim_b135795717474452be15e901f67a507f",
@@ -268,11 +268,15 @@
     },
     {
       "id": "claim_87cc3f5537bc499b9868678a5fdb4c26",
-      "statement": "createAgentBackend wraps the wiki backend in an OpenWikiCompositeBackend that adds two read-only virtual mounts, /conversation_history/ for DeepAgents history offload and /skills/ for bundled skills, and converts DeepAgents' recoverable broad-glob recursion overflow into a bounded model-facing narrow-your-search error.",
+      "statement": "createAgentBackend wraps the wiki backend in an OpenWikiCompositeBackend that adds two read-only virtual mounts (/conversation_history/ for DeepAgents history offload and /skills/ for bundled skills), and the composite backend converts DeepAgents' recoverable broad-glob recursion overflow into a bounded model-facing narrow-your-search error instead of crashing the run.",
       "evidence": [
         {
-          "resource": "repo://src/agent/agent-backend.ts#L84-L138",
-          "version": "repo-lines-v1:sha256:011aeee1a5001cdba35f6a6e2488762450632f5cacc9046ed0af8f282b2304c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmE4Yjg3ZTBmYjM0ODIwZDY0NTY5ODQzYmE1YzNhMWRlMjZkNGE4Y2Y4MTU4OWEzYTliYzQxNWFlOTgwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMGIxNjkyZTQ2ZmI4ODA0YmQ3N2QyNjczYzk0ODQ2MjJmZjdjNGFmYWNiOGVjOTIzNjkwYzliNzRlZGVhOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/agent/agent-backend.ts#L135-L158",
+          "version": "repo-lines-v1:sha256:a19abe4b2130af1baf8be7480c766c9ec569925d9acccb97d3b6a9b8f81713e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZmY5YWExMDE5YWJiMjU5ZDI1ZjY2ZGVmYjQ5YWQ1ZmMyZjRiNjBmODI3NmJiMjg2ZGYwYjhhMTM5ZWM5MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMmU2NDUzOTA0NTIxNjdlNWZkYTM3NDcxMTMyNzEwNDAzMzM5MTliMGQ1NGUyMjg5N2I0YWRmMmM1Nzg5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L84-L101",
+          "version": "repo-lines-v1:sha256:e06ce92d8a4f7d3748b9f7aa244d7e7e21a0e551f0154b587198354cebc385db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTUxZjdhNjM5OGZmOWZiOGMzZjc1NzM1NDdjMGFlNGRlMDk4MjMyMTExMjIxYzM0OGQ2N2Q1YzhkNzIxNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZjQwNzg5OGU1MmNmNjZkYTQ4ZGE1Yzc3MmNhZjEyYzE4YzNmMzJlY2JlMWJkYzc1YTVlMmFiYmYzMDk1YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkZDFjNDJiMWM3N2UwM2UwZjJlYTE4OWU5MWI3YjYxZjYxMGYyZjVkYTg1MDFlYzQ0YmYxOTY1ZmM0MmZlYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MGRkNjczZDUxYzZiODI0Y2Q5ZjYwNjgwZmVkNGFlYmVkM2E0MjQ5MDBhOTUxNDU1MDEyOTE2Y2JhMmZhMmQifQ"
         }
       ]
     },
@@ -281,7 +285,7 @@
       "statement": "AGENT_FILESYSTEM_PERMISSIONS deny writes under /skills/** and the conversation-history mount, and these permissions are passed to createDeepAgent so the agent cannot mutate the bundled skills or offloaded history.",
       "evidence": [
         {
-          "resource": "repo://src/agent/agent-backend.ts#L53-L60",
+          "resource": "repo://src/agent/agent-backend.ts#L65-L72",
           "version": "repo-lines-v1:sha256:4ecdbd7235f075582b17776050ba8c5edae5fc6d3ed1c10a92bc7fecb4879fbc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUzNjVmZThlMmQ0ZWM0ZTYzZmM4MjY1NmJlOTZkNzE0NzgyMWMxM2UxMmRjNjRhNzgyMTI0YTMyMzEzOTIzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyZDJjMGQ2ZGM1ZTc0ZDkyZmExNGI5MWRiZWEyNjQwOTBiZWIzNWZkYjkxODhkOWIzNDExODFkY2U5ZjRjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNhMzYzOGU5ZmQ4ZGI1OGUyZmIyNTg5YWZjNmJhMDAxOTBjZjYwMTM0NDI3MjM4MmJmMmY0ODVhYzk5MjkxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE2MTU4ZTU0ODk2NDRkNzFlYjJmYjdiNWFjYTJhYTU0MmE0NTJlYmEyNmVjMjFjNzA0Y2M3OWQzMjc3OTRjMyJ9"
         },
         {
@@ -853,10 +857,42 @@
           "version": "repo-lines-v1:sha256:e348e69b33c72978be5d01b8299a77a316d8173ba0c3ae9959ee0a27bb4d1be5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNDg2ZGNlNjIzMTc2NzVmY2NiOWJiMzZjY2Y2OWQwYTU5N2IzYjMyOWI1MWEzM2ZmOTA5OGQ5NGJiZGFjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYTUzYTZiOTgyOWU3YjFiMjI3NjVmZDMxZmQ2NjEyNGY0ZWNmNmM3ODE3ZmQwODFhNGFlYzBhOTA4ZjcxMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZmVmODRmNzQ1ZDlkNjVhYTkxYzk2NmM1MzQyODk1YTk5ZThkY2FjYThiYzRiMTNhMmRkOTdmY2Y3MDRmYTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_bb1f96a6f9bb405fa1390b46891fe33e",
+      "statement": "OpenWikiCompositeBackend overrides both glob and grep with a pre-expansion syntax gate run before any mounted backend's matcher: globPatternError rejects parenthesized glob patterns (patterns containing '(' or ')') to prevent an unpatched picomatch denial of service, and exceedsGlobBraceNesting rejects brace nesting deeper than MAX_GLOB_BRACE_NESTING (100). The glob override validates the pattern itself and the grep override validates the file-filter glob argument the same way; when either returns an error message the override returns { error } and never delegates to super, so no mounted backend is searched on unsafe syntax.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L104-L134",
+          "version": "repo-lines-v1:sha256:838c1abfbb50ba4fd8f6785cb193ade5ca1e0885dc7c50f22f6db43464912312:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMzg3MDY5YWIxZDE1ZWVkNDBjZWJiOWI5Y2NkYjNiZDRiZjBjNGZjZmY5MzhlMzMzZjFkNzcyZGE3ZDVhZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MmZmMDFmZTM5YmE1YzZkMDg2MGNhODE2Y2Q0MGNlZTRjMmMzYzVlMjc3OTlmYmFlYTRhOGIwNmExOWQxODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YWNjMGMzM2U0MGMzNDIwMDc4NzI1ODE2ZDQzYThhZmQ1ZmZmYTRlNjQ3MTE2OTU4OGNmNGQ4ZDQ0ZjYwMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZDM1MmM5NGNjMmQ2ZmEyYTViNTdjZWYyNmEzN2ViNDFkZGM5YWZjNzEzNDE5NDVjMDllNjM2YjFlNmJjYmUifQ"
+        },
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L20-L49",
+          "version": "repo-lines-v1:sha256:f04999e811cd1fae04a38292e2594e58f594af6abbe48efcf8977bba271b5f9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOGQ0OGM2ZjRmODJmODJkYzJkMjNkMDZlNzMwNTI1NTFkNjc5MDhlYjZmN2UyNGIyYmYxMmVkYzAyODlhZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwZTBiNjI4NTQ5NmY1M2VkZGYxMGU1N2JiYmU0MTNiNTcyZmNkZGIxMTM3MmQ3ZDI2MWU1N2U5YTA3ZDQ3YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4OTJjZGZiMWIxYWVlMjZkZWQ1YmUzYTNmNGNkMmNlM2RlOGQ3OTFmYmUzZGJmNzFiM2IyNDQ4YzMyZDE0MWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_483b212b2a82484185f4400fdf64fdb9",
+      "statement": "The glob/grep safety controls apply to both the glob override and the grep override file filter, while ordinary filters (singly-nested braces such as src/**/*.{ts,tsx} or *.{ts,tsx}) and literal grep content queries pass through unchanged; a pattern that survives syntax validation but overflows the matcher is bounded by the glob override catching a RangeError 'Maximum call stack size exceeded' and returning a model-facing 'Glob search was too broad' error, with any other thrown error propagating.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/agent-backend.ts#L104-L134",
+          "version": "repo-lines-v1:sha256:838c1abfbb50ba4fd8f6785cb193ade5ca1e0885dc7c50f22f6db43464912312:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMzg3MDY5YWIxZDE1ZWVkNDBjZWJiOWI5Y2NkYjNiZDRiZjBjNGZjZmY5MzhlMzMzZjFkNzcyZGE3ZDVhZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MmZmMDFmZTM5YmE1YzZkMDg2MGNhODE2Y2Q0MGNlZTRjMmMzYzVlMjc3OTlmYmFlYTRhOGIwNmExOWQxODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YWNjMGMzM2U0MGMzNDIwMDc4NzI1ODE2ZDQzYThhZmQ1ZmZmYTRlNjQ3MTE2OTU4OGNmNGQ4ZDQ0ZjYwMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZDM1MmM5NGNjMmQ2ZmEyYTViNTdjZWYyNmEzN2ViNDFkZGM5YWZjNzEzNDE5NDVjMDllNjM2YjFlNmJjYmUifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L121-L153",
+          "version": "repo-lines-v1:sha256:36b3f1138eb6c97101df8af8732412903873c9fbaa7ec33185c05a01bda86913:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZjA3YzU3ODg1MTc3ZmVjYjU2MDQxZGFlNjNkMmMyYTFlZWY0YmE5M2VjNDQ0NjhjYTUyYzRhNDAxNzgwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5Y2Y4MTdhODA5NGM4ZmNkOTJkZGY4M2M2MThiNTZkOTdlMDk2MmY0NjRiMjNkODIxOWY0NjMxNTEyYmE2YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODgwN2Q3OWZjZWIwODg0MTU4OTNkODYxYmEyM2I2NDU5ODdkNGYwNzVjYjc5NDg4MzAyMTdjMDUzYWU4YjEifQ"
+        },
+        {
+          "resource": "repo://test/agent/conversation-history-offload.test.ts#L60-L120",
+          "version": "repo-lines-v1:sha256:8408d06cf441f4120ac3b1636fd5a10cfbb1ab7f79f3a2a319bb388e32e8ea0d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNzNjZDdmODkzYzJhZjcwOGI5NGFhZjgxYmMxOWM0YTEwMjdiZDNhNjM1ZGJlYTVkZDc1ZWJiM2Q1NzFhMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZTVmNmNiZDc4MTRiNGI3ODZkNTI1NTI3NTgyNDA1MmVmNTc3ODk0MjE0OWNmNGQ2YTgxNGVkY2U3NDNmNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwMzViZjJlM2RiMWU1Mzc2MTg3ZjIzYTVjMmVhNDhjY2E3N2NmM2NjNmY5NTcyNGE3ZDQ4ODQyYWUxNGZjNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMGZjOWU2N2RiMDdlZDIzOWJiM2FkMjMxMmVhYWI5YTcwZTFmNmZiYTAxMjg4YjBiYTZlNjFkN2Y4ZWU3ODgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-11T08:06:00.631Z"
+    "at": "2026-12-14T08:08:10.953Z"
   }
 }

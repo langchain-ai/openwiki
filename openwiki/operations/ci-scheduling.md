@@ -1,7 +1,7 @@
 ---
 type: operations-guide
 title: CI Scheduling and Self-Update
-description: How OpenWiki runs scheduled self-updates on GitHub Actions, GitLab CI, and Bitbucket Pipelines to open a docs pull request on change, how the scheduling module parses and manages cron expressions, and the ephemeral-runner resume caveat.
+description: How OpenWiki runs scheduled self-updates on GitHub Actions, GitLab CI, and Bitbucket Pipelines to open a docs pull/merge request on change — including the GitLab example's ephemeral credential-helper pattern that keeps push credentials out of remote URLs and shell tracing — plus the native macOS launchd/pmset scheduler and the cron parsing module.
 tags:
   [
     scheduling,
@@ -15,6 +15,8 @@ tags:
     pmset,
   ]
 sources:
+  - id: openwiki-source-3c0400fdd30d346d70175158
+    resource: repo://.changeset/quiet-gitlab-credentials.md
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-aef084bf3022fb942ad29b90
@@ -35,12 +37,14 @@ sources:
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:08:10.953Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T08:08:10.953Z
 ---
 
 # CI Scheduling and Self-Update
@@ -238,6 +242,48 @@ trailing **"Propagate OpenWiki failure"** step (`exit 1` when the outcome is
 Both the example and the live workflow delete the transient `openwiki/.run.json`
 run-state file before creating the PR, so the partial progress that survives is
 the committed wiki, not leftover in-process state.
+
+### GitLab CI push credential hygiene
+
+The GitLab example's push step deliberately keeps `OPENWIKI_GITLAB_TOKEN` out of
+remote URLs and traced commands rather than embedding credentials in the push
+URL the way the Bitbucket example does. The step:
+
+1. **Disables shell tracing** with `set +x` for the duration of the push, so the
+   helper script — which reads `$OPENWIKI_GITLAB_TOKEN` — is never echoed.
+2. **Writes an ephemeral credential helper to a `mktemp` file**, `chmod 700`s
+   it so only the current user can read it, and registers a `trap 'rm -f …' EXIT`
+   to remove it when the step ends.
+3. **Fills the helper from a quoted heredoc** (`<<'EOF'`) whose body prints
+   `username=oauth2` and `password="$OPENWIKI_GITLAB_TOKEN"` for `get` requests;
+   the quoted delimiter prevents GitLab from expanding `$OPENWIKI_GITLAB_TOKEN`
+   while writing the file, so the literal variable reference (not its value) is
+   written to disk.
+4. **Pushes with the ephemeral helper**, clearing any prior helper
+   (`-c credential.helper=`) then registering
+   `credential.helper="$credential_helper"`, and pushes to
+   `https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git` — a URL that contains no
+   credentials. Git invokes the helper at push time, supplies the token only in
+   the in-memory credential request, and never persists it in the remote URL.
+5. **Removes the helper and clears the trap** as soon as the push succeeds, then
+   continues to the merge-request API call (which sends the token as a
+   `PRIVATE-TOKEN` header, not in a URL).
+
+`OPENWIKI_GITLAB_TOKEN` is expected to be configured as a **protected, masked
+CI/CD variable**. Contrast this with embedding credentials in the remote URL
+(as the Bitbucket example does with
+`https://x-token-auth:${OPENWIKI_BITBUCKET_TOKEN}@…`): a URL-embedded token is
+captured by any tool that logs the push command, written into `.git/config`,
+and exposed anywhere the remote ref is displayed.
+
+The example's security posture is pinned by
+`test/gitlab-example-security.test.ts`, which asserts that the rendered config
+contains no `https?://[^/\s]+@` URL-embedded credentials, includes `set +x`,
+`credential.helper="$credential_helper"`, a `<<'EOF'` heredoc, and
+`"$OPENWIKI_GITLAB_TOKEN"`, and pushes to
+`https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git`. That test is the guard that
+prevents a regression that reintroduces credentials into the push URL or
+re-enables tracing while the helper can read the token.
 
 #### Trace thread per update
 

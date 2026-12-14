@@ -12,7 +12,7 @@ tags:
   - langchain
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+    at: 2026-12-14T08:08:10.953Z
 sources:
   - id: openwiki-source-0ad86abe7202c4e4d6897f34
     resource: repo://src/agent/agent-backend.ts
@@ -50,13 +50,15 @@ sources:
     resource: repo://src/integrations/mcp/stdio.ts
   - id: openwiki-source-ebe194cbeaa2594a6699f9a1
     resource: repo://src/model-availability.ts
+  - id: openwiki-source-0770fdf80fcdcaa96b06ee77
+    resource: repo://test/agent/conversation-history-offload.test.ts
   - id: openwiki-source-21fe6d4741a8225393c37599
     resource: repo://test/agent/create-model.test.ts
   - id: openwiki-source-6e76d6023798412a72871e94
     resource: repo://test/agent/entra-auth.test.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:08:10.953Z" }
 ---
 
 # Agent Runtime, Models, and Middleware
@@ -169,7 +171,16 @@ For `gemini-enterprise`, the API surface is a function of the model id, not the 
 
 `createOpenWikiAgentGraph` constructs the DeepAgent from the initialized model. It creates an `OpenWikiLocalShellBackend` rooted at the run cwd (with `docsOnly` enabled for every command except chat), wraps it in a composite backend that adds fixed virtual mounts, and passes the middleware pipeline, connector tools, filesystem permissions, and command-specific system prompt to `createDeepAgent`. Before assembling the middleware it also resolves three pieces of localized runtime state: a translation plan (`resolveTranslationPlan`, defined for `update` runs only), the localized index heading labels (`resolveIndexLabels`) used by the deterministic directory indexes, and the localized fallback `conceptType` stamped on pages the OKF pass has to repair — both label maps fall back to English for languages not in the static tables.
 
-The composite backend (`createAgentBackend`) mounts two additional read-only virtual filesystems alongside the wiki backend: `/conversation_history/` for DeepAgents' history offload and `/skills/` for the bundled skills. A shared filesystem permission set additionally denies writes under both `/skills/**` and the conversation-history mount, and the composite backend converts a known upstream broad-glob recursion overflow into a bounded, model-facing "narrow your search" error instead of crashing the run.
+The composite backend (`createAgentBackend` → `OpenWikiCompositeBackend`) mounts two additional read-only virtual filesystems alongside the wiki backend: `/conversation_history/` for DeepAgents' history offload and `/skills/` for the bundled skills. A shared filesystem permission set additionally denies writes under both `/skills/**` and the conversation-history mount.
+
+### Glob and grep safety controls
+
+`OpenWikiCompositeBackend` overrides both `glob` and `grep` with a two-layer defense before either tool reaches a mounted backend's matcher:
+
+1. **Pre-expansion syntax rejection.** Both overrides run the pattern through `globPatternError` *before* routing to the underlying matcher. `globPatternError` rejects parenthesized glob patterns — any pattern containing `(` or `)` — to block an unpatched picomatch denial of service, returning `"Parenthesized glob patterns are disabled for safety. Retry with simple wildcards or separate searches."`. It then calls `exceedsGlobBraceNesting`, which tracks unescaped brace depth and rejects patterns nesting braces deeper than `MAX_GLOB_BRACE_NESTING` (100), returning `"Glob pattern nesting is too deep. Retry with a simpler pattern."`. In the `glob` override the pattern itself is validated; in the `grep` override the file-filter `glob` argument is validated the same way before searching any mounted backend. When `globPatternError` returns a message the override returns it as `{ error }` and never delegates to `super`, so neither picomatch nor any mounted backend is invoked on unsafe syntax.
+2. **Recoverable recursion-overflow bounding.** If a pattern survives syntax validation but still overflows the matcher at expansion time, the `glob` override catches a `RangeError` whose message is `"Maximum call stack size exceeded"` and converts it into the bounded, model-facing `{ error: "Glob search was too broad. Retry with a narrower path or pattern." }` instead of crashing the run; any other thrown error propagates.
+
+The two layers compose: a pattern is first vetted for unsafe *syntax* (parentheses, deep braces) before any backend is searched, and only patterns that pass syntax validation reach the matcher, whose recoverable recursion overflow is then bounded. Ordinary filters (`src/**/*.{ts,tsx}`, singly-nested braces, `*.{ts,tsx}`) are unaffected, and literal grep queries are unchanged — only the *file filter* syntax, not the grep *content*, is constrained.
 
 The middleware array is assembled conditionally. Personal (`local-wiki`) runs mount a filesystem middleware first — `createFilesystemMiddleware` over the composite backend with `AGENT_FILESYSTEM_PERMISSIONS` and the six `ls`/`read_file`/`glob`/`grep`/`write_file`/`edit_file` tools — because personal runs expose no shell tool regardless of command. Chat runs then mount nothing else. Non-chat runs append the optional translation middleware (when a plan resolved) followed by the OKF index middleware.
 
