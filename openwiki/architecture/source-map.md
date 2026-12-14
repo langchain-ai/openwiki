@@ -126,10 +126,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.7.3", at: "2026-11-04T08:06:10.698Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-04T08:06:10.698Z
+  - by: openwiki/0.9.0
+    at: 2026-11-11T08:06:00.631Z
 ---
 
 # Source Map
@@ -172,7 +172,14 @@ before anything else.
   reconstruction. `createModel`'s `mistral` branch requires
   `MISTRAL_API_KEY` and forbids a non-empty `OPENAI_CUSTOM_HEADERS` (the
   Mistral endpoint is OpenAI-compatible, so it shares the `ChatOpenAI`
-  configuration).
+  configuration). `createModel`'s `openrouter` branch builds a
+  `ChatOpenRouter` whose `baseURL` is `resolveProviderBaseUrl("openrouter")`,
+  which returns an `OPENROUTER_BASE_URL` override when set and non-empty else
+  falls back to the `OPENROUTER_BASE_URL` constant
+  (`https://openrouter.ai/api/v1`), so an override targets a regional endpoint
+  such as `https://us.openrouter.ai/api/v1` rather than the default; the
+  `--debug` OpenRouter request-capture matcher (`isOpenRouterFetchInput`)
+  follows the same resolved base URL.
 - **`src/config/constants.ts`** is the single large registry of stable strings:
   the `openwiki` directory name and the page-manifest/update-metadata paths, plus
   the provider environment-variable key names and defaults for every supported
@@ -242,18 +249,31 @@ before anything else.
   intend to revise or remove otherwise-current content. `submitRepositoryPage`
   takes sparse Claim decisions (`confirmedClaimIds`/`claims`/`retractedClaimIds`)
   which `reconcilePageClaims` turns into confirm/update/add/retract operations,
-  retaining omitted issue-free Claims. The shared-state mutations of
-  `submitRepositoryPage` and `skipRepositoryPage` run under `withRunMutation`, a
-  per-run promise chain keyed by object identity, so concurrent workers never
-  lose a completion while the model-owned work stays outside the lock. It also
-  owns the skip-failed-page-workers path: `captureRepositoryPageSnapshot` records
-  the pending page and its claims sidecar before a worker runs,
-  `restoreRepositoryPage` (also used between worker retries) restores the page
-  markdown and sidecar, `skipRepositoryPage` rolls a failed worker back
-  (restoring the page markdown and sidecar, marking the job `skipped`), and
-  `restoreRepositoryPageMarkdown` re-applies the snapshot during
-  `finishRepositoryRun` for every skipped job, tolerating a not-found page when
-  the snapshot recorded no markdown.
+  retaining omitted issue-free Claims; its page-local finalize excludes other
+  in-flight pending pages and the plan's `deferredClaimPages`, so a concurrent
+  worker or a deferred stale-claim page never records transient bytes. The
+  shared-state mutations of `submitRepositoryPage` and `skipRepositoryPage` run
+  under `withRunMutation`, a per-run promise chain keyed by object identity, so
+  concurrent workers never lose a completion while the model-owned work stays
+  outside the lock. It also owns the skip-failed-page-workers path:
+  `captureRepositoryPageSnapshot` records the pending page and its claims
+  sidecar before a worker runs, `restoreRepositoryPage` (also used between
+  worker retries) restores the page markdown and sidecar, `skipRepositoryPage`
+  rolls a failed worker back (restoring the page markdown and sidecar, marking
+  the job `skipped`), and `restoreRepositoryPageMarkdown` re-applies the
+  snapshot during `finishRepositoryRun` for every skipped job, tolerating a
+  not-found page when the snapshot recorded no markdown. A plan may carry
+  `deferredClaimPages` — stale Claim pages an update deliberately leaves for a
+  later full run: `createRepositoryPlan` (in `page-jobs.ts`) populates the set
+  only when the `deferUnplannedClaimIssues` input (on `protocol.ts`'s
+  `SubmitPlanInput`, threaded through `session-manager.ts`) is set on an
+  `update`, skipping the required-claim-issue jobs it would otherwise insert;
+  the set is part of `RepositoryRunPlan` (`run-state.ts` schema) and is compared
+  by `samePlanIgnoringJobIds`, so a duplicate plan submission matches only when
+  the deferred set agrees. `finishRepositoryRun` folds `deferredClaimPages` into
+  its `skippedPages` set so the strict whole-run finalize excludes both skipped
+  and deferred stale-claim pages, leaving them for reconsideration on the next
+  update.
 
 ## Subsystems
 
@@ -376,7 +396,11 @@ schema-versioned, with `planning`/`generating` phases and `pending`/`skipped`/
 reconciles per-page Claims (`reconcilePageClaims`), turning sparse
 `confirmedClaimIds`/`claims`/`retractedClaimIds` decisions into
 confirm/update/add/retract operations while retaining omitted issue-free
-Claims. `src/generation/page-manifest.ts`
+Claims. `createRepositoryPlan` also emits the plan's `deferredClaimPages`:
+when an `update` carries `deferUnplannedClaimIssues`, it skips the
+required-claim-issue jobs it would otherwise insert and records the affected
+stale-Claim pages for a later full run (an `init` plan cannot defer and is
+rejected if it tries). `src/generation/page-manifest.ts`
 owns the committed page-correctness ledger (`openwiki/.page-manifest.json`,
 schema-versioned via `REPOSITORY_PAGE_MANIFEST_SCHEMA_VERSION`), recording each
 completed page's git head, source fingerprint, page version, and producer
@@ -385,7 +409,12 @@ provenance (`completedBy`, `completedRunId`), and is read and rewritten by
 `src/generation/errors.ts` defines `RepositoryRunError`. The lifecycle exposes a
 six-operation surface (`beginRepositoryRun`, `submitRepositoryPlan`,
 `nextRepositoryPage`, `inspectRepositoryPageClaims`, `submitRepositoryPage`,
-`finishRepositoryRun`). `nextRepositoryPage` returns `claimsRequiringAttention`
+`finishRepositoryRun`); `submitRepositoryPlan` normalizes a proposal via
+`createRepositoryPlan` and persists the `RepositoryRunPlan` (its `pages`,
+`deletePages`, and `deferredClaimPages`), while a duplicate plan submission is
+accepted only when `samePlanIgnoringJobIds` finds the same ordered pages,
+`deletePages`, and `deferredClaimPages` (ignoring generated job ids).
+`nextRepositoryPage` returns `claimsRequiringAttention`
 and `existingClaimCount` rather than the full Claim set;
 `inspectRepositoryPageClaims` returns the complete compact Claim set on demand.
 Its snapshot/skip/restore operations (`captureRepositoryPageSnapshot`,
@@ -396,7 +425,9 @@ between worker retries) restores both the page markdown and its Claims sidecar,
 while `restoreRepositoryPageMarkdown` tolerates a not-found page when the
 snapshot held no markdown, so deleting a newly added page counts as a clean
 restore; `finishRepositoryRun` requires a snapshot for every skipped job
-(matching `jobId` and `path`) and re-applies those snapshots before finalizing.
+(matching `jobId` and `path`) and re-applies those snapshots before finalizing,
+folding `deferredClaimPages` into its `skippedPages` set so the strict
+whole-run finalize excludes both skipped and deferred stale-claim pages.
 
 ### claims — grounded-claim persistence, reconciliation guidance, and evidence resolution
 
@@ -554,7 +585,8 @@ loads and saves the OpenWiki `.env` and
 is the single source of truth for the managed-keys list (`MANAGED_ENV_KEYS`,
 including `BOB_API_KEY_ENV_KEY`, `BOB_BASE_URL_ENV_KEY`,
 `MISTRAL_API_KEY_ENV_KEY`, `MISTRAL_BASE_URL_ENV_KEY`,
-`OPENAI_COMPATIBLE_AUTH_ENV_KEY`, `OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY`,
+`OPENROUTER_BASE_URL_ENV_KEY`, `OPENAI_COMPATIBLE_AUTH_ENV_KEY`,
+`OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY`,
 `OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY`,
 `OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY`,
 `OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY`, and the
