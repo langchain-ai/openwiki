@@ -1,6 +1,10 @@
 import { Client } from "langsmith";
 import type { Run } from "langsmith";
 
+type RunSelectField = NonNullable<
+  Parameters<Client["runs"]["query"]>[0]["selects"]
+>[number];
+
 /**
  * Fields requested for the trace-tree fetch. Explicit so fields we do not list
  * never leave LangSmith. Deliberately EXCLUDES inputs/outputs: `select` is a
@@ -10,33 +14,41 @@ import type { Run } from "langsmith";
  * We keep structure (parent/trace ids, run type, names), timings, tokens, and
  * the small `error` field (the failure signature we actually document).
  */
-const RUN_SELECT_FIELDS = [
-  "end_time",
-  "error",
-  "id",
-  "name",
-  "parent_run_id",
-  "run_type",
-  "start_time",
-  "status",
-  "total_tokens",
-  "trace_id",
+const RUN_SELECT_FIELDS: RunSelectField[] = [
+  "END_TIME",
+  "ERROR",
+  "ID",
+  "NAME",
+  // v2 has no parent_run_id; the direct parent is the last ancestor here.
+  "PARENT_RUN_IDS",
+  "RUN_TYPE",
+  "START_TIME",
+  "STATUS",
+  "TOTAL_TOKENS",
+  "TRACE_ID",
 ];
 
 /**
  * Lean fields for the recent-root-run query (used only to pick trace ids and
  * summarize the sample); no payloads.
  */
-const ROOT_SELECT_FIELDS = [
-  "end_time",
-  "error",
-  "id",
-  "name",
-  "start_time",
-  "status",
-  "total_tokens",
-  "trace_id",
+const ROOT_SELECT_FIELDS: RunSelectField[] = [
+  "END_TIME",
+  "ERROR",
+  "ID",
+  "NAME",
+  "START_TIME",
+  "STATUS",
+  "TOTAL_TOKENS",
+  "TRACE_ID",
 ];
+
+/**
+ * Lower bound used when the caller has no window. The v2 run query has no
+ * unbounded mode and silently defaults to the last 24 hours, so "no window"
+ * means the last 14 days (LangSmith's base trace retention).
+ */
+const DEFAULT_LOOKBACK_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
  * Runs fetched per trace tree; a backstop against a pathological deep trace.
@@ -100,8 +112,13 @@ export interface LangSmithApi {
 
   /**
    * All runs in one trace (root plus descendants), for full-tree compaction.
+   * The v2 query is scoped to a project and a start-time window, so the caller
+   * passes the root run's project and start time.
    */
-  fetchTrace(traceId: string): Promise<Run[]>;
+  fetchTrace(
+    traceId: string,
+    scope: { projectId: string; startTime?: string },
+  ): Promise<Run[]>;
 }
 
 /**
@@ -135,25 +152,35 @@ export function createLangSmithApi(
     async listRootRuns(projectId, { limit, startTime }) {
       return withRateLimitRetry(() =>
         drainCapped(
-          client.listRuns({
-            isRoot: true,
-            limit,
-            order: "desc",
-            projectId,
-            select: ROOT_SELECT_FIELDS,
-            ...(startTime ? { startTime: new Date(startTime) } : {}),
+          client.runs.query({
+            // Keep root token totals covering the whole trace, as v1 did.
+            include_subtree_usage: true,
+            is_root: true,
+            min_start_time:
+              startTime ??
+              new Date(Date.now() - DEFAULT_LOOKBACK_MS).toISOString(),
+            project_ids: [projectId],
+            selects: ROOT_SELECT_FIELDS,
           }),
           limit,
-        ),
+        ).then((runs) => runs.map(toLegacyRun).sort(byStartTimeDesc)),
       );
     },
 
-    async fetchTrace(traceId) {
+    async fetchTrace(traceId, { projectId, startTime }) {
       return withRateLimitRetry(() =>
         drainCapped(
-          client.listRuns({ select: RUN_SELECT_FIELDS, traceId }),
+          client.runs.query({
+            // Descendants never start before their root.
+            min_start_time:
+              startTime ??
+              new Date(Date.now() - DEFAULT_LOOKBACK_MS).toISOString(),
+            project_ids: [projectId],
+            selects: RUN_SELECT_FIELDS,
+            trace_id: traceId,
+          }),
           MAX_TRACE_RUNS,
-        ),
+        ).then((runs) => runs.map(toLegacyRun)),
       );
     },
   };
@@ -209,6 +236,21 @@ function sleep(ms: number): Promise<void> {
  * Drains an async run stream into an array, stopping at cap so a busy project or
  * a deep trace never streams more than the caller asked for.
  */
+/**
+ * Maps a v2 run onto the legacy `Run` shape the connector consumes: v2 reports
+ * ancestors as `parent_run_ids` (root first) instead of `parent_run_id`.
+ */
+function toLegacyRun(run: { parent_run_ids?: string[] | null }): Run {
+  const { parent_run_ids: ancestors, ...rest } = run;
+  return { ...rest, parent_run_id: ancestors?.at(-1) ?? undefined } as Run;
+}
+
+function byStartTimeDesc(left: Run, right: Run): number {
+  return String(right.start_time ?? "").localeCompare(
+    String(left.start_time ?? ""),
+  );
+}
+
 async function drainCapped<T>(
   stream: AsyncIterable<T>,
   cap: number,
