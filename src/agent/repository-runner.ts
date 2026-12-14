@@ -5,6 +5,7 @@ import {
   AIMessageChunk,
   ChatMessage,
   ChatMessageChunk,
+  HumanMessage,
   ToolMessage,
   collapseToolCallChunks,
   defaultToolCallParser,
@@ -20,7 +21,10 @@ import {
 } from "deepagents";
 import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
-import { resolveTraceThreadId } from "../config/constants.js";
+import {
+  OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  resolveTraceThreadId,
+} from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
 import {
   beginRepositoryRun,
@@ -50,6 +54,7 @@ import {
   createRepositoryPagePrompt,
   createRepositoryPlannerPrompt,
 } from "./repository-prompts.js";
+import { stoppedAtOutputTokenLimit } from "./translation-middleware.js";
 import type { OpenWikiRunEvent } from "./types.js";
 
 const PlanPageSchema = z
@@ -115,6 +120,188 @@ const NO_DELEGATION_MIDDLEWARE = createMiddleware({
     return coerceRepositoryWorkerModelResponse(response);
   },
 });
+
+// When a model response stops at the output-token limit or emits only
+// unparseable tool calls (AIMessage.invalid_tool_calls with empty tool_calls),
+// LangGraph's default router treats empty tool_calls as a finished turn and
+// exits silently. The planner can also end its turn in plain text before any
+// plan was accepted. Retry in-place a bounded number of times with a concise
+// correction prompt (never echoing truncated args) and fail clearly if retries
+// are exhausted.
+const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
+const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
+
+type IncompleteWorkerResponse = {
+  /** The turn ended in plain text before the worker's completion tool succeeded. */
+  endedWithoutCompletion: boolean;
+  hitOutputLimit: boolean;
+  invalidToolCalls: InvalidToolCall[];
+  truncatedToolNames: string[];
+};
+
+/**
+ * Recovers from truncated or malformed tool calls before LangGraph treats an
+ * empty `tool_calls` array as a completed worker turn.
+ *
+ * Placed outside {@link NO_DELEGATION_MIDDLEWARE} so generic assistant
+ * responses are already coerced to `AIMessage` before inspection.
+ *
+ * @param completionTool - The worker's completion tool.
+ * @param hasCompleted - When given, a plain-text turn that ends before this
+ *   returns true is also retried. A worker that stops after its completion
+ *   tool succeeded passes through.
+ */
+function createWorkerToolCallRecoveryMiddleware(
+  completionTool: "submit_plan" | "submit_page",
+  hasCompleted?: () => boolean,
+) {
+  return createMiddleware({
+    name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
+    wrapModelCall: async (request, handler) => {
+      let retryPrompt: HumanMessage | undefined;
+
+      for (
+        let attempt = 0;
+        attempt <= MAX_INCOMPLETE_TOOL_CALL_RETRIES;
+        attempt += 1
+      ) {
+        const currentRequest =
+          retryPrompt === undefined
+            ? request
+            : {
+                ...request,
+                messages: [...(request.messages ?? []), retryPrompt],
+              };
+        const response = await handler(currentRequest);
+        if (!AIMessage.isInstance(response)) {
+          return response;
+        }
+
+        const failure = classifyIncompleteWorkerResponse(
+          response,
+          hasCompleted,
+        );
+        if (!failure) {
+          return response;
+        }
+
+        if (attempt >= MAX_INCOMPLETE_TOOL_CALL_RETRIES) {
+          throw new Error(
+            formatIncompleteWorkerResponseError(completionTool, failure),
+          );
+        }
+
+        retryPrompt = new HumanMessage(
+          buildIncompleteToolCallRetryPrompt(completionTool, failure),
+        );
+      }
+
+      throw new Error(
+        `Repository ${completionTool === "submit_plan" ? "planning" : "page"} worker exhausted tool-call recovery retries.`,
+      );
+    },
+  });
+}
+
+function classifyIncompleteWorkerResponse(
+  response: AIMessage,
+  hasCompleted?: () => boolean,
+): IncompleteWorkerResponse | null {
+  const hitOutputLimit = stoppedAtOutputTokenLimit(response.response_metadata);
+  const invalidToolCalls = response.invalid_tool_calls ?? [];
+  const hasValidToolCalls = (response.tool_calls?.length ?? 0) > 0;
+
+  if (!hitOutputLimit && hasValidToolCalls) {
+    return null;
+  }
+
+  const endedWithoutCompletion =
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    hasCompleted !== undefined &&
+    !hasCompleted();
+  if (
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    !endedWithoutCompletion
+  ) {
+    return null;
+  }
+
+  const truncatedToolNames = hitOutputLimit
+    ? Array.from(
+        new Set([
+          ...(response.tool_calls ?? []).map((call) => call.name),
+          ...invalidToolCalls
+            .map((call) => call.name)
+            .filter((name): name is string => Boolean(name)),
+        ]),
+      )
+    : [];
+
+  return {
+    endedWithoutCompletion,
+    hitOutputLimit,
+    invalidToolCalls,
+    truncatedToolNames,
+  };
+}
+
+function summarizeInvalidToolCalls(
+  invalidToolCalls: InvalidToolCall[],
+): string {
+  return invalidToolCalls
+    .slice(0, 3)
+    .map((call) => {
+      const name = call.name?.trim() || "unknown";
+      const rawError = call.error?.trim() || "malformed tool arguments";
+      const error =
+        rawError.length > MAX_INVALID_TOOL_CALL_ERROR_LENGTH
+          ? `${rawError.slice(0, MAX_INVALID_TOOL_CALL_ERROR_LENGTH - 3)}...`
+          : rawError;
+      return `${name}: ${error}`;
+    })
+    .join("; ");
+}
+
+function buildIncompleteToolCallRetryPrompt(
+  completionTool: "submit_plan" | "submit_page",
+  failure: IncompleteWorkerResponse,
+): string {
+  if (failure.endedWithoutCompletion) {
+    return `You ended your turn without calling ${completionTool}. Your work is only recorded once ${completionTool} succeeds, so call ${completionTool} now.`;
+  }
+
+  if (failure.hitOutputLimit) {
+    const toolList = failure.truncatedToolNames.join(", ");
+    const suffix =
+      completionTool === "submit_plan"
+        ? "Keep reasoning brief and call submit_plan with a more concise plan (shorter purpose, instructions, and seedPaths, or only the pages that need updates) so the entire tool call fits within the output limit."
+        : "Keep reasoning brief and make smaller edits or submit a more concise payload so the tool call fits within the output limit.";
+    return `Your previous response hit the output-token limit before completing a valid tool call${toolList ? ` (${toolList})` : ""}. ${suffix}`;
+  }
+
+  const summary = summarizeInvalidToolCalls(failure.invalidToolCalls);
+  return `Your previous tool call could not be parsed (${summary}). Do not include raw XML or partial text inside tool arguments; retry with a single valid JSON tool call.`;
+}
+
+function formatIncompleteWorkerResponseError(
+  completionTool: "submit_plan" | "submit_page",
+  failure: IncompleteWorkerResponse,
+): string {
+  const workerKind = completionTool === "submit_plan" ? "planning" : "page";
+  if (failure.endedWithoutCompletion) {
+    return `Repository ${workerKind} worker ended its turn without calling ${completionTool}, even after ${MAX_INCOMPLETE_TOOL_CALL_RETRIES} reminders.`;
+  }
+
+  if (failure.hitOutputLimit) {
+    const toolList = failure.truncatedToolNames.join(", ");
+    return `Repository ${workerKind} worker stopped at the output-token limit without a valid tool call${toolList ? ` (${toolList})` : ""}. If this keeps happening, raise ${OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY}.`;
+  }
+
+  const summary = summarizeInvalidToolCalls(failure.invalidToolCalls);
+  return `Repository ${workerKind} worker produced invalid tool calls without a valid tool call (${summary}).`;
+}
 
 // A rejected submission is returned to the model for correction. Weaker models
 // can resubmit the same rejected payload hundreds of times, so cap completion
@@ -522,6 +709,7 @@ async function runPlanningAgent(
         tools: PLANNER_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_plan"),
+      createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
@@ -1008,6 +1196,7 @@ async function runPageWorkerAttempt(
         tools: PAGE_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_page"),
+      createWorkerToolCallRecoveryMiddleware("submit_page"),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
