@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
  */
 const sdk = vi.hoisted(() => ({
   getProjectUrl: vi.fn(),
-  listRunsArgs: [] as Record<string, unknown>[],
+  queryArgs: [] as Record<string, unknown>[],
   readProject: vi.fn(),
   runs: [] as unknown[],
 }));
@@ -15,10 +15,12 @@ vi.mock("langsmith", () => {
   class Client {
     constructor() {}
 
-    *listRuns(args: Record<string, unknown>) {
-      sdk.listRunsArgs.push(args);
-      yield* sdk.runs;
-    }
+    runs = {
+      *query(args: Record<string, unknown>) {
+        sdk.queryArgs.push(args);
+        yield* sdk.runs;
+      },
+    };
 
     readProject = sdk.readProject;
     getProjectUrl = sdk.getProjectUrl;
@@ -32,7 +34,7 @@ const { createLangSmithApi, isRateLimitError } =
 
 beforeEach(() => {
   sdk.runs = [];
-  sdk.listRunsArgs = [];
+  sdk.queryArgs = [];
   sdk.getProjectUrl.mockReset();
   sdk.readProject.mockReset();
 });
@@ -60,42 +62,77 @@ describe("resolveProject", () => {
 });
 
 describe("listRootRuns", () => {
-  test("caps at limit, orders desc, and omits startTime when there is no window", async () => {
-    sdk.runs = Array.from({ length: 5 }, (_, i) => ({ id: `r-${i}` }));
+  test("queries v2 root runs with lean fields, caps at limit, and sorts newest first", async () => {
+    sdk.runs = [
+      { id: "old", start_time: "2026-07-20T00:00:00.000Z" },
+      { id: "new", start_time: "2026-07-22T00:00:00.000Z" },
+      { id: "mid", start_time: "2026-07-21T00:00:00.000Z" },
+      { id: "extra", start_time: "2026-07-23T00:00:00.000Z" },
+    ];
 
-    const runs = await api().listRootRuns("proj-1", { limit: 3 });
-
-    expect(runs).toHaveLength(3);
-    const args = sdk.listRunsArgs[0] ?? {};
-    expect(args.isRoot).toBe(true);
-    expect(args.projectId).toBe("proj-1");
-    expect(args.limit).toBe(3);
-    expect(args.order).toBe("desc");
-    expect(args.select).toContain("trace_id");
-    expect(args.select).not.toContain("inputs");
-    expect(args).not.toHaveProperty("startTime");
-  });
-
-  test("passes a Date startTime when a window is given", async () => {
-    sdk.runs = [{ id: "a" }];
-
-    await api().listRootRuns("proj-1", {
-      limit: 5,
-      startTime: "2026-07-21T00:00:00.000Z",
+    const runs = await api().listRootRuns("proj-1", {
+      limit: 3,
+      startTime: "2026-07-19T00:00:00.000Z",
     });
 
-    expect(sdk.listRunsArgs[0]?.startTime).toBeInstanceOf(Date);
+    expect(runs.map((run) => run.id)).toEqual(["new", "mid", "old"]);
+    const args = sdk.queryArgs[0] ?? {};
+    expect(args.is_root).toBe(true);
+    expect(args.project_ids).toEqual(["proj-1"]);
+    expect(args.include_subtree_usage).toBe(true);
+    expect(args.min_start_time).toBe("2026-07-19T00:00:00.000Z");
+    expect(args.selects).toContain("TRACE_ID");
+    expect(args.selects).not.toContain("INPUTS");
+    expect(args.selects).not.toContain("OUTPUTS");
+  });
+
+  test("bounds the query to the default lookback when there is no window", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-21T00:00:00.000Z"));
+    try {
+      await api().listRootRuns("proj-1", { limit: 5 });
+    } finally {
+      vi.useRealTimers();
+    }
+
+    // v2 would otherwise silently default to the last 24 hours.
+    expect(sdk.queryArgs[0]?.min_start_time).toBe("2026-07-07T00:00:00.000Z");
   });
 });
 
 describe("fetchTrace", () => {
-  test("passes the trace id and caps at MAX_TRACE_RUNS", async () => {
+  test("scopes to the trace, its project and root start, and caps at MAX_TRACE_RUNS", async () => {
     sdk.runs = Array.from({ length: 600 }, (_, i) => ({ id: `r-${i}` }));
 
-    const runs = await api().fetchTrace("trace-1");
+    const runs = await api().fetchTrace("trace-1", {
+      projectId: "proj-1",
+      startTime: "2026-07-21T00:00:00.000Z",
+    });
 
-    expect(sdk.listRunsArgs[0]?.traceId).toBe("trace-1");
+    const args = sdk.queryArgs[0] ?? {};
+    expect(args.trace_id).toBe("trace-1");
+    expect(args.project_ids).toEqual(["proj-1"]);
+    expect(args.min_start_time).toBe("2026-07-21T00:00:00.000Z");
+    expect(args.selects).toContain("PARENT_RUN_IDS");
+    expect(args.selects).not.toContain("INPUTS");
     expect(runs).toHaveLength(500);
+  });
+
+  test("maps v2 ancestors onto parent_run_id", async () => {
+    sdk.runs = [
+      { id: "root", parent_run_ids: [] },
+      { id: "child", parent_run_ids: ["root"] },
+      { id: "grandchild", parent_run_ids: ["root", "child"] },
+    ];
+
+    const runs = await api().fetchTrace("root", { projectId: "proj-1" });
+
+    expect(runs.map((run) => run.parent_run_id)).toEqual([
+      undefined,
+      "root",
+      "child",
+    ]);
+    expect(runs[0]).not.toHaveProperty("parent_run_ids");
   });
 });
 

@@ -290,7 +290,10 @@ async function pullProject(
   const traces = [];
   for (const { bucket, run } of selected) {
     try {
-      const runs = await api.fetchTrace(run.trace_id ?? run.id);
+      const runs = await api.fetchTrace(run.trace_id ?? run.id, {
+        projectId,
+        startTime: run.start_time ? String(run.start_time) : undefined,
+      });
       const trace = compactTrace(
         runs,
         projectUrl,
