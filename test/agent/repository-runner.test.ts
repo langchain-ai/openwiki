@@ -114,6 +114,8 @@ const harness = vi.hoisted(() => ({
   restoreCalls: 0,
   streamConfigs: [] as Array<{ configurable?: Record<string, unknown> }>,
   workerExitsWithoutSubmit: 0,
+  beforeCompletion: undefined as
+    ((options: CapturedAgentOptions) => Promise<void>) | undefined,
 }));
 
 vi.mock("deepagents", async (importOriginal) => {
@@ -149,6 +151,7 @@ vi.mock("deepagents", async (importOriginal) => {
       const stream = vi.fn(() =>
         Promise.resolve({
           async *[Symbol.asyncIterator]() {
+            await harness.beforeCompletion?.(options);
             yield [
               [],
               "tools",
@@ -635,17 +638,25 @@ async function getNoDelegationWrapModelCall(): Promise<
   return wrapModelCall;
 }
 
+function recoveryWrapModelCall(
+  options: CapturedAgentOptions,
+): NonNullable<CapturedMiddleware["wrapModelCall"]> {
+  const middleware = options.middleware.find(({ name }) =>
+    name?.startsWith("OpenWikiWorkerToolCallRecovery["),
+  );
+  if (!middleware?.wrapModelCall) {
+    throw new Error("Expected the worker tool-call recovery middleware.");
+  }
+  return middleware.wrapModelCall;
+}
+
 async function getToolCallRecoveryWrapModelCall(
   agentIndex = 0,
 ): Promise<NonNullable<CapturedMiddleware["wrapModelCall"]>> {
   await runHarness();
-  const recoveryMiddleware = harness.agentOptions[agentIndex]?.middleware.find(
-    ({ name }) => name?.startsWith("OpenWikiWorkerToolCallRecovery["),
-  );
-  if (!recoveryMiddleware?.wrapModelCall) {
-    throw new Error("Expected the worker tool-call recovery middleware.");
-  }
-  return recoveryMiddleware.wrapModelCall;
+  const options = harness.agentOptions[agentIndex];
+  if (!options) throw new Error(`Expected agent ${agentIndex}.`);
+  return recoveryWrapModelCall(options);
 }
 
 beforeEach(() => {
@@ -683,6 +694,7 @@ beforeEach(() => {
   harness.restoreCalls = 0;
   harness.pageRestoreCalls = 0;
   harness.workerExitsWithoutSubmit = 0;
+  harness.beforeCompletion = undefined;
 });
 
 describe("runNativeRepositoryGeneration", () => {
@@ -1189,7 +1201,7 @@ describe("runNativeRepositoryGeneration", () => {
         },
       ),
     ).rejects.toThrow(
-      "Repository page worker stopped at the output-token limit without a valid tool call (write_file).",
+      "Repository page worker stopped at the output-token limit without a valid tool call (write_file). If this keeps happening, raise OPENWIKI_MAX_OUTPUT_TOKENS.",
     );
     expect(calls).toBe(3);
   });
@@ -1212,6 +1224,92 @@ describe("runNativeRepositoryGeneration", () => {
     );
 
     expect(response).toBe(finalMessage);
+  });
+
+  test("reminds a planner that ends in plain text before any plan was accepted", async () => {
+    const seenRequests: ModelToolRequest[] = [];
+    let response: unknown;
+    harness.beforeCompletion = async (options) => {
+      if (options.name !== PLANNER_AGENT_NAME) return;
+      const wrapModelCall = recoveryWrapModelCall(options);
+      const validResponse = new AIMessage({
+        content: "",
+        tool_calls: [
+          { id: "call_plan", name: "submit_plan", args: { pages: [] } },
+        ],
+      });
+      response = await wrapModelCall(
+        {
+          tools: [{ name: "submit_plan" }],
+          messages: [new HumanMessage("Plan this repository wiki now.")],
+        },
+        (next) => {
+          seenRequests.push(next);
+          return Promise.resolve(
+            seenRequests.length === 1
+              ? new AIMessage({
+                  content: "Here is the plan: a quickstart page.",
+                  response_metadata: { stop_reason: "end_turn" },
+                })
+              : validResponse,
+          );
+        },
+      );
+      expect(response).toBe(validResponse);
+    };
+
+    await runHarness();
+
+    expect(seenRequests).toHaveLength(2);
+    expect(seenRequests[1]?.messages?.at(-1)?.text).toContain(
+      "You ended your turn without calling submit_plan.",
+    );
+  });
+
+  test("names the missing submit_plan when a planner keeps ending in plain text", async () => {
+    let calls = 0;
+    let failure: unknown;
+    harness.beforeCompletion = async (options) => {
+      if (options.name !== PLANNER_AGENT_NAME) return;
+      failure = await recoveryWrapModelCall(options)(
+        {
+          tools: [{ name: "submit_plan" }],
+          messages: [new HumanMessage("Plan this repository wiki now.")],
+        },
+        () => {
+          calls += 1;
+          return Promise.resolve(new AIMessage("I think the plan is done."));
+        },
+      ).catch((error: unknown) => error);
+    };
+
+    await runHarness();
+
+    expect(calls).toBe(3);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe(
+      "Repository planning worker ended its turn without calling submit_plan, even after 2 reminders.",
+    );
+  });
+
+  test("lets a page worker end in plain text without a reminder", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(1);
+    const finalMessage = new AIMessage("Nothing to change on this page.");
+    let calls = 0;
+
+    const response = await wrapModelCall(
+      {
+        tools: [{ name: "submit_page" }],
+        messages: [new HumanMessage("Document the page.")],
+      },
+      () => {
+        calls += 1;
+        return Promise.resolve(finalMessage);
+      },
+    );
+
+    expect(response).toBe(finalMessage);
+    expect(calls).toBe(1);
   });
 
   test("resumes a durable queue without recreating the planner", async () => {
