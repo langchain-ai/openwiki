@@ -7,7 +7,11 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatBedrockConverse } from "@langchain/aws";
 import { ChatGoogle } from "@langchain/google/node";
 import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
-import { ChatOpenAI } from "@langchain/openai";
+import {
+  ChatOpenAI,
+  ChatOpenAICompletions,
+  type ChatOpenAIFields,
+} from "@langchain/openai";
 import { ChatOpenRouter } from "@langchain/openrouter";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { Event as ProtocolEvent } from "@langchain/protocol";
@@ -1121,6 +1125,21 @@ function warnOnProviderModelMismatch(
   process.stderr.write(`${message}\n`);
 }
 
+/** Keep roleless completions deltas in the assistant stream before aggregation. */
+class OpenAICompatibleCompletions extends ChatOpenAICompletions {
+  protected override _convertCompletionsDeltaToBaseMessageChunk(
+    ...[delta, rawResponse, defaultRole]: Parameters<
+      ChatOpenAICompletions["_convertCompletionsDeltaToBaseMessageChunk"]
+    >
+  ) {
+    return super._convertCompletionsDeltaToBaseMessageChunk(
+      delta,
+      rawResponse,
+      defaultRole ?? "assistant",
+    );
+  }
+}
+
 export function createModel(
   provider: OpenWikiProvider,
   modelId: string,
@@ -1333,7 +1352,7 @@ export function createModel(
     });
   }
 
-  return new ChatOpenAI({
+  const fields: ChatOpenAIFields = {
     apiKey: providerUsesEntraId(provider)
       ? createEntraTokenProvider(baseURL, resolveOpenAICompatibleEntraScope())
       : getProviderApiKey(provider),
@@ -1354,6 +1373,12 @@ export function createModel(
     // the key, because LangChain turns it into `disableStreaming`.
     ...(providerUsesStreaming(provider) ? { streaming: true } : {}),
     ...retryOptions,
+  };
+  return new ChatOpenAI({
+    ...fields,
+    ...(provider === "openai-compatible" && !chatOpenAiUsesResponsesApi
+      ? { completions: new OpenAICompatibleCompletions(fields) }
+      : {}),
   });
 }
 
