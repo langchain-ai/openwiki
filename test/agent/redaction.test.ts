@@ -286,7 +286,10 @@ describe("formatEnvironmentDebugValue", () => {
     ["OPENAI_CHATGPT_REFRESH_TOKEN", "chatgpt-refresh-token-1234567890"],
     ["OPENWIKI_NOTION_TOKEN", "secret_notion-token-1234567890"],
     ["OPENWIKI_NOTION_MCP_ACCESS_TOKEN", "notion-mcp-access-token-1234567890"],
-    ["OPENWIKI_NOTION_MCP_REFRESH_TOKEN", "notion-mcp-refresh-token-1234567890"],
+    [
+      "OPENWIKI_NOTION_MCP_REFRESH_TOKEN",
+      "notion-mcp-refresh-token-1234567890",
+    ],
     ["OPENWIKI_SLACK_BOT_TOKEN", "mock-slack-bot-token-1234567890"],
     ["OPENWIKI_SLACK_CLIENT_SECRET", "slack-client-secret-1234567890"],
     ["OPENWIKI_SLACK_USER_TOKEN", "mock-slack-user-token-1234567890"],

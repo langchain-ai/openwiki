@@ -48,10 +48,7 @@ describe("formatEnvironmentDebugValue – non-secret classification", () => {
       formatEnvironmentDebugValue(OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY, "4096"),
     ).toBe('set(value="4096")');
     expect(
-      formatEnvironmentDebugValue(
-        OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY,
-        "8192",
-      ),
+      formatEnvironmentDebugValue(OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY, "8192"),
     ).toBe('set(value="8192")');
   });
 
