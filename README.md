@@ -605,6 +605,14 @@ OPENAI_COMPATIBLE_BASE_URL=http://localhost:1234/v1
 OPENWIKI_MODEL_ID=your-loaded-model-id
 ```
 
+```bash
+# Rapid-MLX on Apple Silicon, after `rapid-mlx serve qwen3.5-4b-4bit`
+OPENWIKI_PROVIDER=openai-compatible
+OPENAI_COMPATIBLE_API_KEY=rapid-mlx
+OPENAI_COMPATIBLE_BASE_URL=http://localhost:8000/v1
+OPENWIKI_MODEL_ID=qwen3.5-4b-4bit
+```
+
 Some local servers ignore the API key value, but API-key mode still requires
 `OPENAI_COMPATIBLE_API_KEY` because the client expects one.
 
