@@ -1,0 +1,23 @@
+.changeset/planner-submit-plan-reminder.md
+  s_e0c6a33f8aa1fa::t_003721fc287263 1-5
+src/agent/repository-runner.ts
+  s_e0c6a33f8aa1fa::t_8ee989334949eb 24-27,127-128,135-136,148-152,156,180-183,208,214-227,242-247,271-274,293-296,299,712
+test/agent/repository-runner.test.ts
+  s_e0c6a33f8aa1fa::t_e0c0be31fc072c 117-118,154,641-652,657-659,697,1204,1229-1314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d746cf29ce0b50e3300faf32151a9a5c8a0823d",
+  "prompts": {},
+  "sessions": {
+    "s_e0c6a33f8aa1fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df316005-3af0-48ed-a12d-b4079c0aee5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}

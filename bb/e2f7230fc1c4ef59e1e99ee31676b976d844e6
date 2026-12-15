@@ -1,0 +1,25 @@
+test/agent/create-openwiki-agent.test.ts
+  s_e0c6a33f8aa1fa::t_7957ed9cd11517 55-57
+test/agent/gemini-retry.test.ts
+  s_e0c6a33f8aa1fa::t_e533abecb69910 29
+test/openai-compatible-responses.test.ts
+  s_e0c6a33f8aa1fa::t_3d6c3cfb607776 6
+test/openai-compatible-streaming.test.ts
+  s_e0c6a33f8aa1fa::t_aa0767e9212ebe 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bbe2f7230fc1c4ef59e1e99ee31676b976d844e6",
+  "prompts": {},
+  "sessions": {
+    "s_e0c6a33f8aa1fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df316005-3af0-48ed-a12d-b4079c0aee5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}

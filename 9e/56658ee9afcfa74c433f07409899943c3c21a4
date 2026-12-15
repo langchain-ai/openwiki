@@ -1,0 +1,19 @@
+test/ingestion/code-mode.test.ts
+  s_e0c6a33f8aa1fa::t_2c90151ddf3fd8 775-778,780
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9e56658ee9afcfa74c433f07409899943c3c21a4",
+  "prompts": {},
+  "sessions": {
+    "s_e0c6a33f8aa1fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df316005-3af0-48ed-a12d-b4079c0aee5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}
