@@ -3,8 +3,10 @@ import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import {
   AIMessage,
   AIMessageChunk,
+  BaseMessage,
   ChatMessage,
   ChatMessageChunk,
+  HumanMessage,
   ToolMessage,
   collapseToolCallChunks,
   defaultToolCallParser,
@@ -20,7 +22,11 @@ import {
 } from "deepagents";
 import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
-import { resolveTraceThreadId } from "../config/constants.js";
+import {
+  OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  resolveMaxInputTokens,
+  resolveTraceThreadId,
+} from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
 import {
   beginRepositoryRun,
@@ -50,6 +56,7 @@ import {
   createRepositoryPagePrompt,
   createRepositoryPlannerPrompt,
 } from "./repository-prompts.js";
+import { stoppedAtOutputTokenLimit } from "./translation-middleware.js";
 import type { OpenWikiRunEvent } from "./types.js";
 
 const PlanPageSchema = z
@@ -116,6 +123,188 @@ const NO_DELEGATION_MIDDLEWARE = createMiddleware({
   },
 });
 
+// When a model response stops at the output-token limit or emits only
+// unparseable tool calls (AIMessage.invalid_tool_calls with empty tool_calls),
+// LangGraph's default router treats empty tool_calls as a finished turn and
+// exits silently. The planner can also end its turn in plain text before any
+// plan was accepted. Retry in-place a bounded number of times with a concise
+// correction prompt (never echoing truncated args) and fail clearly if retries
+// are exhausted.
+const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
+const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
+
+type IncompleteWorkerResponse = {
+  /** The turn ended in plain text before the worker's completion tool succeeded. */
+  endedWithoutCompletion: boolean;
+  hitOutputLimit: boolean;
+  invalidToolCalls: InvalidToolCall[];
+  truncatedToolNames: string[];
+};
+
+/**
+ * Recovers from truncated or malformed tool calls before LangGraph treats an
+ * empty `tool_calls` array as a completed worker turn.
+ *
+ * Placed outside {@link NO_DELEGATION_MIDDLEWARE} so generic assistant
+ * responses are already coerced to `AIMessage` before inspection.
+ *
+ * @param completionTool - The worker's completion tool.
+ * @param hasCompleted - When given, a plain-text turn that ends before this
+ *   returns true is also retried. A worker that stops after its completion
+ *   tool succeeded passes through.
+ */
+function createWorkerToolCallRecoveryMiddleware(
+  completionTool: "submit_plan" | "submit_page",
+  hasCompleted?: () => boolean,
+) {
+  return createMiddleware({
+    name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
+    wrapModelCall: async (request, handler) => {
+      let retryPrompt: HumanMessage | undefined;
+
+      for (
+        let attempt = 0;
+        attempt <= MAX_INCOMPLETE_TOOL_CALL_RETRIES;
+        attempt += 1
+      ) {
+        const currentRequest =
+          retryPrompt === undefined
+            ? request
+            : {
+                ...request,
+                messages: [...(request.messages ?? []), retryPrompt],
+              };
+        const response = await handler(currentRequest);
+        if (!AIMessage.isInstance(response)) {
+          return response;
+        }
+
+        const failure = classifyIncompleteWorkerResponse(
+          response,
+          hasCompleted,
+        );
+        if (!failure) {
+          return response;
+        }
+
+        if (attempt >= MAX_INCOMPLETE_TOOL_CALL_RETRIES) {
+          throw new Error(
+            formatIncompleteWorkerResponseError(completionTool, failure),
+          );
+        }
+
+        retryPrompt = new HumanMessage(
+          buildIncompleteToolCallRetryPrompt(completionTool, failure),
+        );
+      }
+
+      throw new Error(
+        `Repository ${completionTool === "submit_plan" ? "planning" : "page"} worker exhausted tool-call recovery retries.`,
+      );
+    },
+  });
+}
+
+function classifyIncompleteWorkerResponse(
+  response: AIMessage,
+  hasCompleted?: () => boolean,
+): IncompleteWorkerResponse | null {
+  const hitOutputLimit = stoppedAtOutputTokenLimit(response.response_metadata);
+  const invalidToolCalls = response.invalid_tool_calls ?? [];
+  const hasValidToolCalls = (response.tool_calls?.length ?? 0) > 0;
+
+  if (!hitOutputLimit && hasValidToolCalls) {
+    return null;
+  }
+
+  const endedWithoutCompletion =
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    hasCompleted !== undefined &&
+    !hasCompleted();
+  if (
+    !hitOutputLimit &&
+    invalidToolCalls.length === 0 &&
+    !endedWithoutCompletion
+  ) {
+    return null;
+  }
+
+  const truncatedToolNames = hitOutputLimit
+    ? Array.from(
+        new Set([
+          ...(response.tool_calls ?? []).map((call) => call.name),
+          ...invalidToolCalls
+            .map((call) => call.name)
+            .filter((name): name is string => Boolean(name)),
+        ]),
+      )
+    : [];
+
+  return {
+    endedWithoutCompletion,
+    hitOutputLimit,
+    invalidToolCalls,
+    truncatedToolNames,
+  };
+}
+
+function summarizeInvalidToolCalls(
+  invalidToolCalls: InvalidToolCall[],
+): string {
+  return invalidToolCalls
+    .slice(0, 3)
+    .map((call) => {
+      const name = call.name?.trim() || "unknown";
+      const rawError = call.error?.trim() || "malformed tool arguments";
+      const error =
+        rawError.length > MAX_INVALID_TOOL_CALL_ERROR_LENGTH
+          ? `${rawError.slice(0, MAX_INVALID_TOOL_CALL_ERROR_LENGTH - 3)}...`
+          : rawError;
+      return `${name}: ${error}`;
+    })
+    .join("; ");
+}
+
+function buildIncompleteToolCallRetryPrompt(
+  completionTool: "submit_plan" | "submit_page",
+  failure: IncompleteWorkerResponse,
+): string {
+  if (failure.endedWithoutCompletion) {
+    return `You ended your turn without calling ${completionTool}. Your work is only recorded once ${completionTool} succeeds, so call ${completionTool} now.`;
+  }
+
+  if (failure.hitOutputLimit) {
+    const toolList = failure.truncatedToolNames.join(", ");
+    const suffix =
+      completionTool === "submit_plan"
+        ? "Keep reasoning brief and call submit_plan with a more concise plan (shorter purpose, instructions, and seedPaths, or only the pages that need updates) so the entire tool call fits within the output limit."
+        : "Keep reasoning brief and make smaller edits or submit a more concise payload so the tool call fits within the output limit.";
+    return `Your previous response hit the output-token limit before completing a valid tool call${toolList ? ` (${toolList})` : ""}. ${suffix}`;
+  }
+
+  const summary = summarizeInvalidToolCalls(failure.invalidToolCalls);
+  return `Your previous tool call could not be parsed (${summary}). Do not include raw XML or partial text inside tool arguments; retry with a single valid JSON tool call.`;
+}
+
+function formatIncompleteWorkerResponseError(
+  completionTool: "submit_plan" | "submit_page",
+  failure: IncompleteWorkerResponse,
+): string {
+  const workerKind = completionTool === "submit_plan" ? "planning" : "page";
+  if (failure.endedWithoutCompletion) {
+    return `Repository ${workerKind} worker ended its turn without calling ${completionTool}, even after ${MAX_INCOMPLETE_TOOL_CALL_RETRIES} reminders.`;
+  }
+
+  if (failure.hitOutputLimit) {
+    const toolList = failure.truncatedToolNames.join(", ");
+    return `Repository ${workerKind} worker stopped at the output-token limit without a valid tool call${toolList ? ` (${toolList})` : ""}. If this keeps happening, raise ${OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY}.`;
+  }
+
+  const summary = summarizeInvalidToolCalls(failure.invalidToolCalls);
+  return `Repository ${workerKind} worker produced invalid tool calls without a valid tool call (${summary}).`;
+}
+
 // A rejected submission is returned to the model for correction. Weaker models
 // can resubmit the same rejected payload hundreds of times, so cap completion
 // calls per worker: the planner fails, and a page worker is skipped.
@@ -127,6 +316,171 @@ function submissionLimit(toolName: "submit_plan" | "submit_page") {
     runLimit: MAX_SUBMISSIONS_PER_WORKER,
     exitBehavior: "error",
   });
+}
+
+/**
+ * Characters an earlier tool result keeps once it is cut to fit
+ * `OPENWIKI_MAX_INPUT_TOKENS`. Results at or under this length are never cut.
+ */
+export const DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT = 2_000;
+
+/** Rough characters per token, used to estimate prompt size without a tokenizer. */
+const ESTIMATED_CHARS_PER_TOKEN = 4;
+
+export interface TranscriptBoundingOptions {
+  /** Estimated prompt budget, in tokens. */
+  maxInputTokens: number;
+  /** System prompt sent alongside the messages, counted toward the budget. */
+  systemPrompt?: string;
+}
+
+function createHistoricalToolOmissionNotice(omittedChars: number): string {
+  return `\n\n[... Omitted ${omittedChars} characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`;
+}
+
+/**
+ * Estimates the characters a message contributes to the prompt, including the
+ * arguments of an assistant's tool calls, where `write_file` and `edit_file`
+ * carry whole page bodies.
+ */
+function estimatedMessageChars(message: BaseMessage): number {
+  const contentChars =
+    typeof message.content === "string"
+      ? message.content.length
+      : JSON.stringify(message.content ?? "").length;
+  const toolCallChars = AIMessage.isInstance(message)
+    ? JSON.stringify(message.tool_calls ?? []).length
+    : 0;
+  return contentChars + toolCallChars;
+}
+
+function toolResultText(content: ToolMessage["content"]): string {
+  if (typeof content === "string") return content;
+  let text = "";
+  for (const block of content as readonly unknown[]) {
+    if (typeof block === "string") {
+      text += block;
+    } else if (
+      block !== null &&
+      typeof block === "object" &&
+      "text" in block &&
+      typeof block.text === "string"
+    ) {
+      text += block.text;
+    }
+  }
+  return text;
+}
+
+/**
+ * Cuts one tool result to its fixed historical form. The result depends only
+ * on the message itself, so a message cut on one turn is cut identically on
+ * every later turn.
+ *
+ * @returns The cut message, or `undefined` when the result is already short.
+ */
+function cutHistoricalToolResult(
+  message: ToolMessage,
+): ToolMessage | undefined {
+  const text = toolResultText(message.content);
+  if (text.length <= DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)
+    return undefined;
+
+  return new ToolMessage({
+    content:
+      text.slice(0, DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT) +
+      createHistoricalToolOmissionNotice(
+        text.length - DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT,
+      ),
+    name: message.name,
+    tool_call_id: message.tool_call_id,
+    additional_kwargs: message.additional_kwargs,
+    response_metadata: message.response_metadata,
+    id: message.id,
+    status: message.status,
+  });
+}
+
+/**
+ * Fits a worker transcript within an estimated prompt budget by cutting tool
+ * results from earlier turns, oldest first.
+ *
+ * Nothing changes while the estimate fits. Once it doesn't, earlier tool
+ * results are cut one at a time, from the start of the transcript, until it
+ * fits or none are left. Tool results after the latest assistant message
+ * belong to the current turn and are never cut. A worker transcript only grows
+ * between model calls, so the cut set only extends forward and the prompt
+ * prefix sent on earlier turns stays the same, which keeps provider prompt
+ * caching effective.
+ *
+ * @param messages - Transcript about to be sent to the model.
+ * @param options - Prompt budget and the system prompt that counts toward it.
+ * @returns The transcript to send, cut where needed.
+ */
+export function boundTranscriptMessages(
+  messages: readonly BaseMessage[],
+  options: TranscriptBoundingOptions,
+): BaseMessage[] {
+  const budgetChars = options.maxInputTokens * ESTIMATED_CHARS_PER_TOKEN;
+  let estimatedChars = options.systemPrompt?.length ?? 0;
+  for (const message of messages) {
+    estimatedChars += estimatedMessageChars(message);
+  }
+  if (estimatedChars <= budgetChars) return [...messages];
+
+  let latestAiIndex = -1;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (AIMessage.isInstance(messages[index])) {
+      latestAiIndex = index;
+      break;
+    }
+  }
+  const bounded = [...messages];
+  for (
+    let index = 0;
+    index < latestAiIndex && estimatedChars > budgetChars;
+    index += 1
+  ) {
+    const message = bounded[index];
+    if (!ToolMessage.isInstance(message)) continue;
+    const cut = cutHistoricalToolResult(message);
+    if (!cut) continue;
+    estimatedChars -=
+      estimatedMessageChars(message) - estimatedMessageChars(cut);
+    bounded[index] = cut;
+  }
+  return bounded;
+}
+
+/**
+ * Intercepts repository worker model calls to fit the transcript within the
+ * prompt budget before it is sent to the provider. Stored agent state keeps
+ * every tool result in full.
+ */
+export function createTranscriptBoundingMiddleware(maxInputTokens: number) {
+  return createMiddleware({
+    name: "OpenWikiTranscriptBounding",
+    wrapModelCall: async (request, handler) =>
+      handler({
+        ...request,
+        messages: boundTranscriptMessages(request.messages ?? [], {
+          maxInputTokens,
+          systemPrompt: request.systemPrompt,
+        }),
+      }),
+  });
+}
+
+/**
+ * Mounts transcript bounding only when a prompt budget is configured, so a
+ * worker keeps every earlier tool result in full by default.
+ */
+function transcriptBoundingMiddleware(maxInputTokens?: number) {
+  const budget = maxInputTokens ?? resolveMaxInputTokens();
+
+  return budget === undefined
+    ? []
+    : [createTranscriptBoundingMiddleware(budget)];
 }
 
 type PendingPageJob = Extract<
@@ -334,6 +688,13 @@ export interface NativeRepositoryGenerationOptions {
    * Optional lifecycle and bounded worker-tool event consumer.
    */
   onEvent?: (event: OpenWikiRunEvent) => void;
+
+  /**
+   * Maximum prompt input tokens budgeted for page and planner workers.
+   * When set, historical tool results and message transcripts are bounded
+   * to keep the per-turn prompt size within this budget.
+   */
+  maxInputTokens?: number;
 }
 
 /**
@@ -382,6 +743,7 @@ export async function runNativeRepositoryGeneration(
       options.model,
       run.state.planningContext,
       options.onEvent,
+      options.maxInputTokens,
     );
   }
 
@@ -392,6 +754,7 @@ export async function runNativeRepositoryGeneration(
     view,
     options.pageConcurrency ?? 1,
     options.workerStartStaggerMs ?? DEFAULT_WORKER_START_STAGGER_MS,
+    options.maxInputTokens,
   );
   options.onEvent?.({
     type: "repository_progress",
@@ -453,6 +816,7 @@ async function runPlanningAgent(
   model: BaseChatModel,
   planningContext?: string,
   onEvent?: (event: OpenWikiRunEvent) => void,
+  maxInputTokens?: number,
 ): Promise<void> {
   const ignore = await OpenWikiIgnore.load(run.root);
   const wikiBackend = new OpenWikiLocalShellBackend({
@@ -522,6 +886,8 @@ async function runPlanningAgent(
         tools: PLANNER_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_plan"),
+      createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
+      ...transcriptBoundingMiddleware(maxInputTokens),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
@@ -637,6 +1003,7 @@ async function runPendingPageAgents(
   view: ActiveBeginView,
   pageConcurrency: number,
   workerStartStaggerMs: number,
+  maxInputTokens?: number,
 ): Promise<RepositoryPageSnapshot[]> {
   const size = Math.max(1, Math.floor(pageConcurrency));
   const pool: PageWorkerPool = {
@@ -665,10 +1032,20 @@ async function runPendingPageAgents(
     pool,
     heldBack,
     workerStartStaggerMs,
+    maxInputTokens,
   );
   if (!pool.fatal && heldBack.size > 0) {
     pool.size = 1;
-    await runWorkerLoops(run, model, onEvent, view, pool, new Set(), 0);
+    await runWorkerLoops(
+      run,
+      model,
+      onEvent,
+      view,
+      pool,
+      new Set(),
+      0,
+      maxInputTokens,
+    );
   }
 
   if (pool.fatal) throw pool.fatal.error;
@@ -686,6 +1063,7 @@ async function runWorkerLoops(
   pool: PageWorkerPool,
   heldBack: ReadonlySet<string>,
   workerStartStaggerMs: number,
+  maxInputTokens?: number,
 ): Promise<void> {
   await Promise.all(
     Array.from({ length: pool.size }, (_, slot) =>
@@ -698,6 +1076,7 @@ async function runWorkerLoops(
         pool,
         heldBack,
         workerStartStaggerMs,
+        maxInputTokens,
       ),
     ),
   );
@@ -717,6 +1096,7 @@ async function runWorkerLoop(
   pool: PageWorkerPool,
   heldBack: ReadonlySet<string>,
   workerStartStaggerMs: number,
+  maxInputTokens?: number,
 ): Promise<void> {
   if (slot > 0 && workerStartStaggerMs > 0) {
     await scheduler.wait(slot * workerStartStaggerMs);
@@ -734,7 +1114,13 @@ async function runWorkerLoop(
 
     let outcome: PageAgentOutcome;
     try {
-      outcome = await runPageAgent(run, next.job, model, onEvent);
+      outcome = await runPageAgent(
+        run,
+        next.job,
+        model,
+        onEvent,
+        maxInputTokens,
+      );
     } catch (error) {
       pool.fatal ??= { error };
       removeInFlightPage(pool, next.job.path);
@@ -886,6 +1272,7 @@ async function runPageAgent(
   job: PendingPageJob,
   model: BaseChatModel,
   onEvent?: (event: OpenWikiRunEvent) => void,
+  maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
   const snapshot = await captureRepositoryPageSnapshot(run, job.id);
   let skipped: PageAgentOutcome = { status: "skipped", snapshot };
@@ -897,6 +1284,7 @@ async function runPageAgent(
       snapshot,
       model,
       onEvent,
+      maxInputTokens,
     );
     if (outcome.status === "submitted") return outcome;
     skipped = outcome;
@@ -937,6 +1325,7 @@ async function runPageWorkerAttempt(
   snapshot: RepositoryPageSnapshot,
   model: BaseChatModel,
   onEvent?: (event: OpenWikiRunEvent) => void,
+  maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
   const ignore = await OpenWikiIgnore.load(run.root);
   const wikiBackend = new OpenWikiLocalShellBackend({
@@ -1008,6 +1397,8 @@ async function runPageWorkerAttempt(
         tools: PAGE_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_page"),
+      createWorkerToolCallRecoveryMiddleware("submit_page"),
+      ...transcriptBoundingMiddleware(maxInputTokens),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],

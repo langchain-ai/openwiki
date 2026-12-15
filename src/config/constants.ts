@@ -46,6 +46,7 @@ export const OPENAI_CHATGPT_PLAN_ENV_KEY = "OPENAI_CHATGPT_PLAN";
 export const ANTHROPIC_API_KEY_ENV_KEY = "ANTHROPIC_API_KEY";
 export const ANTHROPIC_BASE_URL_ENV_KEY = "ANTHROPIC_BASE_URL";
 export const OPENROUTER_API_KEY_ENV_KEY = "OPENROUTER_API_KEY";
+export const OPENROUTER_BASE_URL_ENV_KEY = "OPENROUTER_BASE_URL";
 export const OPENWIKI_OPENROUTER_PROVIDER_ONLY_ENV_KEY =
   "OPENWIKI_OPENROUTER_PROVIDER_ONLY";
 export const OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY =
@@ -54,6 +55,7 @@ export const OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY =
   "OPENWIKI_BEDROCK_MAX_TOKENS";
 export const BEDROCK_DEFAULT_MAX_TOKENS = 16000;
 export const OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_OUTPUT_TOKENS";
+export const OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_INPUT_TOKENS";
 export const BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY = "BEDROCK_AWS_ACCESS_KEY_ID";
 export const BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY =
   "BEDROCK_AWS_SECRET_ACCESS_KEY";
@@ -467,6 +469,7 @@ export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
   openrouter: {
     apiKeyEnvKey: OPENROUTER_API_KEY_ENV_KEY,
     baseURL: OPENROUTER_BASE_URL,
+    baseUrlEnvKey: OPENROUTER_BASE_URL_ENV_KEY,
     label: "OpenRouter",
     modelOptions: [
       { id: "z-ai/glm-5.2", label: "GLM 5.2" },
@@ -1094,6 +1097,34 @@ export function resolveMaxOutputTokens(
   }
 
   return parsedMaxOutputTokens;
+}
+
+export function resolveMaxInputTokens(
+  env: NodeJS.ProcessEnv = process.env,
+): number | undefined {
+  const rawMaxInputTokens = env[OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY];
+
+  if (rawMaxInputTokens === undefined) {
+    return undefined;
+  }
+
+  const maxInputTokens = rawMaxInputTokens.trim();
+
+  if (!/^[1-9]\d*$/u.test(maxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  const parsedMaxInputTokens = Number(maxInputTokens);
+
+  if (!Number.isSafeInteger(parsedMaxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  return parsedMaxInputTokens;
 }
 
 /** Milliseconds to wait for the first or next Bedrock stream chunk. 0 disables the watchdog. */

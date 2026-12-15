@@ -4,6 +4,7 @@ const chatOpenAIArgs: Array<Record<string, unknown>> = [];
 const chatAnthropicArgs: Array<[string, Record<string, unknown>]> = [];
 
 vi.mock("@langchain/openai", () => ({
+  ChatOpenAICompletions: class {},
   ChatOpenAI: class {
     constructor(options: Record<string, unknown>) {
       chatOpenAIArgs.push(options);
