@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Text } from "ink";
 import {
   FIRST_RUN_NOTICE_BODY,
