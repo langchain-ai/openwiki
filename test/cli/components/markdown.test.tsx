@@ -1,4 +1,3 @@
-import React from "react";
 import { render } from "ink-testing-library";
 import { marked, type Token } from "marked";
 import { describe, expect, test } from "vitest";
