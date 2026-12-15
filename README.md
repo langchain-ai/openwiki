@@ -661,7 +661,7 @@ When `OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API=true` is also set, the effort
 
 <br/>
 
-**Alternative base URLs.** Route a provider at a self-hosted or proxied gateway by setting its base URL alongside its key: `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `BASETEN_BASE_URL`, `FIREWORKS_BASE_URL`, `NVIDIA_BASE_URL`, `MISTRAL_BASE_URL`, or `COPILOT_BASE_URL`. The `openai` provider routes tool calls through the Responses API (`/v1/responses`), which is useful for gateways that expose it.
+**Alternative base URLs.** Route a provider at a self-hosted or proxied gateway by setting its base URL alongside its key: `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `BASETEN_BASE_URL`, `FIREWORKS_BASE_URL`, `NVIDIA_BASE_URL`, `MISTRAL_BASE_URL`, `COPILOT_BASE_URL`, or `OPENROUTER_BASE_URL` (for example, OpenRouter's regional `https://us.openrouter.ai/api/v1`). The `openai` provider routes tool calls through the Responses API (`/v1/responses`), which is useful for gateways that expose it.
 
 ```bash
 OPENWIKI_PROVIDER=anthropic
@@ -684,6 +684,8 @@ OPENWIKI_MAX_OUTPUT_TOKENS=16384
 ```
 
 OpenWiki maps this setting to the selected provider's request shape. Custom models otherwise retain their provider or SDK default, since their supported output windows are not known to OpenWiki.
+
+**Input-token budget.** On `code --init` and `code --update`, each planner and page worker resends every file it has read on every model turn. Set `OPENWIKI_MAX_INPUT_TOKENS` to a positive integer, for example `OPENWIKI_MAX_INPUT_TOKENS=60000`, to cap the estimated size of that transcript. Nothing changes while a worker's transcript fits the budget. Once it doesn't, tool results from earlier turns are cut to their first 2,000 characters, oldest first, until it fits again, and the current turn's results always stay complete. Earlier cuts stay the same from one turn to the next, so provider prompt caching keeps working. A worker that needs a cut file again has to read it again, so leave the variable unset to keep full transcripts.
 
 **OpenRouter output-token cap.** By default no `max_tokens` is sent, so OpenRouter's credit pre-check budgets for the model's full advertised output ceiling — on a low credit balance every request can fail with a 402 error. Existing installations can keep an OpenRouter-specific cap with:
 
