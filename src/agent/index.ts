@@ -7,7 +7,11 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatBedrockConverse } from "@langchain/aws";
 import { ChatGoogle } from "@langchain/google/node";
 import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
-import { ChatOpenAI } from "@langchain/openai";
+import {
+  ChatOpenAI,
+  ChatOpenAICompletions,
+  type ChatOpenAIFields,
+} from "@langchain/openai";
 import { ChatOpenRouter } from "@langchain/openrouter";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { Event as ProtocolEvent } from "@langchain/protocol";
@@ -117,6 +121,7 @@ import {
   OPENROUTER_BASE_URL,
   OPENROUTER_BASE_URL_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY,
   OPENWIKI_PROVIDER_ENV_KEY,
@@ -132,6 +137,7 @@ import {
   providerUsesStreaming,
   resolveConfiguredMaxOutputTokens,
   resolveConfiguredProvider,
+  resolveMaxInputTokens,
   resolveOpenAiCompatibleStreamMessages,
   resolveOpenAICompatibleEntraScope,
   resolveOpenRouterMaxTokens,
@@ -223,6 +229,7 @@ export async function runOpenWikiAgent(
             modelId: config.modelId,
             model,
             pageConcurrency: config.pageConcurrency,
+            maxInputTokens: config.maxInputTokens,
             onEvent: options.onEvent,
           }),
         { errorClass: "agent_error" },
@@ -306,6 +313,7 @@ async function resolveRunConfig(
   providerRetryAttempts: number;
   pageConcurrency: number;
   maxOutputTokens: number | undefined;
+  maxInputTokens: number | undefined;
   streamIdleTimeout: number | undefined;
 }> {
   try {
@@ -374,6 +382,8 @@ async function resolveRunConfig(
       options,
       `model.maxOutputTokens=${maxOutputTokens ?? "provider-default"}`,
     );
+    const maxInputTokens = resolveMaxInputTokens();
+    emitDebug(options, `model.maxInputTokens=${maxInputTokens ?? "default"}`);
     const streamIdleTimeout = resolveStreamIdleTimeoutForProvider(provider);
     emitDebug(
       options,
@@ -386,6 +396,7 @@ async function resolveRunConfig(
       providerRetryAttempts,
       pageConcurrency,
       maxOutputTokens,
+      maxInputTokens,
       streamIdleTimeout,
     };
   } catch (error) {
@@ -1121,6 +1132,21 @@ function warnOnProviderModelMismatch(
   process.stderr.write(`${message}\n`);
 }
 
+/** Keep roleless completions deltas in the assistant stream before aggregation. */
+class OpenAICompatibleCompletions extends ChatOpenAICompletions {
+  protected override _convertCompletionsDeltaToBaseMessageChunk(
+    ...[delta, rawResponse, defaultRole]: Parameters<
+      ChatOpenAICompletions["_convertCompletionsDeltaToBaseMessageChunk"]
+    >
+  ) {
+    return super._convertCompletionsDeltaToBaseMessageChunk(
+      delta,
+      rawResponse,
+      defaultRole ?? "assistant",
+    );
+  }
+}
+
 export function createModel(
   provider: OpenWikiProvider,
   modelId: string,
@@ -1333,7 +1359,7 @@ export function createModel(
     });
   }
 
-  return new ChatOpenAI({
+  const fields: ChatOpenAIFields = {
     apiKey: providerUsesEntraId(provider)
       ? createEntraTokenProvider(baseURL, resolveOpenAICompatibleEntraScope())
       : getProviderApiKey(provider),
@@ -1354,6 +1380,12 @@ export function createModel(
     // the key, because LangChain turns it into `disableStreaming`.
     ...(providerUsesStreaming(provider) ? { streaming: true } : {}),
     ...retryOptions,
+  };
+  return new ChatOpenAI({
+    ...fields,
+    ...(provider === "openai-compatible" && !chatOpenAiUsesResponsesApi
+      ? { completions: new OpenAICompatibleCompletions(fields) }
+      : {}),
   });
 }
 
@@ -2794,6 +2826,7 @@ export function formatEnvironmentDebugValue(
     key === OPENWIKI_MODEL_ID_ENV_KEY ||
     key === OPENWIKI_PROVIDER_ENV_KEY ||
     key === OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY ||
+    key === OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY ||
     key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY ||
     key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY ||

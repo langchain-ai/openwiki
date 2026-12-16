@@ -16,8 +16,12 @@ sources:
     resource: repo://evals/ledger/run/runner.test.ts
   - id: openwiki-source-33844b1c2c98eca457fd6142
     resource: repo://evals/ledger/tsconfig.json
+  - id: openwiki-source-d9da31b32fa9d32e1fa4564b
+    resource: repo://examples/openwiki-update.gitlab-ci.yml
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
     resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-69abc6f0f641147820a274bc
@@ -32,6 +36,8 @@ sources:
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-eab9328975981f427c4218d0
     resource: repo://src/integrations/mcp/server.ts
+  - id: openwiki-source-0770fdf80fcdcaa96b06ee77
+    resource: repo://test/agent/conversation-history-offload.test.ts
   - id: openwiki-source-76702f01df0808033c14cf17
     resource: repo://test/agent/create-model-entra.test.ts
   - id: openwiki-source-21fe6d4741a8225393c37599
@@ -52,6 +58,8 @@ sources:
     resource: repo://test/agent/repository-runner.test.ts
   - id: openwiki-source-b6fe810a0cf7dea1a9e0eb8b
     resource: repo://test/agent/repository-source-fingerprint.test.ts
+  - id: openwiki-source-dc16b63edff640369faec755
+    resource: repo://test/agent/repository-worker-recovery.test.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
   - id: openwiki-source-f1b33b05f136bc4ed936d51d
@@ -70,8 +78,20 @@ sources:
     resource: repo://test/claims/core/mutations.test.ts
   - id: openwiki-source-b29e22b2bea9905b27e8e8e8
     resource: repo://test/claims/evidence/repository/resolver.test.ts
+  - id: openwiki-source-9c88eab2f1f03457fe4ca5f3
+    resource: repo://test/cli/components/first-run-notice.test.tsx
+  - id: openwiki-source-5b26115c57366544e5986abb
+    resource: repo://test/cli/components/header.test.tsx
   - id: openwiki-source-61040321732e97cebb914633
     resource: repo://test/cli/components/markdown.test.tsx
+  - id: openwiki-source-5f82c3b8adabaf2cf8bb8159
+    resource: repo://test/cli/components/panels.test.tsx
+  - id: openwiki-source-204b8d11edac6ee7ca207981
+    resource: repo://test/cli/components/primitives.test.tsx
+  - id: openwiki-source-df608e33a04b04a3ec1baca1
+    resource: repo://test/cli/components/run-view.test.tsx
+  - id: openwiki-source-968de2ac0f9dbd00818393cc
+    resource: repo://test/cli/components/wiki-workspace-manager.test.tsx
   - id: openwiki-source-f5f9f9512cc2874a9127f6e1
     resource: repo://test/cli/diagnostics/error-diagnostics.test.ts
   - id: openwiki-source-f66c47a0c6537f764ad36878
@@ -110,6 +130,8 @@ sources:
     resource: repo://test/generation/run-state.test.ts
   - id: openwiki-source-a0cec66bd3bed0c13c668ff0
     resource: repo://test/git-repo-connector.test.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-caa199fea0a0f4f89151a0c8
     resource: repo://test/ingest-all-connectors.test.ts
   - id: openwiki-source-224b03172757408e1b558fa7
@@ -132,6 +154,10 @@ sources:
     resource: repo://test/mermaid/dom-shim.test.ts
   - id: openwiki-source-43240ab040106a6f63192176
     resource: repo://test/okf/frontmatter.test.ts
+  - id: openwiki-source-86214f8b91d98b12f472105f
+    resource: repo://test/openai-compatible-responses.test.ts
+  - id: openwiki-source-e7994f2fa6622122cd24d360
+    resource: repo://test/openai-compatible-streaming.test.ts
   - id: openwiki-source-7ab91e61f234ef2c4b6b6258
     resource: repo://test/openrouter-debug-fetch.test.ts
   - id: openwiki-source-2b788920f8a5c721b3430f6c
@@ -150,10 +176,10 @@ sources:
     resource: repo://tsconfig.json
   - id: openwiki-source-fbadcd8591b65031efaaedce
     resource: repo://vitest.config.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # Testing Guide
@@ -301,13 +327,13 @@ matching path. The most important mappings:
 
 | Test directory                                                                                                                                            | Source subsystem it validates                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, and worker-response coercion), update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
+| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, worker-response coercion, and the real-model planner-truncation / malformed-tool-call recovery test), the agent backend glob-safety and conversation-history offload, update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
 | `test/claims/`                                                                                                                                            | `src/claims/` — grounded-claim core, the code claim brain, and evidence resolution                            |
 | `test/connectors/`                                                                                                                                        | `src/connectors/` — connector config, resilient fetch, MCP client/runtime, and per-source ingestion           |
 | `test/generation/`                                                                                                                                        | `src/generation/` — repository run lifecycle (including per-baseline fast-forward caching, the commit-messages-since-baseline planner context, and begin-view bounding), page planning, page-manifest persistence, and run-state persistence                                 |
 | `test/okf/`                                                                                                                                              | `src/okf/` — OKF frontmatter parsing/normalization/repair/validation and index labels/sync |
 | `test/integrations/`                                                                                                                                      | `src/integrations/` — the host installer (registry, install/uninstall/status, scope ownership, skill-bundle resolution) across nine hosts, host config adapters (atomic writes and JSON/TOML/JSONC MCP-config ownership), the CLI install dogfood path, the published package-contents guard, the MCP server and stdio entry (incl. the begin-view bounding guidance in `INSTRUCTIONS`), the protocol schema, the session manager (incl. begin-view path-limit bounding), the begin-view projection, and the packaged skill contracts |
-| `test/cli/` (incl. `test/cli/components/`, `test/cli/run-log/`)                                                                                                                    | `src/cli/` — CLI wiring, Ink components (the shared primitives and the interactive wiki-workspace manager), the run-log reducer/progress/summary/activity/tool-input helpers, and error diagnostics (`--debug` stack extraction/redaction, OpenRouter metadata, `previous_errors` capping)                                    |
+| `test/cli/` (incl. `test/cli/components/`, `test/cli/run-log/`)                                                                                                                    | `src/cli/` — CLI wiring, Ink components (the shared primitives, the first-run telemetry notice, the header, the status/help/dry-run/error/auth panels, the run view, and the interactive wiki-workspace manager), the run-log reducer/progress/summary/activity/tool-input helpers, and error diagnostics (`--debug` stack extraction/redaction, OpenRouter metadata, `previous_errors` capping)                                    |
 | `test/setup/`                                                                                                                                             | `src/setup/` — the credentials setup wizard (incl. the Mistral provider article)                                                                   |
 | `test/visualize/`                                                                                                                                          | `src/visualize/` — the live-server/static-export HTML page, graph payload, server, static export, client-lib pure logic, and browser client interaction wiring |
 | `test/config/`, `test/mermaid/`, `test/scheduling/`, `test/telemetry/`, `test/auth/`, `test/ingestion/`, `test/platform/` | the matching `src/` subsystem                                                                                 |
@@ -499,6 +525,28 @@ as a rate limit — and `parseWorkerToolEvent` is tested to
 forward only approved worker tool lifecycle events (`read_file`, `write_file`,
 `grep`, …) while dropping `execute`/`task` and `messages`-channel narration.
 
+`test/agent/repository-worker-recovery.test.ts` exercises the same
+`createWorkerToolCallRecoveryMiddleware` recovery path **end-to-end against a
+real model** rather than the deepagents mock. It feeds a `ScriptedToolCallingModel`
+(a `BaseChatModel` subclass whose `_generate` returns a queued `AIMessage` per
+call and records every message it receives) into `runNativeRepositoryGeneration`
+against a temp committed Git repo, so the planner and page worker run through
+the real LangChain tool-call path. `recovers planner truncation and page
+malformed tool calls without silent graph exit` scripts a seven-message
+sequence: the planner's first `submit_plan` arrives as an `invalid_tool_call`
+with `stop_reason: "max_tokens"` (a truncated JSON payload), the recovery
+middleware retries, the second attempt returns a valid plan, the page worker's
+first `submit_page` arrives as an `invalid_tool_call` with malformed args,
+the middleware retries, and the second attempt submits with valid Claims — so
+the run completes (`skipped: false`) and writes `/openwiki/quickstart.md` even
+though both workers malformed their first completion tool call. `surfaces the
+root cause when planner invalid_tool_calls exhaust retries` feeds three
+identical malformed `submit_plan` calls and asserts the run rejects with the
+`Repository planning worker produced invalid tool calls without a valid tool call`
+error (the `formatIncompleteWorkerResponseError` summary) rather than silently
+exiting the graph, pinning that recovery eventually fails loudly instead of
+looping forever.
+
 The remaining agent tests guard the prompts and adjacent surfaces:
 
 - `test/agent/repository-prompts.test.ts` exercises the repository planner and
@@ -663,6 +711,53 @@ whitespace-only page skipping, unchanged-translation no-write, array-shaped
 backend content flattening, structured model-output flattening (text blocks kept,
 non-text blocks dropped), and a language tag `Intl` cannot name falling back to
 its bare value in the prompt.
+
+### Agent backend: glob safety and conversation-history offload
+
+`test/agent/conversation-history-offload.test.ts` exercises `createAgentBackend`
+from `src/agent/agent-backend.ts` (re-exported via `src/agent/index.ts`) against
+real temp directories, pinning the filesystem-safety and history-offload
+contracts that protect the agent from malicious or pathological repository
+content. It covers four concerns:
+
+- **Glob rejection before expansion.** The backend rejects glob patterns before
+  they reach the dependency matcher: a pattern with more than 100 levels of
+  unescaped brace nesting (e.g. `{{...{value}...}}`) returns
+  `Glob pattern nesting is too deep. Retry with a simpler pattern.` without
+  invoking the underlying `glob` (the test spies on
+  `OpenWikiLocalShellBackend.prototype.glob` to prove it is never called), and
+  a normal brace alternation like `src/*.{ts,tsx}` is still passed through. A
+  pattern that exceeds the call stack at runtime (a thrown `RangeError: Maximum
+  call stack size exceeded`) is converted to the bounded
+  `Glob search was too broad. Retry with a narrower path or pattern.` tool error.
+- **Parenthesized file patterns disabled for safety.** Extglob patterns
+  containing `(...)` (`+(*)`, `+(*a)`, `*(a*)`, `**/+(*a).ts`,
+  `{+(*a),*.ts}`, and even escaped/char-class variants) are rejected with
+  `Parenthesized glob patterns are disabled for safety.` for both `glob` and
+  `grep` across every mount root (`/`, `/skills/`, and the history mount),
+  without ever invoking the `CompositeBackend` `glob`/`grep`. Ordinary file
+  filters and literal `grep` queries still pass through untouched.
+- **Summarization history offload.** The `createSummarizationMiddleware`
+  offload writes through the backend's `/conversation_history/` mount into a
+  separate `historyDir` that lives outside the documented repository, so a
+  docs-only run (or a chat-mode run) can offload summarized history without it
+  landing in the workspace. The test writes and edits an offload file via the
+  virtual `CONVERSATION_HISTORY_MOUNT` path, asserts the bytes land in
+  `historyDir` (and that no `conversation_history/` directory is created under
+  the repo), and reads the offloaded history back through the same virtual
+  path. The docs-only guard stays intact for ordinary writes (`/AGENTS.md` is
+  refused, `/openwiki/architecture.md` is allowed).
+- **Agent-layer write deny on the history mount.** A `denies agent-layer tool
+  writes to the history mount` test asserts `AGENT_FILESYSTEM_PERMISSIONS`
+  contains a `deny` write rule for `${CONVERSATION_HISTORY_MOUNT}**` (and that
+  `/skills/**` stays read-only), so a prompt injection in an analyzed
+  repository cannot persist attacker content into the mount that a later
+  summarization turn would read back. A `mount prefix matches deepagents'
+  historyPathPrefix default` test drives the real
+  `createSummarizationMiddleware` (with no `historyPathPrefix` override) and
+  captures the path it writes to, so a `deepagents` bump that moves the default
+  offload prefix fails the test rather than silently reintroducing the
+  history-into-workspace regression.
 
 ### Claims: nested layout
 
@@ -852,24 +947,66 @@ re-setup. Sibling files
 `test/ingestion/langsmith-modes.test.ts`) cover the ingestion run,
 `parseIngestionTarget`/`createConnectorSynthesisGuidance`, and connector modes.
 
+`test/gitlab-example-security.test.ts` is a static guard for the published
+`examples/openwiki-update.gitlab-ci.yml` CI template. It parses the YAML and
+asserts the template keeps ephemeral GitLab push credentials out of any traced
+command or remote URL: the script block contains no `https://<user>:<token>@`
+credentials-in-URL match, runs `set +x` before the credential helper is built,
+writes the helper with a `<<'EOF'` heredoc so `$OPENWIKI_GITLAB_TOKEN` is never
+interpolated by the shell, and pushes via
+`credential.helper="$credential_helper"` to
+`https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git` so the token only ever lives
+in the temporary helper script and the CI/CD variable — never on the command
+line. This pins the credential-handling contract so a future edit that leaks the
+token into a trace or a remote URL fails the suite.
+
 ### CLI: run-log, diagnostics, and Ink components
 
 `test/cli/` mirrors `src/cli/`, splitting CLI wiring (TypeScript entry points)
 from Ink components and the run-log rendering helpers. The Ink components live
 under `test/cli/components/` and the credentials setup wizard's component tests
 live under `test/setup/credentials/` (see the tooling section above for the
-`ink-testing-library` pattern). The Ink primitives themselves are covered by
-`test/cli/components/primitives.test.tsx`, which renders the shared layout
-building blocks (`Panel`, `Rows`, `StatusLine`, `MenuRow`, `InputCursor`,
-`PromptBlock` from `src/cli/components/primitives.tsx`) with
-`ink-testing-library` and asserts on the stripped-ANSI frame — for example that a
-`Panel` renders its `#`-prefixed title above its children and that `Rows` pads
-labels to a common width. A larger component test,
-`test/cli/components/wiki-workspace-manager.test.tsx`, exercises the
-`WikiWorkspaceManager` interactive component (`src/cli/components/wiki-workspace-manager.tsx`)
-that lets the operator pick discovered repositories for a multi-workspace link:
-it drives the keyboard flow (down-arrow moves, Backspace edits the filter,
-enter confirms) and asserts the rendered selection state through `flushInk`.
+`ink-testing-library` pattern). Each component test renders the component with
+`render` from `ink-testing-library`, drives the keyboard flow where relevant,
+and asserts on the stripped-ANSI `lastFrame()` via the shared
+`test/cli/components/ansi.ts` helper:
+
+- `test/cli/components/primitives.test.tsx` renders the shared layout building
+  blocks (`Panel`, `Rows`, `StatusLine`, `MenuRow`, `InputCursor`,
+  `PromptBlock` from `src/cli/components/primitives.tsx`) — a `Panel` renders
+  its `#`-prefixed title above its children and `Rows` pads labels to a common
+  width.
+- `test/cli/components/header.test.tsx` exercises the `Header` wordmark, with
+  env (`LANGCHAIN_TRACING_V2`/`LANGSMITH_API_KEY`/`OPENWIKI_REASONING_EFFORT`)
+  saved and restored around each test, pinning the compact form shows the
+  wordmark, provider, and explicit model id.
+- `test/cli/components/first-run-notice.test.tsx` exercises the first-run
+  telemetry notice: `wrapText` wraps to the fixed width without splitting
+  words, `renderFirstRunNoticeText` renders a plain (no-ANSI) and a gray-SGR
+  color form, and the rendered `FirstRunNotice` box contains the telemetry
+  heading and body copy.
+- `test/cli/components/markdown.test.tsx` exercises `MarkdownText`,
+  `getTokenChildren`, `renderHtmlToken`, and `renderPlainTable` from
+  `src/cli/components/markdown.tsx` against `marked` tokens: paragraph and list
+  text, bold and code-span content, headings, tables, and code blocks, so the
+  terminal Markdown renderer matches the visualizer's `marked`-based output.
+- `test/cli/components/panels.test.tsx` exercises the static views in
+  `src/cli/components/panels.tsx` (`HelpView`, `DryRunView`,
+  `ErrorDiagnosticsPanel`, `CredentialDiagnosticsPanel`, `AuthFixPanel`): the
+  help view renders the usage/commands/options/examples sections, the dry-run
+  view renders the execution plan, and the diagnostics panels render their
+  diagnostic and auth-fix payloads.
+- `test/cli/components/run-view.test.tsx` exercises `RunView` and
+  `IngestionSummary` from `src/cli/components/run-view.tsx`: the ingestion
+  summary renders one status line per source with raw-file counts, and the run
+  view renders the run-log items, ingestion results, and completion summary.
+- `test/cli/components/wiki-workspace-manager.test.tsx` exercises the
+  `WikiWorkspaceManager` interactive component
+  (`src/cli/components/wiki-workspace-manager.tsx`) that lets the operator pick
+  discovered repositories for a multi-workspace link: it drives the keyboard
+  flow (down-arrow moves, Backspace edits the filter, enter confirms) through a
+  deterministic stubbed repository finder and asserts the rendered selection
+  state through `flushInk`.
 
 The **run-log** helpers reduce the `OpenWikiRunEvent` stream into the items the
 Ink App renders, and `test/cli/run-log/` tests each one in isolation:
@@ -1036,6 +1173,23 @@ non-secret — an invalid value is previewed unredacted and carries an
 `invalid base URL` warning, mirroring the bob base-URL diagnostic), the GitHub
 Copilot and OpenAI-ChatGPT provider configs, and the OpenWiki home/connector
 path helpers.
+
+Two root-level test files pin the OpenAI-compatible provider's transport
+opt-ins that `createModel` (in `src/agent/index.ts`) honors. They mock
+`@langchain/openai`'s `ChatOpenAI` constructor to capture the options object and
+mock the connector tools, then drive `createModel("openai-compatible", ...)`.
+`test/openai-compatible-streaming.test.ts` pins the **streaming transport**
+opt-in (`OPENWIKI_OPENAI_COMPATIBLE_STREAMING`): by default no `streaming`
+option is set (LangChain's default applies), `="true"` forces `streaming: true`,
+an explicit `="false"` opt-out leaves it unset, and the flag never leaks onto
+the plain `openai` provider sharing the `ChatOpenAI` branch — and the env var is
+cleared in `afterEach` so the opt-in cannot leak into a later test file. This
+matters because the streaming transport is what surfaces the roleless first SSE
+delta that `coerceRepositoryWorkerModelResponse` (tested above) has to coerce.
+`test/openai-compatible-responses.test.ts` pins the **Responses API** opt-in
+(`OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API`): the provider stays on Chat
+Completions by default (`useResponsesApi: false`) and switches to the Responses
+API (`useResponsesApi: true`) only when the env var is `"true"`.
 
 ### Visualize: page, graph, and client interaction
 
@@ -1354,6 +1508,8 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **LangSmith trace names:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "names the planner and each page worker after its page"` (`PLANNER_AGENT_NAME` + `workerAgentName(page)`).
 - **Repository-worker response coercion:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "coerces roleless generic streaming aggregates before LangChain validates wrapModelCall"` (roleless `ChatMessageChunk` → `AIMessageChunk` with collapsed tool calls), `-t "coerces generic assistant messages before LangChain validates wrapModelCall"` (`ChatMessage` → `AIMessage`), or `-t "leaves non-assistant generic model responses untouched"`.
 - **Rate-limit / worker-tool-event helpers:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "recognizes status fields, codes, messages, and causes"` (incl. Bedrock `ThrottlingException`/`ValidationException` classification) or `-t "forwards only approved tool lifecycle events"`.
+- **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation and page malformed tool calls without silent graph exit"` (planner `max_tokens` truncation + page malformed `submit_page`, both recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts.
+- **Agent backend glob safety and conversation-history offload:** `pnpm exec vitest run test/agent/conversation-history-offload.test.ts` — use this for `src/agent/agent-backend.ts`/`createAgentBackend` changes: excessive brace-nesting glob rejection (`rejects excessive brace nesting before glob expansion`), the parenthesized-file-pattern blocklist (`rejects parenthesized file patterns before routing`), the call-stack overflow guard (`returns a tool error when a glob exceeds the call stack`), the `CONVERSATION_HISTORY_MOUNT` write/edit/read offload round-trip (`permits the summarization history offload on docs-only runs`), the docs-only guard staying intact for non-offload writes, chat-mode history staying out of the workspace, the agent-layer deny rule for the history mount, and the `mount prefix matches deepagents' historyPathPrefix default` sync guard.
 - **Repository worker prompts (planner/page-worker):** `pnpm exec vitest run test/agent/repository-prompts.test.ts` (incl. the commit-messages-since-baseline section, prompt-injection containment in quoted commit bodies, and the scoped update-window mandate).
 - **Vertex AI surface dispatch (incl. Grok routing):** `pnpm exec vitest run test/agent/vertex-surface.test.ts` (Claude→anthropic, partner/Grok→openai-maas, Gemini/unknown→gemini, auth-fetch and env neutralization).
 - **Update no-op fast-skip:** `pnpm exec vitest run test/agent/update-noop.test.ts`.
@@ -1371,6 +1527,7 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Published package-contents guard:** `pnpm exec vitest run test/integrations/package-contents.test.ts`.
 - **Integrations/MCP CLI runners:** `pnpm exec vitest run test/cli/integrations-runners.test.ts`.
 - **Code-mode ingestion setup:** `pnpm exec vitest run test/ingestion/code-mode.test.ts`.
+- **GitLab CI example credential security:** `pnpm exec vitest run test/gitlab-example-security.test.ts` (pins that `examples/openwiki-update.gitlab-ci.yml` keeps `$OPENWIKI_GITLAB_TOKEN` out of remote URLs and traced commands via a temporary credential helper and `set +x`).
 - **Visualizer graph builder:** `pnpm exec vitest run test/visualize/visualize-graph.test.ts`.
 - **Visualizer client interaction regression:** `pnpm exec vitest run test/visualize/client-interaction.test.ts` (jsdom; run `test/visualize/` for the full page/graph/client-lib slice).
 - **Agent stream redaction:** `pnpm exec vitest run test/agent/stream-redaction.test.ts` (pins `parseAgentStreamChunk`'s suppression of file/image/input_file/image_url base64 blocks, `model_request` namespace classification, and `updates`-mode tool-call-only message handling).
@@ -1379,6 +1536,9 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Mistral createModel credential isolation:** `pnpm exec vitest run test/agent/create-model.test.ts -t "createModel Mistral credential isolation"` (missing-key rejection before OpenAI fallback, Mistral endpoint/key/max-tokens preservation, `OPENAI_CUSTOM_HEADERS` rejection without value exposure, zero-retry behavior).
 - **OpenRouter base URL in createModel:** `pnpm exec vitest run test/agent/create-model.test.ts -t "createModel openrouter base URL"` (default `https://openrouter.ai/api/v1` when unset, `OPENROUTER_BASE_URL` override passed through to `ChatOpenRouter` as `baseURL`).
 - **OpenRouter base URL diagnostics:** `pnpm exec vitest run test/config/env-behavior.test.ts -t "validates the OpenRouter base URL as a non-secret setting"` (`OPENROUTER_BASE_URL` previewed unredacted with an `invalid base URL` warning, mirroring the bob base-URL diagnostic).
+- **OpenAI-compatible streaming transport opt-in:** `pnpm exec vitest run test/openai-compatible-streaming.test.ts` (`OPENWIKI_OPENAI_COMPATIBLE_STREAMING` gates `streaming: true` for the `openai-compatible` provider only, never leaking onto the plain `openai` provider; the streaming transport surfaces the roleless first SSE delta that `coerceRepositoryWorkerModelResponse` coerces).
+- **OpenAI-compatible Responses API opt-in:** `pnpm exec vitest run test/openai-compatible-responses.test.ts` (`OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API` switches `useResponsesApi` from the default `false` to `true` for the `openai-compatible` provider).
+- **Ink components (expanded suite):** `pnpm exec vitest run test/cli/components/` (the shared primitives, the first-run telemetry notice, the header, the status/help/dry-run/error/auth panels, the run view, the Markdown renderer, and the interactive wiki-workspace manager), or scope by file — e.g. `pnpm exec vitest run test/cli/components/wiki-workspace-manager.test.tsx` for the workspace-selection keyboard flow, `test/cli/components/first-run-notice.test.tsx` for the telemetry-notice wrapper/width, `test/cli/components/header.test.tsx` for the compact header wordmark/provider/model, `test/cli/components/panels.test.tsx` for the status/help/dry-run/error views, `test/cli/components/run-view.test.tsx` for the ingestion summary and run view, or `test/cli/components/markdown.test.tsx` for the `MarkdownText`/`getTokenChildren`/`renderPlainTable` renderer.
 - **Mistral API-key redaction:** `pnpm exec vitest run test/agent/redaction.test.ts -t "redacts the exact value of MISTRAL_API_KEY when set"` (`sanitizeDiagnosticText` replaces the secret with `[REDACTED:MISTRAL_API_KEY]`).
 - **Mistral setup-wizard provider article:** `pnpm exec vitest run test/setup/credentials/steps.test.ts -t "orderedSetupSteps"` (the `mistral` provider's `provider` → `api-key` → `model` → `langsmith` step order).
 - **Wiki internal-link validator (dogfood):** `pnpm exec vitest run test/agent/wiki-link-validator-dogfood.test.ts` (checks the checked-in `openwiki/` tree passes validation) or `pnpm exec vitest run test/agent/wiki-link-validator.test.ts` (scoped unit cases).
