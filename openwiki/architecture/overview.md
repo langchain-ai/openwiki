@@ -18,6 +18,8 @@ tags:
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
   - id: openwiki-source-a953060a04ccefcf777de48e
     resource: repo://src/agent/index.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
@@ -48,10 +50,10 @@ sources:
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-c194ba7f94bf86a83012a7b4
     resource: repo://src/integrations/install/registry.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # Architecture Overview
@@ -105,13 +107,14 @@ flowchart TD
   Slot1 --> Snapshot["snapshot pending page and Claims"]
   Slot2 --> Snapshot
   Snapshot --> PageWorker["fresh page worker"]
-  PageWorker -->|"submit_page"| Lifecycle
-  PageWorker -->|"fails or exits without submit"| Retry["restoreRepositoryPage resets to snapshot"]
+  PageWorker -->|"transcript bounding + tool-call recovery middleware"| Model["bounded model turn"]
+  Model -->|"submit_page"| Lifecycle
+  Model -->|"fails or exits without submit"| Retry["restoreRepositoryPage resets to snapshot"]
   Retry -->|"attempt under PAGE_WORKER_ATTEMPT_LIMIT"| PageWorker
   Retry -->|"attempt budget exhausted"| Skip["skipRepositoryPage restores snapshot, marks skipped, lowers live limit on rate limit"]
   Skip --> Pool
   PageWorker -->|"inspect_claims on demand"| Lifecycle
-  Pool -->|"all drained (quickstart held back to last)"| Finalize["finishRepositoryRun restores skipped pages and finalizes"]
+  Pool -->|"all drained (quickstart held back to last)"| Finalize["finishRepositoryRun restores skipped pages (ENOENT-tolerant) and finalizes"]
   Finalize -->|"source drift at finish"| Report["runner reports drift, returns sourceChanged=true"]
   Report --> LaterUpdate["next --update resumes and invalidates the plan"]
   Finalize --> Wiki["OKF wiki output"]
@@ -195,9 +198,11 @@ synthesis) builds a DeepAgents graph via the core path.
 Run configuration is resolved once, up front, by `resolveRunConfig`: provider,
 credentials, model id, model availability, page concurrency, provider retry
 attempts (raised automatically for concurrent workers), output-token and
-stream-idle limits. The model is built from that resolved config before any
-agent runs, so credential and availability failures are tagged to the `config`
-stage and surface before any agent starts. Page concurrency comes from
+stream-idle limits, and a prompt-token budget (`maxInputTokens`, from
+`OPENWIKI_MAX_INPUT_TOKENS`) that bounds worker transcripts. The model is built
+from that resolved config before any agent runs, so credential and
+availability failures are tagged to the `config` stage and surface before any
+agent starts. Page concurrency comes from
 `resolvePageConcurrency` — an integer from 1 to 8 via
 `OPENWIKI_PAGE_CONCURRENCY`, defaulting to 1; when more than one worker shares
 one provider key, retries default to `PARALLEL_PROVIDER_RETRY_ATTEMPTS` (5)
@@ -244,6 +249,25 @@ work, lets in-flight workers submit or skip, and is rethrown before finish so
 the run never finalizes with pending jobs. If a worker fails on a provider
 rate limit, the live pool size is lowered by one (never below 1) and a notice
 is emitted; other skip causes keep the pool size.
+
+**Worker resilience.** Several layers keep a worker from failing silently or
+outgrowing the provider. When `OPENWIKI_MAX_INPUT_TOKENS` is set, transcript
+bounding cuts earlier tool results to their first 2,000 characters, oldest
+first, until the per-turn prompt fits the estimated budget; the prompt prefix
+sent on earlier turns is unchanged so provider prompt caching stays effective
+(detail in [Agent runtime](agent-runtime.md)). A tool-call recovery middleware
+retries a worker that ends its turn without calling its completion tool, stops
+at the output-token limit, or emits only unparseable tool calls — re-prompting
+in place a bounded number of times and failing clearly when retries are
+exhausted, instead of letting LangGraph treat an empty `tool_calls` array as a
+finished turn. The agent backend validates glob and grep file filters before
+they reach dependency matchers: parenthesized glob patterns are rejected, brace
+nesting is capped, and a recoverable recursion overflow from a too-broad glob
+becomes a bounded model-facing error rather than a crash. Page restore during
+worker retries, page skip, and the planned/abandoned-page deletions at finish
+tolerate a "not found" (including filesystem `ENOENT`) backend error, so a page
+that never existed or was already removed is treated as already restored or
+deleted instead of aborting the run.
 
 **Tracing.** Every planner and page worker in one repository run shares a single
 LangSmith thread id from `resolveTraceThreadId(runId)` — the durable `runId` by
