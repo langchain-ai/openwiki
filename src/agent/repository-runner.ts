@@ -327,6 +327,12 @@ export const DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT = 2_000;
 /** Rough characters per token, used to estimate prompt size without a tokenizer. */
 const ESTIMATED_CHARS_PER_TOKEN = 4;
 
+/**
+ * Share of the budget a transcript is cut down to once it exceeds the budget.
+ * The room this leaves lets several turns pass before the next cut.
+ */
+const CUT_TARGET_BUDGET_SHARE = 0.5;
+
 export interface TranscriptBoundingOptions {
   /** Estimated prompt budget, in tokens. */
   maxInputTokens: number;
@@ -406,12 +412,15 @@ function cutHistoricalToolResult(
  * results from earlier turns, oldest first.
  *
  * Nothing changes while the estimate fits. Once it doesn't, earlier tool
- * results are cut one at a time, from the start of the transcript, until it
- * fits or none are left. Tool results after the latest assistant message
- * belong to the current turn and are never cut. A worker transcript only grows
- * between model calls, so the cut set only extends forward and the prompt
- * prefix sent on earlier turns stays the same, which keeps provider prompt
- * caching effective.
+ * results are cut from the start of the transcript until it fits half the
+ * budget or none are left. Tool results after the latest assistant message
+ * belong to the current turn and are never cut.
+ *
+ * A cut changes the prompt from that message on, so a provider's prompt cache
+ * misses there once. Cutting past the budget keeps those turns rare. Which
+ * results are cut is decided by replaying the transcript request by request,
+ * so it depends only on the messages and a turn without a new cut resends the
+ * previous prompt unchanged.
  *
  * @param messages - Transcript about to be sent to the model.
  * @param options - Prompt budget and the system prompt that counts toward it.
@@ -422,33 +431,38 @@ export function boundTranscriptMessages(
   options: TranscriptBoundingOptions,
 ): BaseMessage[] {
   const budgetChars = options.maxInputTokens * ESTIMATED_CHARS_PER_TOKEN;
+  const targetChars = budgetChars * CUT_TARGET_BUDGET_SHARE;
+  const bounded = [...messages];
   let estimatedChars = options.systemPrompt?.length ?? 0;
-  for (const message of messages) {
+  let nextCutIndex = 0;
+  let latestAiIndex = -1;
+
+  const cutIfOverBudget = () => {
+    if (estimatedChars <= budgetChars) return;
+    for (
+      ;
+      nextCutIndex < latestAiIndex && estimatedChars > targetChars;
+      nextCutIndex += 1
+    ) {
+      const message = bounded[nextCutIndex];
+      if (!ToolMessage.isInstance(message)) continue;
+      const cut = cutHistoricalToolResult(message);
+      if (!cut) continue;
+      estimatedChars -=
+        estimatedMessageChars(message) - estimatedMessageChars(cut);
+      bounded[nextCutIndex] = cut;
+    }
+  };
+
+  for (const [index, message] of messages.entries()) {
+    if (AIMessage.isInstance(message)) {
+      // The request this message answered held everything before it.
+      cutIfOverBudget();
+      latestAiIndex = index;
+    }
     estimatedChars += estimatedMessageChars(message);
   }
-  if (estimatedChars <= budgetChars) return [...messages];
-
-  let latestAiIndex = -1;
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (AIMessage.isInstance(messages[index])) {
-      latestAiIndex = index;
-      break;
-    }
-  }
-  const bounded = [...messages];
-  for (
-    let index = 0;
-    index < latestAiIndex && estimatedChars > budgetChars;
-    index += 1
-  ) {
-    const message = bounded[index];
-    if (!ToolMessage.isInstance(message)) continue;
-    const cut = cutHistoricalToolResult(message);
-    if (!cut) continue;
-    estimatedChars -=
-      estimatedMessageChars(message) - estimatedMessageChars(cut);
-    bounded[index] = cut;
-  }
+  cutIfOverBudget();
   return bounded;
 }
 

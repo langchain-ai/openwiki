@@ -1081,28 +1081,28 @@ describe("runNativeRepositoryGeneration", () => {
     expect(bounded).toEqual(messages);
   });
 
-  test("cuts earlier tool results oldest first until the transcript fits", () => {
+  test("cuts earlier tool results oldest first down to half the budget", () => {
     const messages = [
       new HumanMessage("Document the page."),
-      ...toolTurn("a", "A".repeat(5_000)),
-      ...toolTurn("b", "B".repeat(5_000)),
-      ...toolTurn("c", "C".repeat(5_000)),
+      ...["a", "b", "c", "d", "e", "f"].flatMap((id) =>
+        toolTurn(id, id.repeat(10_000)),
+      ),
     ];
-    // About 15,300 estimated characters against a 3,200-token (12,800
-    // character) budget: cutting the oldest result is enough.
+    // About 60,600 estimated characters against a 15,000-token (60,000
+    // character) budget: cutting the four oldest results gets under 30,000.
     const bounded = boundTranscriptMessages(messages, {
-      maxInputTokens: 3_200,
+      maxInputTokens: 15_000,
     });
 
-    expect(contentOf(bounded[2])).toBe(
-      `${"A".repeat(DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)}\n\n[... Omitted 3000 characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`,
-    );
-    expect(bounded[2]).toMatchObject({
-      name: "read_file",
-      tool_call_id: "a",
-    });
-    expect(contentOf(bounded[4])).toBe("B".repeat(5_000));
-    expect(contentOf(bounded[6])).toBe("C".repeat(5_000));
+    for (const [position, id] of ["a", "b", "c", "d"].entries()) {
+      const result = bounded[2 + 2 * position];
+      expect(contentOf(result)).toBe(
+        `${id.repeat(DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)}\n\n[... Omitted 8000 characters of this earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read the source again if you need the full result.]`,
+      );
+      expect(result).toMatchObject({ name: "read_file", tool_call_id: id });
+    }
+    expect(contentOf(bounded[10])).toBe("e".repeat(10_000));
+    expect(contentOf(bounded[12])).toBe("f".repeat(10_000));
   });
 
   test("never cuts the current turn's tool results", () => {
@@ -1139,6 +1139,31 @@ describe("runNativeRepositoryGeneration", () => {
     );
     expect(contentOf(after[4])).toContain("Omitted 3000 characters");
     expect(contentOf(after[8])).toBe("D".repeat(5_000));
+  });
+
+  test("rewrites the prompt already sent on few turns, not on every turn", () => {
+    const options = { maxInputTokens: 20_000 };
+    const messages: BaseMessage[] = [new HumanMessage("Document the page.")];
+    let sent = boundTranscriptMessages(messages, options).map(contentOf);
+    let rewrites = 0;
+    let cutTurns = 0;
+
+    for (let turn = 1; turn <= 20; turn += 1) {
+      messages.push(...toolTurn(`t${turn}`, "T".repeat(8_000)));
+      const next = boundTranscriptMessages(messages, options).map(contentOf);
+      if (next.some((content) => content.includes("[... Omitted"))) {
+        cutTurns += 1;
+      }
+      // A provider's prompt cache serves the next request only when it starts
+      // with the previous one.
+      if (sent.some((content, index) => content !== next[index])) {
+        rewrites += 1;
+      }
+      sent = next;
+    }
+
+    expect(cutTurns).toBeGreaterThanOrEqual(10);
+    expect(rewrites).toBeLessThanOrEqual(cutTurns / 2);
   });
 
   test("counts the system prompt and tool-call arguments toward the budget", () => {
