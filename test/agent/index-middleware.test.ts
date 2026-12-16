@@ -116,7 +116,7 @@ describe("synchronizeWikiIndexes", () => {
       "utf8",
     );
 
-    expect(rootIndex).toContain('okf_version: "0.2"');
+    expect(rootIndex).toContain('okf_version: "0.3"');
     expect(rootIndex).not.toContain("type: Documentation Index");
     expect(rootIndex).not.toMatch(/^tags:/mu);
     expect(rootIndex).toContain("- [Quickstart](quickstart.md) - Start here.");
@@ -200,10 +200,193 @@ describe("synchronizeWikiIndexes", () => {
       path.join(rootDir, "openwiki/architecture/index.md"),
       "utf8",
     );
-    expect(rootIndex).toMatch(/^---\nokf_version: "0\.2"\n---\n\n# Files/mu);
+    expect(rootIndex).toMatch(/^---\nokf_version: "0\.3"\n---\n\n# Files/mu);
     expect(rootIndex).not.toContain("type: Documentation Index");
     expect(nestedIndex).toMatch(/^# Files/mu);
     expect(nestedIndex).not.toMatch(/^---/u);
+  });
+
+  test("preserves existing bundle-root front matter and updates okf_version", async () => {
+    // OKF §8.1: a producer that regenerates index.md MUST keep the root block.
+    const { backend, rootDir } = await setup();
+    await backend.write(
+      "/openwiki/quickstart.md",
+      document("Quickstart", "Start here."),
+    );
+    await backend.write(
+      "/openwiki/index.md",
+      [
+        "---",
+        "title: 'Acme retail analytics'",
+        'okf_version: "0.2"',
+        "description: Tables and metrics for Acme retail.  # bundle scope",
+        "license: CC-BY-4.0",
+        "x-acme-owner: team:docs",
+        "---",
+        "",
+        "# Stale body",
+        "",
+      ].join("\n"),
+    );
+
+    await synchronizeWikiIndexes(backend, "repository");
+
+    const rootIndex = await readFile(
+      path.join(rootDir, "openwiki/index.md"),
+      "utf8",
+    );
+    expect(rootIndex).toBe(
+      [
+        "---",
+        "title: 'Acme retail analytics'",
+        'okf_version: "0.3"',
+        "description: Tables and metrics for Acme retail.  # bundle scope",
+        "license: CC-BY-4.0",
+        "x-acme-owner: team:docs",
+        "---",
+        "",
+        "# Files",
+        "",
+        "- [Quickstart](quickstart.md) - Start here.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  test.each([
+    {
+      name: "an unquoted okf_version",
+      block: "okf_version: 0.2\ntitle: Acme",
+      expected: '---\nokf_version: "0.3"\ntitle: Acme\n---\n\n# Files',
+    },
+    {
+      name: "a block without okf_version",
+      block: "title: Acme\nlicense: CC-BY-4.0",
+      expected:
+        '---\ntitle: Acme\nlicense: CC-BY-4.0\nokf_version: "0.3"\n---\n\n# Files',
+    },
+    {
+      name: "an unparseable block",
+      block: "title: [unterminated",
+      expected: '---\nokf_version: "0.3"\n---\n\n# Files',
+    },
+    {
+      name: "a duplicate-key block",
+      block: "title: One\ntitle: Two",
+      expected: '---\nokf_version: "0.3"\n---\n\n# Files',
+    },
+  ])("declares okf_version 0.3 over $name", async ({ block, expected }) => {
+    const { backend, rootDir } = await setup();
+    await backend.write("/openwiki/page.md", document("Page", "A page."));
+    await backend.write("/openwiki/index.md", `---\n${block}\n---\n\n# Old\n`);
+
+    await synchronizeWikiIndexes(backend, "repository");
+
+    const rootIndex = await readFile(
+      path.join(rootDir, "openwiki/index.md"),
+      "utf8",
+    );
+    expect(rootIndex.startsWith(`${expected}\n`)).toBe(true);
+    expect(parseFrontmatterFields(rootIndex)?.okf_version).toBe("0.3");
+  });
+
+  test.each([
+    {
+      name: "a quoted okf_version key",
+      block: '"okf_version": "0.2"\ntitle: Acme',
+    },
+    {
+      name: "an anchored okf_version with a later alias",
+      block: 'okf_version: &v "0.2"\ntitle: Acme\nx-acme-spec: *v',
+    },
+    {
+      name: "a flow-style root mapping",
+      block: '{title: Acme, okf_version: "0.2", license: CC-BY-4.0}',
+    },
+    {
+      name: "an indented root mapping",
+      block: "  title: Acme\n  license: CC-BY-4.0",
+    },
+    {
+      name: "a document end marker",
+      block: "title: Acme\nlicense: CC-BY-4.0\n...",
+    },
+  ])(
+    "declares okf_version 0.3 over $name without losing keys",
+    async ({ block }) => {
+      const { backend, rootDir } = await setup();
+      await backend.write("/openwiki/page.md", document("Page", "A page."));
+      const original = `---\n${block}\n---\n\n# Old\n`;
+      await backend.write("/openwiki/index.md", original);
+
+      await synchronizeWikiIndexes(backend, "repository");
+
+      const indexPath = path.join(rootDir, "openwiki/index.md");
+      const first = await readFile(indexPath, "utf8");
+      expect(parseFrontmatterFields(first)).toEqual({
+        ...parseFrontmatterFields(original),
+        okf_version: "0.3",
+      });
+      expect(first).toMatch(/^okf_version: "0\.3"$/mu);
+      expect(first).toMatch(
+        /\n---\n\n# Files\n\n- \[Page\]\(page\.md\) - A page\.\n$/u,
+      );
+
+      const edit = vi.spyOn(backend, "edit");
+      const write = vi.spyOn(backend, "write");
+      await synchronizeWikiIndexes(backend, "repository");
+
+      expect(edit).not.toHaveBeenCalled();
+      expect(write).not.toHaveBeenCalled();
+      await expect(readFile(indexPath, "utf8")).resolves.toBe(first);
+    },
+  );
+
+  test("drops front matter from regenerated subdirectory indexes", async () => {
+    const { backend, rootDir } = await setup();
+    await backend.write(
+      "/openwiki/architecture/overview.md",
+      document("Architecture", "System structure."),
+    );
+    await backend.write(
+      "/openwiki/architecture/index.md",
+      '---\nokf_version: "0.2"\ntitle: Architecture\n---\n\n# Old\n',
+    );
+
+    await synchronizeWikiIndexes(backend, "repository");
+
+    const nestedIndex = await readFile(
+      path.join(rootDir, "openwiki/architecture/index.md"),
+      "utf8",
+    );
+    expect(nestedIndex).toBe(
+      "# Files\n\n- [Architecture](overview.md) - System structure.\n",
+    );
+  });
+
+  test("does not rewrite a preserved bundle-root index on the next pass", async () => {
+    const { backend, rootDir } = await setup();
+    await backend.write("/openwiki/page.md", document("Page", "A page."));
+    await backend.write(
+      "/openwiki/index.md",
+      "---\nokf_version: 0.2\ntitle: Acme\nx-acme-owner: team:docs\n---\n",
+    );
+    await synchronizeWikiIndexes(backend, "repository");
+    const first = await readFile(
+      path.join(rootDir, "openwiki/index.md"),
+      "utf8",
+    );
+
+    const edit = vi.spyOn(backend, "edit");
+    const write = vi.spyOn(backend, "write");
+    await synchronizeWikiIndexes(backend, "repository");
+
+    expect(edit).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    await expect(
+      readFile(path.join(rootDir, "openwiki/index.md"), "utf8"),
+    ).resolves.toBe(first);
+    expect(first).toContain('okf_version: "0.3"\ntitle: Acme\nx-acme-owner');
   });
 
   test("does not rewrite an index that is already current", async () => {
