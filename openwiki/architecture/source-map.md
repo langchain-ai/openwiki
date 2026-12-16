@@ -22,6 +22,8 @@ sources:
     resource: repo://evals/ledger/tsconfig.json
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
   - id: openwiki-source-f8b008ed89162a0e204fc02d
     resource: repo://src/agent/bob.ts
   - id: openwiki-source-049f71d42424ecd8987d5e9f
@@ -126,10 +128,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # Source Map
@@ -293,7 +295,13 @@ as MCP tools one operation at a time). `src/agent/types.ts` owns the
 `completedCount`, and `inFlightPages` for the concurrent pool). `src/agent/utils.ts`
 (run-context construction, content/source snapshots, and update-metadata
 persistence shared by the generation lifecycle), `src/agent/docs-only-backend.ts`
-(the sandboxed shell/filesystem backend), the OKF and translation middleware
+(the sandboxed shell/filesystem backend), `src/agent/agent-backend.ts`
+(`createAgentBackend` mounts the wiki backend plus fixed virtual mounts for
+conversation history and bundled skills behind an `OpenWikiCompositeBackend`
+that validates `glob`/`grep` file filters before they reach any mounted backend
+— `globPatternError` rejects parenthesized and over-nested brace patterns and
+`glob` catches the recursive-matcher overflow, returning a bounded retry
+instruction instead of crashing the worker), the OKF and translation middleware
 (`okf-middleware.ts`, `translation-middleware.ts`), the prompt builders
 (`prompt.ts`, `repository-prompts.ts`), read-boundary enforcement
 (`openwiki-ignore.ts`), wiki post-processing (`wiki-finalizer.ts`,
@@ -331,15 +339,15 @@ mounts the middleware whenever a translation plan exists.
 `repository-runner.ts` owns the native runner's full responsibility set.
 `runNativeRepositoryGeneration` drives the loop — begin the durable run
 (`beginRepositoryRun`), run the bounded planner (`runPlanningAgent`,
-L450–L541), then run every pending page with fresh shell-free workers
-(`runPendingPageAgents` L633–L665 / `runWorkerLoop` L711+) — emitting
+L813–L905), then run every pending page with fresh shell-free workers
+(`runPendingPageAgents` L999–L1041 / `runWorkerLoop` L1085+) — emitting
 `repository_progress` events at each stage (`noop`, `planning`, `generating`,
 `finalizing`); the `generating` event from `emitGeneratingProgress` reports the
 focused page's position plus, when more than one worker is configured, the
-`completedCount` and the `inFlightPages` list. `runPageAgent` (L884–L920)
+`completedCount` and the `inFlightPages` list. `runPageAgent` (L1270–L1318)
 captures a `RepositoryPageSnapshot` via `captureRepositoryPageSnapshot` before
 any model work, then runs up to `PAGE_WORKER_ATTEMPT_LIMIT` (2) attempts via
-`runPageWorkerAttempt` (L935–L1045); a worker that exits without submitting is
+`runPageWorkerAttempt` (L1322+); a worker that exits without submitting is
 reset to the pre-run snapshot with `restoreRepositoryPage` before the retry, and
 if it still fails it calls `skipRepositoryPage` to restore the page and mark it
 `skipped`, collecting the snapshots and passing them to `finishRepositoryRun`
@@ -349,18 +357,39 @@ retrying. Each worker attempt is given an `inspect_claims` tool (backing
 `inspectRepositoryPageClaims`) and a `submit_page` tool (backing the sparse
 `submitRepositoryPage`). The planner and every page worker are grouped into one
 LangSmith thread: `resolveTraceThreadId` (from `config/constants.ts`) supplies
-the shared `configurable.thread_id` passed to `streamWorkerTools` (L1069–L1102);
-`PLANNER_AGENT_NAME` (L546) names the planner trace and `workerAgentName(page)`
-(L554) names each page-worker trace, so a run's thread reads as one planner and
-one worker per page. `parseWorkerToolEvent` (L1107–L1145) normalizes DeepAgents
+the shared `configurable.thread_id` passed to `streamWorkerTools` (L1460–L1493);
+`PLANNER_AGENT_NAME` (L912) names the planner trace and `workerAgentName(page)`
+(L919) names each page-worker trace, so a run's thread reads as one planner and
+one worker per page. `parseWorkerToolEvent` (L1498+) normalizes DeepAgents
 `tools`-stream chunks into bounded tool lifecycle events (dropping worker
-narration and any tool outside `WORKER_TOOL_NAMES`). `NO_DELEGATION_MIDDLEWARE`
-strips the general-purpose `task` tool that DeepAgents 1.12 adds even with
-empty subagents, so the non-delegating repository workers keep a bounded tool
-surface; the `coerceRepositoryWorkerModelResponse` helper normalizes
-OpenAI-compatible streaming aggregates that arrive as generic chat messages
-(coercing them back to `AIMessage`/`AIMessageChunk` with parsed tool calls)
-before LangChain validates the `wrapModelCall` response.
+narration and any tool outside `WORKER_TOOL_NAMES`).
+
+The planner and page-worker middleware stacks each compose three OpenWiki
+middlewares. `createWorkerToolCallRecoveryMiddleware` (L156) recovers a worker
+turn that would otherwise exit silently before its completion tool succeeds:
+LangGraph's default router treats an empty `tool_calls` array as a finished
+turn, so the middleware inspects each model response for a turn that ended in
+plain text before the completion tool was accepted (checked for the planner via
+a `hasCompleted` callback), a response that stopped at the output-token limit,
+or a response carrying only unparseable tool calls, and retries in place up to
+`MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise correction prompt
+(never echoing truncated arguments). `createTranscriptBoundingMiddleware`
+(L460) fits a worker's transcript within an estimated prompt budget before it
+reaches the provider — `boundTranscriptMessages` (L420) estimates the prompt
+size in characters and, when it exceeds the budget, cuts earlier tool results
+one at a time, oldest first, leaving results after the latest assistant message
+(the current turn) untouched; the cut set only extends forward, which keeps
+provider prompt caching effective, and stored agent state keeps every tool
+result in full. The middleware is mounted only when a `maxInputTokens` budget is
+configured (`transcriptBoundingMiddleware`, L483), so a worker keeps every
+earlier tool result by default. `NO_DELEGATION_MIDDLEWARE` strips the
+general-purpose `task` tool that DeepAgents 1.12 adds even with empty
+subagents, so the non-delegating repository workers keep a bounded tool
+surface; inside its `wrapModelCall`, `coerceRepositoryWorkerModelResponse`
+(L500) normalizes OpenAI-compatible streaming aggregates that arrived without
+`role: "assistant"` (for example reasoning-only first deltas) back to
+`AIMessage`/`AIMessageChunk` with parsed tool calls before LangChain validates
+the `wrapModelCall` response.
 
 `runPendingPageAgents` runs an in-process page-worker pool rather than a single
 sequential worker. The pool size is the resolved `OPENWIKI_PAGE_CONCURRENCY`
@@ -424,7 +453,9 @@ let a failed page worker be rolled back to its pre-work state and marked
 between worker retries) restores both the page markdown and its Claims sidecar,
 while `restoreRepositoryPageMarkdown` tolerates a not-found page when the
 snapshot held no markdown, so deleting a newly added page counts as a clean
-restore; `finishRepositoryRun` requires a snapshot for every skipped job
+restore — `isNotFoundBackendError` recognizes both the `file_not_found`
+backend status and the filesystem `ENOENT` pattern so a missing file during
+snapshot/restore is treated as a clean absence rather than a hard failure; `finishRepositoryRun` requires a snapshot for every skipped job
 (matching `jobId` and `path`) and re-applies those snapshots before finalizing,
 folding `deferredClaimPages` into its `skippedPages` set so the strict
 whole-run finalize excludes both skipped and deferred stale-claim pages.
@@ -563,7 +594,9 @@ provider credential (including the `mistral` provider from a set
 `MISTRAL_API_KEY_ENV_KEY`); and
 also owns the output-token resolution helpers
 (`resolveConfiguredMaxOutputTokens`, `resolveBedrockMaxTokens`,
-`BEDROCK_DEFAULT_MAX_TOKENS`) plus `resolveOpenAiCompatibleReasoningEffortSupported`,
+`BEDROCK_DEFAULT_MAX_TOKENS`, and `resolveMaxInputTokens` reading
+`OPENWIKI_MAX_INPUT_TOKENS` — the prompt-budget ceiling the native runner's
+transcript-bounding middleware consults to bound a worker transcript) plus `resolveOpenAiCompatibleReasoningEffortSupported`,
 `resolveOpenAiCompatibleStreamMessages`, and `providerUsesResponsesApi`, which
 gate reasoning effort, stream mode, and the responses API transport for
 `openai-compatible` providers; `resolveOpenAICompatibleAuthMode`,

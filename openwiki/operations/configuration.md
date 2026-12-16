@@ -1,7 +1,7 @@
 ---
 type: operations-reference
 title: Configuration and Environment
-description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, and provider/token/reasoning settings.
+description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, and the prompt-budget setting.
 tags:
   [
     configuration,
@@ -11,6 +11,7 @@ tags:
     providers,
     reasoning,
     entra-id,
+    prompt-budget,
     operations,
   ]
 sources:
@@ -20,6 +21,8 @@ sources:
     resource: repo://src/agent/entra-auth.ts
   - id: openwiki-source-a953060a04ccefcf777de48e
     resource: repo://src/agent/index.ts
+  - id: openwiki-source-6cb3236b8c1412a26d832fcf
+    resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c2770ac037a7f4b0116a0dc5
@@ -42,10 +45,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # Configuration and Environment
@@ -99,8 +102,9 @@ silently drift out of sync when a new managed key is added. The Entra ID keys
 `OPENAI_COMPATIBLE_AUTH` and `OPENAI_COMPATIBLE_ENTRA_SCOPE` sit alongside the
 other OpenAI-compatible settings (`OPENAI_COMPATIBLE_STREAM_MESSAGES`,
 `OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED`, and the streaming/Responses-API
-toggles) in the managed list, and the newer `OPENWIKI_PAGE_CONCURRENCY` and
-`OPENWIKI_PROVIDER_RETRY_ATTEMPTS` keys are also present. The Bob keys
+toggles) in the managed list, and the newer `OPENWIKI_PAGE_CONCURRENCY`,
+`OPENWIKI_PROVIDER_RETRY_ATTEMPTS`, and `OPENWIKI_MAX_INPUT_TOKENS` keys are
+also present. The Bob keys
 (`BOB_API_KEY`, `BOB_BASE_URL`), Copilot keys (`COPILOT_API_KEY`,
 `COPILOT_BASE_URL`), and Mistral keys (`MISTRAL_API_KEY`, `MISTRAL_BASE_URL`)
 are managed too, so they appear in the credential diagnostics panel and are
@@ -296,6 +300,40 @@ everything; otherwise `OPENWIKI_MAX_OUTPUT_TOKENS` (if set) applies to all
 providers; otherwise Bedrock gets its 16000 default and every other provider gets
 `undefined`.
 
+### Input prompt budget
+
+`OPENWIKI_MAX_INPUT_TOKENS` caps the estimated size of the prompt a repository
+worker sends to the model, an input-side control distinct from the output-token
+caps above. `resolveMaxInputTokens` returns `undefined` when the variable is
+unset, so the feature is opt-in. When set, it must trim to a positive safe
+integer (the regex `^[1-9]\d*$` rejects fractions, exponents, hex, and zero) or
+resolution throws "Expected a positive integer." `resolveRunConfig` reads the
+resolved budget into `runConfig.maxInputTokens` (emitted on `--debug` as
+`model.maxInputTokens`) and `runOpenWikiAgent` passes it into
+`runNativeRepositoryGeneration`, which threads it to the planner and the page
+workers.
+
+`transcriptBoundingMiddleware` mounts `createTranscriptBoundingMiddleware`
+only when a budget is configured — with no budget every earlier tool result is
+kept in full. The middleware runs before each model call: it estimates the
+prompt size in characters as `maxInputTokens * ESTIMATED_CHARS_PER_TOKEN` (4),
+counting the system prompt, message content, and the JSON of assistant tool
+calls (where `write_file`/`edit_file` carry whole page bodies). While the
+estimate fits the budget nothing changes; once it exceeds it, tool results from
+earlier turns are cut one at a time, oldest first, to their first
+`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2,000) characters plus an omission
+notice. Tool results after the latest assistant message belong to the current
+turn and are never cut, and stored agent state keeps every tool result in full.
+Because a transcript only grows between model calls, the cut set only extends
+forward, keeping the prompt prefix sent on earlier turns stable and preserving
+provider prompt caching.
+
+In the credential diagnostics panel, `OPENWIKI_MAX_INPUT_TOKENS` is a non-secret
+key shown verbatim and validated by its own `getMaxInputTokensWarnings` validator
+(calling `resolveMaxInputTokens` and reporting "invalid input token limit"),
+distinct from the output-token validators (`getMaxOutputTokensWarnings`,
+`getBedrockMaxTokensWarnings`, `getOpenRouterMaxTokensWarnings`).
+
 ### Streaming and Responses API toggles
 
 For the `openai-compatible` provider, three independent boolean toggles control
@@ -387,7 +425,8 @@ for those models even though it is valid for OpenAI GPT-5.6.
 `CREDENTIAL_DIAGNOSTIC_ENV_KEYS`, comparing the file value against the
 `process.env` value. Each entry reports its source — `process.env`, the env file
 path, "process.env over <file>" when both are set, or `unset` — and a
-masked preview. Non-secret settings (provider, model, token limits, page concurrency, retry
+masked preview. Non-secret settings (provider, model, token limits including
+the input prompt budget, page concurrency, retry
 attempts, base URLs, region, Google project/location, OpenRouter provider-only filter, the
 Entra auth mode and scope, the Mistral base URL, and the boolean toggles, including
 `OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES` and
@@ -396,8 +435,9 @@ true secrets are previewed as a short masked fragment (or all-asterisks for shor
 values).
 
 Diagnostics surface per-key warnings through a dedicated validator per key:
-invalid provider, invalid model ID, invalid token limits (neutral, Bedrock, and
-OpenRouter each have their own validator), invalid boolean, invalid reasoning
+invalid provider, invalid model ID, invalid token limits (neutral output,
+neutral input, Bedrock, and OpenRouter each have their own validator), invalid
+boolean, invalid reasoning
 effort, invalid retry attempts, invalid page concurrency, invalid stream idle
 timeout, base-URL provider mismatches (Anthropic, Baseten, Bob, Fireworks, Mistral,
 NVIDIA, OpenAI, the OpenAI-compatible base URL, and OpenRouter — each validated
@@ -415,8 +455,8 @@ boolean" for any value that does not trim to `true` or `false`.
 value is shown verbatim in the panel and validated by its own
 `getBedrockMaxTokensWarnings` validator (which calls `resolveBedrockMaxTokens`
 and reports "invalid output token limit" on failure), distinct from the neutral
-`getMaxOutputTokensWarnings` and the OpenRouter `getOpenRouterMaxTokensWarnings`
-validators.
+`getMaxOutputTokensWarnings`, the input-budget `getMaxInputTokensWarnings`, and
+the OpenRouter `getOpenRouterMaxTokensWarnings` validators.
 
 The base-URL override keys — including `OPENROUTER_BASE_URL` — are likewise
 non-secret diagnostic keys: their values are shown verbatim (via

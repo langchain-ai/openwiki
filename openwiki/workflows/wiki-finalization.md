@@ -22,10 +22,10 @@ sources:
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -273,10 +273,18 @@ At finish, the sequence is:
 4. **Apply deletions and reconcile deleted Claims.** Abandoned generated pages
    and the plan's explicit `deletePages` are removed, and
    `reconcileDeletedClaimPages` records deletions for any sidecar whose Markdown
-   page no longer exists. All three deletion paths tolerate a not-found backend
-   error via `isNotFoundBackendError` (which matches both the `"file_not_found"`
-   code and the human-readable `"not found"` string), so deleting a page that no
-   longer exists on disk does not abort finalization.
+   page no longer exists. The two backend-deletion helpers
+   (`applyAbandonedGeneratedPageDeletions` and `applyPlannedDeletions`) tolerate
+   a not-found backend error via `isNotFoundBackendError`, so deleting a page
+   that no longer exists on disk does not abort finalization.
+   `reconcileDeletedClaimPages` performs no backend delete itself — it only
+   records Claim-session deletions for orphaned sidecars — so it needs no
+   not-found tolerance. `isNotFoundBackendError` matches the standard
+   `"file_not_found"` code, the human-readable `"not found"` string, and
+   filesystem-backend ENOENT messages (via the anchored `ENOENT_ERROR_PATTERN`,
+   which matches `ENOENT:` only at the start of the message or right after a
+   `'<path>':` prefix, so a page whose name contains "enoent" never matches);
+   the ENOENT arm covers a missing file _or_ a missing parent directory.
 5. **Run `finalizeWikiArtifacts`** against the rehydrated pre-authoring
    baseline, the run timestamp, the producer actor, the per-page producer-actor
    map, and the session's per-page evidence resources. The repository run wraps
