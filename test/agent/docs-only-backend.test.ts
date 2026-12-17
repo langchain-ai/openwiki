@@ -155,6 +155,30 @@ describe("OpenWikiLocalShellBackend", () => {
     },
   );
 
+  test("matches extensionless files but finds no descendants beneath them", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, "bin"));
+    await writeFile(path.join(rootDir, "bin", "build"), "build script");
+    const backend = new OpenWikiLocalShellBackend({
+      rootDir,
+      virtualMode: true,
+    });
+
+    await expect(backend.glob("bin/build/**/*")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("build/src/*.ts", "/bin")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("bin/build/index.ts")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("bin/build")).resolves.toEqual({
+      files: [expect.objectContaining({ path: "/bin/build", is_dir: false })],
+    });
+    await expect(backend.glob("")).rejects.toThrow(TypeError);
+  });
+
   test("handles file-backed Git worktree metadata without crashing glob", async () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
     await writeFile(path.join(rootDir, ".git"), "gitdir: /tmp/example\n");

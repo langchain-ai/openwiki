@@ -452,6 +452,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
         };
       }
 
+      if ((error as NodeJS.ErrnoException)?.code === "ENOTDIR") {
+        return { files: [] };
+      }
+
       throw error;
     }
 
