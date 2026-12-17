@@ -1526,9 +1526,28 @@ describe("runNativeRepositoryGeneration", () => {
     );
   });
 
-  test("lets a page worker end in plain text without a reminder", async () => {
+  test("bounds empty replies before page submission and accepts a nonempty reply", async () => {
+    harness.planPaths = ["/openwiki/quickstart.md"];
+    const replies = vi.fn(() => Promise.resolve(new AIMessage("  ")));
+    harness.beforeCompletion = async (options) => {
+      if (options.name === PLANNER_AGENT_NAME) return;
+      const recover = recoveryWrapModelCall(options);
+      const request = { tools: [{ name: "submit_page" }] };
+      await expect(recover(request, replies)).rejects.toThrow(
+        "without calling submit_page, even after 2 reminders",
+      );
+      const text = new AIMessage("Nothing to change on this page.");
+      await expect(recover(request, () => Promise.resolve(text))).resolves.toBe(
+        text,
+      );
+    };
+    await runHarness();
+    expect(replies).toHaveBeenCalledTimes(3);
+  });
+
+  test("lets a page worker end after submission without a reminder", async () => {
     const wrapModelCall = await getToolCallRecoveryWrapModelCall(1);
-    const finalMessage = new AIMessage("Nothing to change on this page.");
+    const finalMessage = new AIMessage("");
     let calls = 0;
 
     const response = await wrapModelCall(
