@@ -89,6 +89,7 @@
     "ink": "~8.0.0",
     "jsonc-parser": "^3.3.1",
     "langchain": "^1.5.10",
+    "langchain-exaone": "^0.3.0",
     "langsmith": "^0.9.0",
     "marked": "^18.0.11",
     "posthog-node": "^6.0.6",

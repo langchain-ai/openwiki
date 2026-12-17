@@ -90,6 +90,9 @@ importers:
       langchain:
         specifier: ^1.5.10
         version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(react@19.3.1)(ws@8.23.0)
+      langchain-exaone:
+        specifier: ^0.3.0
+        version: 0.3.0(@langchain/core@1.5.2(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
       langsmith:
         specifier: ^0.9.0
         version: 0.9.0(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
@@ -2367,6 +2370,12 @@ packages:
 
   khroma@2.1.0:
     resolution: {integrity: sha512-Ls993zuzfayK269Svk9hzpeGUKob/sIgZzyHYdjQoAdQetRKpOLj+k/QQQ/6Qi0Yz65mlROrfd+Ev+1+7dz9Kw==}
+
+  langchain-exaone@0.3.0:
+    resolution: {integrity: sha512-sRrz0NU681bubuOl1vOYR6izDX9GJnYK+s/SgB0s+z+jFWrCIKIc0XqmD2gX3EmXykYZoOdAxD2QQouzarz0aw==}
+    engines: {node: '>=20.3.0'}
+    peerDependencies:
+      '@langchain/core': ^1.2.0
 
   langchain@1.6.10:
     resolution: {integrity: sha512-RvbvH872Xs7/QEZ8PVBC6PGhUKVxHwNhD//Ry0tGxKT4TfQMImlxnOnQu5A+qDhLMbfBY5R8ON4oCyRSmBqaAQ==}
@@ -5739,6 +5748,10 @@ snapshots:
       '@keyv/serialize': 1.1.1
 
   khroma@2.1.0: {}
+
+  langchain-exaone@0.3.0(@langchain/core@1.5.2(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)):
+    dependencies:
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
 
   langchain@1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.10.0)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(google-auth-library@11.3.4(supports-color@7.2.0))(undici@7.30.1)(ws@8.23.0)(zod@4.6.7))(react@19.3.1)(ws@8.23.0):
     dependencies:
