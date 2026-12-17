@@ -73,6 +73,7 @@ import {
   OPENWIKI_PROVIDER_ENV_KEY,
   OPENWIKI_REASONING_EFFORT_ENV_KEY,
   OPENWIKI_PAGE_CONCURRENCY_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY,
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
   resolveConfiguredProvider,
@@ -81,6 +82,7 @@ import {
   resolveMaxInputTokens,
   resolveOpenRouterMaxTokens,
   resolvePageConcurrency,
+  resolveMaxPageModelCalls,
   resolveProviderRetryAttempts,
   resolveStreamIdleTimeout,
   type OpenWikiProvider,
@@ -162,6 +164,7 @@ export const MANAGED_ENV_KEYS = [
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
   OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY,
   OPENWIKI_PAGE_CONCURRENCY_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_REASONING_EFFORT_ENV_KEY,
   OPENWIKI_NOTION_TOKEN_ENV_KEY,
   OPENWIKI_NOTION_MCP_CLIENT_ID_ENV_KEY,
@@ -448,10 +451,12 @@ function createCredentialDiagnostic(
                         ? getRetryAttemptsWarnings(value)
                         : key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY
                           ? getPageConcurrencyWarnings(value)
-                          : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
-                            ? getReasoningEffortWarnings(value)
-                            : (getBaseUrlDiagnosticWarnings(key, value) ??
-                              getCredentialWarnings(value)),
+                          : key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY
+                            ? getMaxPageModelCallsWarnings(value)
+                            : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
+                              ? getReasoningEffortWarnings(value)
+                              : (getBaseUrlDiagnosticWarnings(key, value) ??
+                                getCredentialWarnings(value)),
   };
 }
 
@@ -527,6 +532,7 @@ function isNonSecretDiagnosticKey(key: string): boolean {
     key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY ||
     key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY ||
     key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY ||
+    key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY ||
     key === OPENWIKI_REASONING_EFFORT_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_PROVIDER_ONLY_ENV_KEY ||
@@ -595,6 +601,17 @@ function getBooleanWarnings(value: string): string[] {
   return booleanDiagnosticValues.has(value.trim().toLowerCase())
     ? []
     : [invalidBooleanWarning];
+}
+
+function getMaxPageModelCallsWarnings(value: string): string[] {
+  try {
+    resolveMaxPageModelCalls({
+      [OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]: value,
+    });
+    return [];
+  } catch {
+    return ["invalid page model call limit"];
+  }
 }
 
 function getPageConcurrencyWarnings(value: string): string[] {

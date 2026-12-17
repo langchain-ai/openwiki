@@ -289,6 +289,10 @@ Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to 
 <details>
 <summary><b>Worker ordering, rate limits, and retries</b></summary>
 
+Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit. With five or fewer calls left, OpenWiki prompts the worker to stop searching, write the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
+
+The limit counts model calls for tool-call recovery and conversation summaries, but not individual tool executions or a provider's internal retries. It doesn't apply to the planner or coding-agent integrations. `OPENWIKI_MAX_INPUT_TOKENS` controls prompt size separately.
+
 Each worker owns exactly one page, and completed pages remain durable resume units. The quickstart page is written last so it can link to the pages it routes to. A worker that fails on a provider rate limit lowers the run's concurrency by one for the rest of the run; the page it was writing is restored and picked up by the next update.
 
 LangChain handles transient provider errors. Retry attempts default to `3`, or `5` when `OPENWIKI_PAGE_CONCURRENCY` is above `1`. Override with `OPENWIKI_PROVIDER_RETRY_ATTEMPTS=3` (a positive integer).

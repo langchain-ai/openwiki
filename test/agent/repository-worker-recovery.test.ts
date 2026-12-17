@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { AIMessage, type BaseMessage } from "@langchain/core/messages";
 import type { ChatResult } from "@langchain/core/outputs";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { runNativeRepositoryGeneration } from "../../src/agent/repository-runner.ts";
 
 const execFileAsync = promisify(execFile);
@@ -65,6 +65,7 @@ describe("repository worker recovery against ReactAgent", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await Promise.all(
       tempDirs
         .splice(0)
@@ -173,6 +174,101 @@ describe("repository worker recovery against ReactAgent", () => {
       "utf8",
     );
     expect(quickstart).toContain("# Quickstart");
+  });
+
+  const page = "/openwiki/quickstart.md";
+  const call = (name: string, args: Record<string, unknown>, id = name) =>
+    new AIMessage({ content: "", tool_calls: [{ id, name, args }] });
+  const plan = () => [
+    call("ls", { path: "/" }),
+    call("submit_plan", {
+      pages: [{ path: page, title: "Quickstart", purpose: "Get started." }],
+    }),
+    new AIMessage("Plan accepted."),
+  ];
+
+  test("stops repeated searches after two bounded attempts without submitting a page", async () => {
+    vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "6");
+    const root = await createTempGitRepo();
+    tempDirs.push(root);
+    const model = new ScriptedToolCallingModel([
+      ...plan(),
+      ...Array.from({ length: 12 }, (_, i) =>
+        call("ls", { path: "/" }, `search_${i}`),
+      ),
+    ]);
+    const warnings: string[] = [];
+    await runNativeRepositoryGeneration({
+      root,
+      mode: "init",
+      modelId: "scripted-model",
+      model,
+      onEvent: (event) => {
+        if (event.type === "text") warnings.push(event.text);
+      },
+    });
+
+    expect(model.recordedMessages).toHaveLength(15);
+    expect(model.recordedMessages[3]?.at(-1)?.text).not.toContain(
+      "Stop searching",
+    );
+    expect(model.recordedMessages[4]?.at(-1)?.text).toContain("5 model calls");
+    expect(
+      warnings.filter((message) =>
+        message.includes("OPENWIKI_MAX_PAGE_MODEL_CALLS=6"),
+      ),
+    ).toHaveLength(2);
+    expect(warnings.join(" ")).toContain("skipped");
+    await expect(readFile(path.join(root, page))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  });
+
+  test("counts in-turn recovery, resets the page budget on retry and accepts a last-call submission", async () => {
+    vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "2");
+    const root = await createTempGitRepo();
+    tempDirs.push(root);
+    const model = new ScriptedToolCallingModel([
+      ...plan(),
+      call("read_file", { file_path: "/README.md" }),
+      new AIMessage({
+        content: "",
+        response_metadata: { stop_reason: "max_tokens" },
+      }),
+      call("write_file", {
+        file_path: page,
+        content:
+          "---\ntitle: Quickstart\ndescription: Entry guide\ntype: guide\n---\n\n# Quickstart\n\nStart with [README.md](../README.md).\n",
+      }),
+      call("submit_page", {
+        claims: [
+          {
+            statement: "Start with README.md.",
+            evidence: [{ resource: "repo://README.md" }],
+          },
+        ],
+      }),
+    ]);
+
+    await runNativeRepositoryGeneration({
+      root,
+      mode: "init",
+      modelId: "scripted-model",
+      model,
+    });
+
+    expect(model.recordedMessages).toHaveLength(7);
+    const prompts = model.recordedMessages.map(
+      (messages) => messages.at(-1)?.text,
+    );
+    expect(prompts.slice(0, 3).join(" ")).not.toContain("model call");
+    expect(prompts[3]).toContain("2 model calls");
+    expect(prompts[3]).toContain("submit_page");
+    expect(prompts[4]).toContain("1 model call");
+    expect(prompts.slice(5)).toEqual(prompts.slice(3, 5));
+    expect(await readFile(path.join(root, page), "utf8")).toContain(
+      "# Quickstart",
+    );
   });
 
   test("surfaces the root cause when planner invalid_tool_calls exhaust retries", async () => {

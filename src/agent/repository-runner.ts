@@ -1,4 +1,5 @@
 import { scheduler } from "node:timers/promises";
+import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import {
   AIMessage,
@@ -24,7 +25,9 @@ import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
 import {
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   resolveMaxInputTokens,
+  resolveMaxPageModelCalls,
   resolveTraceThreadId,
 } from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
@@ -738,6 +741,7 @@ export interface NativeRepositoryGenerationResult {
 export async function runNativeRepositoryGeneration(
   options: NativeRepositoryGenerationOptions,
 ): Promise<NativeRepositoryGenerationResult> {
+  const maxPageModelCalls = resolveMaxPageModelCalls();
   const begun = await beginNativeRepositoryRun(options);
   if (!("run" in begun)) {
     options.onEvent?.({ type: "repository_progress", stage: "noop" });
@@ -768,6 +772,7 @@ export async function runNativeRepositoryGeneration(
     view,
     options.pageConcurrency ?? 1,
     options.workerStartStaggerMs ?? DEFAULT_WORKER_START_STAGGER_MS,
+    maxPageModelCalls,
     options.maxInputTokens,
   );
   options.onEvent?.({
@@ -952,6 +957,8 @@ type PageAgentOutcome =
  * complete jobs, and a resumed run rebuilds ownership from scratch.
  */
 interface PageWorkerPool {
+  readonly maxPageModelCalls: number;
+
   /**
    * Whether the run was configured with more than one worker.
    */
@@ -1017,10 +1024,12 @@ async function runPendingPageAgents(
   view: ActiveBeginView,
   pageConcurrency: number,
   workerStartStaggerMs: number,
+  maxPageModelCalls: number,
   maxInputTokens?: number,
 ): Promise<RepositoryPageSnapshot[]> {
   const size = Math.max(1, Math.floor(pageConcurrency));
   const pool: PageWorkerPool = {
+    maxPageModelCalls,
     concurrent: size > 1,
     claimed: new Set(),
     acquiring: Promise.resolve(),
@@ -1132,6 +1141,7 @@ async function runWorkerLoop(
         run,
         next.job,
         model,
+        pool.maxPageModelCalls,
         onEvent,
         maxInputTokens,
       );
@@ -1268,6 +1278,47 @@ export function isRateLimitError(error: unknown): boolean {
   return false;
 }
 
+/** Count model starts, including in-turn recovery and DeepAgents' own summarization calls. */
+class PageModelCallBudget extends BaseCallbackHandler {
+  name = "OpenWikiPageModelCallBudget";
+  exhausted = false;
+
+  constructor(private remaining: number) {
+    super({ raiseError: true, ignoreChain: true, ignoreAgent: true });
+  }
+
+  private checkAvailable(): void {
+    if (this.remaining <= 0) {
+      this.exhausted = true;
+      throw new Error(
+        `Page worker exhausted ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}.`,
+      );
+    }
+  }
+
+  handleChatModelStart(): void {
+    this.checkAvailable();
+    this.remaining -= 1;
+  }
+
+  reminderMiddleware(submitted: () => boolean) {
+    return createMiddleware({
+      name: "OpenWikiPageCallReminder",
+      wrapModelCall: async (request, handler) => {
+        this.checkAvailable();
+        if (this.remaining > 5 || submitted()) return handler(request);
+        const reminder = new HumanMessage(
+          `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`,
+        );
+        return handler({
+          ...request,
+          messages: [...(request.messages ?? []), reminder],
+        });
+      },
+    });
+  }
+}
+
 /** Worker attempts per pending page before it is given up on. */
 const PAGE_WORKER_ATTEMPT_LIMIT = 2;
 
@@ -1285,6 +1336,7 @@ async function runPageAgent(
   run: ActiveRepositoryRun,
   job: PendingPageJob,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1297,6 +1349,7 @@ async function runPageAgent(
       job,
       snapshot,
       model,
+      maxPageModelCalls,
       onEvent,
       maxInputTokens,
     );
@@ -1338,6 +1391,7 @@ async function runPageWorkerAttempt(
   job: PendingPageJob,
   snapshot: RepositoryPageSnapshot,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1355,6 +1409,7 @@ async function runPageWorkerAttempt(
 
   let submitted = false;
   let fatalSubmissionFailure = false;
+  const budget = new PageModelCallBudget(maxPageModelCalls);
   const inspectClaimsTool = new DynamicStructuredTool({
     name: "inspect_claims",
     description:
@@ -1413,6 +1468,7 @@ async function runPageWorkerAttempt(
       submissionLimit("submit_page"),
       createWorkerToolCallRecoveryMiddleware("submit_page"),
       ...transcriptBoundingMiddleware(maxInputTokens),
+      budget.reminderMiddleware(() => submitted),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
@@ -1437,12 +1493,20 @@ async function runPageWorkerAttempt(
       resolveTraceThreadId(run.state.runId),
       onEvent,
       job.path,
+      budget,
     );
   } catch (error) {
     if (submitted) return { status: "submitted" };
     // A fatal submission failure is not retried: the store itself is refusing,
     // so a second attempt would fail the same way and the run should stop.
     if (fatalSubmissionFailure) throw error;
+    if (budget.exhausted) {
+      onEvent?.({
+        type: "text",
+        source: "main",
+        text: `${job.path} reached its per-attempt model call limit (${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}=${maxPageModelCalls}) without submitting.\n`,
+      });
+    }
     return { status: "skipped", snapshot, error };
   }
 
@@ -1477,6 +1541,7 @@ async function streamWorkerTools(
   traceThreadId: string,
   onEvent?: (event: OpenWikiRunEvent) => void,
   page?: string,
+  budget?: PageModelCallBudget,
 ): Promise<void> {
   // LangGraph copies `configurable.thread_id` into every run's metadata, which
   // is what LangSmith groups a thread by. Safe to share across concurrent
@@ -1485,6 +1550,7 @@ async function streamWorkerTools(
     { messages },
     {
       streamMode: ["tools"],
+      ...(budget ? { callbacks: [budget] } : {}),
       subgraphs: true,
       configurable: { thread_id: traceThreadId },
     },
