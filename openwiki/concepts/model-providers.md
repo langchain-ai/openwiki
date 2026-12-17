@@ -4,8 +4,6 @@ title: Model Providers and Credentials
 description: Reference for OpenWiki's supported model providers (API keys, ChatGPT OAuth, Vertex ADC, AWS SDK, external CLI, the IBM Bob Apikey adapter, Mistral, and Microsoft Entra ID for OpenAI-compatible gateways), their environment keys, base URLs, authentication methods, the reasoning-effort transports they support, OpenAI-compatible gateway behavior (roleless-stream recovery, fetch normalization, strict-tool-calling), and where credentials and OAuth tokens are persisted.
 tags: [model-providers, credentials, oauth, authentication, configuration, env, reasoning, entra-id, mistral, openai-compatible, streaming]
 sources:
-  - id: openwiki-source-e8a5bec844aab0180510631b
-    resource: repo://.changeset/roleless-openai-compatible-streams.md
   - id: openwiki-source-f8b008ed89162a0e204fc02d
     resource: repo://src/agent/bob.ts
   - id: openwiki-source-049f71d42424ecd8987d5e9f
@@ -46,8 +44,8 @@ sources:
     resource: repo://test/openai-compatible-streaming.test.ts
 generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Model Providers and Credentials

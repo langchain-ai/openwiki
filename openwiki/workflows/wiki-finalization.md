@@ -18,14 +18,16 @@ sources:
     resource: repo://src/generation/run-state.ts
   - id: openwiki-source-9bac7069736f3ea19ed36748
     resource: repo://src/okf/claim-sources.ts
+  - id: openwiki-source-54432f9303757678a104d85f
+    resource: repo://src/okf/frontmatter.ts
   - id: openwiki-source-bed0edb2a7279f0e40a56c2f
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -124,9 +126,25 @@ prior OKF `sources` projection), while a personal-mode run may omit it.
 rebuilds its `index.md` from the directory's entries. Each file link uses the
 page's front-matter `title` (falling back to the basename) and `description`;
 subdirectory links point at the child directory. Links are sorted by href and an
-index is only rewritten when its rendered content actually changed. Only the
-bundle-root index carries the `okf_version: "0.2"` marker. `index.md`, `log.md`,
-and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+index is only rewritten when its rendered content actually changed. `index.md`,
+`log.md`, and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+
+Only the bundle-root `index.md` carries the OKF marker. Per SPEC §8.1 a
+regenerating producer must keep the existing root front matter rather than
+discard it, so `renderRootFrontmatter` does not write a fresh block when a
+parseable one already exists. Its first choice is a *line edit* — it runs the
+block through `setFrontmatterField("okf_version", OKF_VERSION)`, which replaces
+or appends only that one `okf_version` line and preserves every other key,
+value, and line byte-for-byte (the same line-preserving helper the translation
+middleware uses for `openwiki_translation_pending`). Bundle metadata such as
+`title`, `description`, `license`, and producer extension keys therefore
+survives a regenerating run. When a layout defeats the line edit (a quoted key,
+an alias, a flow-style or indented root), it falls back to re-serializing the
+parsed mapping with every key and value preserved but its layout, anchors, and
+YAML comments not. A missing or unparseable block is replaced with a fresh one
+holding just `okf_version: "0.3"` (the current `OKF_VERSION`). Subdirectory
+indexes carry no front matter at all. See [OKF Output](../concepts/okf-output.md)
+for the validator/repairer internals this builds on.
 
 `synchronizeWikiIndexes` also returns a `WikiFrontmatterReport` — two
 report-only signal lists that *do not* affect the OKF repair it feeds. It

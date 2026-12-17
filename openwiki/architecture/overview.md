@@ -50,10 +50,10 @@ sources:
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-c194ba7f94bf86a83012a7b4
     resource: repo://src/integrations/install/registry.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Architecture Overview
@@ -252,10 +252,17 @@ is emitted; other skip causes keep the pool size.
 
 **Worker resilience.** Several layers keep a worker from failing silently or
 outgrowing the provider. When `OPENWIKI_MAX_INPUT_TOKENS` is set, transcript
-bounding cuts earlier tool results to their first 2,000 characters, oldest
-first, until the per-turn prompt fits the estimated budget; the prompt prefix
-sent on earlier turns is unchanged so provider prompt caching stays effective
-(detail in [Agent runtime](agent-runtime.md)). A tool-call recovery middleware
+bounding fits each worker's per-turn prompt within the estimated token budget
+(`maxInputTokens * 4` characters, plus the system prompt): once the estimate
+exceeds the budget it cuts earlier tool results oldest-first in batches down
+to half the budget (`CUT_TARGET_BUDGET_SHARE` = 0.5) rather than one result per
+over-budget turn, each cut truncating a result to its first 2,000 characters
+with an omission notice. Tool results after the latest assistant message belong
+to the current turn and are never cut, and stored agent state keeps every tool
+result in full. Because the transcript is replayed request by request and a cut
+result is cut identically on every later turn, most turns resend the previous
+prompt unchanged, so provider prompt caching stays effective (detail in
+[Agent runtime](agent-runtime.md)). A tool-call recovery middleware
 retries a worker that ends its turn without calling its completion tool, stops
 at the output-token limit, or emits only unparseable tool calls — re-prompting
 in place a bounded number of times and failing clearly when retries are

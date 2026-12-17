@@ -36,6 +36,8 @@ sources:
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-eab9328975981f427c4218d0
     resource: repo://src/integrations/mcp/server.ts
+  - id: openwiki-source-54432f9303757678a104d85f
+    resource: repo://src/okf/frontmatter.ts
   - id: openwiki-source-0770fdf80fcdcaa96b06ee77
     resource: repo://test/agent/conversation-history-offload.test.ts
   - id: openwiki-source-76702f01df0808033c14cf17
@@ -152,6 +154,14 @@ sources:
     resource: repo://test/integrations/session-manager.test.ts
   - id: openwiki-source-5c504746431185b33e3c7f39
     resource: repo://test/mermaid/dom-shim.test.ts
+  - id: openwiki-source-2aa1e1470b6d3fd2afd6f116
+    resource: repo://test/mermaid/mermaid-fences.test.ts
+  - id: openwiki-source-63de2800b6e7424b32f80d32
+    resource: repo://test/mermaid/mermaid-validate.test.ts
+  - id: openwiki-source-fc4ac9c68237a7caffe11cea
+    resource: repo://test/mermaid/mermaid-wiki.test.ts
+  - id: openwiki-source-ffe74a247988afbbe0ce3449
+    resource: repo://test/mermaid/validate-fallback.test.ts
   - id: openwiki-source-43240ab040106a6f63192176
     resource: repo://test/okf/frontmatter.test.ts
   - id: openwiki-source-86214f8b91d98b12f472105f
@@ -162,6 +172,8 @@ sources:
     resource: repo://test/openrouter-debug-fetch.test.ts
   - id: openwiki-source-2b788920f8a5c721b3430f6c
     resource: repo://test/openwiki-home.test.ts
+  - id: openwiki-source-1391f1c28006a2f5465f9f9c
+    resource: repo://test/retrieval/wiki.test.ts
   - id: openwiki-source-3c6a11e2a3bca56fd0943e08
     resource: repo://test/setup/credentials/steps.test.ts
   - id: openwiki-source-e3be493bc871948f42420690
@@ -176,10 +188,10 @@ sources:
     resource: repo://tsconfig.json
   - id: openwiki-source-fbadcd8591b65031efaaedce
     resource: repo://vitest.config.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Testing Guide
@@ -327,7 +339,7 @@ matching path. The most important mappings:
 
 | Test directory                                                                                                                                            | Source subsystem it validates                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, worker-response coercion, and the real-model planner-truncation / malformed-tool-call recovery test), the agent backend glob-safety and conversation-history offload, update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
+| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, worker-response coercion, transcript bounding, and the real-model planner-truncation / malformed-tool-call recovery test), the agent backend glob-safety and conversation-history offload, update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
 | `test/claims/`                                                                                                                                            | `src/claims/` — grounded-claim core, the code claim brain, and evidence resolution                            |
 | `test/connectors/`                                                                                                                                        | `src/connectors/` — connector config, resilient fetch, MCP client/runtime, and per-source ingestion           |
 | `test/generation/`                                                                                                                                        | `src/generation/` — repository run lifecycle (including per-baseline fast-forward caching, the commit-messages-since-baseline planner context, and begin-view bounding), page planning, page-manifest persistence, and run-state persistence                                 |
@@ -336,7 +348,7 @@ matching path. The most important mappings:
 | `test/cli/` (incl. `test/cli/components/`, `test/cli/run-log/`)                                                                                                                    | `src/cli/` — CLI wiring, Ink components (the shared primitives, the first-run telemetry notice, the header, the status/help/dry-run/error/auth panels, the run view, and the interactive wiki-workspace manager), the run-log reducer/progress/summary/activity/tool-input helpers, and error diagnostics (`--debug` stack extraction/redaction, OpenRouter metadata, `previous_errors` capping)                                    |
 | `test/setup/`                                                                                                                                             | `src/setup/` — the credentials setup wizard (incl. the Mistral provider article)                                                                   |
 | `test/visualize/`                                                                                                                                          | `src/visualize/` — the live-server/static-export HTML page, graph payload, server, static export, client-lib pure logic, and browser client interaction wiring |
-| `test/config/`, `test/mermaid/`, `test/scheduling/`, `test/telemetry/`, `test/auth/`, `test/ingestion/`, `test/platform/` | the matching `src/` subsystem                                                                                 |
+| `test/config/`, `test/mermaid/` (fence extraction, the validator with the DOM shim, wiki `validateWikiMermaid`, and the parser-unavailable heuristic fallback), `test/retrieval/` (`searchWiki`/`readWikiSections`), `test/linking/`, `test/scheduling/`, `test/telemetry/`, `test/auth/`, `test/ingestion/`, `test/platform/` | the matching `src/` subsystem                                                                                 |
 
 Related architecture and subsystem pages: the
 [source map](../architecture/source-map.md),
@@ -546,6 +558,29 @@ identical malformed `submit_plan` calls and asserts the run rejects with the
 error (the `formatIncompleteWorkerResponseError` summary) rather than silently
 exiting the graph, pinning that recovery eventually fails loudly instead of
 looping forever.
+
+The suite also pins **transcript bounding** (`boundTranscriptMessages` and
+`createTranscriptBoundingMiddleware`, both exported from
+`src/agent/repository-runner.ts`). When `OPENWIKI_MAX_INPUT_TOKENS` is set the
+runner mounts the `OpenWikiTranscriptBounding` middleware on both the planner
+and every page worker; when it is unset, no transcript bounding is mounted and
+every tool result stays in full. The `boundTranscriptMessages` unit tests pin
+the budgeting contract: while the transcript fits the budget it is returned
+unchanged, when it overflows earlier tool results are cut oldest-first down to
+half the budget (each cut replaced with an `[... Omitted N characters of this
+earlier tool result to keep the prompt within OPENWIKI_MAX_INPUT_TOKENS. Read
+the source again if you need the full result.]` marker, capped at
+`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT`), the current turn's tool results
+are never cut, earlier cuts stay byte-identical as the transcript grows (so a
+provider prompt cache can reuse the shared prefix), the system prompt and
+tool-call arguments are counted toward the budget, and content-block tool
+results are cut too. A `bounds the transcript the middleware sends using the
+request's system prompt` test drives the real
+`createTranscriptBoundingMiddleware` `wrapModelCall` and asserts the bounded
+messages passed downstream differ from the unmutated originals, and a
+`rewrites the prompt already sent on few turns, not on every turn` test proves
+the rewrites grow slowly (at most half as many as the turns that cut) so the
+shared prefix stays cache-friendly.
 
 The remaining agent tests guard the prompts and adjacent surfaces:
 
@@ -854,14 +889,86 @@ streams:
 ### OKF: frontmatter and index
 
 `test/okf/` mirrors `src/okf/`. `test/okf/frontmatter.test.ts` is the broadest
-OKF frontmatter suite: it covers `normalizeConceptContent` (regenerating
-frontmatter for bare pages, repairing optional fields while preserving
-producer-defined extensions, stamping a localized concept type), and the
-`parseFrontmatterFields`/`renderFrontmatter`/`validateOkfFrontmatter`/
-`repairOkfFrontmatter`/`validatePersistedFile` helpers. Sibling files
-(`test/okf/index-labels.test.ts`, `test/okf/index-sync-errors.test.ts`,
-`test/okf/claims-verification.test.ts`, `test/okf/claim-sources.test.ts`) cover
-index labels, index-sync error paths, and claims verification/source projection.
+OKF frontmatter suite, mirroring `src/okf/frontmatter.ts` field-for-field. It
+covers `normalizeConceptContent` (regenerating frontmatter for bare pages,
+repairing optional fields while preserving producer-defined extensions,
+stamping a supplied localized concept type, and carrying `openwiki_translation_pending`
+and code-owned generated/sources/verified events across a regeneration), and
+the `parseFrontmatterFields`/`renderFrontmatter`/`validateOkfFrontmatter`/
+`repairOkfFrontmatter`/`validatePersistedFile`/`repairPersistedFile` helpers
+plus the `setOkfSources`/`setOkfVerified`/`setGeneratedEvent`/
+`setFrontmatterField`/`removeFrontmatterField`/`readFrontmatterField`/
+`deriveMinimalFrontmatter`/`splitFrontmatter` mutators.
+
+The repair and validation suites pin the **OKF v0.3 timestamp grammar**:
+`isOkfTimestamp` accepts an RFC 3339 datetime with an explicit UTC offset or a
+`YYYY-MM-DD` date (with real calendar components, so an impossible day is
+rejected), and a `keeps OKF v0.3 … metadata byte-for-byte` parameterized table
+asserts that date-only `stale_after`/`generated.at`/`verified.at` values, a
+lowercase `t`/`z` date-time, an unrecognized `status`, scalar and list
+`superseded_by`, and **at-less `verified` events** (a bare mapping or list
+entry with no `at`) all validate cleanly and are left untouched by repair,
+while the `deterministically degrades invalid $field metadata` table proves an
+array `timestamp`, an unparseable `generated`/`verified` event, a
+missing-resource `sources` entry, and a non-date `stale_after` are dropped or
+repaired to valid metadata. The **trust-family validation** (`validateTrustFamilies`)
+is exercised through `validateOkfFrontmatter` and the non-mapping-root test:
+`generated` must be a `{by, at?}` mapping, `verified` a single mapping or list
+of them (each `at` optional), `sources` a list of mappings with a non-empty
+`resource`, `status` must not be null/blank/empty, and `stale_after` a valid
+timestamp; a YAML root that is not a mapping reports `invalid_yaml_root`
+distinctly from a syntax error. The `OKF status repair and currency` suite pins
+that repair removes only absent-equivalent values (`null`, blank, empty list)
+so `isCurrentOkfStatus` never changes across a repair — a `draft`/`stable`
+status stays current while `deprecated`/`reviewed` and any unrecognized value
+do not. Sibling files (`test/okf/index-labels.test.ts`,
+`test/okf/index-sync-errors.test.ts`, `test/okf/claims-verification.test.ts`,
+`test/okf/claim-sources.test.ts`) cover index labels, index-sync error paths,
+and claims verification/source projection.
+
+### Mermaid: validation, degradation, and comment well-formedness
+
+`test/mermaid/` mirrors `src/mermaid/` and splits the diagram pipeline into the
+fence extractor, the authoritative validator, the heuristic fallback, and the
+DOM shim:
+
+- `test/mermaid/mermaid-validate.test.ts` is the core suite for
+  `findInvalidMermaidFences`/`degradeInvalidMermaidFences`/`sanitizeMermaidError`
+  from `src/mermaid/validate.ts`. It accepts all four generated diagram types
+  (sequence, ER, state, flowchart), flags a semicolon inside a label and a
+  reserved-word `end` node id, degrades only the failing fences (leaving valid
+  ones as `mermaid` fences) into a `<!-- openwiki: mermaid parse failed … -->`
+  repair marker plus a `text` fence, and asserts the degraded output itself
+  re-validates. The **comment well-formedness** contract is pinned directly:
+  `keeps one well-formed comment when the parser error echoes --->` degrades a
+  diagram whose body contains an `--->` arrow and asserts the emitted HTML
+  comment is well-formed — its only `-->` is the closing delimiter, no `--`
+  precedes it, and `sanitizeMermaidError` collapses `--` (and longer hyphen
+  runs) so an embedded error message can never re-form `--`/`-->` and break the
+  comment. It also redacts an environment secret (`ANTHROPIC_API_KEY`) that
+  appears in an error, caps error length at 400 characters with an
+  `unknown error` fallback, drops caret-underline noise while keeping the
+  parser diagnosis, and stringifies non-`Error` thrown values (falling back to
+  `String()` for unserializable circular objects). The `heuristicError` suite
+  pins the fallback used when the `mermaid` peer dependency is not installed
+  (flags a reserved `end` node id, a semicolon in a label, an unescaped angle
+  bracket, but does not false-flag `end` inside a label or as a block closer).
+- `test/mermaid/validate-fallback.test.ts` mocks `mermaid` to reject its dynamic
+  import so `loadMermaid` resolves to `undefined` (the "no authoritative parser"
+  path) and asserts `findInvalidMermaidFences` still flags an obviously broken
+  diagram via the heuristic rather than crashing the run.
+- `test/mermaid/mermaid-fences.test.ts` exercises `extractMermaidFences` from
+  `src/mermaid/fences.ts`: it finds `mermaid` fences and ignores other-language
+  fences, and preserves opening-fence indentation so indented fences (inside
+  list items) are extracted intact.
+- `test/mermaid/mermaid-wiki.test.ts` drives `validateWikiMermaid` from
+  `src/mermaid/wiki.ts` against a stub `BackendProtocolV2`, pinning the
+  on-disk read/ls/edit error branches the real disk-backed backend does not
+  surface deterministically (including degraded-fence writes and read-failure
+  handling).
+- `test/mermaid/dom-shim.test.ts` covers `ensureDomGlobals` from
+  `src/mermaid/dom-shim.ts`, the jsdom window/document global installer that
+  flowchart and state-diagram validation exercises through the DOMPurify path.
 
 ### Generation: planning, manifests, run state, and the run lifecycle
 
@@ -1191,6 +1298,30 @@ delta that `coerceRepositoryWorkerModelResponse` (tested above) has to coerce.
 Completions by default (`useResponsesApi: false`) and switches to the Responses
 API (`useResponsesApi: true`) only when the env var is `"true"`.
 
+### Retrieval: wiki search and section reads
+
+`test/retrieval/wiki.test.ts` exercises `searchWiki` and `readWikiSections`
+from `src/retrieval/wiki.ts` against throwaway temp wikis built with real
+frontmatter (title, description, source) and Markdown bodies. It pins the
+full-text-search contract: an introduction match returns a reference whose
+`content` reads the matching prose, page-metadata-only matches do not return
+the full-page introduction reference, search returns compact section
+references (a page plus an anchor, not the whole page) for progressive reads,
+and source paths boost otherwise ambiguous matches. It pins safe-anchor
+derivation from headings containing nested HTML, symbol-only headings,
+combining marks (kept like GitHub), and duplicate headings (each stays
+reachable when one already owns the suffix). The `readWikiSections` suite
+returns exact complete sections in request order, returns recorded sources
+and Claim versions only when requested (and empty provenance when a page has
+no persisted Claims), rejects structural pages and unknown sections, and
+keeps the page-level fallback readable for pages without subsections.
+Workspace behavior is covered too: a linked search spans repositories and
+identifies results for exact reads, linked reads default locally and reject
+undiscovered wiki identities, and the resolver returns workspace choices until
+an overlap is active or explicit. It also pins the no-wiki no-result path,
+hiding deprecated and non-current-status pages (while keeping drafts),
+treating FTS operators as data, and searching a scalar `tags` value as one tag.
+
 ### Visualize: page, graph, and client interaction
 
 `test/visualize/` mirrors `src/visualize/`. It splits the visualizer into the
@@ -1510,6 +1641,7 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Rate-limit / worker-tool-event helpers:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "recognizes status fields, codes, messages, and causes"` (incl. Bedrock `ThrottlingException`/`ValidationException` classification) or `-t "forwards only approved tool lifecycle events"`.
 - **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation and page malformed tool calls without silent graph exit"` (planner `max_tokens` truncation + page malformed `submit_page`, both recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts.
 - **Agent backend glob safety and conversation-history offload:** `pnpm exec vitest run test/agent/conversation-history-offload.test.ts` — use this for `src/agent/agent-backend.ts`/`createAgentBackend` changes: excessive brace-nesting glob rejection (`rejects excessive brace nesting before glob expansion`), the parenthesized-file-pattern blocklist (`rejects parenthesized file patterns before routing`), the call-stack overflow guard (`returns a tool error when a glob exceeds the call stack`), the `CONVERSATION_HISTORY_MOUNT` write/edit/read offload round-trip (`permits the summarization history offload on docs-only runs`), the docs-only guard staying intact for non-offload writes, chat-mode history staying out of the workspace, the agent-layer deny rule for the history mount, and the `mount prefix matches deepagents' historyPathPrefix default` sync guard.
+- **Transcript bounding:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "mounts transcript bounding on planning and page workers when OPENWIKI_MAX_INPUT_TOKENS is set"` (middleware mounted on planner + page workers only when the budget is set), `-t "leaves the transcript unchanged while it fits the budget"` / `-t "cuts earlier tool results oldest first down to half the budget"` / `-t "never cuts the current turn's tool results"` (the `boundTranscriptMessages` budgeting contract), or `-t "bounds the transcript the middleware sends using the request's system prompt"` (the `createTranscriptBoundingMiddleware` `wrapModelCall` integration).
 - **Repository worker prompts (planner/page-worker):** `pnpm exec vitest run test/agent/repository-prompts.test.ts` (incl. the commit-messages-since-baseline section, prompt-injection containment in quoted commit bodies, and the scoped update-window mandate).
 - **Vertex AI surface dispatch (incl. Grok routing):** `pnpm exec vitest run test/agent/vertex-surface.test.ts` (Claude→anthropic, partner/Grok→openai-maas, Gemini/unknown→gemini, auth-fetch and env neutralization).
 - **Update no-op fast-skip:** `pnpm exec vitest run test/agent/update-noop.test.ts`.
@@ -1530,6 +1662,8 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **GitLab CI example credential security:** `pnpm exec vitest run test/gitlab-example-security.test.ts` (pins that `examples/openwiki-update.gitlab-ci.yml` keeps `$OPENWIKI_GITLAB_TOKEN` out of remote URLs and traced commands via a temporary credential helper and `set +x`).
 - **Visualizer graph builder:** `pnpm exec vitest run test/visualize/visualize-graph.test.ts`.
 - **Visualizer client interaction regression:** `pnpm exec vitest run test/visualize/client-interaction.test.ts` (jsdom; run `test/visualize/` for the full page/graph/client-lib slice).
+- **Mermaid validation (incl. comment well-formedness):** `pnpm exec vitest run test/mermaid/mermaid-validate.test.ts` (accepts all four generated diagram types, flags broken labels and reserved `end` node ids, degrades only failing fences to a repair-marker `text` fence, and `keeps one well-formed comment when the parser error echoes --→` so the embedded HTML comment never re-forms `--`), or `pnpm exec vitest run test/mermaid/` for the full slice (fence extraction, wiki `validateWikiMermaid` against a stub backend, the parser-unavailable heuristic fallback, and the DOM shim).
+- **Wiki search and section reads:** `pnpm exec vitest run test/retrieval/wiki.test.ts` (introduction-match references, source-path boosts, safe anchors incl. nested HTML/combining marks/duplicate headings, `readWikiSections` section ordering and provenance, linked-search workspace resolution, and status/deprecated filtering).
 - **Agent stream redaction:** `pnpm exec vitest run test/agent/stream-redaction.test.ts` (pins `parseAgentStreamChunk`'s suppression of file/image/input_file/image_url base64 blocks, `model_request` namespace classification, and `updates`-mode tool-call-only message handling).
 - **OpenAI-compatible Entra token provider:** `pnpm exec vitest run test/agent/entra-auth.test.ts` (lazy Azure Identity, workload-identity preference, token caching/refresh, error wrapping, HTTPS/scheme blocklist, and full Chat Completions/Responses × JSON/SSE model round-trips).
 - **OpenAI-compatible Entra model wiring:** `pnpm exec vitest run test/agent/create-model-entra.test.ts` (static-key preservation, renewable callback in `entra-id` mode, unsafe-base-URL and invalid-mode rejection).

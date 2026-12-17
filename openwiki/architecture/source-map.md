@@ -1,7 +1,7 @@
 ---
 type: architecture-map
 title: Source Map
-description: Maps the OpenWiki /src directory to its owned subsystems, giving each one a responsibility and its principal entry files, and identifies the largest, most central files that anchor agent execution, the parallel page-worker pool, configuration, and repository generation.
+description: Maps the OpenWiki /src directory to its owned subsystems, giving each one a responsibility and its principal entry files, and identifies the largest, most central files that anchor agent execution, the parallel page-worker pool, configuration, OKF v0.3 frontmatter validation, and repository generation.
 tags: [source-map, architecture, subsystems, entrypoints, src-layout]
 sources:
   - id: openwiki-source-c45a528335f5cf7306567dc9
@@ -106,6 +106,10 @@ sources:
     resource: repo://src/mermaid/validate.ts
   - id: openwiki-source-54432f9303757678a104d85f
     resource: repo://src/okf/frontmatter.ts
+  - id: openwiki-source-5835357b69a5869be210533b
+    resource: repo://src/okf/index-sync.ts
+  - id: openwiki-source-4a038504622ac182ad669f20
+    resource: repo://src/okf/version.ts
   - id: openwiki-source-04a008dbe4969919f7141a55
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-2f1e489d53c52a0582582659
@@ -128,10 +132,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Source Map
@@ -371,25 +375,27 @@ LangGraph's default router treats an empty `tool_calls` array as a finished
 turn, so the middleware inspects each model response for a turn that ended in
 plain text before the completion tool was accepted (checked for the planner via
 a `hasCompleted` callback), a response that stopped at the output-token limit,
-or a response carrying only unparseable tool calls, and retries in place up to
-`MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise correction prompt
-(never echoing truncated arguments). `createTranscriptBoundingMiddleware`
+or a response carrying only unparseable (invalid) tool calls, and retries in
+place up to `MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise
+correction prompt (never echoing truncated arguments). `createTranscriptBoundingMiddleware`
 (L460) fits a worker's transcript within an estimated prompt budget before it
 reaches the provider — `boundTranscriptMessages` (L420) estimates the prompt
 size in characters and, when it exceeds the budget, cuts earlier tool results
-one at a time, oldest first, leaving results after the latest assistant message
-(the current turn) untouched; the cut set only extends forward, which keeps
-provider prompt caching effective, and stored agent state keeps every tool
-result in full. The middleware is mounted only when a `maxInputTokens` budget is
-configured (`transcriptBoundingMiddleware`, L483), so a worker keeps every
-earlier tool result by default. `NO_DELEGATION_MIDDLEWARE` strips the
-general-purpose `task` tool that DeepAgents 1.12 adds even with empty
-subagents, so the non-delegating repository workers keep a bounded tool
-surface; inside its `wrapModelCall`, `coerceRepositoryWorkerModelResponse`
-(L500) normalizes OpenAI-compatible streaming aggregates that arrived without
-`role: "assistant"` (for example reasoning-only first deltas) back to
-`AIMessage`/`AIMessageChunk` with parsed tool calls before LangChain validates
-the `wrapModelCall` response.
+in batched passes: it replays the transcript request by request, and once an
+estimate exceeds the budget it cuts `ToolMessage` results oldest first until
+the transcript fits half the budget (the `CUT_TARGET_BUDGET_SHARE` target),
+leaving results after the latest assistant message (the current turn)
+untouched; the cut set only extends forward, which keeps provider prompt
+caching effective, and stored agent state keeps every tool result in full.
+The middleware is mounted only when a `maxInputTokens` budget is configured
+(`transcriptBoundingMiddleware`, L483), so a worker keeps every earlier tool
+result by default. `NO_DELEGATION_MIDDLEWARE` strips the general-purpose `task`
+tool that DeepAgents 1.12 adds even with empty subagents, so the non-delegating
+repository workers keep a bounded tool surface; inside its `wrapModelCall`,
+`coerceRepositoryWorkerModelResponse` (L500) normalizes OpenAI-compatible
+streaming aggregates that arrived without `role: "assistant"` (for example
+reasoning-only first deltas) back to `AIMessage`/`AIMessageChunk` with parsed
+tool calls before LangChain validates the `wrapModelCall` response.
 
 `runPendingPageAgents` runs an in-process page-worker pool rather than a single
 sequential worker. The pool size is the resolved `OPENWIKI_PAGE_CONCURRENCY`
@@ -482,17 +488,28 @@ standard across every surface.
 ### okf — Open Knowledge Format frontmatter, indexing, and verification
 
 Owns OKF concept-page structure. `src/okf/frontmatter.ts` is the principal
-entry: it validates OKF frontmatter (`validateOkfFrontmatter`), including the
-OKF v0.2 trust families — `generated`, `verified`, `sources`, `status`, and
-`stale_after` — via `validateTrustFamilies`. It reads and writes individual
-fields while preserving unrelated front-matter lines byte-for-byte
-(`parseFrontmatterFields`, `readFrontmatterField`, `setFrontmatterField`), and
-stamps producer-owned control fields (`setGeneratedEvent`, `setOkfSources`,
-`setOkfVerified`). It also deterministically repairs persisted pages
-(`repairOkfFrontmatter`, `repairPersistedFile`), which the repository lifecycle
-calls before accepting a page. `index-sync.ts` and `index-labels.ts` keep index
-pages and concept-type labels in sync; `claims-verification.ts` synchronizes
-and rolls back claim verification; `generated-provenance.ts` and
+entry: it validates OKF frontmatter (`validateOkfFrontmatter`) against the OKF
+v0.3 grammar, including the trust families — `generated`, `verified`,
+`sources`, `status`, and `stale_after` — via `validateTrustFamilies`, and the
+v0.3 timestamp grammar (`isOkfTimestamp` accepts only an RFC 3339 datetime
+with an explicit UTC offset or a `YYYY-MM-DD` date, validated with real
+calendar components so a regex-shaped but impossible value is rejected). It
+reads and writes individual fields while preserving unrelated front-matter
+lines byte-for-byte (`parseFrontmatterFields`, `readFrontmatterField`,
+`setFrontmatterField`), and stamps producer-owned control fields
+(`setGeneratedEvent`, `setOkfSources`, `setOkfVerified`). It also
+deterministically repairs persisted pages (`repairOkfFrontmatter`,
+`repairPersistedFile`, re-exported as `normalizeConceptContent`), which the
+repository lifecycle calls before accepting a page: repair removes invalid
+optional scalars and conformant-only trust/list entries, derives a fallback
+`type`/`title` only when missing, and never rewrites a proven-conformant
+assertion. `index-sync.ts` and `index-labels.ts` keep index pages and
+concept-type labels in sync — `renderRootFrontmatter` in `index-sync.ts`
+preserves the bundle-root `index.md` front matter on regeneration, declaring
+`okf_version` (`OKF_VERSION` from `version.ts`, currently `0.3`) by
+line-editing only the `okf_version` line and keeping every other key/value
+(`title`, `description`, `license`, extensions) as written; `claims-verification.ts`
+synchronizes and rolls back claim verification; `generated-provenance.ts` and
 `claim-sources.ts` handle provenance metadata.
 
 ### connectors — external read-only knowledge sources
@@ -758,10 +775,25 @@ user or a log), `language.ts` (language resolution), `windows-acl.ts`, and
 
 ### mermaid — diagram validation for generated pages
 
-Owns Mermaid handling in generated wikis: `fences.ts` extracts fences,
-`validate.ts` parses/validates them (degrading invalid diagrams), `wiki.ts`
-applies the policy to pages, and `dom-shim.ts` provides the headless render
-environment.
+Owns Mermaid handling in generated wikis. `fences.ts` extracts fences,
+`validate.ts` validates them and degrades the invalid ones, `wiki.ts` applies
+the policy to pages, and `dom-shim.ts` provides the headless render
+environment. `validate.ts` prefers an **authoritative** parse: `loadMermaid`
+lazily imports the real `mermaid` parser after `ensureDomGlobals` installs DOM
+globals (falling back to `undefined` when the optional `mermaid`/`jsdom` peers
+are absent), and `findInvalidMermaidFences` runs `mermaid.parse` on every
+fence. When the authoritative parser is not installed it degrades to a
+conservative **heuristic** check (`heuristicError`) that only flags
+near-certain breakages (a reserved `end` node id, a semicolon or unescaped
+angle bracket inside a label) so a valid diagram is never degraded.
+`degradeInvalidMermaidFences` rewrites each failing fence to a `` ```text ``
+fence preceded by a well-formed HTML-comment repair note (`openwiki: mermaid
+parse failed … restore the mermaid fence`) so a later run can find and repair
+it inline. `sanitizeMermaidError` makes a parser error safe to embed in that
+comment: it runs the error through `sanitizeDiagnosticText`, keeps the
+meaningful location/`Expecting … got …` lines, and collapses every run of two
+or more hyphens to one (`/-{2,}/gu`) so the note never terminates an HTML
+comment early.
 
 ### evals — longitudinal documentation evaluation
 

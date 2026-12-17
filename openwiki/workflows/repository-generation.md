@@ -52,10 +52,10 @@ sources:
     resource: repo://test/agent/repository-worker-recovery.test.ts
   - id: openwiki-source-77febf5d49f26cc2405db8dd
     resource: repo://test/generation/repository-run.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Repository Generation Lifecycle
@@ -868,15 +868,18 @@ both the planner and page workers mount `createTranscriptBoundingMiddleware`.
 Before each model call it runs `boundTranscriptMessages`, which estimates the
 prompt size at roughly four characters per token (plus the system prompt) and,
 when the estimate exceeds the budget, cuts earlier tool results to their first
-`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2 000) characters, oldest first,
-until it fits or none are left. Tool results after the latest assistant message
-belong to the current turn and are never cut. Because a worker transcript only
-grows between model calls, the cut set only extends forward: a message cut on
-one turn is cut identically on every later turn, so the prompt prefix sent on
-earlier turns stays the same and provider prompt caching stays effective. The
-full results are retained in stored agent state; only the prompt sent to the
-provider is bounded. When the budget is unset no middleware is mounted, so the
-transcript is unbounded.
+`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2 000) characters, oldest first.
+Cutting is batched rather than tight: it continues until the estimate fits half
+the budget (`CUT_TARGET_BUDGET_SHARE` = 0.5, so `targetChars = budgetChars *
+0.5`), not the full budget. The room this leaves lets several turns pass before
+the next cut is needed, so prompt-cache hits are not invalidated on every turn.
+Tool results after the latest assistant message belong to the current turn and
+are never cut. Because a worker transcript only grows between model calls, the
+cut set only extends forward: a message cut on one turn is cut identically on
+every later turn, so the prompt prefix sent on earlier turns stays the same and
+provider prompt caching stays effective. The full results are retained in
+stored agent state; only the prompt sent to the provider is bounded. When the
+budget is unset no middleware is mounted, so the transcript is unbounded.
 
 ### Shared LangSmith trace thread
 
