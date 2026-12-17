@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { ToolMessage, type BaseMessage } from "@langchain/core/messages";
 import { FakeListChatModel } from "@langchain/core/utils/testing";
-import { ChatOpenAICompletions } from "@langchain/openai";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createModel, createOpenWikiAgent } from "../../src/agent/index.ts";
 
@@ -45,7 +44,7 @@ function completionStream(
 }
 
 describe("createOpenWikiAgent", () => {
-  test("executes tool calls after a roleless first streaming delta", async () => {
+  test("executes tool calls after a roleless first streaming delta without downloading a tokenizer", async () => {
     const cwd = await mkdtemp(path.join(tmpdir(), "openwiki-agent-"));
     temporaryDirectories.push(cwd);
     vi.stubEnv("OPENAI_COMPATIBLE_API_KEY", "test-key");
@@ -55,9 +54,6 @@ describe("createOpenWikiAgent", () => {
     // Tracing would consume the mocked fetch responses meant for the model.
     vi.stubEnv("LANGSMITH_TRACING", "false");
     vi.stubEnv("LANGCHAIN_TRACING_V2", "false");
-    vi.spyOn(ChatOpenAICompletions.prototype, "getNumTokens").mockResolvedValue(
-      1,
-    );
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
@@ -92,7 +88,7 @@ describe("createOpenWikiAgent", () => {
     const agent = await createOpenWikiAgent({
       command: "init",
       cwd,
-      model: createModel("openai-compatible", "local-model", 0),
+      model: createModel("openai-compatible", "gpt-4o", 0),
       outputMode: "local-wiki",
     });
 
@@ -109,6 +105,9 @@ describe("createOpenWikiAgent", () => {
       tool_call_id: "call_ls",
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [url] of fetchMock.mock.calls) {
+      expect(url).toBe("https://gateway.example/v1/chat/completions");
+    }
   });
 
   test("requires an absolute runtime root", async () => {
