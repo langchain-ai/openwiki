@@ -15,12 +15,12 @@ tags:
     operations,
   ]
 sources:
-  - id: openwiki-source-fe40bdf5ac5a95cc1c252b13
-    resource: repo://.changeset/openrouter-base-url.md
   - id: openwiki-source-049f71d42424ecd8987d5e9f
     resource: repo://src/agent/entra-auth.ts
   - id: openwiki-source-a953060a04ccefcf777de48e
     resource: repo://src/agent/index.ts
+  - id: openwiki-source-a34c01da72fb3c9bee4f3cb9
+    resource: repo://src/agent/openwiki-ignore.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
     resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
@@ -45,10 +45,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # Configuration and Environment
@@ -315,15 +315,19 @@ workers.
 
 `transcriptBoundingMiddleware` mounts `createTranscriptBoundingMiddleware`
 only when a budget is configured — with no budget every earlier tool result is
-kept in full. The middleware runs before each model call: it estimates the
-prompt size in characters as `maxInputTokens * ESTIMATED_CHARS_PER_TOKEN` (4),
-counting the system prompt, message content, and the JSON of assistant tool
-calls (where `write_file`/`edit_file` carry whole page bodies). While the
-estimate fits the budget nothing changes; once it exceeds it, tool results from
-earlier turns are cut one at a time, oldest first, to their first
+kept in full, so bounding is off by default. The middleware runs before each
+model call: it estimates the prompt size in characters as
+`maxInputTokens * ESTIMATED_CHARS_PER_TOKEN` (4), counting the system prompt,
+message content, and the JSON of assistant tool calls (where `write_file`/
+`edit_file` carry whole page bodies). While the estimate fits the budget
+nothing changes; once it exceeds it, tool results from earlier turns are cut
+one at a time, oldest first, to their first
 `DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2,000) characters plus an omission
-notice. Tool results after the latest assistant message belong to the current
-turn and are never cut, and stored agent state keeps every tool result in full.
+notice, stopping once the estimate drops back under half the budget
+(`CUT_TARGET_BUDGET_SHARE` = 0.5, so a `maxInputTokens` of 20000 targets
+10000 tokens). Tool results after the latest assistant message belong to the
+current turn and are never cut, and stored agent state keeps every tool result
+in full.
 Because a transcript only grows between model calls, the cut set only extends
 forward, keeping the prompt prefix sent on earlier turns stable and preserving
 provider prompt caching.
@@ -418,6 +422,31 @@ the transport from the Responses-API toggle: `responses-reasoning` when
 (`gemini-3.6-flash`) supports only `low`/`medium`/`high`, and the NVIDIA NIM
 capability supports only `none`/`low`/`high`, so a value like `max` is rejected
 for those models even though it is valid for OpenAI GPT-5.6.
+
+## File-exclusion glob patterns
+
+Separate from the environment variables above, repository file access is gated
+by a `.openwikiignore` file at the repository root. This is not read from
+`~/.openwiki/.env` or `process.env`; it is a per-repo configuration loaded by
+`OpenWikiIgnore.load` at the start of a run. A missing file is treated as "no
+rules" (an inactive matcher), not an error, so a repository without a
+`.openwikiignore` is unaffected.
+
+Each line is a gitignore-style pattern compiled by `OpenWikiIgnoreRule`:
+`*`/`**`/`?` globs (where `**/` spans zero or more directories and a bare `**`
+spans anything), a leading `/` (or an embedded slash) anchors the pattern to the
+repo root, a trailing `/` scopes it to directories, and a leading `!` negates a
+previously excluded path. Rules apply in file order with last-match-wins, so a
+later negated rule re-includes a path an earlier rule excluded. Matching is
+case-insensitive (`i` flag) so that case-variant spellings of an excluded path
+cannot slip past a rule on case-insensitive filesystems (macOS, Windows). Paths
+are normalized before matching (`path.posix.normalize`) so that equivalent
+spellings such as `./secrets/x`, `secrets/../secrets/x`, or backslash variants
+cannot dodge an anchored rule; `..` is collapsed so it cannot escape the repo
+root. The aggregate `OpenWikiIgnore.ignores` answer is threaded through the agent
+backend, prompt, and run context as one cohesive object so the matching
+semantics live in exactly one place; see [Agent runtime](../architecture/agent-runtime.md)
+for how the doc agent applies it.
 
 ## Credential diagnostics
 

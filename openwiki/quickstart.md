@@ -4,12 +4,8 @@ title: OpenWiki Quickstart
 description: Entry-point orientation for a coding agent working on the OpenWiki CLI codebase, with a task-routing map into the architecture, workflow, concept, operations, integration, and testing pages.
 tags: [openwiki, quickstart, cli, orientation, task-routing, deepagents]
 sources:
-  - id: openwiki-source-fe40bdf5ac5a95cc1c252b13
-    resource: repo://.changeset/openrouter-base-url.md
-  - id: openwiki-source-34a5e30966a238b15ae701a9
-    resource: repo://.changeset/safe-file-glob-patterns.md
-  - id: openwiki-source-ee2b1b1a26571656a5e0db1b
-    resource: repo://.changeset/tolerate-enoent-page-delete.md
+  - id: openwiki-source-ca6cb4b1a14fd7969dfae3ec
+    resource: repo://CHANGELOG.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-c45a528335f5cf7306567dc9
@@ -58,10 +54,10 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-619574be5673e1bc96e66fd0
     resource: repo://test/gitlab-example-security.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.10.0
+    at: 2026-12-17T08:05:33.559Z
 ---
 
 # OpenWiki Quickstart
@@ -77,7 +73,7 @@ matches your task. Read this first, then follow the links below.
 
 ## What OpenWiki is
 
-OpenWiki is published as the `openwiki` npm package (v0.9.0), a Node.js
+OpenWiki is published as the `openwiki` npm package (v0.10.0), a Node.js
 (>=22.22.0) CLI whose binary resolves to `dist/cli/cli.js`. Its purpose, per the
 package manifest, is "a CLI that uses a DeepAgents documentation agent to
 generate and maintain an OpenWiki for a codebase." The runtime is a DeepAgents

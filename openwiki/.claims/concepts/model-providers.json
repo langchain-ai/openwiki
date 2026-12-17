@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b56dfbabc62f4f85453f052d5455f9a584464af0ce276f17a1b6faf16317f89b",
+  "pageVersion": "sha256:baaeb79d508ac544a3bd3227f1031203c7ab365f90e2a9b055e7ed0cebf5869b",
   "claims": [
     {
       "id": "claim_881dbd60dd434311a4774d72dabe29af",
@@ -612,22 +612,26 @@
     },
     {
       "id": "claim_ff494992f64d4ed1ada3e0d566f2f6cd",
-      "statement": "OpenAI-compatible gateways that emit a reasoning-only first SSE delta without role:\"assistant\" (z.ai GLM) cause LangChain to aggregate the stream into a ChatMessageChunk/ChatMessage (generic role) that the agent loop's wrapModelCall validator rejects, silently ending the run. Two fixes preserve the streamed text and tool calls. OpenAICompatibleCompletions (a ChatOpenAICompletions subclass installed as the completions client only on the chat-completions transport) overrides _convertCompletionsDeltaToBaseMessageChunk to coerce an undefined defaultRole to \"assistant\", keeping roleless deltas in the assistant stream during aggregation. coerceRepositoryWorkerModelResponse (src/agent/repository-runner.ts) is the repository-worker boundary safety net inside the NO_DELEGATION_MIDDLEWARE wrapModelCall hook: it passes through an AIMessage, but rebuilds a generic ChatMessageChunk/ChatMessage whose role is undefined or \"assistant\" (isGenericAssistantModelResponse) as an AIMessageChunk/AIMessage, parsing the raw additional_kwargs.tool_calls via collapseToolCallChunks (stream chunks) or parseRawOpenAiToolCalls (final messages) so tool calls survive the coercion.",
+      "statement": "OpenAI-compatible gateways that emit a reasoning-only first SSE delta without role:\"assistant\" (z.ai GLM) cause LangChain to aggregate the stream into a ChatMessageChunk/ChatMessage (generic role) that the agent loop's wrapModelCall validator rejects with `expected AIMessage or Command, got object`, silently ending the run. Two fixes preserve the streamed text and tool calls. OpenAICompatibleCompletions (a ChatOpenAICompletions subclass installed as the `completions` client only on the chat-completions transport, i.e. when `provider === \"openai-compatible\"` and not using the Responses API) overrides _convertCompletionsDeltaToBaseMessageChunk to coerce an undefined defaultRole to \"assistant\", keeping roleless deltas in the assistant stream during aggregation. coerceRepositoryWorkerModelResponse (src/agent/repository-runner.ts) is the repository-worker boundary safety net inside the NO_DELEGATION_MIDDLEWARE wrapModelCall hook: it passes through an AIMessage, but rebuilds a generic ChatMessageChunk/ChatMessage whose role is undefined or \"assistant\" (isGenericAssistantModelResponse) as an AIMessageChunk/AIMessage, parsing the raw additional_kwargs.tool_calls via collapseToolCallChunks (stream chunks) or parseRawOpenAiToolCalls (final messages) so tool calls survive the coercion. Separately, the openai-compatible provider defaults to the safe \"updates\" LangGraph stream mode rather than \"messages\" (which routes .invoke() through chunk aggregation where roleless deltas break); OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES=true opts back into \"messages\" for endpoints known to emit a role:\"assistant\" first delta.",
       "evidence": [
         {
-          "resource": "repo://.changeset/roleless-openai-compatible-streams.md#L1-L5",
-          "version": "repo-lines-v1:sha256:3ebee25575124cef6b42b83f92b56fa0302bdce094d9acc8e0936a4f0f62e0a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUyZDcxMTEwM2Q1MGE0Mzc4MzBjNmZiY2QwNGZiNGJhYjQ5YTBmODJmNmQyNmQxYzc5MWM2ZTg0ODhkZDA5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEwYTczZjM5ZmQ4ZjU1YTEyNDE1NzQ4MTk1MTMxYzRkMWE2OGZiMjFlZTg4NTdjM2FhNDkzODg1YWE5MWFhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://src/agent/index.ts#L1136-L1148",
+          "version": "repo-lines-v1:sha256:22e80fed9a63b8eafdc21c473eed12bd04d174cca1590e9bf59611df1c4087fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyM2M0NWM4ZTc0Y2NiMTJhOTQ0Njk3MjIzNDYzY2JkMjVlZWVkY2ExZGM5MmRhZDFiOGY3MWQ4MDFhNTliYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMGQ4Y2IyZDVlMmUyY2FlNjgwMjU4NjFkYmFmMzAxMWMyYzk5NmNlNjFlN2Y5Nzk2ZjZhMmJjNDAyYTVjYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNjQwNjExN2QyMGRlNGM1MzNkOTU2OTAzYmUxYjg4NzgwMzI3YTMyMDY5OWY4ZmU1NzdhMDhjYzkxYzExNTUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1131-L1148",
-          "version": "repo-lines-v1:sha256:c5905d55388a1c331a1cb37dd93a93c96e5ef28d10086a79737e6040ceacc852:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNTNhOTIzNTZmMjk0NWI3ZWVlN2RiMDljZWU2Yjc0Zjc4YTk2YzE2MDFjMDVhOWJkMTBhZGUyZTNiMGVmNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYzc1OTQwNDdhNzA5ZGYxYzQ3MGE0MDdmM2QzOWE4M2Y0YmI0MDc2YzI1ZDI4NTI4ZjJhMmVjYWRkNjM1YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNjQwNjExN2QyMGRlNGM1MzNkOTU2OTAzYmUxYjg4NzgwMzI3YTMyMDY5OWY4ZmU1NzdhMDhjYzkxYzExNTUifQ"
+          "resource": "repo://src/agent/index.ts#L1382-L1390",
+          "version": "repo-lines-v1:sha256:007f32dd9d0a4f448c8db430386d0aee4335fc00f01f202a3fcd0a5c16c425dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q3OTYwNzJlNjEyNzA0OGZlYWNjNzVmNzIxMjE1ZjhiOWI1Mzk3YzMzNjY2YTc5YmJlZWFkYjgzMzQwYTZlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzNjZWYzOTAxY2Q1YzI0N2ZkZmFlNTM5MDA3M2FiNDg1M2FjOTI3Y2JhMGQzOTc4Y2I3YjUzNTU5NGFmYzZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRmOTA1ZjAzZDE3NGFhZTYwMDc3MDg3MDFjZjBmODhkNDBiYTk4OGY4NTY4YTNhNzg0NDE2YzVmNDdjN2UzYyJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L118-L123",
-          "version": "repo-lines-v1:sha256:3d316a94cd41ba78259f2589c39f9d85213097d5d68a92036f6101e78306137a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcyNjQ3NDAwZDVlNzQzNjUyNTdhZTM1YzU0YmE5MjBmZWI2OTcyMzljNWQ5YjlhZDIxMmI0ZTVlMjU1NjFiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU4YzBiYjMwNmUxMGViNWQ5ZTBlN2FjODIyNTY2NGEzNjEyYjdkMzc2ZTFjYTYzM2UxODg0ODIzMzk4MmJlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmZiZDEzYjhiZDE4ZWQ2NTI5OWM0ODhhOGUxOGZmZTc5Y2YwNzFiOGIyNzRiYzRkMzllZGYxMjU5MDhmMmE1ZiJ9"
+          "resource": "repo://src/agent/index.ts#L671-L674",
+          "version": "repo-lines-v1:sha256:cc30d9c5687a468dce21993334bbdc27bb9185e015eaeb9d76a5648b175059dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWE3NmNiYTljZTc1YzMxOWRmNWU0ZTA4MDE2YTM4ODc2OWI0MGIyMTgwZGNlOGE5ZGQ0YzE3MTBjOGIyNjdlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmNiMjVhMTIyYjQ0MjIxYTYyMzRlYzY2MGE3YjVmYjdmOWJkZTdiM2I5ZTJiM2M1NTlhMGQ5NmZhYzczOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQwMzg5YmU4NGQwZTQ2NTI5MWI0MDA0MTczYjUzZjlmZDU5MmRmNDczZDc2OWFhMDc2ZjM0ZjA5OWI4MTg2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQ3Nzc2MzIwYzdhYzE5NjU4NGZiZGUzZTUwYjRlMDQxNTI1NzhmNjk0MWVkZjEwMzg2YTNjMTcwYTExMzdjNSJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L500-L552",
+          "resource": "repo://src/agent/repository-runner.ts#L116-L123",
+          "version": "repo-lines-v1:sha256:15c2843a2fd9e51031a20ea3bc5ca41a48c5cf0a23b66bf678a2b2c10a3be298:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY0N2QyYjUyM2NlZjQ2NmIxN2I0MzU0MWMwMTQ2ZDQ3M2U5Yjg2YzBhODdiMjgwZTRkYTBlMjhmZjcyNjczMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjdmODNlYmYyN2VlNWY2OWRmODdhODc0MmI0NGIxYWVlNmQ0YWVkYjg4N2YxY2NlZDJlOGI5ZmViZjE4ZjU1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmZiZDEzYjhiZDE4ZWQ2NTI5OWM0ODhhOGUxOGZmZTc5Y2YwNzFiOGIyNzRiYzRkMzllZGYxMjU5MDhmMmE1ZiJ9"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L514-L566",
           "version": "repo-lines-v1:sha256:2094bc05438d2923b7de542b95ee2d8040b5600319fd6fc3514acd7406ee30c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZjA4MzI4Mjg4NWFlODYxMGQzMGZlMTg3MjFiNWExMDg2OTI0YjBiNjhlN2E2ZTU0MzllZDg1NGYzN2U1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkOWI3ZjE3ZWRlMjMwZDQxOTU4YjZjYzgwMWNhMzRjNzJlNDgxOWIyZDhmMTAxOGU3YTU1ZjVmMTBiN2I5ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2NTA4ZGRhYzA2YjA5MWUwYjkwMDYyMDBlYmQwMjJlOTY2NGExNTA0YmY0ZTJmZGI3MjZkNDBmY2FhMTAxODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNzljOTc1MjNlYzQ4NWE5ZTgyNmU0OGIwMmRjYTZhOTJlMzdiMWQ5M2JlODdmNWUxNDllNTRlZDEyMjA2ZWUifQ"
         }
       ]
@@ -660,7 +664,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-16T08:06:54.597Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-17T08:05:33.559Z"
   }
 }

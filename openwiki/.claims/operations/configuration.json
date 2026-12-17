@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:65473faa27faced0d297183bf363619f4f758cd09db59f65ba0b9b95ebb2b6c1",
+  "pageVersion": "sha256:f0a163af27df855d68f908d8dca2e95be1accfb98fd6ab29680bf66836c0034c",
   "claims": [
     {
       "id": "claim_f6ee1be411cc44af8ce963e1af7842d1",
@@ -545,10 +545,6 @@
       "statement": "The openrouter provider honours an OPENROUTER_BASE_URL override: resolveProviderBaseUrl trims and returns the baseUrlEnvKey value when set, otherwise the provider's default baseURL, so an installation can target a regional endpoint such as https://us.openrouter.ai/api/v1 without code changes while --debug request capture follows the overridden URL; the default endpoint is unchanged.",
       "evidence": [
         {
-          "resource": "repo://.changeset/openrouter-base-url.md",
-          "version": "repo-file-v1:sha256:6b2f16dfb41ec53e7971178052c3a9604d419028b677dfddf2002849d94af2b8"
-        },
-        {
           "resource": "repo://src/config/constants.ts#L456-L481",
           "version": "repo-lines-v1:sha256:777fa1339deb9fa027504b6b83f4402a55fae3efb8ccb6def723c319cdd246e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhM2NhZDIwMmE3MzBlODZkYzAwODZmNDc3YzcxNTUwOTZjYjQ2Yjk2NDY2ZWQxMGRhNzQ1NGVjZTE5ODI0MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZDkxODE0MWFjNTllYjU3ODdjMjMxYWNkMTRlNTMzZGQ0NWVlYzcxMTE1ZDVlNjZkMTc1ZjUxNmRhYmRkNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YjFhOWFjODdlYzUwYTI3ZTdjZDRmOTZlYjc5YjZjNTc3MDVlMDA0MDVmYmUzZmU0OGUwODE0NmIxMmM0OTEifQ"
         },
@@ -574,7 +570,7 @@
     },
     {
       "id": "claim_4a85c7c3289d498e934c975d128e724f",
-      "statement": "OPENWIKI_MAX_INPUT_TOKENS caps the estimated prompt size of repository worker transcripts. resolveMaxInputTokens returns undefined when unset and otherwise requires a positive safe integer (^[1-9]\\d*$), throwing 'Expected a positive integer' for invalid input. resolveRunConfig reads the resolved budget into runConfig.maxInputTokens (emitted on --debug as model.maxInputTokens) and runOpenWikiAgent passes it into runNativeRepositoryGeneration, which threads it to the planner and page workers. transcriptBoundingMiddleware mounts createTranscriptBoundingMiddleware only when a budget is configured; the middleware estimates prompt chars as maxInputTokens * ESTIMATED_CHARS_PER_TOKEN (4), counting system prompt, message content, and assistant tool-call JSON, and when the estimate exceeds the budget it cuts earlier-turn tool results oldest-first to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) chars plus an omission notice, never cutting current-turn results after the latest assistant message and keeping stored state full. In diagnostics the key is non-secret (shown verbatim) and validated by its own getMaxInputTokensWarnings ('invalid input token limit'), distinct from the output-token validators.",
+      "statement": "OPENWIKI_MAX_INPUT_TOKENS caps the estimated prompt size of repository worker transcripts. resolveMaxInputTokens returns undefined when unset and otherwise requires a positive safe integer (^[1-9]\\d*$), throwing 'Expected a positive integer' for invalid input. resolveRunConfig reads the resolved budget into runConfig.maxInputTokens (emitted on --debug as model.maxInputTokens) and runOpenWikiAgent passes it into runNativeRepositoryGeneration, which threads it to the planner and page workers. transcriptBoundingMiddleware mounts createTranscriptBoundingMiddleware only when a budget is configured (off by default); the middleware estimates prompt chars as maxInputTokens * ESTIMATED_CHARS_PER_TOKEN (4), counting system prompt, message content, and assistant tool-call JSON, and when the estimate exceeds the budget it cuts earlier-turn tool results oldest-first to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) chars plus an omission notice, stopping once the estimate drops back under half the budget (CUT_TARGET_BUDGET_SHARE = 0.5, so a maxInputTokens of 20000 targets 10000 tokens worth of chars), never cutting current-turn results after the latest assistant message and keeping stored state full. In diagnostics the key is non-secret (shown verbatim) and validated by its own getMaxInputTokensWarnings ('invalid input token limit'), distinct from the output-token validators.",
       "evidence": [
         {
           "resource": "repo://src/agent/index.ts#L385-L399",
@@ -582,11 +578,11 @@
         },
         {
           "resource": "repo://src/agent/repository-runner.ts#L318-L334",
-          "version": "repo-lines-v1:sha256:bed3743a6ea02f6b97c31be51cd92bc07603e03a0fee8745d0459ef06af8679d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MWRlZjdhYjAwZmU0NDBlZjhkOGJkMjE2Zjk0NjBiYjE1ZjIyN2NjMWYyZmE3OTVlMjQ2NDhkNGU4NmZjYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjk3YTM5ZGVlZGI5Y2Q4ZDMwOGQ0NzY2OTk4ZWZmYjNiYTBkMTE2MDAzNzQ1OWM0YzAxYmY1Y2JlMjVkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMTZlZWUxZDMxMGU1NzY4ZmZmOGM3ZjA3NjY1OTk0ZDRhZmQ5NzM0ZTlhYjBlMDRjZjI5YjFkMjUzOWFlMWYifQ"
+          "version": "repo-lines-v1:sha256:3e8fb70c476becb382140d26daf6d5408ec0a7a167c332ceb306555e40c81ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiODcxZTM4NjEyZWQ4YWIwMzViYTVlMWI4ZjI3YTlmZDI2MmFkZTVhNjc3Njk4YjkyMGNjMDM5ODZhZDA0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjk3YTM5ZGVlZGI5Y2Q4ZDMwOGQ0NzY2OTk4ZWZmYjNiYTBkMTE2MDAzNzQ1OWM0YzAxYmY1Y2JlMjVkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOTZlOGQzOTlhMjYxNjg3NmY1NzlkZDZhZGNjM2QwMGY2NzBmY2FiYmFkMDFiMDVmMWIwNjJiNDg2MDNhZmYifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L412-L483",
-          "version": "repo-lines-v1:sha256:258cbd589833d81e02e5ad3e8360301a436f23d5a3e5a81ebd4516d983d6b912:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZTMzYjYyMTM1ZjRjMGE0OTAxN2I3ZTdlOWMzZDc5MThiMTU2ZTQ4YWY2NzgxZGEyN2JjYWM4ODNhYzY1YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNzIwYTg5OWFjNTk5ZTM5ZDZjY2M3NTMyMWQ2MjQ1ODFiYWZjM2Q2ZDM2MzZmYTk4ZjA3NDVmOTZjOTM2ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlOTc3NjBkNDZjMDY2MzQ3NzM5YjQ3NDQ4ZTkxMjIzNjM3NTMxNmRkZTY4Mzg3YjU5MmY4NzI4ZTA2ZDg4NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMzdlYjQyNmMyOTQ4MjRhYWQxZGYyZDc2ODJhNWFlNGYzMjNhYmVjMjg2MWVjZmQ0ZTVmMGIxYzExYzRhZjYifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L336-L493",
+          "version": "repo-lines-v1:sha256:23582ed5c0f706420ee8b8c0cb82819bfea427cce92e01a446d48d826422d4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZjMWVlOTlkMjJhNjc0NjBmOTk3YjVkOTA2ZGVmZTBhOTUzOGZjOTMxMzY0MzNhY2M0YTRjYWExODIyMzc3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2OWUyMGM5MGFiYjZlN2U0ZmNlZjRmZDYzYWRhNTUzZWU3YTI0OWJmMjZjYjk0OWI4N2Q2ZjM1NWIzZWZiODNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNTFkYzZhYTMzMTI0ZTYxYzcxYTFiYzE3MWQwNTRmNzA2MzA1YTdhMTFhYWVmYmYyMzYzMTgzODhhMDU0OTM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjgwMmJjODIwODRhNTM1NjhjMGJmZDU3ODRmNzczZDQzNGQ3NDBlMzA5MGVkNDcxZjBhOTk1OWNlYzkyODQ5In0"
         },
         {
           "resource": "repo://src/config/constants.ts#L1100-L1126",
@@ -601,10 +597,24 @@
           "version": "repo-lines-v1:sha256:6a7a5f6f8486cc0f50b646e20d132d44ad1a19d85721784ea31646a6470117a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNTY0N2NkN2Q5MGNmZDgyOTI3MDZiN2UyMmQ3OTI4Y2JjNGJlY2U3YWFkNDg5NTIxODhkMTMzYzA0ZWQzMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTRiZDA5NDBiZGU2N2ViN2U3N2JlM2VhMDA4YzYzNjgxYjUyNTcxMWEyYWI0YmRmNDZjMjUxZGU0ODc1NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZmUzMTY3Mzc0ODYxYWNjMDNiYzA2ZjBkZDNhNzAxMjZmMjhjZTA3NmIyZGY5NWE2MTdkYTc4NDc5ZWE4ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjNmYTkxNDc4OTlmYWQ5MDUyMjQwZGEzZmQ1NDMyNmM0M2U2YjZhYTFmZGQ5YjExN2JhZDk5NmZiNTYyZDEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_184458147e2441829b904faa1f7b8b68",
+      "statement": "Repository file access is gated by a .openwikiignore file at the repo root, loaded by OpenWikiIgnore.load (not from ~/.openwiki/.env or process.env); a missing file is treated as no rules rather than an error. OpenWikiIgnoreRule.compile compiles each gitignore-style line into a rule supporting * / ** / ? globs (**/ spans zero or more directories, bare ** spans anything), leading-!/ embedded-slash anchoring to the repo root, trailing-/ directory scoping, and leading-! negation, applied in file order with last-match-wins so a later negated rule re-includes a path. Matching is case-insensitive (i flag) and paths are normalized with path.posix.normalize before matching so equivalent spellings (./secrets/x, secrets/../secrets/x, backslash variants) and .. escaping above the repo root cannot dodge an anchored rule; the aggregate OpenWikiIgnore.ignores answer is threaded through the agent backend, prompt, and run context as one cohesive object.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/openwiki-ignore.ts#L201-L326",
+          "version": "repo-lines-v1:sha256:618fe4f339317db14f6a69aa5a0c00e2d6c0d3230fbfaa7d177957580b6397cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODM0ODYzNDdhNmU1MDI2MjJiMzBiM2FjODZhNGZlNzQwZmJhYTE5MWEzZWRlN2U4NmYwYWYwNjI2OWZhMWEwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMmY2NWQ0ODkyNzk4YWFkMjlhMjNjMjEzNzFkMjU3MjgzYTQ2NDNiNjA3OTdiOWI5NGJmZWVlZDI3NTUxNmFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/agent/openwiki-ignore.ts#L6-L200",
+          "version": "repo-lines-v1:sha256:f873b9496d8b4071ca28e9ff8835365b01d81106c543de349f69a3b93e8ed0e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NzMwM2ZmNDU3NjBmMWZiNzNkOWQ2ZWNhZDJjOWM2OGYyN2M4ZGEzMTZjMDQ3YWIwMmY1ZWYzZGI2NGQ1YTNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlZTcxMTI3ZjdmNWYxNzE3Yjk2ZTdlOTc2OTBhN2QxODFhNTA3MjM3ZmNhZDE4ODQwYmJiMDkzNDAyMmE5MjBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDhlMDEyMjRiMDk2OTU1ZWI3MzNhOWRmYTlhM2QyZjhjMTcwMTgzNTNlNWUyM2RiYzU4NjkxNWJhZThiMTk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMDczZTMxNDkyNjM0NzA5MzZhODEwYTEwODNiN2JkZjE2MGFjOTJkMjQ5NzM1ZTM3Nzk4ZmM3MWYzZTEzOTI2In0"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-16T08:06:54.597Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-17T08:05:33.559Z"
   }
 }

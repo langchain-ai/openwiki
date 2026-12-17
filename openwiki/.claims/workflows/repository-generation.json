@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20b36e37e526cba8fb7e07a321b994d6f9e1b5672b2028e6a1858c631376fd98",
+  "pageVersion": "sha256:b9986ec809401ad7c7d3c71c658dfdcc49f5b9c9e66e8e8683620dc0d20c3c45",
   "claims": [
     {
       "id": "claim_6a07849de8a7454ab87fae516e7e2d8e",
@@ -405,11 +405,11 @@
       "statement": "The native runner runNativeRepositoryGeneration drives the durable core by beginning the run, running a bounded planning agent when the phase is planning, running every remaining page job via runPendingPageAgents (up to pageConcurrency fresh non-delegating workers at once, each bounded to writing only its assigned page and calling submit_page, with inspect_claims available on demand), capturing a RepositoryPageSnapshot before each worker and retrying a skipped attempt once after restoring the page to its snapshot before finally skipping it, collecting a snapshot for every skipped worker and passing them to finishRepositoryRun, then finishing. When finish reports sourceChanged: true, the runner emits a user-facing message that the wiki was finalized without advancing the source checkpoint and a later update will reconcile the drift.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L723-L771",
+          "resource": "repo://src/agent/repository-runner.ts#L737-L785",
           "version": "repo-lines-v1:sha256:3a9323d94c7e55551a3ba07d57d00fe2b369462ba3ece2a23c7c26670eef05c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTUzMjU4MzEwNGZkZTYwMzZkMzkyOTkyMjUyYTdkYTM0ZTg2YzM5NTYyYzlkNmUwYWQ0YjU5ZDY4N2UzZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ODBhOTRkODg4NTE5N2M5ZTliMzMzOTNmZGRjNzI1N2M3ODI2MjY4YWQwODdiNmM5YzYzNjA4Y2E4NjAwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4Njc5M2Q0MmViNGMzNjcxZjk5MmE0MzJjZTU0Y2UwYWFiNTliMDkzYTVjYTg3NjVmOTRjZTQzZmE4ODk0MTMifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L744-L755",
+          "resource": "repo://src/agent/repository-runner.ts#L758-L769",
           "version": "repo-lines-v1:sha256:c620119b50edaa1c53f6fb93e69c0ea93d5cf8eab68762c792c4f39123cebff0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1M2M2MzQxNzQyNDlkYTVkNWZkM2Q1OTc5YTk1OTFjYTAyOTJjYzg2MjQ0ZWMxMTA0ZTkzOTRiZmU4Mzc3ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNTlkNDM5YzU2ODhhY2Y2MjdjNjJhNzliNmE1OGJjMjA5YmMyYjU5MzNlNzYzNjJjZDcwZWI0ZDZjZDY3MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMGQwM2I3YTc1ZDkxOTllNWEzOGNjNDQyNDk4NzEwMjg4NzE0OTA2ZDM3ZjljMzE0YTY1NTU4M2I0OGQ4MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZmZiODhiZGY3MWI2ZDQyYTRhYTVlYjkyMmRmMDdhNzE2ZDI5MGU0Njg3M2FlMWY3NjI4NTNiZGI1YjkxNzEifQ"
         }
       ]
@@ -463,7 +463,7 @@
       "statement": "Lifecycle failures use the stable RepositoryRunError codes invalid_input, invalid_state, conflict, and not_found, which the host adapter maps to protocol errors and the workers return as failed tool results for correctable input rejections to keep their loop active.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L603-L624",
+          "resource": "repo://src/agent/repository-runner.ts#L617-L638",
           "version": "repo-lines-v1:sha256:cc7ea2faac85c61b318b7cc436a1af94f74bbe6a7cd40ea63b55d7ebaed43b14:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNjdkMWExYTU3NmY3N2VjZWQwNjRmZmM2OTQ0Yjg0MGIwMzkxMzU2NDgxMDA2ODhlNzJkNWZjNzk3NGFjMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YTdmNzk1MTk2NGMyZGUwMGNlMDlhMzQ4YTg3YTcxNDc0OTM1NDMxNzI3ZjMxYThhMWE0ZmY1NGUwZjAxMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YjBiNWZlOGMwYWQ2YTg3MzVmNTg3MDQxYjk1NDcxMmZhZDQ2NWRmMjNmYzZmZTgyYjdkNTdlNDZjZDFiNjAifQ"
         },
         {
@@ -481,11 +481,11 @@
       "statement": "PageJobStatus is one of pending, skipped, or complete; skipped is a third durable per-job status, distinct from complete, that records a page worker failed or exited without submitting and was rolled back to its pre-worker state. runPageAgent wraps runPageWorkerAttempt in a retry loop (PAGE_WORKER_ATTEMPT_LIMIT = 2) that restores the page to its pre-worker snapshot between attempts before finally calling skipRepositoryPage. Inside each runPageWorkerAttempt, four failure modes preserve the per-job durability guarantee: (1) a non-fatal pre-submit error returns a skipped outcome that the retry loop may recover, (2) a clean exit without submit_page returns a skipped outcome likewise, (3) a fatal submission failure (an error from submitRepositoryPage that is not a correctable invalid_input) sets fatalSubmissionFailure and is rethrown rather than skipped, and (4) a worker that throws after submit_page succeeds is NOT rolled back — the submitted flag is set before submitRepositoryPage returns, so the catch block (if (submitted) return with status submitted) and the post-try guard both return without a skipped outcome, leaving the page durably complete.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1270-L1316",
+          "resource": "repo://src/agent/repository-runner.ts#L1284-L1330",
           "version": "repo-lines-v1:sha256:516a15c385af1eca3c4cff56747209cb42cf7e3cb245dee1c09a1e44d757c180:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NGFlN2U0N2Q5NDI3Y2YzNzAwYmI0ZmY1YmMxNTJjMDE2NjljZDQ2MTAzOGRhMTYyYmM5MWJmZDYxNWZhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NWIyZDE4MmE0MmQ0ZWYwNDRiZjgzMTE2OWUwMzdmOThkNjU3Njc2ZDQyMWE5YmJmOGFhN2E4YTQ2OTM2YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OTFlZTc1MjFiNDgxZjIyODNiOTcxZGZmMWU4ZWJhMzU2YzU0MWM1YzU5MWRhNTVjNWNmZWQ2Njc2YzQ4NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ZjE0YTllOWJiNDBiNDk2MmFmY2ZhY2VkYjdmZmNkMWMxZWUyNGNmM2VmY2RkMzkyNDZjYzA4YjM1MDU1OWEifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1322-L1432",
+          "resource": "repo://src/agent/repository-runner.ts#L1336-L1446",
           "version": "repo-lines-v1:sha256:5ab5c5dfd2711c0fc6901bea42c47b89e67d1f06931c68d95afa30c8a9cc9bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTViN2JkYjAwYTg4MzU1MDFmZDEzNTRiNDE1N2NjNWM5OWI4ZjNjOWVhMjUxZDFjYTdmZWI4NTM1YjNkMDdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1Yzc3ZDg3MGFkMTI5ZmEzODZiMGM1MWE5ODEyNzU4NDQ5ODY3OTc0ZDQ1YmQyZWY2YjMwOTFhMWUzZTBhYjNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmOTI3MWIwYzM0OTIxYzkyMjk4NzMwMjZhODQ5OThjY2FlYTVhYTllNzc4YWE1MmFiY2Q2YjBiYzgzODJiMDY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOGQxMmI3MjAwZjIzYTk3ZTk0ZjYzOWE2MjY5MWU1OGZlNmNjZWM1NzRjNjZhYTFkYWZkYzgwMDJlMWU1ZWQ1In0"
         },
         {
@@ -623,11 +623,11 @@
       "statement": "runPendingPageAgents runs up to pageConcurrency worker loops at once (default 1) via runWorkerLoops, which starts pool.size independent runWorkerLoop slots. Each slot is staggered by workerStartStaggerMs (default 1000 ms) so the first wave of concurrent worker starts does not hit the provider simultaneously; slot 0 starts immediately. Each worker still owns exactly one page; concurrency is about how many pages are in flight, not splitting a single page.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1075-L1130",
+          "resource": "repo://src/agent/repository-runner.ts#L1089-L1144",
           "version": "repo-lines-v1:sha256:9f49e8ab6f74692f490899f89538647f089396a509e50c794429a3461dec74bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzM2M5ZGMxZTdjODQ1NzVhZmMwNTM1NDhiZDUxNjU5NDRiYzNiMGY5Y2MwOTQ0MjA2ZGJkZWJjZTgxMTVhZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwODkyNjFhMzhiZTFlNDBlOTE4ZDYwNjkzMTc5ZmMyMDc5MGIwYzg5ZjkyMmRhYjJmYjgyMDM0Zjk3ODM1ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MDk1ODQwM2VjZjFmZGU0NWQwMzgwOWY0YzQ0ZjZjMjUyNzNjNzViMGRkYWYzOTNiZGRkOGZlNGNiNDQxZTUifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L982-L1036",
+          "resource": "repo://src/agent/repository-runner.ts#L996-L1050",
           "version": "repo-lines-v1:sha256:7edd32236982ba77083aadfed2c6cdf14ecf42773d6279147fd1bd225c17ef6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjM2MwNGI5MTMxNjZhNGIwMjM1MTcwYWVjYjNhMzcxMjM0ODk2NmM1YjBmNDBlYzg3NjBhOGQ4MmMwMmY3ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWY0ZmRhOGJmNzU1OWE1MmYxMGRhODQ2NTNjNTVkZDhkZmQ0MGUyYjRkM2RiZTc0OWQ4OTM2N2ZhMzBjN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjOTIzN2YyMThmZDA0OTNjNDc0MzFhNjg5NGY5Yzc4NTE1ZGE2ZDAxODIxMDY2NWE5ZGUxZWYxZTI1NmZiZDkifQ"
         }
       ]
@@ -637,11 +637,11 @@
       "statement": "PageWorkerPool is process-local bookkeeping shared by the worker loops of one run; nothing in it is durable. It tracks claimed job ids (never re-offered), an acquiring promise that serializes job acquisition so concurrent nextRepositoryPage calls in one tick do not all see the same unclaimed queue head, inFlight pages in start order, a live size that is lowered after rate-limit failures (never below 1), a fatal error that stops new work once set, and the skipped snapshots collected for finishRepositoryRun.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L934-L978",
+          "resource": "repo://src/agent/repository-runner.ts#L948-L992",
           "version": "repo-lines-v1:sha256:c8dc7f02088b544949c8af0277e1df43313f8e5a08aee3cb8f47d4851e003cc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYzNmMjVjZTYyNDU1Y2ExMTJhMjFkNmIyYTBhMzk3MWVjZDcyOGZhODU1ODEyODg1NzA1NzMxZTRiODczMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMWY0ZmRhOGJmNzU1OWE1MmYxMGRhODQ2NTNjNTVkZDhkZmQ0MGUyYjRkM2RiZTc0OWQ4OTM2N2ZhMzBjN2MifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1157-L1174",
+          "resource": "repo://src/agent/repository-runner.ts#L1171-L1188",
           "version": "repo-lines-v1:sha256:424def5e590b1e9b4f1947ecbeae9b4adcf983c2cac4fd1cf85c73ddd430a993:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZmE1NDRmYmVkNDU3NjFhMzcxZTg0Y2I5MmU4ZWVjOGU2NjBiYmYyOGJjNDM4MmI3NzYyOWEwMDNjNmI3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMGMzYTk2NDUzZjQzYTM2MmJmYjY2NGI0YzlkN2FkNGVjYzU5YWRlMWU4MzFjYzQzMGM4YmYxY2FiOGEyYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0Y2I0MmY3MjBhNDkyMmI3ODE4MTM1NjkzMzdhYmY1NWQ1NzdkNmIyYWRmNmE0ZjA0MjJjOWIyODBhNGJkYzYifQ"
         }
       ]
@@ -651,7 +651,7 @@
       "statement": "acquireNextJob chains each call onto the pool acquiring promise so only one loop at a time calls nextRepositoryPage, passing an exclude set built from the pool claimed ids and heldBack ids so each call yields a distinct pending job. When nextRepositoryPage returns status complete (no unowned pending job remains), the loop exits.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1157-L1174",
+          "resource": "repo://src/agent/repository-runner.ts#L1171-L1188",
           "version": "repo-lines-v1:sha256:424def5e590b1e9b4f1947ecbeae9b4adcf983c2cac4fd1cf85c73ddd430a993:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZmE1NDRmYmVkNDU3NjFhMzcxZTg0Y2I5MmU4ZWVjOGU2NjBiYmYyOGJjNDM4MmI3NzYyOWEwMDNjNmI3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMGMzYTk2NDUzZjQzYTM2MmJmYjY2NGI0YzlkN2FkNGVjYzU5YWRlMWU4MzFjYzQzMGM4YmYxY2FiOGEyYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0Y2I0MmY3MjBhNDkyMmI3ODE4MTM1NjkzMzdhYmY1NWQ1NzdkNmIyYWRmNmE0ZjA0MjJjOWIyODBhNGJkYzYifQ"
         },
         {
@@ -665,7 +665,7 @@
       "statement": "With more than one worker, runPendingPageAgents holds back the quickstart page (/openwiki/quickstart.md) until every other page has finished, then runs a single-worker pass for it so its task-routing map links to pages that already exist. With one worker the queue order already places quickstart last, so no explicit holdback is needed.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1019-L1036",
+          "resource": "repo://src/agent/repository-runner.ts#L1033-L1050",
           "version": "repo-lines-v1:sha256:138673f605f1952944202919df527fecaee32d891ea85f8325ad8d2c38967f99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMGY5NDY2YWZhMWI1YjM2ZTYwM2RjYTQ3N2RlNDhjM2VkZjUxZjYzZGIzMTNiY2E3NDdkNmRhNzM5YjY3ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxYzUwN2I0Njk2ZTUwZWRjNTkzYTI1NWJkNTJhMTk0MzhkMWY0N2E0ODBmZDgzOGQ1YTgzNTM1YjFjNmE2MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjOTIzN2YyMThmZDA0OTNjNDc0MzFhNjg5NGY5Yzc4NTE1ZGE2ZDAxODIxMDY2NWE5ZGUxZWYxZTI1NmZiZDkifQ"
         }
       ]
@@ -675,7 +675,7 @@
       "statement": "When a worker is skipped due to a provider rate-limit error (isRateLimitError), the pool shrinks its live size by one (never below 1) and emits a user-facing message; the remaining workers continue. A fatal error from runPageAgent (any error that is not a skipped PageAgentOutcome) stops new work: runWorkerLoop records it in pool.fatal, removes the in-flight page, and returns; runPendingPageAgents rethrows pool.fatal.error before calling finishRepositoryRun, so the run never finalizes with pending jobs.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1121-L1130",
+          "resource": "repo://src/agent/repository-runner.ts#L1135-L1144",
           "version": "repo-lines-v1:sha256:14d5a535105ee76cc205c20ea411f8d0ee023a50feb4faf105f77253a6d51a94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3Mzk4YmEyNWFjZGVlMmY0NTZhMDQ5ODA4NTk4NmM0MWZmZjcwODU1MWI5MTI3ZjQ5NTRmY2JiMTkyYzk5MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkN2QzZWQ5MjAwM2I2Yjk4ZTU1YWI5NDA1NGUxYTExMDBmNmFkZmVjZTI4NmJlYjk5MzVmM2U4Y2NmMmFlNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MDk1ODQwM2VjZjFmZGU0NWQwMzgwOWY0YzQ0ZjZjMjUyNzNjNzViMGRkYWYzOTNiZGRkOGZlNGNiNDQxZTUifQ"
         }
       ]
@@ -713,11 +713,11 @@
       "statement": "The native runner emits RepositoryGenerationProgressEvent with a stage discriminator (planning, generating, finalizing, replanning, noop) and a resumed flag that is true only when the stage continues a previously interrupted durable run. During generating it carries page, pageIndex, and pageCount; a concurrent worker pool additionally carries completedCount and inFlightPages (in-flight canonical pages in start order), while a single-worker pool omits the concurrent fields so the sequential event shape stays unchanged.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1163-L1200",
+          "resource": "repo://src/agent/repository-runner.ts#L1177-L1214",
           "version": "repo-lines-v1:sha256:34c555975e662a58d65470959bd4f814d91f618b99dbbcc535ab51a45ebccdeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMjNlZjVjMGI1YjM0YmYzODIwNDVjYTdmZWM5OGM4M2FmN2Q3YWYwMzUzMTc4ZTFiNWQxODczY2Y5ODA0YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNzI0ZWYxNjM3OTdjZWQyODBkYTJkM2Y0MjE4M2M5YTFjNmY2ZDZhYjEzZjhiN2QzOTYwMWNhYWYyODU1YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NDdiMTgwMzJkMzRlZGIzY2NmNjE1NWQxNWNiMDU4Y2FjMzQxYTg4ZTVkYjc1OWJmM2M2NzQ2MDdhMWJkMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzYTgzMDZkM2ZlNjczOWRhMTNlYmFkNTVlNzJmNjI0ZWIyYmZjYWYzYjVmNmIzNjgzZjYzMWM2ZWYwNDVlOWIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L723-L771",
+          "resource": "repo://src/agent/repository-runner.ts#L737-L785",
           "version": "repo-lines-v1:sha256:3a9323d94c7e55551a3ba07d57d00fe2b369462ba3ece2a23c7c26670eef05c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTUzMjU4MzEwNGZkZTYwMzZkMzkyOTkyMjUyYTdkYTM0ZTg2YzM5NTYyYzlkNmUwYWQ0YjU5ZDY4N2UzZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ODBhOTRkODg4NTE5N2M5ZTliMzMzOTNmZGRjNzI1N2M3ODI2MjY4YWQwODdiNmM5YzYzNjA4Y2E4NjAwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4Njc5M2Q0MmViNGMzNjcxZjk5MmE0MzJjZTU0Y2UwYWFiNTliMDkzYTVjYTg3NjVmOTRjZTQzZmE4ODk0MTMifQ"
         },
         {
@@ -743,7 +743,7 @@
           "version": "repo-lines-v1:sha256:82ccd1d3798fc81e96d650abfb7a3f09f0ebdcfba74a943cd32598239d7ee9b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5OGRhNDhiOTZhMDk4Y2I2YzEwODEwZDdmZGY0M2JmNzk5YjE0OWE5ZjliNzE0NWI5ZGI1ZWNkMWYxY2RiN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkYzQyMTIwZTVmNDc2YjFkYTNiNzUxODM0YmIzMDBhY2M0ZGU3NmJmYTkyYjAxNTM0ZDRlMzE5ZDFmMzA5NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMDUzZjUwNmE2ODNkNjZjYmQ2ZDRhMjY4MzYxZWFkYTdkYzkxNjAzZTMwMzliMWFjNGNiNWFjNTRhMjdlNjQifQ"
         },
         {
-          "resource": "repo://src/okf/index-sync.ts#L62-L75",
+          "resource": "repo://src/okf/index-sync.ts#L67-L80",
           "version": "repo-lines-v1:sha256:1155f5c7e6ee871626bcf73eee2a3b88a533cbd90f98bc2d6b53f70edb77d3b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZDU2Yzk0OWQ1ZTA5NmRlMmJkM2ZjYzgxNGExMGMxNDk3YWM5M2JkMTRlYmU3NmJkODEyNWY2NjE5NzQ5YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZjNjNWViMDljMWNjYzY5NWQ0ZmU4ZTk0ZjhlMWNlNTYyZjY3MTZhOWM5ZGUxM2FkMWViMjE0MGU5NmNkYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OWU1MjZkOTdlZmRkZGNhZWM4NGU4Mjg0ODhhNjEyZjFiZDM4MDRmM2FjMDg3MjhjM2NhYzMwYzRjZjAyN2MifQ"
         },
         {
@@ -757,19 +757,19 @@
       "statement": "Every planner and page worker in one run groups into a single LangSmith thread. The planner agent is created with name PLANNER_AGENT_NAME (\"planning agent\") and each page worker with workerAgentName(job.path); both the planner's and every worker's streamWorkerTools call threads the same configurable.thread_id into agent.stream via resolveTraceThreadId(run.state.runId), which returns the OPENWIKI_TRACE_THREAD_ID env override when set or the run id otherwise. Because the workers have no checkpointer, sharing one thread id across concurrent workers only affects LangSmith grouping, not execution state.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1322-L1432",
+          "resource": "repo://src/agent/repository-runner.ts#L1336-L1446",
           "version": "repo-lines-v1:sha256:5ab5c5dfd2711c0fc6901bea42c47b89e67d1f06931c68d95afa30c8a9cc9bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTViN2JkYjAwYTg4MzU1MDFmZDEzNTRiNDE1N2NjNWM5OWI4ZjNjOWVhMjUxZDFjYTdmZWI4NTM1YjNkMDdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1Yzc3ZDg3MGFkMTI5ZmEzODZiMGM1MWE5ODEyNzU4NDQ5ODY3OTc0ZDQ1YmQyZWY2YjMwOTFhMWUzZTBhYjNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmOTI3MWIwYzM0OTIxYzkyMjk4NzMwMjZhODQ5OThjY2FlYTVhYTllNzc4YWE1MmFiY2Q2YjBiYzgzODJiMDY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOGQxMmI3MjAwZjIzYTk3ZTk0ZjYzOWE2MjY5MWU1OGZlNmNjZWM1NzRjNjZhYTFkYWZkYzgwMDJlMWU1ZWQ1In0"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1421-L1424",
+          "resource": "repo://src/agent/repository-runner.ts#L1435-L1438",
           "version": "repo-lines-v1:sha256:fe18ab998c548bb267d3c500a2fc6a6c5dc3c07ab43cfd203b81d227fbeda9e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI2YzgyMTRjODIxMDFlNGE0NmJhOTNhNWI0YTU5NjBjYWE5ZWI2ODI0Njc5YmZjOGM3NzgxZmMwNGJmYmMyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTJmYTI3ZmU2MmNlM2FiOTUwNDA3ZjY5YzliM2EyMjNmMDNhN2EzY2ZjNzUzZjIxNWMyZGNkYWVmNzUwNDY5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDg1YjAwYzhiYThmZGQ4OTJmODRjZGJlZDUyZmE0YjFhMGQzNWZlMDEzMGI5NDEzZjAzNzg5NzJhZDg2YmZjNiJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1455-L1485",
+          "resource": "repo://src/agent/repository-runner.ts#L1469-L1499",
           "version": "repo-lines-v1:sha256:1a8ac6111ffdd4e9302503fb81438e1582b9b8dfbdfaa198082967b2b7fe0c6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NjQwOGQ1ZDY3YTA1NmViN2I0ZDQ5YmVmYzBmN2YxMjAwMzIxNGRhMWU2MmI3YmI1M2ZiOTg0MTRlOGNlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlYzBjZmVmNTI3ZjkwNWJhMTBjY2Y1NjkxMzIxNThlYTJiZmZmMzFjZDZlNzQyMjZiZjc5NmYzZjA2YTIzYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYTg4MzAxZmE3OGJkOTU2YjMzODBkOTYwYjJjZmNmNTgzNjdjMzc1ZDcyZWM4M2M0YjY0ZDM3NjQ5OWI1ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMGMwOGZiOWUxMGRmZDEwODQ2ODRlZTY0YmExMWQxZmE3Mzg0NDBiYzc1Zjg5YzEzZGIwM2I0NTA1NGQ0M2MifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L795-L901",
+          "resource": "repo://src/agent/repository-runner.ts#L809-L915",
           "version": "repo-lines-v1:sha256:6cdbf331bcb9e3ee168492c23042478272803dc4aad10c6d19f038b6c4c33da2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNWEzMTkwMWNmNThlYTY3OTBhZTM3OWRlZTExZDk1N2IwM2FmZDUwN2NlZjJiMjliZTAyZjhiOTZmMTk3NTg2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhNDQwYmNmZDgzN2RlYjIyY2EwMWNmMWY1YWZiNWY4N2E1NTc1ZDU5MGVlMGRhNmRhZWZiOWMzM2NlYmVlOGZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZGE5ODJhNDU0MzEyZjc2YjdjNThmMzg4NzhhM2VlMTRiZDM3NmQyZDQ0ODVjYTYwMzIyMmMzNjFkZmE2MzRlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOGE4OGY2ZjEzOWUwYWRmMGRkZjM2N2M2ZjY1MzFhZGQ4MjEyODYzNDY5NTEyN2Q3NzZkMmMzMmY4MDdhNWY2In0"
         },
         {
@@ -787,11 +787,11 @@
       "statement": "streamWorkerTools streams with streamMode [\"tools\"] and subgraphs true so worker narration (assistant text and reasoning) is never surfaced to the event consumer. parseWorkerToolEvent keeps only on_tool_start/on_tool_end/on_tool_error events for the approved worker tool names (read_file, ls, glob, grep, write_file, edit_file, submit_plan, inspect_claims, submit_page), discards everything else, and tags each retained tool event with the owning page path.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1459-L1490",
+          "resource": "repo://src/agent/repository-runner.ts#L1473-L1504",
           "version": "repo-lines-v1:sha256:626667845d4c94e6bf5d66347e24393dc5823bf5b6c59e68564af15bf97fd0fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2OWZmOGMxNzFkOTdiYzQ3ZWNjMDkxMGEwNjE3N2U5MjA4NDhjODRhZjVkNTE4ZjM0NGJhMjAzNjY3Y2ZhN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlNzZlMGJkMjVmOWIzYjQ4MDY2NmY0NjExZTc3MzkzOWQ0ZmYwOTI2MmQ1NjgwNTRhMTcwMTg3OGUwOWJkZTkifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1498-L1536",
+          "resource": "repo://src/agent/repository-runner.ts#L1512-L1550",
           "version": "repo-lines-v1:sha256:2d71c6472cffab4459db617adb398dd8d10b76edf5b425240cf96a29929e671e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMTI3Y2M3OGQ5ODI3N2QyNjAwMjMyYmM1ZTc5ODBkMjg1Zjc0N2MwNTM4NjNmZjc1MTUxOGVkZDg1MzdmYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2VkNDU2ZDg0ZmNkNTBkOTEwMWJmOGYwZmY5YWU4NzJiNzE1OGM4MDc0NjcwYWFjODYwYzY3ZmJiZTNiZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjODQwMjcxYTZkN2MxNmVhMmM1MzFmZjZkNDBmN2EwNjhkOTBiNzljYThmMTUxYzFhNDI3ZjA3YTkzODAyNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNDVhOTJmZmRjZWMzN2JiYWU1MjBlMWQwZTgzNWU0Mjg4OWY2ZjJiODBmMzI1MjAyYzFjOGRkMThlOWUyMmUifQ"
         },
         {
@@ -805,11 +805,11 @@
       "statement": "runPageAgent retries a skipped page worker once before skipping it: it captures a single RepositoryPageSnapshot, loops up to PAGE_WORKER_ATTEMPT_LIMIT (2) times calling runPageWorkerAttempt with a fresh worker, returns immediately on a submitted outcome, and on a skipped outcome restores the page to its pre-worker snapshot via restoreRepositoryPage (without writing a checkpoint) so both attempts start from identical state. A rate-limit failure breaks the loop immediately so the provider can recover. Only after the loop is exhausted does runPageAgent call skipRepositoryPage to durably mark the job skipped and emit a deferred-page warning.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1270-L1316",
+          "resource": "repo://src/agent/repository-runner.ts#L1284-L1330",
           "version": "repo-lines-v1:sha256:516a15c385af1eca3c4cff56747209cb42cf7e3cb245dee1c09a1e44d757c180:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NGFlN2U0N2Q5NDI3Y2YzNzAwYmI0ZmY1YmMxNTJjMDE2NjljZDQ2MTAzOGRhMTYyYmM5MWJmZDYxNWZhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NWIyZDE4MmE0MmQ0ZWYwNDRiZjgzMTE2OWUwMzdmOThkNjU3Njc2ZDQyMWE5YmJmOGFhN2E4YTQ2OTM2YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OTFlZTc1MjFiNDgxZjIyODNiOTcxZGZmMWU4ZWJhMzU2YzU0MWM1YzU5MWRhNTVjNWNmZWQ2Njc2YzQ4NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ZjE0YTllOWJiNDBiNDk2MmFmY2ZhY2VkYjdmZmNkMWMxZWUyNGNmM2VmY2RkMzkyNDZjYzA4YjM1MDU1OWEifQ"
         },
         {
-          "resource": "repo://test/agent/repository-runner.test.ts#L1608-L1649",
+          "resource": "repo://test/agent/repository-runner.test.ts#L1633-L1674",
           "version": "repo-lines-v1:sha256:320199c3aec8615d56f6b1c89c71defcf787911e34fc53554178add4996f816e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNzhmY2NkNzFlNjg5YzNjNTBiODFkYzE1OGJmOTMyMTEwNzVhMDMwNWViMWU5NTY3MWI3OTQzNGM1ZTJlNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NTk1YjU1YjRkMGQ5ZjVkM2ZmZDY0ZWYyMDEzOWQ2ZjNkNjk3ZDM1ZDMzYWRhNGRhY2ZhMjc5N2Q4Y2U1YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZDc3Nzg1MjAxNTE1ZGZlMzgzMDBlNWJiY2ZhMThkNjZiOGM2NDFiMGYwYjNkMDY2NjViYTk4NzFmOTViZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwODI2NWZhNzFmYzE3NWQ1NTI2Y2M0NGFlMDZiOWNkM2MxZmJhNjNlYWRjMTgyNmZiZGIyMjM2YzUyNmY0YzQifQ"
         },
         {
@@ -823,7 +823,7 @@
       "statement": "isRateLimitError recognizes HTTP 429 across providers: it checks status/statusCode and a numeric code === 429, matches the AWS Bedrock ThrottlingException name and $metadata.httpStatusCode === 429, matches string code values and message text containing 429/rate limit/too many requests, and walks cause chains so wrapped SDK errors are recognized. Bedrock's 'Too many tokens' quota message matches no rate-limit text, so it is treated as a page problem rather than a throttle.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1226-L1255",
+          "resource": "repo://src/agent/repository-runner.ts#L1240-L1269",
           "version": "repo-lines-v1:sha256:d28cd6e964860e44457958f3f46579a8c43d003d9176cb4bbd4b86f73b0feaa9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNzVlMDQwZmY5NjExZDIyOTg5YjQ0YWQ2Y2MyMTYyYWI1N2Y4NmI4MTc2ZmRlN2Q5YjJhNTQzZDQxMjcwMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxZTUwMGU4YjczZjcxYjk4OTJiNjNhMGUwZTA1NjRhNGNkZjk3OWU5MGE5YTlhNWUxNmNjZGMxMmU1ZDFlYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYWMxNjQ5MjU2ODI4MDExYzcwOWJlNWE2NjM3M2Q1ZTIyZWM2YTRkZTlkYjBkOTRmNGY5NmIzNDIzNmNkNGMifQ"
         }
       ]
@@ -901,11 +901,11 @@
           "version": "repo-lines-v1:sha256:1146787e6f73cc33b79c7b0aafc7e8b955d17840b704de90c021bd462ad43a5e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZmY1YTZlZGNiZjY3Y2RlZTk3ZjE4ZGI0M2YzZjY1MTdjNTNhZDU4MmM3Y2E1ZjhiYTA5NjNhYjRkMjEwNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1Njg5MjJhZjEyZmUwNWIyNjk3NDM0MDI5MTUxYzRjYmFkNzY4OWU5OWM4YzJjZjcxMTU4NjZiYTAyYmYyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMjU5ZDVjMTdlOTE1ZTVkZjdkNDc3N2Y2YTI4YTEyODVlN2ExNzE3NGE1Y2NmZjU1MjNhNGYxMjdkNzY4OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyZmYzMjZiZmM5NWJjOTk3YmYyMTQzMWJlMGM1NTJkZmUxZjI4ZmE1YWY0NjZjMjJlZjQ0Y2RlMDY3ZTVhOWMifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1393-L1396",
+          "resource": "repo://src/agent/repository-runner.ts#L1407-L1410",
           "version": "repo-lines-v1:sha256:75aa6f2144ab36f1cb440249ba2c8772235167eb71cf36ef112215194e54334b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhYjY1NTI5ZjYyNmQyOWFmNGFkNDMzNjY5NDEzZWVlMDdkZTNjOWFlODQ1MzIwMTdiNDNhNTA2OGNjZGYwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmViMjEzNThjOGZmYzE1ODRlZjMzNzE0YjBiZmU1MDU2ODg1NjlmZGJiNTBhMmEzMzhmNjQ0MzJmNDI0ZDFhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYwODIyNzc0NzM5MjA2MjBhNzdlZWZlMzdlNTBlN2JjNTZhYjMzZGUzNmY4NDJhY2ViODRlOTY1YWU1ZTQ3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg2NWY4NzU0MmRlYzdiMTdjNTNmMmE3N2ViYzU1ZWIyM2IyODZmYzA5MzM1N2E3OTNjN2MzZjYyZDliMjU4MCJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L880-L883",
+          "resource": "repo://src/agent/repository-runner.ts#L894-L897",
           "version": "repo-lines-v1:sha256:c83b75107aec3b09029927706b4fb9d451bd7ff1799203b6c83ba7b56e357495:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU3Mjg0MzVlZDBhNWYyZWIzMGIwN2U2ZjkwNjYwZTZjYjFjN2YxZWE0N2EzZWY2ZDRlODgyZGM2M2IxNTU5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg5MzY1MDkzOGMyN2JjMzYzYTEyOGQ1ZTRkZTMwOWRhYTdhNWZlMGYzMmY1ZTAxNGEzYmNmYzFlZGQxNzc3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM4YjBmMzI5MTNlM2Y1ZGIzNWM5OGU2MzA3YzNlY2M4ZWEwYjhhM2NmNTU5OWZkNGRlNmUzZDU2N2QxNjFhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDc0NzI0NTJiMDBjN2RmOTJkZTRkNDI5Y2I4ZjVkZGVkODZiYjdjMDg0ZWI5NmU4MmVlZWIxOTVmMjBmYTVhOCJ9"
         },
         {
@@ -916,19 +916,23 @@
     },
     {
       "id": "claim_3d269d4de02a4c45913ab310171153a7",
-      "statement": "When OPENWIKI_MAX_INPUT_TOKENS is set (a positive integer resolved by resolveMaxInputTokens), both the planner and page workers mount createTranscriptBoundingMiddleware, whose boundTranscriptMessages estimates the prompt at roughly four characters per token plus the system prompt and, when it exceeds the budget, cuts earlier tool results to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) characters oldest first until it fits. Tool results after the latest assistant message (the current turn) are never cut. A message cut on one turn is cut identically on every later turn, so the prompt prefix stays stable and provider prompt caching stays effective; full results remain in stored agent state. When the budget is unset no bounding middleware is mounted.",
+      "statement": "When OPENWIKI_MAX_INPUT_TOKENS is set (a positive integer resolved by resolveMaxInputTokens), both the planner and page workers mount createTranscriptBoundingMiddleware, whose boundTranscriptMessages estimates the prompt at roughly four characters per token plus the system prompt and, when it exceeds the budget, cuts earlier tool results to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) characters oldest first until the estimate fits half the budget (CUT_TARGET_BUDGET_SHARE = 0.5, targetChars = budgetChars * 0.5) so several turns pass before the next cut. Tool results after the latest assistant message (the current turn) are never cut. A message cut on one turn is cut identically on every later turn, so the prompt prefix stays stable and provider prompt caching stays effective; full results remain in stored agent state. When the budget is unset no bounding middleware is mounted.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L326-L449",
-          "version": "repo-lines-v1:sha256:abdb33e0792d8163281c68651c9b7acec3f657b08b56ed926f112136eac09ebc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ZjhkMTJhN2U1MDU5MGEzM2YyMTE2YWNmZGUyOWUzMGM2Nzc3M2Q4MzIzNDI4ZjBhODU3YjQ1MGEwM2RiOGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NWZlNTkzOGNiYjE5NDBjMzFmNTFhOWIyOWIxNTRkYWFmMjYwMTVhNTE2NGJlZjM2Y2ZiOTBhYzgyODlmMjM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ODA0ZjNhMjg2ZDg3YjcwYTk2NzMyYjY4NTdkNTQzOWY5NGFhNjU2YjIxNmIxODExYWFkZjFjZDVjNzZkZDFkIn0"
+          "resource": "repo://src/agent/repository-runner.ts#L307-L336",
+          "version": "repo-lines-v1:sha256:8185af78269012ea56bb9cde862f6fb9020bab74b5f399205a91c92503afa477:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmMxZWU5OWQyMmE2NzQ2MGY5OTdiNWQ5MDZkZWZlMGE5NTM4ZmM5MzEzNjQzM2FjYzRhNGNhYTE4MjIzNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNTFjZWNhYWMwZGU1OWJlNTY5YTYyNzBhMzYzNGRkZGJjYjY0ZTM3OGZkM2U4ODk3M2I3NDY3ZWVjMWJkZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZTRjMzRiNWJkZDRjMjE3NTViYmEyNDc2YjRiMTQ3MWZjMzBiYzczMGIyYjJkMzFiZjg0OTM1ZDJlOThiZDUifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L416-L471",
+          "version": "repo-lines-v1:sha256:3e883dca6ca8ba94d3501c2bb0b7120a9829c6413887734ab137ee224553bbca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzOGJjYjgwMjZkZWE4ZGRmMWJlYThlODYwNmFmYzliYzljODUzYmE1YjBlZDRmY2U4MWIyYjhmZDVlY2JhN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYzczMDAzMmM0ODZmZmRmMjE3NDFlMzI0ZmFiYjYyOGYyZDc1NjhhYzFhNzNhNDBmODlmYzgxMzc2N2JhZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwMjFjYzY3NmFiODlhZmU4YTE4ZjlhOThjNjEwNGFkOTk3ZjRiOWE3ZGNlMWEzYzY3NjljODZiMTMyM2Y3NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMGRjODI1ZWYxNGZkZGRiN2VlMjc1NWRmNjVmZjZiMTA0MTRkOTk2MDAzMWRiNWNhN2IyZDVmZGQ5MDNiNjgifQ"
         },
         {
           "resource": "repo://src/agent/repository-runner.ts#L478-L485",
-          "version": "repo-lines-v1:sha256:94fb94d83d8a6dfb86a5749d0437db845733b5d982891402292da32924f5cbdd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNjNjFiZGNlN2Q1YmFiM2RmZDczM2Q3N2Y2Y2MyYTg1YTZlMjVlZWM1MWI4NWU3Y2M3NzE0NWZmNTgwNDE4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlhNWRhZDhiODIwN2ZmOGE1YTVhMmQ4ZmNkMjVkNzk4ODk0MTdiMTNkZDgyMGNmZjliOTQ4NWJiY2M1YzdjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjRmMGM4NGVjYjczZjBlNGRiOGUwZjBmMzI2MGQ0ZWY2MDMwNjIxY2JkNjgwZjM0NjAxYzI0MTZhM2QxMzA0YyJ9"
+          "version": "repo-lines-v1:sha256:de1eb1b22fa8515a6e9ba6a39d4cf4f334ceedfccba3b633ea63cd9ed4fc5adb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY2NjE5ZDUzOWU1MzM3ZWE4ZDRmMmJiOWQwYjFhNGM2ZGQ0YWQ5NGNlMjFlMTIxZGUxMDhiNjMyMjliZmM1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2RlOTgxMWFlYmVjYzc4ZGFhOTliNDZiMjYzNTMxMTZjMThlMDc1YzllZDQ5ZDU2NzJjNzcwMDdiNWUwZTU3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1100-L1118",
-          "version": "repo-lines-v1:sha256:3971dc069c9d1727b771c4fc602a871d4f5fe3aa6c4c67f66dafe11f81eaf70a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTFjYTQ5NWJkN2U0NmI1NThhNjQxM2M4ZTI5NDJhZWMwMWFjZjI2OWIzYTFkZWE2YmZiMjA2YTliMjUyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Mjg1OTc1NTcwOGQ4ZGE4ZGI2Y2Q5MzMyMzEzZDdlOWY1M2IwZTVhMzRlNjYyZGM3MjhiZGYxNzQwNmE0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1N2Y3NjE5OTlhZjBhNGEwNWM4OGU1N2E3OGUzZGIzYmY1NzNiZTU0YmViMmZjNDhmMzJlZGZiMjkxZjUyODUifQ"
+          "resource": "repo://src/config/constants.ts#L1100-L1124",
+          "version": "repo-lines-v1:sha256:a2c4048bc8adc8e9ad3b8a90891d49a4f50f93c239f195ca29b948d82e642573:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTFjYTQ5NWJkN2U0NmI1NThhNjQxM2M4ZTI5NDJhZWMwMWFjZjI2OWIzYTFkZWE2YmZiMjA2YTliMjUyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Mjg1OTc1NTcwOGQ4ZGE4ZGI2Y2Q5MzMyMzEzZDdlOWY1M2IwZTVhMzRlNjYyZGM3MjhiZGYxNzQwNmE0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxODg2ODQ2NTE4YzU1ZTYxYzZhOWYyNmY1NjU3MTAyNGY5MGNmMGE5ZTk5NTEzMjcyYWEyYmIzODJhMThlZmQifQ"
         },
         {
           "resource": "repo://test/agent/repository-runner.test.ts#L1036-L1044",
@@ -960,7 +964,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-16T08:06:54.597Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-17T08:05:33.559Z"
   }
 }

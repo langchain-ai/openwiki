@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:81811edfcc8fd353aafaa3c1fc854095b6558c96b3a3709ced17b4f01a92d4b1",
+  "pageVersion": "sha256:59b098b65f4f8a90a7a033a1f149f8635dcd1105590a8d7fa5b344fa9529e448",
   "claims": [
     {
       "id": "claim_9fea18d761f54f39a632b03243af4a9d",
@@ -27,11 +27,11 @@
       "statement": "migrateWikiToOkf normalizes every concept page's OKF front matter before the agent runs, so the agent operates over an already-conformant wiki where legacy or externally edited pages are migrated to a minimal OKF block up front.",
       "evidence": [
         {
-          "resource": "repo://src/okf/index-sync.ts#L152-L173",
+          "resource": "repo://src/okf/index-sync.ts#L157-L178",
           "version": "repo-lines-v1:sha256:962c7ad03805aa1ab1eea22ad8e18856f40db8caa578aa05949de276106f984e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0OGY1MWYwZTcyZTdiN2VlMDY3OGZhZDUzNmI2MjY2MDJkMzEzNjA1OTljOThkOWY2YmY3YjUxNTRkZTc1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMjE0Nzk1MGQ5NTRlN2U3OTMzNmVkZGQxZDBhMjZmYjI1ZTkyYTg3NWJmZTY2NDU4NGM4NDMxOTYzNjg4YzIifQ"
         },
         {
-          "resource": "repo://src/okf/index-sync.ts#L104-L121",
+          "resource": "repo://src/okf/index-sync.ts#L109-L126",
           "version": "repo-lines-v1:sha256:2d9902565879f861b37241c64d9ff6538fa6ed25ef3428551f57173d8df4c14e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZmQyY2MyMjlmMDQzMmIxOTllYjFhZTY4ZDhlMmJmYTYxZjhjZjhmNDZlNWQ4NmVmNTJhODEyNDFhZDU3NmMifQ"
         }
       ]
@@ -90,19 +90,27 @@
     },
     {
       "id": "claim_9feb7f2f5f3544509816227beaff6e67",
-      "statement": "synchronizeWikiIndexes rebuilds each directory's index.md from its entries — file links use the page's front-matter title (falling back to the basename) and description, links are sorted by href, and an index is only rewritten when its rendered content changed; only the bundle-root index carries the okf_version marker. It also returns a WikiFrontmatterReport of generated-frontmatter and missing-description pages.",
+      "statement": "synchronizeWikiIndexes rebuilds each directory's index.md from its entries — file links use the page's front-matter title (falling back to the basename) and description, links are sorted by href, and an index is only rewritten when its rendered content changed; only the bundle-root index carries the okf_version marker. Per SPEC §8.1 renderRootFrontmatter preserves the existing root index front matter instead of writing a fresh block: it line-edits the okf_version field via setFrontmatterField (keeping every other key, value, and line byte-for-byte, so title/description/license/extension metadata survives a regenerating run), and only falls back to re-serializing the parsed mapping (layout/anchors/comments not preserved) when a quoted key, alias, or flow-style/indented root defeats the line edit; a missing or unparseable block is replaced with a fresh one holding okf_version (currently \"0.3\"). It also returns a WikiFrontmatterReport of generated-frontmatter (openwiki_generated: true) and missing-description pages.",
       "evidence": [
         {
-          "resource": "repo://src/okf/index-sync.ts#L207-L271",
-          "version": "repo-lines-v1:sha256:7780f92f906d334c6f67b915cc37dc86ad3049c5483853482b71f51a34902630:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYzRiNGQyMTJmMTQ5MzcxZjBjMzdkOTY2Y2EzM2M2Yzg2OGZjYTk3MmFlNzYzNDZkZDJjMzIzMWZkNTIyMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNzAyM2MwODNhOGY2YzAyMjlkZTRlODExNDg5MTU1MzljMmQ5NzlkYjRkYmU3MzI5YTMzNjQ1ZTE1YWM2YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkOWIzOTliMjg1ODUyOTIxODc4MjQ2Mjg4NTQ2ZTFiN2JkZDhkZDMwZDUxNzY4ZjRkMDJhMjI3Y2MyMjRkZDQifQ"
+          "resource": "repo://src/okf/frontmatter.ts#L568-L580",
+          "version": "repo-lines-v1:sha256:7ff8a412fa0ab6662e3866ac5b4d379b6b0a468c6575eba71ee345a1c49b237a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzE1ZjEzNmU0MGQ4ODBmNDEzNWY1NTcyMjgwMjVjODZhMjVlODU4NmE3YjZiYjg5Mjk1MmQzNWViZDFhMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZjE1MzU4MGE2YzZlYjE3OTE3ZTM2ZDg5MDFlNTliOTMwNDc5MDI4YTllMjY1ZjZhY2ZmMmUxY2NlM2ZmYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5Nzk3ZDBkYzAxY2UzODY0ZmQxMTUxOGRiMDZhNjZhNzUzNzBkNjE1NTUxNjMyMTg2YjJiZmQ3OTM2NmFkNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZmZmZDc4NjU1N2Y2ZWRkOTVlM2M4YTZlNTc5MjAxNjNlZWZjYzExMGY0ODlhYWQ4MTI1YmRkMDRjNGI3Y2MifQ"
         },
         {
-          "resource": "repo://src/okf/index-sync.ts#L276-L290",
-          "version": "repo-lines-v1:sha256:e5ade2a84c8be6565af52ce80c2a4c00d9a40deec8e38e539bc6925b0f003363:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2ZhYTJkNWVmZjljYmUzODg1MWZhNzIwNWQ1MDQ4OGFjYzRlNzc0MjYxNTlhYmVhZTIxZThmZjZmN2Q2Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkOGI2MmY1NWExZTc0MTUwMzA4YTBhYzc0ZWNlZGQxNzY0YjFhMDEzOTgwN2ZlYzRmMzVlYWMxNTRjMWNjMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4OTMxODY5MzNkOGYxZTM1MTg0OGU2Y2ZiYTU3M2Q2NWRiMzY1NDU3YTcxMzk4YjA3YjNjYjVjOTRkOWUzZGUifQ"
+          "resource": "repo://src/okf/index-sync.ts#L208-L273",
+          "version": "repo-lines-v1:sha256:6523abb2b57c9aa2d0c08c872fc170829e7c8fdeb6d40b9179a56eb7059abd55:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNzlmODNlZGEzNmM2YTVlZTA0ZThlNmRjNGNkNjBmOWFlZDVlNmRiYjg4NGMwMjA2ZDE3MmVlMmVmYzVmNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlNDJhODhlODM3OWMyYjcwOWU2YjlmZGFhNGQ1NTMzMDlkZDdhNjAxNjEwMjEzN2Q4NDRjYTczNTU0YzFiNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2YTkwNjdjNDk5MWI5Yjc1Mzg4NjFmYTE0OWIyMmQ5YzFjN2JlODVkNWE0YWMwYTY1N2EyMmYwYzNiMDJjNWYifQ"
         },
         {
-          "resource": "repo://src/okf/index-sync.ts#L62-L75",
-          "version": "repo-lines-v1:sha256:1155f5c7e6ee871626bcf73eee2a3b88a533cbd90f98bc2d6b53f70edb77d3b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZDU2Yzk0OWQ1ZTA5NmRlMmJkM2ZjYzgxNGExMGMxNDk3YWM5M2JkMTRlYmU3NmJkODEyNWY2NjE5NzQ5YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZjNjNWViMDljMWNjYzY5NWQ0ZmU4ZTk0ZjhlMWNlNTYyZjY3MTZhOWM5ZGUxM2FkMWViMjE0MGU5NmNkYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OWU1MjZkOTdlZmRkZGNhZWM4NGU4Mjg0ODhhNjEyZjFiZDM4MDRmM2FjMDg3MjhjM2NhYzMwYzRjZjAyN2MifQ"
+          "resource": "repo://src/okf/index-sync.ts#L314-L330",
+          "version": "repo-lines-v1:sha256:dc31f8273392cc735a303ee10299277f2d81b5aafc7d73b6541dce594925a9f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNGRkNDZjZGEyNzQyNTExMmY3OTMzMzU3ZWY4MTdhN2M4YjBhNDZmZDgzNjA1ZWI0M2RjNDBlNWJkZDlmZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MTllYTI5MTYxNzUzNjExNzVmYTgzYTczYzAzMTc1OWQyNjY4NWQyNGExNGVkZTlkZWM4MTg5NWZhOTY5MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjkzYjc4NzE4OTFjN2VmZWRkZjNhMGM3YzIzMTM4NTFiZDJlYzNmNTViN2RkM2FmZjAyZmQ1OTgzOTRlYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYjc0NDgzMzAwODk4OTM0ZTlmODg5OTE0MGEzMGNkYTZhMTZkOTg3MzBmNmJhMTUwZTM5OTcwYmNkNDAzMzcifQ"
+        },
+        {
+          "resource": "repo://src/okf/index-sync.ts#L358-L371",
+          "version": "repo-lines-v1:sha256:1abe0b8de7a0c44fd5a49e69200686749b54fc2b4dec16916b5d684ac09440a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZjhlMzY4ODkwMDM1ZjE0ZmQyZjQ1YTU4ZGJhNTUyNjgyMDA0YTNmYmZhMDgyOTEyNDZkZWIyMWM1ODY5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNmM3MjM4NDA2NWM5MDg4MjQyOWE1ODM3ZTFkMWFjY2NmZmMzYTE2OGY0MWY2NGFlZWE1YzE3ZWY1NGY1MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2OTYwMjVkNDU5MDQ4ZGU2OTU3MTQwNTNhNDY3MjA4NWQyY2Q2NWIyYzFiZTc0YTE2NzY0ZTIxNTQ5ZDlmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyM2FiZjhiYmRjNTRkZWRmZmNmYThiOWNjNDhiNWVlMDI3MGZiNzE3MTU4ZWU5ODVkNjYzYTdlZjViODI3YmQifQ"
+        },
+        {
+          "resource": "repo://src/okf/index-sync.ts#L47-L63",
+          "version": "repo-lines-v1:sha256:2702a48eecc6d3da7bce84ddf347698b05c7580d1ad0ea27b812be1c40232d31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMDA0M2JkNDM1YjEyMTg4MmQzM2Q5NTBjNjlkOGQxYTYzNGMyODQzMzllOTQ2NTAzYWFiZmEwNTFhYTQzMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxMTUxMmQxZTNjZTA0NWRiYzJkMzkyMTlhYzM1Y2I2YjcyYzcyNTVjYTdhZGI5YmVlNDgzZmRjZDNlNjJlMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZjNjNWViMDljMWNjYzY5NWQ0ZmU4ZTk0ZjhlMWNlNTYyZjY3MTZhOWM5ZGUxM2FkMWViMjE0MGU5NmNkYmUifQ"
         }
       ]
     },
@@ -111,11 +119,11 @@
       "statement": "index.md, log.md, and INSTRUCTIONS.md are reserved OKF documents excluded from concept enumeration and index rendering.",
       "evidence": [
         {
-          "resource": "repo://src/okf/index-sync.ts#L15-L17",
+          "resource": "repo://src/okf/index-sync.ts#L20-L22",
           "version": "repo-lines-v1:sha256:c36c30568c27ed51ee6f9233b40a4d686fc007055446184c76cb5a427c25a299:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWMyODE5YTVjOTI2YjQxNzZjNDcwNDcyOTIxMmRmZjM2MWNmNjAyMzRhZGZmYjAyMTI0ZjRlNDdhYzJlZmIyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVmYWE2M2IxMTI2NTAyOWQ5NDg5Y2ZiYTNkNjY1Y2NkNDBhYjZiMzJmZWE0MzUwMTNhNzI1OGM3MzRkMTM1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU3YjMwODkzMGZiZjZjNWZjYjgxMzFjZjk0ZDY0MTg2YWUyYTZjZmI5YmNkZDVhZGNkMDY1NzdjYjc3YTJhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU3ZmJlZTI3NmZkYTZjNWRiN2JmODA1YmRmYjIwYWY3ZjYyMTA0NjY5ZTczMTc5ZmY1NTQ1YWEzZDkyNjNkMCJ9"
         },
         {
-          "resource": "repo://src/okf/index-sync.ts#L130-L150",
+          "resource": "repo://src/okf/index-sync.ts#L135-L155",
           "version": "repo-lines-v1:sha256:00fef7b480d2b0d26fbdff8a18ce966b2695be93a79008611106edeafb0bfc54:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMDM3MzJlYWYwYzRlMDM3NGJiN2ExMGI2NWYwMTdjMDhhYWJjZTQxNjA4NjZjYjA5Yzg4MTVlNTA5ZWQ3MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3ZjA5NjZkZWMxOWFkZDRlMmJmMjg3NzQ0NzA5MWU5YjgyNTVkZjY1YjEyZmM4MDNmOGM5MzBlOTcyMTAyZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3ZjQ1ZDE2MTQ5YThmMDg1NGQ3OTIxZjlmZWVkNDc0ZmI4YTZlZDdjOTQ1MTNjYzk2NzM3MTczODNjYjYwZTMifQ"
         }
       ]
@@ -269,7 +277,7 @@
       "statement": "finishRepositoryRun records source drift rather than rejecting it: it calls hasRepositorySourceChanged once before finalization (sourceChangedBeforeFinish) and once again after the durability proof, OR-ing the two into a final sourceChanged flag. Source drift never throws or re-plans the run; the run still completes and returns { status: 'complete', sourceChanged: true } so the native runner can tell the user to run openwiki --update to reconcile the drifted source.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L766-L780",
+          "resource": "repo://src/agent/repository-runner.ts#L780-L794",
           "version": "repo-lines-v1:sha256:e6b24576f52c4f0e29452eae398abf627da738feae8aaa8c40d2f982cba549bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MmJjMmJmOTFhYzczMGYwOTU5MjI5ODBlMDljMjc4NDIwYWE5ZDYxOWE0YmY4YTRhYjIzMTE0OTVmMTE3YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwMWNhNGJkMjM4Zjc4MGI0NDg5ZDViYzk0Mjk0NjNhYjQ5NjUxNmY0Zjg3ZWI4NDE0ZWNhYmUwMGYyZWI1OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNjA1MGE5NGUzZDI3YjQ5NWIzZDJlZDBhMTQxZGJkYTJmOWUxMTViYmY4NWY1NTU2NjZkYmU5ZGQxNzJjZDEifQ"
         },
         {
@@ -466,7 +474,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-16T08:06:54.597Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-17T08:05:33.559Z"
   }
 }
