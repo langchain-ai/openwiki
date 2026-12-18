@@ -1,0 +1,19 @@
+test/integrations/skill.test.ts
+  s_8e9bf806b0d6e5::t_e7fdf28f1cc57e 114-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c9b7cc3eb2572d245d12da53107afe7adf1d52a3",
+  "prompts": {},
+  "sessions": {
+    "s_8e9bf806b0d6e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "034ecb41-2995-4e15-8fd9-55b90494c637",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Colin Francis <colin.francis@langchain.dev>"
+    }
+  }
+}
