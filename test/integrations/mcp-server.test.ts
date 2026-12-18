@@ -207,7 +207,8 @@ describe("OpenWiki MCP adapter", () => {
         "stale or unresolved marker as a requirement to recheck",
       );
       expect(instructions).toContain("Never report\nsuccess before finish");
-      expect(instructions).toContain("source\ndrift invalidated the plan");
+      expect(instructions).toContain("resumes after source\ndrift");
+      expect(instructions).toContain("sourceChanged: true");
       expect(instructions).not.toContain("openwiki_resolve_claims");
     } finally {
       await close(fixture);
