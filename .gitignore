@@ -31,3 +31,6 @@ __pycache__/
 # KEB: run output and checked-out benchmark source repos are never committed.
 evals/ledger/.results/
 evals/ledger/benchmarks/*/repo/
+
+# SkillUnit proof unit records
+tmp/skill-units/
