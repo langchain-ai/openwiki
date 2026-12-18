@@ -45,6 +45,12 @@ ${formatIssues(view.claimIssues)}`
     ? `\nUser and connector planning context:\n${planningContext}\n`
     : "";
 
+  const layout = view.lockedPagePaths
+    ? `The existing layout is locked. Use only these paths for pages and relatedPages:
+${JSON.stringify(view.lockedPagePaths)}
+Init must regenerate every listed page. Update may select a subset. Do not add, move, rename, or delete pages.`
+    : "Reuse existing paths for existing topics. Do not reorganize pages merely to change naming or grouping.";
+
   const scopedUpdateContext =
     view.mode === "update" && planningContext?.trim()
       ? `
@@ -97,6 +103,7 @@ Init MUST include /openwiki/quickstart.md. Update MUST NOT delete quickstart. If
 an update adds, deletes, moves, or materially regroups documentation pages,
 include /openwiki/quickstart.md in the plan so its task-routing map is refreshed.
 An update with no required page edits and no deletions may submit pages: [].
+${layout}
 
 For every page provide a concise purpose and useful seedPaths. seedPaths are
 starting points, not research boundaries. Copy only relevant global constraints

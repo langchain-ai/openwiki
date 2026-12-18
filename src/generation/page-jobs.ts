@@ -128,6 +128,7 @@ export function createRepositoryPlan(
   proposed: ProposedRepositoryPlan,
   claimIssues: readonly GroundingIssue[],
   requiredRewritePages: readonly string[] = [],
+  lockedPagePaths?: readonly string[],
 ): RepositoryRunPlan {
   const pages = proposed.pages.map(normalizePlanPage);
   const deletePages = uniqueSorted(
@@ -186,6 +187,24 @@ export function createRepositoryPlan(
       "invalid_input",
       "Init cannot defer Claim issues.",
     );
+  }
+
+  if (lockedPagePaths) {
+    const allowed = new Set(lockedPagePaths);
+    const outside = [
+      ...pagePaths,
+      ...pages.flatMap((page) => page.relatedPages),
+    ].filter((page) => !allowed.has(page));
+    const missing =
+      mode === "init"
+        ? lockedPagePaths.filter((page) => !pagePaths.has(page))
+        : [];
+    if (deletePages.length || outside.length || missing.length) {
+      throw new RepositoryRunError(
+        "invalid_input",
+        `Preserve the existing page layout. Remove deletions: ${JSON.stringify(deletePages)}. Remove unexpected paths: ${JSON.stringify(outside)}. Include missing pages: ${JSON.stringify(missing)}.`,
+      );
+    }
   }
 
   // Quickstart is the synthesis/navigation page; generate it after domain pages.

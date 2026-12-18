@@ -631,12 +631,135 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await Promise.all(
     temporaryDirectories
       .splice(0)
       .map((directory) => rm(directory, { recursive: true, force: true })),
   );
+});
+
+describe("repository layout", () => {
+  const quickstart = {
+    path: "quickstart.md",
+    title: "Start",
+    purpose: "Navigate.",
+  };
+  const guide = {
+    path: "guide/auth.md",
+    title: "Auth",
+    purpose: "Explain auth.",
+  };
+  const moved = { ...guide, path: "auth.md" };
+  const paths = ["/openwiki/guide/auth.md", "/openwiki/quickstart.md"];
+
+  async function initWiki() {
+    const root = await createRepository();
+    const run = requireActiveRun(
+      await beginRepositoryRun({ root, mode: "init", actor: ACTOR }),
+    );
+    await submitRepositoryPlan(run, { pages: [quickstart, guide] });
+    await completeCurrentPage(run, "Auth");
+    await completeCurrentPage(run, "Start");
+    await finishRepositoryRun(run);
+    return root;
+  }
+
+  test("keeps prior paths through replacement and resume without retaining old content", async () => {
+    const root = await initWiki();
+    const input = { root, mode: "init" as const, actor: ACTOR };
+    const begun = await beginRepositoryRun(input);
+    expect(begun.view).toMatchObject({ lockedPagePaths: paths });
+    expect(requireActiveRun(begun).state.initialPages).toEqual([]);
+    const resumed = await beginRepositoryRun(input);
+    expect(resumed.view).toMatchObject({ lockedPagePaths: paths });
+    const run = requireActiveRun(resumed);
+    await expect(
+      submitRepositoryPlan(run, { pages: [quickstart] }),
+    ).rejects.toThrow("/openwiki/guide/auth.md");
+    await expect(
+      submitRepositoryPlan(run, { pages: [quickstart, moved] }),
+    ).rejects.toThrow("/openwiki/auth.md");
+    expect((await readRepositoryRunState(root))?.phase).toBe("planning");
+    await submitRepositoryPlan(run, { pages: [quickstart, guide] });
+    await completeCurrentPage(run, "Updated Auth");
+    await completeCurrentPage(run, "Start");
+    await finishRepositoryRun(run);
+    expect(await new ClaimsStore(root).discoverPages()).toEqual(paths);
+  });
+
+  test("keeps paths through a no-op and accepts in-place partial updates", async () => {
+    const root = await createRepository([guide.path]);
+    const baseline = await beginForcedUpdate(root);
+    await submitRepositoryPlan(baseline, { pages: [] });
+    await finishRepositoryRun(baseline);
+    await git(root, ["add", "openwiki"]);
+    await git(root, ["commit", "--quiet", "-m", "record wiki"]);
+    const noop = await beginRepositoryRun({
+      root,
+      mode: "update",
+      actor: ACTOR,
+    });
+    expect(noop.view.status).toBe("noop");
+    const run = await beginForcedUpdate(root);
+    await expect(
+      submitRepositoryPlan(run, { pages: [], deletePages: [guide.path] }),
+    ).rejects.toThrow("/openwiki/guide/auth.md");
+    await expect(submitRepositoryPlan(run, { pages: [moved] })).rejects.toThrow(
+      "/openwiki/auth.md",
+    );
+    await expect(
+      submitRepositoryPlan(run, {
+        pages: [{ ...guide, relatedPages: [moved.path] }],
+      }),
+    ).rejects.toThrow("/openwiki/auth.md");
+    await expect(
+      submitRepositoryPlan(run, { pages: [guide] }),
+    ).resolves.toMatchObject({ totalPages: 1 });
+  });
+
+  test("allows new paths after a source change while planning", async () => {
+    const root = await initWiki();
+    await beginForcedUpdate(root);
+    await writeFile(path.join(root, "new.ts"), "export const feature = true;");
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, { pages: [quickstart, moved] });
+  });
+
+  test("allows explicitly opting out of automatic reuse", async () => {
+    const root = await initWiki();
+    vi.stubEnv("OPENWIKI_PRESERVE_LAYOUT", "false");
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, {
+      pages: [quickstart, moved],
+      deletePages: [guide.path],
+    });
+  });
+
+  test("allows a new planning request to reorganize the wiki", async () => {
+    const root = await initWiki();
+    const run = await beginForcedUpdate(root, "Move auth to the top level.");
+    await submitRepositoryPlan(run, {
+      pages: [quickstart, moved],
+      deletePages: [guide.path],
+    });
+  });
+
+  test("can lock legacy paths even on changed source", async () => {
+    const root = await createRepository([guide.path]);
+    vi.stubEnv("OPENWIKI_PRESERVE_LAYOUT", "true");
+    const run = await beginForcedUpdate(root);
+    await expect(submitRepositoryPlan(run, { pages: [moved] })).rejects.toThrow(
+      "/openwiki/auth.md",
+    );
+    await writeFile(path.join(root, "new.ts"), "export const feature = true;");
+    vi.unstubAllEnvs();
+    const resumed = await beginForcedUpdate(root);
+    await expect(
+      submitRepositoryPlan(resumed, { pages: [moved] }),
+    ).rejects.toThrow("/openwiki/auth.md");
+  });
 });
 
 describe("beginRepositoryRun", () => {
