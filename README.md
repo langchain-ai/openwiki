@@ -645,7 +645,7 @@ the default chain. If it is not set, OpenWiki uses `DefaultAzureCredential`.
 OPENWIKI_OPENAI_COMPATIBLE_STREAMING=true
 ```
 
-It stays off by default because this provider points at arbitrary third-party endpoints, where SSE is not guaranteed to survive proxies and load balancers. Enabling it also makes the client report estimated rather than server-reported token counts.
+It stays off by default because this provider points at arbitrary third-party endpoints, where SSE is not guaranteed to survive proxies and load balancers. For streaming Chat Completions, the client estimates usage locally (roughly four characters per token) without downloading a tokenizer.
 
 **Reasoning-capable gateways.** OpenAI-compatible endpoints are user-supplied, so OpenWiki does not assume that an arbitrary model supports reasoning controls. If your gateway accepts OpenAI-style reasoning effort, opt in explicitly before setting `OPENWIKI_REASONING_EFFORT`:
 

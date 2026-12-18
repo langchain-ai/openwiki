@@ -1134,6 +1134,14 @@ function warnOnProviderModelMismatch(
 
 /** Keep roleless completions deltas in the assistant stream before aggregation. */
 class OpenAICompatibleCompletions extends ChatOpenAICompletions {
+  /** Estimate streamed usage locally instead of fetching tokenizer data. */
+  override getNumTokens(
+    content: Parameters<ChatOpenAICompletions["getNumTokens"]>[0],
+  ): Promise<number> {
+    const text = extractContentText(content, new Set());
+    return Promise.resolve(Math.ceil(text.length / 4));
+  }
+
   protected override _convertCompletionsDeltaToBaseMessageChunk(
     ...[delta, rawResponse, defaultRole]: Parameters<
       ChatOpenAICompletions["_convertCompletionsDeltaToBaseMessageChunk"]
