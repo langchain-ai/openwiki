@@ -134,7 +134,7 @@ const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
 const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
 
 type IncompleteWorkerResponse = {
-  /** The turn ended in plain text before the worker's completion tool succeeded. */
+  /** The turn ended without a required submission. */
   endedWithoutCompletion: boolean;
   hitOutputLimit: boolean;
   invalidToolCalls: InvalidToolCall[];
@@ -149,13 +149,11 @@ type IncompleteWorkerResponse = {
  * responses are already coerced to `AIMessage` before inspection.
  *
  * @param completionTool - The worker's completion tool.
- * @param hasCompleted - When given, a plain-text turn that ends before this
- *   returns true is also retried. A worker that stops after its completion
- *   tool succeeded passes through.
+ * @param needsReminder - Whether a turn without tool calls needs a submission reminder.
  */
 function createWorkerToolCallRecoveryMiddleware(
   completionTool: "submit_plan" | "submit_page",
-  hasCompleted?: () => boolean,
+  needsReminder: (response: AIMessage) => boolean,
 ) {
   return createMiddleware({
     name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
@@ -181,7 +179,7 @@ function createWorkerToolCallRecoveryMiddleware(
 
         const failure = classifyIncompleteWorkerResponse(
           response,
-          hasCompleted,
+          needsReminder,
         );
         if (!failure) {
           return response;
@@ -207,7 +205,7 @@ function createWorkerToolCallRecoveryMiddleware(
 
 function classifyIncompleteWorkerResponse(
   response: AIMessage,
-  hasCompleted?: () => boolean,
+  needsReminder: (response: AIMessage) => boolean,
 ): IncompleteWorkerResponse | null {
   const hitOutputLimit = stoppedAtOutputTokenLimit(response.response_metadata);
   const invalidToolCalls = response.invalid_tool_calls ?? [];
@@ -218,10 +216,7 @@ function classifyIncompleteWorkerResponse(
   }
 
   const endedWithoutCompletion =
-    !hitOutputLimit &&
-    invalidToolCalls.length === 0 &&
-    hasCompleted !== undefined &&
-    !hasCompleted();
+    !hitOutputLimit && invalidToolCalls.length === 0 && needsReminder(response);
   if (
     !hitOutputLimit &&
     invalidToolCalls.length === 0 &&
@@ -900,7 +895,7 @@ async function runPlanningAgent(
         tools: PLANNER_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_plan"),
-      createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
+      createWorkerToolCallRecoveryMiddleware("submit_plan", () => !submitted),
       ...transcriptBoundingMiddleware(maxInputTokens),
       NO_DELEGATION_MIDDLEWARE,
     ],
@@ -1411,7 +1406,10 @@ async function runPageWorkerAttempt(
         tools: PAGE_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_page"),
-      createWorkerToolCallRecoveryMiddleware("submit_page"),
+      createWorkerToolCallRecoveryMiddleware(
+        "submit_page",
+        (response) => !submitted && !response.text.trim(),
+      ),
       ...transcriptBoundingMiddleware(maxInputTokens),
       NO_DELEGATION_MIDDLEWARE,
     ],

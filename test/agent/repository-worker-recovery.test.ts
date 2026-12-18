@@ -72,7 +72,7 @@ describe("repository worker recovery against ReactAgent", () => {
     );
   });
 
-  test("recovers planner truncation and page malformed tool calls without silent graph exit", async () => {
+  test("recovers planner truncation, empty page replies and malformed calls without losing edits", async () => {
     const root = await createTempGitRepo();
     tempDirs.push(root);
 
@@ -127,6 +127,10 @@ describe("repository worker recovery against ReactAgent", () => {
       }),
       new AIMessage({
         content: "",
+        response_metadata: { finish_reason: "stop" },
+      }),
+      new AIMessage({
+        content: "",
         tool_calls: [],
         invalid_tool_calls: [
           {
@@ -167,7 +171,10 @@ describe("repository worker recovery against ReactAgent", () => {
     });
 
     expect(result).toEqual({ skipped: false });
-    expect(model.recordedMessages).toHaveLength(7);
+    expect(model.recordedMessages).toHaveLength(8);
+    expect(model.recordedMessages[5]?.at(-1)?.text).toContain(
+      "without calling submit_page",
+    );
     const quickstart = await readFile(
       path.join(root, "openwiki/quickstart.md"),
       "utf8",
