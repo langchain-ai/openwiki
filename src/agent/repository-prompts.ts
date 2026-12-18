@@ -167,6 +167,11 @@ hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
 /openwiki/concepts/model-providers.md as
 [Model Providers](../concepts/model-providers.md).
 
+For a repository file, count directories, not the page filename. From
+/openwiki/coverage/forms/ho-4.md, climb three levels to the repository root
+(forms → coverage → openwiki → repository root), then link to
+/forms/HO/MS/HO-4/2013-07.md as [HO-4](../../../forms/HO/MS/HO-4/2013-07.md).
+
 The page MUST begin with valid OKF concept frontmatter:
 ---
 type: <short descriptive concept type>
