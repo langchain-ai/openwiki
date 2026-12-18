@@ -188,10 +188,10 @@ sources:
     resource: repo://tsconfig.json
   - id: openwiki-source-fbadcd8591b65031efaaedce
     resource: repo://vitest.config.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Testing Guide
@@ -543,21 +543,25 @@ real model** rather than the deepagents mock. It feeds a `ScriptedToolCallingMod
 (a `BaseChatModel` subclass whose `_generate` returns a queued `AIMessage` per
 call and records every message it receives) into `runNativeRepositoryGeneration`
 against a temp committed Git repo, so the planner and page worker run through
-the real LangChain tool-call path. `recovers planner truncation and page
-malformed tool calls without silent graph exit` scripts a seven-message
+the real LangChain tool-call path. `recovers planner truncation, empty page
+replies and malformed calls without losing edits` scripts an eight-message
 sequence: the planner's first `submit_plan` arrives as an `invalid_tool_call`
 with `stop_reason: "max_tokens"` (a truncated JSON payload), the recovery
-middleware retries, the second attempt returns a valid plan, the page worker's
-first `submit_page` arrives as an `invalid_tool_call` with malformed args,
-the middleware retries, and the second attempt submits with valid Claims — so
-the run completes (`skipped: false`) and writes `/openwiki/quickstart.md` even
-though both workers malformed their first completion tool call. `surfaces the
-root cause when planner invalid_tool_calls exhaust retries` feeds three
-identical malformed `submit_plan` calls and asserts the run rejects with the
-`Repository planning worker produced invalid tool calls without a valid tool call`
-error (the `formatIncompleteWorkerResponseError` summary) rather than silently
-exiting the graph, pinning that recovery eventually fails loudly instead of
-looping forever.
+middleware retries, the second attempt returns a valid plan, the page worker
+writes the page, then emits an empty reply (`finish_reason: "stop"`, no tool
+calls) which the recovery middleware treats as an ended-without-completion
+turn and prompts the worker to continue, the worker's next `submit_page`
+arrives as an `invalid_tool_call` with malformed args, the middleware retries
+again, and the second attempt submits with valid Claims — so the run completes
+(`skipped: false`) and writes `/openwiki/quickstart.md` even though both
+workers malformed their first completion tool call and the page worker emitted
+an empty turn in between. `surfaces the root cause when planner
+invalid_tool_calls exhaust retries` feeds three identical malformed
+`submit_plan` calls and asserts the run rejects with the `Repository planning
+worker produced invalid tool calls without a valid tool call` error (the
+`formatIncompleteWorkerResponseError` summary) rather than silently exiting the
+graph, pinning that recovery eventually fails loudly instead of looping
+forever.
 
 The suite also pins **transcript bounding** (`boundTranscriptMessages` and
 `createTranscriptBoundingMiddleware`, both exported from
@@ -1639,7 +1643,7 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **LangSmith trace names:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "names the planner and each page worker after its page"` (`PLANNER_AGENT_NAME` + `workerAgentName(page)`).
 - **Repository-worker response coercion:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "coerces roleless generic streaming aggregates before LangChain validates wrapModelCall"` (roleless `ChatMessageChunk` → `AIMessageChunk` with collapsed tool calls), `-t "coerces generic assistant messages before LangChain validates wrapModelCall"` (`ChatMessage` → `AIMessage`), or `-t "leaves non-assistant generic model responses untouched"`.
 - **Rate-limit / worker-tool-event helpers:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "recognizes status fields, codes, messages, and causes"` (incl. Bedrock `ThrottlingException`/`ValidationException` classification) or `-t "forwards only approved tool lifecycle events"`.
-- **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation and page malformed tool calls without silent graph exit"` (planner `max_tokens` truncation + page malformed `submit_page`, both recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts.
+- **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation, empty page replies and malformed calls without losing edits"` (planner `max_tokens` truncation + empty page-worker turn + page malformed `submit_page`, all recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts.
 - **Agent backend glob safety and conversation-history offload:** `pnpm exec vitest run test/agent/conversation-history-offload.test.ts` — use this for `src/agent/agent-backend.ts`/`createAgentBackend` changes: excessive brace-nesting glob rejection (`rejects excessive brace nesting before glob expansion`), the parenthesized-file-pattern blocklist (`rejects parenthesized file patterns before routing`), the call-stack overflow guard (`returns a tool error when a glob exceeds the call stack`), the `CONVERSATION_HISTORY_MOUNT` write/edit/read offload round-trip (`permits the summarization history offload on docs-only runs`), the docs-only guard staying intact for non-offload writes, chat-mode history staying out of the workspace, the agent-layer deny rule for the history mount, and the `mount prefix matches deepagents' historyPathPrefix default` sync guard.
 - **Transcript bounding:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "mounts transcript bounding on planning and page workers when OPENWIKI_MAX_INPUT_TOKENS is set"` (middleware mounted on planner + page workers only when the budget is set), `-t "leaves the transcript unchanged while it fits the budget"` / `-t "cuts earlier tool results oldest first down to half the budget"` / `-t "never cuts the current turn's tool results"` (the `boundTranscriptMessages` budgeting contract), or `-t "bounds the transcript the middleware sends using the request's system prompt"` (the `createTranscriptBoundingMiddleware` `wrapModelCall` integration).
 - **Repository worker prompts (planner/page-worker):** `pnpm exec vitest run test/agent/repository-prompts.test.ts` (incl. the commit-messages-since-baseline section, prompt-injection containment in quoted commit bodies, and the scoped update-window mandate).

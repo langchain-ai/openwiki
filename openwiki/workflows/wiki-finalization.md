@@ -24,10 +24,10 @@ sources:
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -80,7 +80,7 @@ sequenceDiagram
     participant Prov as finalizeGeneratedProvenance
     Caller->>Caller: validate skipped jobs match snapshots
     Caller->>Caller: skippedPages = skipped job paths ∪ deferredClaimPages
-    Caller->>Caller: hasRepositorySourceChanged before finish
+    Caller->>Caller: createRepositorySourceSnapshot before finish
     Caller->>Caller: build producerActorsByPage from manifest
     Caller->>Caller: apply deletions and reconcile deleted claims
     Caller->>Caller: wrap index_sync to capture frontmatter report
@@ -94,7 +94,7 @@ sequenceDiagram
     Caller->>Caller: finalize Claims with excludedPages=skippedPages
     Caller->>Caller: assertRepositoryClaimsDurable (excludes skippedPages)
     Caller->>Caller: replaceRepositoryPageManifest (regenerated / preserveSource / preserve skippedPages)
-    Caller->>Caller: hasRepositorySourceChanged again
+    Caller->>Caller: createRepositorySourceSnapshot again (unless already drifted)
     Caller->>Caller: write interrupted or complete metadata
     Caller->>Caller: remove .run.json last
     Caller->>Caller: emit frontmatter report advisory
@@ -281,8 +281,9 @@ At finish, the sequence is:
    verification rather than being re-proved against bytes this run did not
    regenerate.
 3. **Record the pre-finish source state and build per-page producers.**
-   `hasRepositorySourceChanged` recomputes the model-visible repository source
-   fingerprint and compares it against the planned fingerprint, capturing
+   `createRepositorySourceSnapshot` recomputes the model-visible repository source
+   fingerprint; `finishRepositoryRun` compares it against the planned
+   `run.state.sourceFingerprint` and captures the boolean
    `sourceChangedBeforeFinish` before any finalization runs. This is a *recording*
    check, not a gate: it never throws. `finishRepositoryRun` then reads the page
    manifest and builds `producerActorsByPage`, mapping each page completed in this
@@ -362,13 +363,17 @@ At finish, the sequence is:
    full review; every other page is restamped with the current run's source
    checkpoint. The net effect is that untouched pages keep their prior source
    coverage while every retained entry still matches the final durable bytes.
-10. **Recompute source drift after finalization.** `hasRepositorySourceChanged`
-    runs a second time; the final `sourceChanged` is
-    `sourceChangedBeforeFinish || <changed after finalization>`. Source drift
-    does **not** fail or re-plan the run — the run still completes, but records
-    `"interrupted"` metadata (below) and returns `{ status: "complete",
-    sourceChanged: true }` so the native runner can surface a message telling the
-    user to run `openwiki --update` to reconcile the drifted source.
+10. **Recompute source drift after finalization.** When
+    `sourceChangedBeforeFinish` was already true the run skips the second snapshot
+    entirely (its checkpoint would not be advanced anyway); otherwise
+    `createRepositorySourceSnapshot` runs a second time and the final
+    `sourceChanged` is `sourceChangedBeforeFinish || (<changed after finalization>)`,
+    where the second check compares the new snapshot's fingerprint against
+    `run.state.sourceFingerprint`. Source drift does **not** fail or re-plan the
+    run — the run still completes, but records `"interrupted"` metadata (below)
+    and returns `{ status: "complete", sourceChanged: true }` so the native
+    runner can surface a message telling the user to run `openwiki --update` to
+    reconcile the drifted source.
 11. **Write run metadata.** When any pages were skipped **or** the source
     drifted, `writeLastUpdateMetadata` records `"interrupted"` (no content
     snapshot, so the next update's no-op check will not skip a retry). Otherwise
@@ -384,12 +389,13 @@ At finish, the sequence is:
     source-changed notice. It is deliberately last and outside the durability
     gates because it changes nothing this run persisted.
 
-The **source fingerprint is checked twice** — before finalization and again
-after the durability proof — so a run cannot finalize against one source state
-while the model-visible source has since drifted without that drift being
-recorded. The run always completes; drift is reported through the return value
-and the `"interrupted"` checkpoint rather than by re-planning. Any earlier
-failure leaves the run state on disk, so `begin()` can reconstruct and retry.
+The **source fingerprint is checked up to twice** — before finalization, and
+again after the durability proof unless the pre-finish check already detected
+drift — so a run cannot finalize against one source state while the
+model-visible source has since drifted without that drift being recorded. The
+run always completes; drift is reported through the return value and the
+`"interrupted"` checkpoint rather than by re-planning. Any earlier failure
+leaves the run state on disk, so `begin()` can reconstruct and retry.
 
 ## Related
 
