@@ -2,4 +2,4 @@
 "openwiki": patch
 ---
 
-Return no matches instead of failing when a glob searches beneath a file, such as `Makefile/**/*.ts`.
+Skip glob searches beneath files such as `Makefile/**/*.ts` without losing matches from other directories in the same brace pattern.
