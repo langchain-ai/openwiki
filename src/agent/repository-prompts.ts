@@ -160,17 +160,11 @@ Page-specific global instructions:\n${formatList(job.instructions)}
 
 ${job.mode === "update" ? "Read the current page first. Preserve accurate unaffected content; change only what current repository evidence requires.\n" : ""}
 Write wiki prose and human-readable frontmatter values in ${language}. Keep code identifiers, file paths, commands, URLs, API names, and code blocks unchanged when translation would reduce technical accuracy.
-For Markdown links to wiki pages or repository files, use hrefs relative to this
-page's directory. Paths such as /openwiki/quickstart.md are virtual filesystem
-tool paths, not Markdown link destinations; never write root-absolute internal
-hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
-/openwiki/concepts/model-providers.md as
-[Model Providers](../concepts/model-providers.md).
-
-For a repository file, count directories, not the page filename. From the
-same page, climb two levels (architecture → openwiki → repository root),
-then link to /src/agent/repository-runner.ts as
-[Repository runner](../../src/agent/repository-runner.ts).
+Link to wiki pages and repository files by their repository-root path, exactly
+as your file tools show them, for example [Model Providers](/openwiki/concepts/model-providers.md)
+or [Repository runner](/src/agent/repository-runner.ts). Add #heading-anchor or
+#L10-L20 when useful. OpenWiki converts these links to paths relative to this
+page during finalization. Do not compute ../ paths yourself.
 
 The page MUST begin with valid OKF concept frontmatter:
 ---
