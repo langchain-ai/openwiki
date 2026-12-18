@@ -53,7 +53,10 @@ import {
   AGENT_FILESYSTEM_PERMISSIONS,
   createAgentBackend,
 } from "./agent-backend.js";
-import { OpenWikiLocalShellBackend } from "./docs-only-backend.js";
+import {
+  MUTATION_PATH_METADATA_KEY,
+  OpenWikiLocalShellBackend,
+} from "./docs-only-backend.js";
 import { OpenWikiIgnore } from "./openwiki-ignore.js";
 import {
   createRepositoryPagePrompt,
@@ -98,9 +101,9 @@ const ClaimReconciliationSchema = z
   })
   .strict();
 
-const PLANNER_FILESYSTEM_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
+const RESEARCH_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
 const PAGE_FILESYSTEM_TOOLS = [
-  ...PLANNER_FILESYSTEM_TOOLS,
+  ...RESEARCH_TOOLS,
   "write_file",
   "edit_file",
 ] as const;
@@ -902,7 +905,7 @@ async function runPlanningAgent(
       createFilesystemMiddleware({
         backend,
         permissions: AGENT_FILESYSTEM_PERMISSIONS,
-        tools: PLANNER_FILESYSTEM_TOOLS,
+        tools: RESEARCH_TOOLS,
       }),
       submissionLimit("submit_plan"),
       createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
@@ -1302,17 +1305,55 @@ class PageModelCallBudget extends BaseCallbackHandler {
   }
 
   reminderMiddleware(submitted: () => boolean) {
+    const researchLimit = Math.min(12, Math.ceil(this.remaining / 2));
+    const research: string[] = [];
+    let repeating = false;
+
+    function resetResearch() {
+      research.length = 0;
+      repeating = false;
+    }
+
     return createMiddleware({
       name: "OpenWikiPageCallReminder",
+      wrapToolCall: async (request, handler) => {
+        const { name, args } = request.toolCall;
+        if (
+          research.length < researchLimit &&
+          RESEARCH_TOOLS.some((tool) => tool === name) &&
+          isRecord(args)
+        ) {
+          const key = name + JSON.stringify(args, Object.keys(args).sort());
+          research.push(key);
+          repeating ||= research.filter((prior) => prior === key).length >= 3;
+        }
+        const result = await handler(request);
+        if (
+          ToolMessage.isInstance(result) &&
+          result.metadata?.[MUTATION_PATH_METADATA_KEY]
+        ) {
+          resetResearch();
+        }
+        return result;
+      },
       wrapModelCall: async (request, handler) => {
         this.checkAvailable();
-        if (this.remaining > 5 || submitted()) return handler(request);
-        const reminder = new HumanMessage(
-          `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`,
-        );
+        if (submitted()) return handler(request);
+        let reminder: string;
+        if (this.remaining <= 5) {
+          reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
+        } else if (repeating || research.length >= researchLimit) {
+          const reason = repeating
+            ? "You are repeating the same search or read. Reuse the results."
+            : "You have been researching without writing the page.";
+          reminder = `${reason} Draft or refine the assigned page now using verified evidence. Only look up specific gaps that affect this page or its required Claims. If ready, call submit_page now.`;
+          resetResearch();
+        } else {
+          return handler(request);
+        }
         return handler({
           ...request,
-          messages: [...(request.messages ?? []), reminder],
+          messages: [...(request.messages ?? []), new HumanMessage(reminder)],
         });
       },
     });

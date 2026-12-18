@@ -187,6 +187,120 @@ describe("repository worker recovery against ReactAgent", () => {
     new AIMessage("Plan accepted."),
   ];
 
+  async function runResearch(
+    research: AIMessage[],
+    limit = 100,
+    afterWrite: AIMessage[] = [],
+  ) {
+    vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", String(limit));
+    const root = await createTempGitRepo();
+    tempDirs.push(root);
+    const planning = plan();
+    const model = new ScriptedToolCallingModel([
+      ...planning,
+      ...research,
+      call("write_file", {
+        file_path: page,
+        content:
+          "---\ntitle: Quickstart\ndescription: Entry guide\ntype: guide\n---\n\n# Quickstart\n\nStart with README.md.\n",
+      }),
+      ...afterWrite,
+      call("submit_page", {
+        claims: [
+          {
+            statement: "Start with README.md.",
+            evidence: [{ resource: "repo://README.md" }],
+          },
+        ],
+      }),
+      new AIMessage("Page submitted."),
+    ]);
+    await runNativeRepositoryGeneration({
+      root,
+      mode: "init",
+      modelId: "scripted-model",
+      model,
+    });
+    expect(await readFile(path.join(root, page), "utf8")).toContain(
+      "# Quickstart",
+    );
+    return model.recordedMessages
+      .slice(planning.length)
+      .map((messages) => messages.at(-1)?.text);
+  }
+
+  test("nudges after repeated searches even with intervening calls and a failed write", async () => {
+    const prompts = await runResearch([
+      call("grep", { pattern: "entry", path: "/" }, "a"),
+      call("ls", { path: "/" }),
+      call("grep", { path: "/", pattern: "entry" }, "b"),
+      call(
+        "write_file",
+        { file_path: "/other.md", content: "wrong page" },
+        "blocked",
+      ),
+      call("grep", { pattern: "entry", path: "/" }, "c"),
+    ]);
+    expect(prompts.slice(0, 5).join(" ")).not.toContain("repeating");
+    expect(prompts[5]).toContain("repeating");
+    expect(prompts[5]).toContain("submit_page");
+    expect(prompts[6]).not.toContain("repeating");
+  });
+
+  test("successful page writes and edits reset the search history", async () => {
+    const search = (id: string) => call("ls", { path: "/" }, id);
+    const prompts = await runResearch([search("a"), search("b")], 100, [
+      search("c"),
+      search("d"),
+      call("edit_file", {
+        file_path: page,
+        old_string: "Entry guide",
+        new_string: "Repository entry guide",
+      }),
+      search("e"),
+      search("f"),
+      search("g"),
+    ]);
+    expect(prompts.slice(0, 9).join(" ")).not.toContain("repeating");
+    expect(prompts[9]).toContain("repeating");
+    expect(prompts[10]).not.toContain("Draft or refine");
+  });
+
+  test("distinguishes paginated reads from rereading the same range", async () => {
+    const prompts = await runResearch(
+      [0, 1, 2, 0, 0].map((offset, i) =>
+        call(
+          "read_file",
+          { file_path: "/README.md", offset, limit: 1 },
+          `read_${i}`,
+        ),
+      ),
+    );
+    expect(prompts.slice(0, 5).join(" ")).not.toContain("repeating");
+    expect(prompts[5]).toContain("repeating");
+  });
+
+  test.each([
+    [100, 12],
+    [16, 8],
+  ])(
+    "encourages a draft after distinct searches with a budget of %i",
+    async (limit, threshold) => {
+      const prompts = await runResearch(
+        Array.from({ length: threshold }, (_, i) =>
+          call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
+        ),
+        limit,
+      );
+      expect(prompts.slice(0, threshold).join(" ")).not.toContain(
+        "Draft or refine",
+      );
+      expect(prompts[threshold]).toContain("Draft or refine");
+      expect(prompts[threshold]).not.toContain("Stop searching");
+      expect(prompts[threshold + 1]).not.toContain("Draft or refine");
+    },
+  );
+
   test("stops repeated searches after two bounded attempts without submitting a page", async () => {
     vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "6");
     const root = await createTempGitRepo();

@@ -289,7 +289,11 @@ Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to 
 <details>
 <summary><b>Worker ordering, rate limits, and retries</b></summary>
 
-Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit. With five or fewer calls left, OpenWiki prompts the worker to stop searching, write the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
+Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit.
+
+OpenWiki asks workers to draft from verified evidence and follow dependencies only when they affect the assigned page. It sends a drafting reminder after three identical searches or reads, or after 12 research tool calls (half the configured limit if smaller, rounded up). A reminder or a successful page write or edit resets these counts. Reading different ranges of a file counts as distinct reads. Reminders don't block further research.
+
+With five or fewer model calls left, OpenWiki prompts the worker to stop searching, finish the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
 
 The limit counts model calls for tool-call recovery and conversation summaries, but not individual tool executions or a provider's internal retries. It doesn't apply to the planner or coding-agent integrations. `OPENWIKI_MAX_INPUT_TOKENS` controls prompt size separately.
 

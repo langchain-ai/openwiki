@@ -249,6 +249,11 @@ describe("repository worker prompts", () => {
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );
     expect(prompt).toContain("callers,");
+    expect(prompt).toMatch(/only when they materially affect\s+this page/u);
+    expect(prompt).toMatch(
+      /Stop researching once you can explain the page's purpose/u,
+    );
+    expect(prompt).toMatch(/draft early with verified evidence/iu);
     expect(prompt).toContain(
       "Do not turn the page into a source-file inventory",
     );
