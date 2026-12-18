@@ -56,6 +56,7 @@ import {
 } from "./agent-backend.js";
 import {
   MUTATION_PATH_METADATA_KEY,
+  normalizeVirtualPath,
   OpenWikiLocalShellBackend,
 } from "./docs-only-backend.js";
 import { OpenWikiIgnore } from "./openwiki-ignore.js";
@@ -1317,7 +1318,9 @@ class PageModelCallBudget extends BaseCallbackHandler {
     this.remaining -= 1;
   }
 
-  pageMiddleware(submitted: () => boolean) {
+  pageMiddleware(submitted: () => boolean, seedPaths: readonly string[]) {
+    const readPaths = new Set<string>();
+    let checkedCoverage = false;
     const limit = this.remaining;
     const researchLimit = Math.min(12, Math.ceil(limit / 2));
     let wrotePage = false;
@@ -1359,6 +1362,28 @@ class PageModelCallBudget extends BaseCallbackHandler {
             `${name} is unavailable. Use verified evidence to finish the assigned page and call submit_page.`,
           );
         }
+        if (
+          name === "submit_page" &&
+          !checkedCoverage &&
+          !allowed &&
+          this.remaining > 10
+        ) {
+          checkedCoverage = true;
+          const unread = seedPaths.filter(
+            (path) => !readPaths.has(normalizeVirtualPath(path)),
+          );
+          if (unread.length) {
+            return createSubmissionRejection(
+              "submit_page",
+              new RepositoryRunError(
+                "invalid_input",
+                `Unread seed paths: ${JSON.stringify(unread)}`,
+              ),
+              "Cover these seed paths or state why they are irrelevant to this page, then call submit_page again.",
+              request.toolCall.id,
+            );
+          }
+        }
         if (RESEARCH_TOOLS.some((tool) => tool === name) && isRecord(args)) {
           const key = name + JSON.stringify(args, Object.keys(args).sort());
           if (research.length < researchLimit) {
@@ -1381,6 +1406,8 @@ class PageModelCallBudget extends BaseCallbackHandler {
               !(name === "ls" && result.text.startsWith("Error listing files:"))
             ) {
               current.set(key, result);
+              if (name === "read_file" && typeof args.file_path === "string")
+                readPaths.add(normalizeVirtualPath(args.file_path));
             }
             return result;
           } finally {
@@ -1596,7 +1623,7 @@ async function runPageWorkerAttempt(
         (response) => !submitted && !response.text.trim(),
       ),
       ...transcriptBoundingMiddleware(maxInputTokens),
-      budget.pageMiddleware(() => submitted),
+      budget.pageMiddleware(() => submitted, job.seedPaths),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],

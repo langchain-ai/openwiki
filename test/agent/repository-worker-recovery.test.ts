@@ -127,6 +127,7 @@ describe("repository worker recovery against ReactAgent", () => {
         ],
       }),
       new AIMessage({ content: "Plan accepted.", tool_calls: [] }),
+      call("read_file", { file_path: "/README.md" }),
       new AIMessage({
         content: "",
         tool_calls: [
@@ -187,8 +188,8 @@ describe("repository worker recovery against ReactAgent", () => {
     });
 
     expect(result).toEqual({ skipped: false });
-    expect(model.recordedMessages).toHaveLength(8);
-    expect(model.recordedMessages[5]?.at(-1)?.text).toContain(
+    expect(model.recordedMessages).toHaveLength(9);
+    expect(model.recordedMessages[6]?.at(-1)?.text).toContain(
       "without calling submit_page",
     );
     const quickstart = await readFile(
@@ -201,23 +202,40 @@ describe("repository worker recovery against ReactAgent", () => {
   const page = "/openwiki/quickstart.md";
   const call = (name: string, args: Record<string, unknown>, id = name) =>
     new AIMessage({ content: "", tool_calls: [{ id, name, args }] });
-  const plan = () => [
+  const plan = (seedPaths: string[] = []) => [
     call("ls", { path: "/" }),
     call("submit_plan", {
-      pages: [{ path: page, title: "Quickstart", purpose: "Get started." }],
+      pages: [
+        { path: page, title: "Quickstart", purpose: "Get started.", seedPaths },
+      ],
     }),
     new AIMessage("Plan accepted."),
   ];
+
+  const submit = (id: string) =>
+    call(
+      "submit_page",
+      {
+        claims: [
+          {
+            statement: "Start with README.md.",
+            evidence: [{ resource: "repo://README.md" }],
+          },
+        ],
+      },
+      id,
+    );
 
   async function runResearch(
     research: AIMessage[],
     limit = 100,
     afterWrite: AIMessage[] = [],
+    seedPaths: string[] = [],
   ) {
     vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", String(limit));
     const root = await createTempGitRepo();
     tempDirs.push(root);
-    const planning = plan();
+    const planning = plan(seedPaths);
     const model = new ScriptedToolCallingModel([
       ...planning,
       ...research,
@@ -227,14 +245,7 @@ describe("repository worker recovery against ReactAgent", () => {
           "---\ntitle: Quickstart\ndescription: Entry guide\ntype: guide\n---\n\n# Quickstart\n\nStart with README.md.\n",
       }),
       ...afterWrite,
-      call("submit_page", {
-        claims: [
-          {
-            statement: "Start with README.md.",
-            evidence: [{ resource: "repo://README.md" }],
-          },
-        ],
-      }),
+      submit("final"),
       new AIMessage("Page submitted."),
     ]);
     await runNativeRepositoryGeneration({
@@ -255,6 +266,64 @@ describe("repository worker recovery against ReactAgent", () => {
         ?.filter((message) => ToolMessage.isInstance(message)),
     };
   }
+
+  test("rejects unread seeds only once, counting successful reads across writes", async () => {
+    const { results } = await runResearch(
+      [
+        call("read_file", { file_path: "/README.md" }, "read"),
+        call("read_file", { file_path: "/missing.md" }, "failed"),
+      ],
+      16,
+      [submit("early")],
+      ["README.md", "missing.md", "other.md"],
+    );
+    const rejection = results?.find(
+      (message) => message.tool_call_id === "early",
+    );
+    expect(rejection?.status).toBe("error");
+    expect(rejection?.text).toContain('"status":"rejected"');
+    expect(rejection?.text).toContain("missing.md");
+    expect(rejection?.text).toContain("other.md");
+    expect(rejection?.text).not.toContain("README.md");
+    expect(rejection?.text).toContain("call submit_page again");
+    expect(
+      results?.find((message) => message.tool_call_id === "final")?.status,
+    ).toBe("success");
+  });
+
+  test("accepts the first submission when all seeds were read before drafting", async () => {
+    const { results } = await runResearch(
+      [call("read_file", { file_path: "/README.md" })],
+      100,
+      [],
+      ["./README.md"],
+    );
+    expect(
+      results?.find((message) => message.tool_call_id === "final")?.status,
+    ).toBe("success");
+  });
+
+  test("accepts unread seeds with ten calls left", async () => {
+    const { results } = await runResearch([], 12, [], ["README.md"]);
+    expect(
+      results?.find((message) => message.tool_call_id === "final")?.status,
+    ).toBe("success");
+  });
+
+  test("accepts unread seeds while tools are restricted even with more than ten calls left", async () => {
+    const { tools, results } = await runResearch(
+      Array.from({ length: 13 }, (_, i) =>
+        call("glob", { pattern: `file${i}` }, `glob_${i}`),
+      ),
+      26,
+      [],
+      ["README.md"],
+    );
+    expect(tools[14]).not.toContain("glob");
+    expect(
+      results?.find((message) => message.tool_call_id === "final")?.status,
+    ).toBe("success");
+  });
 
   test("nudges after repeated searches even with intervening calls and a failed write", async () => {
     const grep = vi.spyOn(OpenWikiLocalShellBackend.prototype, "grep");
