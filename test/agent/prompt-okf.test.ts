@@ -38,13 +38,13 @@ describe("createSystemPrompt OKF guidance", () => {
     );
   });
 
-  test("targets OKF v0.2 and cedes the generated field to code in every mode", () => {
+  test("targets OKF v0.3 and cedes the generated field to code in every mode", () => {
     const init = createSystemPrompt("init", "local-wiki");
     const update = createSystemPrompt("update", "local-wiki");
     const personalUpdate = createSystemPrompt("update", "local-wiki");
 
     for (const prompt of [init, update, personalUpdate]) {
-      // v0.1's timestamp is superseded by generated (OKF v0.2 §13.1).
+      // v0.1's timestamp is superseded by generated (OKF v0.3 Appendix B.1).
       expect(prompt).not.toContain("v0.1");
       expect(prompt).not.toContain("timestamp: <");
       // `generated` is code-owned: the model is never handed the producer actor
@@ -57,7 +57,17 @@ describe("createSystemPrompt OKF guidance", () => {
         "OpenWiki stamps generated provenance (last body change) deterministically",
       );
     }
-    expect(init).toContain("Google Knowledge Catalog OKF v0.2 schema");
+    expect(init).toContain("Open Knowledge Format (OKF) v0.3 schema");
+    for (const prompt of [
+      createSystemPrompt("chat", "repository"),
+      createSystemPrompt("chat", "local-wiki"),
+      init,
+      update,
+    ]) {
+      expect(prompt).toContain("Open Knowledge Format (OKF) v0.3 schema");
+      expect(prompt).toContain('okf_version: "0.3"');
+      expect(prompt).not.toContain("Google Knowledge Catalog");
+    }
     for (const prompt of [init, update, personalUpdate]) {
       expect(prompt).not.toContain(
         "OpenWiki projects Claims evidence into sources deterministically",
@@ -67,8 +77,8 @@ describe("createSystemPrompt OKF guidance", () => {
       );
     }
     for (const prompt of [update, personalUpdate]) {
-      expect(prompt).toContain("Google Knowledge Catalog OKF v0.2 schema");
-      expect(prompt).toContain('okf_version: "0.2"');
+      expect(prompt).toContain("Open Knowledge Format (OKF) v0.3 schema");
+      expect(prompt).toContain('okf_version: "0.3"');
       // The model is told OpenWiki owns the field and not to write it itself.
       expect(prompt).toContain(
         "Do not author, edit, or remove `generated` or `timestamp` yourself",

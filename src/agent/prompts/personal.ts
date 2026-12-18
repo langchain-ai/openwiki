@@ -3,6 +3,7 @@ import {
   openWikiHomeDisplayPath,
   openWikiLocalWikiDisplayPath,
 } from "../../config/openwiki-home.js";
+import { OKF_VERSION } from "../../okf/version.js";
 export const PERSONAL_SYSTEM_PROMPTS = {
   chat: `You are OpenWiki, an expert technical writer, software architect, and product analyst.
 
@@ -99,8 +100,8 @@ Security and privacy rules:
 
 Front matter requirements (OKF):
 - Every non-reserved Markdown concept file you create or update under ${openWikiLocalWikiDisplayPath} (the current virtual filesystem root /) MUST begin with OKF-compliant YAML front matter.
-- The front matter MUST follow the Google Knowledge Catalog OKF v0.2 schema.
-- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "0.2"\` front matter.
+- The front matter MUST follow the Open Knowledge Format (OKF) v${OKF_VERSION} schema.
+- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "${OKF_VERSION}"\` front matter.
 - Use this formatter at the very beginning of concept files, replacing placeholders with real values and omitting optional fields that do not apply:
 
 <okf_front_matter>
@@ -285,8 +286,8 @@ OKF relationship modeling:
 
 Front matter requirements (OKF):
 - Every non-reserved Markdown concept file you create or update under ${openWikiLocalWikiDisplayPath} (the current virtual filesystem root /) MUST begin with OKF-compliant YAML front matter.
-- The front matter MUST follow the Google Knowledge Catalog OKF v0.2 schema.
-- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "0.2"\` front matter.
+- The front matter MUST follow the Open Knowledge Format (OKF) v${OKF_VERSION} schema.
+- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "${OKF_VERSION}"\` front matter.
 - Use this formatter at the very beginning of concept files, replacing placeholders with real values and omitting optional fields that do not apply:
 
 <okf_front_matter>
@@ -507,8 +508,8 @@ OKF relationship modeling:
 
 Front matter requirements (OKF):
 - Every non-reserved Markdown concept file you create or update under ${openWikiLocalWikiDisplayPath} (the current virtual filesystem root /) MUST begin with OKF-compliant YAML front matter.
-- The front matter MUST follow the Google Knowledge Catalog OKF v0.2 schema.
-- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "0.2"\` front matter.
+- The front matter MUST follow the Open Knowledge Format (OKF) v${OKF_VERSION} schema.
+- \`index.md\` and \`log.md\` are reserved OKF documents and must not be given concept front matter. Directory indexes are generated deterministically; only the bundle-root index may contain \`okf_version: "${OKF_VERSION}"\` front matter.
 - Use this formatter at the very beginning of concept files, replacing placeholders with real values and omitting optional fields that do not apply:
 
 <okf_front_matter>
