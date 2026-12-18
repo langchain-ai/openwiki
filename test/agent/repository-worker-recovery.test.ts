@@ -274,30 +274,41 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(duplicate?.status).toBe("error");
     expect(duplicate?.text).toContain("Reuse");
     expect(prompts.slice(0, 5).join(" ")).not.toContain("repeating");
-    expect(prompts[5]).toContain("repeating");
-    expect(prompts[5]).toContain("submit_page");
+    expect(prompts[5]).toBe(
+      "You are repeating the same search or read. Reuse the results.",
+    );
     expect(prompts[6]).not.toContain("repeating");
   });
 
   test("successful page writes and edits reset the search history", async () => {
     const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
     const search = (id: string) => call("glob", { pattern: "*.md" }, id);
-    const { prompts } = await runResearch([search("a"), search("b")], 100, [
-      search("c"),
-      search("d"),
-      call("edit_file", {
-        file_path: page,
-        old_string: "Entry guide",
-        new_string: "Repository entry guide",
-      }),
-      search("e"),
-      search("f"),
-      search("g"),
-    ]);
+    const { prompts, results } = await runResearch(
+      [search("a"), search("b")],
+      100,
+      [
+        search("c"),
+        search("d"),
+        call("edit_file", {
+          file_path: page,
+          old_string: "Entry guide",
+          new_string: "Repository entry guide",
+        }),
+        search("e"),
+        search("f"),
+        search("g"),
+      ],
+    );
     expect(glob).toHaveBeenCalledTimes(3);
     expect(prompts.slice(0, 9).join(" ")).not.toContain("repeating");
     expect(prompts[9]).toContain("repeating");
-    expect(prompts[10]).not.toContain("Draft or refine");
+    expect(prompts[10]).not.toContain("repeating");
+    expect(results?.find((result) => result.tool_call_id === "b")?.status).toBe(
+      "error",
+    );
+    expect(
+      results?.find((result) => result.tool_call_id === "c")?.text,
+    ).toContain("README.md");
   });
 
   test("distinguishes paginated reads from rereading the same range", async () => {
@@ -429,36 +440,44 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(tools[5]).toContain("glob");
   });
 
-  test.each([
-    [100, 12],
-    [16, 8],
-  ])(
-    "encourages a draft after distinct searches with a budget of %i",
-    async (limit, threshold) => {
-      const { prompts } = await runResearch(
-        Array.from({ length: threshold }, (_, i) =>
-          call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
-        ),
-        limit,
-      );
-      expect(prompts.slice(0, threshold).join(" ")).not.toContain(
-        "Draft or refine",
-      );
-      expect(prompts[threshold]).toContain("Draft or refine");
-      expect(prompts[threshold]).not.toContain("Stop searching");
-      expect(prompts[threshold + 1]).not.toContain("Draft or refine");
-    },
-  );
+  test("asks for a write and continued research after 12 distinct lookups", async () => {
+    const { prompts } = await runResearch(
+      Array.from({ length: 12 }, (_, i) =>
+        call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
+      ),
+    );
+    expect(prompts.slice(0, 12).join(" ")).not.toContain(
+      "Write what you have verified",
+    );
+    expect(prompts[12]).toContain(
+      "Write what you have verified into the page now, then continue with the next uncovered seed path or gap",
+    );
+    expect(prompts[12]).toContain(
+      "Submit only when the seed paths are covered or deliberately excluded",
+    );
+    expect(prompts[12]).not.toContain("If ready, call submit_page now");
+    expect(prompts[13]).not.toContain("Write what you have verified");
+  });
 
-  test("stops repeated searches after two bounded attempts without submitting a page", async () => {
+  test("prioritizes finishing when the research window ends at tool restriction", async () => {
+    const { prompts } = await runResearch(
+      Array.from({ length: 8 }, (_, i) =>
+        call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
+      ),
+      16,
+    );
+    expect(prompts[8]).toContain("Broad searches are disabled");
+    expect(prompts[8]).not.toContain("then continue");
+  });
+
+  async function exhaustAttempts(attempt: () => AIMessage[]) {
     vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "6");
     const root = await createTempGitRepo();
     tempDirs.push(root);
     const model = new ScriptedToolCallingModel([
       ...plan(),
-      ...Array.from({ length: 12 }, (_, i) =>
-        call("ls", { path: "/" }, `search_${i}`),
-      ),
+      ...attempt(),
+      ...attempt(),
     ]);
     const warnings: string[] = [];
     await runNativeRepositoryGeneration({
@@ -485,6 +504,35 @@ describe("repository worker recovery against ReactAgent", () => {
     await expect(readFile(path.join(root, page))).rejects.toMatchObject({
       code: "ENOENT",
     });
+  }
+
+  test("stops repeated searches after two bounded attempts without submitting a page", async () => {
+    await exhaustAttempts(() =>
+      Array.from({ length: 6 }, (_, i) =>
+        call("ls", { path: "/" }, `search_${i}`),
+      ),
+    );
+  });
+
+  test("alternating writes and reads reset lookups but not the model call cap", async () => {
+    const read = vi.spyOn(OpenWikiLocalShellBackend.prototype, "read");
+    const lookup = (id: string) =>
+      call("read_file", { file_path: "/README.md" }, id);
+    const edit = (from: string, to: string) =>
+      call(
+        "edit_file",
+        { file_path: page, old_string: from, new_string: to },
+        `edit_${to}`,
+      );
+    await exhaustAttempts(() => [
+      call("write_file", { file_path: page, content: "Draft one" }),
+      lookup("read_1"),
+      edit("one", "two"),
+      lookup("read_2"),
+      edit("two", "three"),
+      lookup("read_3"),
+    ]);
+    expect(read).toHaveBeenCalledTimes(6);
   });
 
   test("counts in-turn recovery, resets the page budget on retry and accepts a last-call submission", async () => {

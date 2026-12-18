@@ -1410,13 +1410,12 @@ class PageModelCallBudget extends BaseCallbackHandler {
         if (this.remaining <= 5) {
           reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
         } else if (repeating || research.length >= researchLimit) {
-          const reason = repeating
-            ? "You are repeating the same search or read. Reuse the results."
-            : "You have been researching without writing the page.";
-          reminder = `${reason} Draft or refine the assigned page now using verified evidence. If ready, call submit_page now.`;
-          if (!availableTools)
+          if (repeating)
+            reminder =
+              "You are repeating the same search or read. Reuse the results.";
+          if (research.length >= researchLimit && !availableTools)
             reminder +=
-              " Only look up specific gaps that affect this page or its required Claims.";
+              " Write what you have verified into the page now, then continue with the next uncovered seed path or gap. Submit only when the seed paths are covered or deliberately excluded.";
           resetResearch();
         }
         if (availableTools === DRAFT_PAGE_TOOLS) {

@@ -266,15 +266,28 @@ describe("repository worker prompts", () => {
     expect(prompt).toMatch(
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );
-    expect(prompt).toContain("callers,");
-    expect(prompt).toMatch(/only when they materially affect\s+this page/u);
-    expect(prompt).toMatch(
-      /Stop researching once you can explain the page's purpose/u,
+    const instructions = prompt.replace(/\s+/gu, " ");
+    expect(instructions).toContain(
+      "Draft the page as soon as you have verified evidence",
     );
-    expect(prompt).toMatch(/draft early with verified evidence/iu);
-    expect(prompt).toContain(
+    expect(instructions).toContain("research one uncovered seed path or gap");
+    expect(instructions).toContain(
+      "Extend or correct the page with what you verified and repeat",
+    );
+    expect(instructions).toContain(
+      "beyond the seed paths only when it materially changes this page",
+    );
+    expect(instructions).toContain(
       "Do not turn the page into a source-file inventory",
     );
+    expect(instructions).toContain(
+      "Finish when every seed path is reflected on the page or deliberately left out",
+    );
+    expect(instructions).toContain("the required Claims are resolved");
+    expect(instructions).toContain(
+      "Reread the page once, restructure it as a single coherent document",
+    );
+    expect(instructions).not.toContain("Stop researching once you can explain");
     expect(prompt).not.toContain("execute");
   });
 
