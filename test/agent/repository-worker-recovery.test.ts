@@ -309,6 +309,30 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(read).toHaveBeenCalledTimes(3);
   });
 
+  test("allows rereading a trimmed result but still skips a visible lookup", async () => {
+    vi.stubEnv("OPENWIKI_MAX_INPUT_TOKENS", "1");
+    const read = vi
+      .spyOn(OpenWikiLocalShellBackend.prototype, "read")
+      .mockResolvedValue({
+        content:
+          "A long line of source evidence.\n".repeat(90) + "end of source",
+      });
+    const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
+    const { prompts, results } = await runResearch([
+      call("read_file", { file_path: "/README.md" }, "first"),
+      call("glob", { pattern: "*.md" }, "short"),
+      call("glob", { pattern: "*.md" }, "duplicate"),
+      call("read_file", { file_path: "/README.md" }, "reread"),
+    ]);
+    expect(prompts[1]).toContain("end of source");
+    expect(
+      results?.find((result) => result.tool_call_id === "first")?.text,
+    ).toContain("Read the source again");
+    expect(prompts[4]).toContain("end of source");
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(glob).toHaveBeenCalledTimes(1);
+  });
+
   test("retries a failed lookup before suppressing duplicates", async () => {
     const read = vi
       .spyOn(OpenWikiLocalShellBackend.prototype, "read")

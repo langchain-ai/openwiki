@@ -1,4 +1,5 @@
 import { scheduler } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
 import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import {
@@ -1326,9 +1327,27 @@ class PageModelCallBudget extends BaseCallbackHandler {
     const researchLimit = Math.min(12, Math.ceil(limit / 2));
     let wrotePage = false;
     let allowed: ReadonlySet<string> | undefined;
-    let lookups = new Set<string>();
+    let lookups = new Map<string, ToolMessage | undefined>();
     const research: string[] = [];
     let repeating = false;
+
+    function forgetMissingResults(messages: readonly BaseMessage[]) {
+      if (!lookups.size) return;
+      const visible = new Map<string, ToolMessage["content"]>();
+      for (const message of messages) {
+        if (ToolMessage.isInstance(message)) {
+          visible.set(message.tool_call_id, message.content);
+        }
+      }
+      for (const [key, result] of lookups) {
+        if (
+          result &&
+          !isDeepStrictEqual(visible.get(result.tool_call_id), result.content)
+        ) {
+          lookups.delete(key);
+        }
+      }
+    }
 
     function resetResearch() {
       research.length = 0;
@@ -1358,19 +1377,19 @@ class PageModelCallBudget extends BaseCallbackHandler {
               `Duplicate ${name} skipped. Reuse the earlier result, or narrow the lookup to a specific missing detail.`,
             );
           }
-          current.add(key);
-          let success = false;
+          current.set(key, undefined);
           try {
             const result = await handler(request);
-            success =
+            if (
               ToolMessage.isInstance(result) &&
               result.status !== "error" &&
-              !(
-                name === "ls" && result.text.startsWith("Error listing files:")
-              );
+              !(name === "ls" && result.text.startsWith("Error listing files:"))
+            ) {
+              current.set(key, result);
+            }
             return result;
           } finally {
-            if (!success) current.delete(key);
+            if (!current.get(key)) current.delete(key);
           }
         }
         const result = await handler(request);
@@ -1379,7 +1398,7 @@ class PageModelCallBudget extends BaseCallbackHandler {
           result.metadata?.[MUTATION_PATH_METADATA_KEY]
         ) {
           wrotePage = true;
-          lookups = new Set();
+          lookups = new Map();
           resetResearch();
         }
         return result;
@@ -1387,6 +1406,7 @@ class PageModelCallBudget extends BaseCallbackHandler {
       wrapModelCall: async (request, handler) => {
         this.checkAvailable();
         if (submitted()) return handler(request);
+        forgetMissingResults(request.messages ?? []);
         if (!wrotePage && this.remaining <= limit / 2)
           allowed = DRAFT_PAGE_TOOLS;
         if (allowed && this.remaining <= limit / 4) allowed = FINISH_PAGE_TOOLS;
