@@ -75,7 +75,7 @@ describe("validateOkfFrontmatter", () => {
     ).toEqual({ valid: true });
   });
 
-  test("accepts the v0.2 provenance, trust, and lifecycle families", () => {
+  test("accepts the v0.3 provenance, trust, and lifecycle families", () => {
     expect(
       validateOkfFrontmatter(
         markdown(
@@ -111,14 +111,30 @@ describe("validateOkfFrontmatter", () => {
     ).toEqual({ valid: true });
   });
 
-  test("rejects timestamps without an explicit UTC offset", () => {
+  test("accepts date-only timestamps", () => {
+    // §5: a `YYYY-MM-DD` value means the start of that day in UTC.
+    expect(
+      validateOkfFrontmatter(
+        markdown(
+          [
+            "type: Reference",
+            "generated: {by: openwiki/0.3.0, at: 2026-08-04}",
+            'verified: {by: human:ahormati, at: "2026-08-05"}',
+            "stale_after: 2026-09-23",
+          ].join("\n"),
+        ),
+      ),
+    ).toEqual({ valid: true });
+  });
+
+  test("rejects date-times without an explicit UTC offset", () => {
     const result = validateOkfFrontmatter(
       markdown(
         [
           "type: Reference",
-          "generated: {by: openwiki/0.3.0, at: 2026-08-04}",
+          "generated: {by: openwiki/0.3.0, at: 2026-08-04T09:00:00}",
           "verified: {by: human:ahormati, at: 2026-08-05T09:00:00}",
-          "stale_after: 2026-09-23",
+          "stale_after: 2026-09-23T00:00:00",
         ].join("\n"),
       ),
     );
@@ -155,7 +171,83 @@ describe("validateOkfFrontmatter", () => {
     });
   });
 
-  test("reports malformed v0.2 family fields", () => {
+  test("rejects impossible calendar dates", () => {
+    const result = validateOkfFrontmatter(
+      markdown(
+        [
+          "type: Reference",
+          "generated: {by: openwiki/0.3.0, at: 2026-02-30}",
+          "verified: {by: human:ahormati, at: 2026-13-01}",
+          "stale_after: 2025-02-29",
+        ].join("\n"),
+      ),
+    );
+
+    expect(result).toMatchObject({
+      issues: [
+        { code: "invalid_generated" },
+        { code: "invalid_verified" },
+        { code: "invalid_stale_after" },
+      ],
+      valid: false,
+    });
+  });
+
+  test("accepts verification events without at", () => {
+    // §11.2 rule 3 lets consumers ignore such an event; the producer keeps it.
+    for (const verified of [
+      "verified: {by: human:ahormati, x-acme-ticket: OPS-1}",
+      "verified:\n  - {by: human:ahormati, at: 2026-08-05T09:00:00Z}\n  - by: process:nightly\n    x-acme-ticket: OPS-1",
+    ]) {
+      expect(
+        validateOkfFrontmatter(markdown(`type: Reference\n${verified}`)),
+      ).toEqual({ valid: true });
+    }
+  });
+
+  test("accepts the full RFC 3339 date-time grammar", () => {
+    expect(
+      validateOkfFrontmatter(
+        markdown(
+          [
+            "type: Reference",
+            "generated: {by: openwiki/0.3.0, at: 2026-08-04t09:00:00z}",
+            "verified: {by: human:ahormati, at: 2016-12-31T23:59:60Z}",
+            "stale_after: 2026-09-23t00:00:00+09:00",
+          ].join("\n"),
+        ),
+      ),
+    ).toEqual({ valid: true });
+  });
+
+  test("rejects space-separated date-times", () => {
+    expect(
+      validateOkfFrontmatter(
+        markdown("type: Reference\nstale_after: 2026-09-23 00:00:00Z"),
+      ),
+    ).toMatchObject({
+      issues: [{ code: "invalid_stale_after" }],
+      valid: false,
+    });
+  });
+
+  test("keeps status values outside the defined vocabulary valid", () => {
+    // §11.2 rule 4: consumers keep an unknown value; §5.4 reads it as not current.
+    expect(
+      validateOkfFrontmatter(
+        markdown(
+          "type: Reference\nstatus: reviewed\nsuperseded_by: [/metrics/gross-margin.md]",
+        ),
+      ),
+    ).toEqual({ valid: true });
+    for (const status of ["true", "1", "[deprecated]", "{a: 1}"]) {
+      expect(
+        validateOkfFrontmatter(markdown(`type: Reference\nstatus: ${status}`)),
+      ).toEqual({ valid: true });
+    }
+  });
+
+  test("reports malformed v0.3 family fields", () => {
     const result = validateOkfFrontmatter(
       markdown(
         [
@@ -165,7 +257,7 @@ describe("validateOkfFrontmatter", () => {
           "  - {at: 2026-08-05T09:00:00Z}",
           "sources:",
           "  - {id: spec}",
-          "status: verified",
+          'status: ""',
           "stale_after: soon",
         ].join("\n"),
       ),

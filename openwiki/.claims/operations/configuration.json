@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e7f5e63b3656e9c3f1353d99bdeb4597eb3f93a5b7df2c6dedce5f69efff5ad",
+  "pageVersion": "sha256:f0a163af27df855d68f908d8dca2e95be1accfb98fd6ab29680bf66836c0034c",
   "claims": [
     {
       "id": "claim_f6ee1be411cc44af8ce963e1af7842d1",
@@ -27,7 +27,7 @@
       "statement": "The persisted environment file lives at <home>/.env (openWikiEnvPath), displayed to users as ~/.openwiki/.env, and openWikiEnvDir equals the resolved home directory.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L91-L92",
+          "resource": "repo://src/config/env.ts#L93-L94",
           "version": "repo-lines-v1:sha256:a2ffa84893c018b2aa12449c6459b02d00e466196c96449c3fd5d87af8809da7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYThkYzE3NzY1OGY3ODIwNTg0ZTdjMjczZWI0ZmY2MDMzZTlkYTQ5YmEwZDI2YWQwMDA2MmM4MWRkYTBlYWQ3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDUxZTM2OWFlM2ZkZGUyYWE4OWRjYjNlYTRhZTYwODkwN2NkOTkzNjkwY2EwZGVlNjRlMTk0MzhjNzcyYjAwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg2MmVkYzlkMjc0MDU0ZmY3NTExNWI5OGI4YjlkOGQyODI2M2U2YjQ1ZTY3NWIyMmZlZWQ2ZTAzZTIyMWM2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTEzNzZhNGMwOWE3MTU0MmIxNmRiM2ExYzM3ZDc4MTRlZDNlMzg2ZGNhNTQyMTNkODVkZDQ0MTAxNGNlZjliNCJ9"
         },
         {
@@ -51,7 +51,7 @@
       "statement": "The state directory is protected by restrictDirToCurrentUser on both directory creation (ensureOpenWikiHome) and env save (saveOpenWikiEnvLocked), applying the Windows ACL restriction alongside the 0o700 mode.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L359-L364",
+          "resource": "repo://src/config/env.ts#L362-L367",
           "version": "repo-lines-v1:sha256:78c461194a1f8ba74ba50d2a7176a7971904b35069b1af96f3fe000cd82d0647:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTExZDBmYWVhOTBlNmExMGY1MjkzMjlmNTA5NGI0YmFiOTVkM2NkOTZlOTczNTc3ODQ0YWY1NWMzOGU5ZmU0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FmZmI4ZjAxYTNmNjcyODhjMTVmYzIwZjM4MGNkMDg0NTJkYzEyYzU0NGEwN2ViMDNkOTQ1Y2RjYmQyNGIzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI0ZjM3ZDU2OTU5ODIxN2U0N2RjOTU3OTMxZjJhZDE4ODJlZTE2MzIyZmZkNWJkZDc2YTZjYzU1MGJmMWY5NSJ9"
         },
         {
@@ -62,11 +62,15 @@
     },
     {
       "id": "claim_c8ab56cdd3884818ab3dfeb904fbefdc",
-      "statement": "MANAGED_ENV_KEYS is the single source of truth for every env var OpenWiki reads or persists, in file-write order, and both CREDENTIAL_DIAGNOSTIC_ENV_KEYS and DEBUG_ENV_KEYS are derived from it by filtering so they cannot drift out of sync when a new managed key is added; it includes OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY, OPENWIKI_PAGE_CONCURRENCY_ENV_KEY, and OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY alongside the other provider keys, the Bob keys (BOB_API_KEY_ENV_KEY, BOB_BASE_URL_ENV_KEY), the Copilot keys (COPILOT_API_KEY_ENV_KEY, COPILOT_BASE_URL_ENV_KEY), the Mistral keys (MISTRAL_API_KEY_ENV_KEY, MISTRAL_BASE_URL_ENV_KEY), the OpenRouter keys (OPENROUTER_API_KEY_ENV_KEY, OPENROUTER_BASE_URL_ENV_KEY) alongside the other hosted-provider base-URL override keys, and the OpenAI-compatible keys including the Entra ID keys (OPENAI_COMPATIBLE_AUTH_ENV_KEY, OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY), OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY, and OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY.",
+      "statement": "MANAGED_ENV_KEYS is the single source of truth for every env var OpenWiki reads or persists, in file-write order, and both CREDENTIAL_DIAGNOSTIC_ENV_KEYS and DEBUG_ENV_KEYS are derived from it by filtering so they cannot drift out of sync when a new managed key is added; it includes OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY, OPENWIKI_PAGE_CONCURRENCY_ENV_KEY, OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY, and OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY alongside the other provider keys, the Bob keys (BOB_API_KEY_ENV_KEY, BOB_BASE_URL_ENV_KEY), the Copilot keys (COPILOT_API_KEY_ENV_KEY, COPILOT_BASE_URL_ENV_KEY), the Mistral keys (MISTRAL_API_KEY_ENV_KEY, MISTRAL_BASE_URL_ENV_KEY), the OpenRouter keys (OPENROUTER_API_KEY_ENV_KEY, OPENROUTER_BASE_URL_ENV_KEY) alongside the other hosted-provider base-URL override keys, and the OpenAI-compatible keys including the Entra ID keys (OPENAI_COMPATIBLE_AUTH_ENV_KEY, OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY), OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY, and OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L101-L216",
-          "version": "repo-lines-v1:sha256:3c1eb41c99c1961bae4366fc120f491b78f04969846e5025d1e2280ea4a1b419:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMzZmNmNmMjViNTdiZDU1MTdjZDY5NGVmNDMzOWFhZDMxYWY1OTEwNjMzZWIyMTVkYWU1MDYyZmJiNmQ4ZDU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMmQyYjc3YmI0MWYwMjBkYWI3MzViNTk5OTg3YzBiNTk5OGIyYzM3ZDkxNGM4Mjk0ZjJiYTJiNzI5ZWUwYjBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMWEzOWNmM2QzYTQxMjVhM2E0MWNlMmM1ZDI1NzI5Nzg1ZTVmYzIxMDI4MDA4YjBjMjJmNWI0Yzg0MzM0OTJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MjYwNjMzOWI4MzYyNWJmMWNmMjIwNWZiMWU0NTYzMDg5ODUwYjUyZTk3ZDEyMTkxZWE3MWU1NTU3NDI5MDY5In0"
+          "resource": "repo://src/config/env.ts#L101-L190",
+          "version": "repo-lines-v1:sha256:427c820dc502eef4a261b19bd28d3ed825671d3a17bf2ffc65e44e379a97ba2b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkOTMyZDMwNjRiMmE3OGFkZjJiNmU3ODAwNTY2YTI1MGRlYzhjZjA5Njk2ZDFhNDE3MmQwM2ZhNTMwMWZjNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZGM3NmQxMmU1MzA0ZDMwNzllZGI1Zjg5MDAwN2VhMDVmMjI2ZTRkOTNiNjk1Njg0NjBjYWZhZjgwMDc0NGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzYTIxY2RkODMyNWMwNjRiZTYzZDI5ZjRhNTk5OWUzYjFiMWUwY2EwMjViNDI4NzdjODFlZGQ5NWMzZDMzZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYzUyMWQ4YTk2NTVkNDg5NTg1ZDE1YTlhOGQ0Yjg5NzMzOGU4NDgzNTM0OWI5YjI3ZGFkNDA4YjAzYTYwYzUifQ"
+        },
+        {
+          "resource": "repo://src/config/env.ts#L205-L222",
+          "version": "repo-lines-v1:sha256:cfea4eedb56b7152bfe5574133171f5f0414170b0567409db94267a2f43bd14e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5OTJkNjM0ZTJmYmQ3Y2UxOTlkMzExNTIyMGYxNTRiMDMwOGNhYTg4MzkwMmMyMmE0OTgzOWE3MDcwNjEzNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjOGVlNWZiMDViNzcwZDY2MmZjOTJiMzJiODg4NDBiMjQyYjg0NGM5Yjk4YmQ4MWFiNjE0Yzk3Yzk1MTY4ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZmZmOGE1M2EyODc1OWJhN2JmYTk3MjAyNzFiNzVmYWZhM2YxOTViYzk1ZDhlY2U5M2NlNjgwYzZlZjcwY2MifQ"
         }
       ]
     },
@@ -75,7 +79,7 @@
       "statement": "LangChain project/tracing settings (LANGCHAIN_PROJECT, LANGCHAIN_TRACING_V2) are managed but excluded from the credential diagnostics panel via NON_CREDENTIAL_ENV_KEYS.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L189-L208",
+          "resource": "repo://src/config/env.ts#L192-L211",
           "version": "repo-lines-v1:sha256:fc157244b2688ab47b19f848b01b778064df0ba3707dbd50595de81b2e63806f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzhhZTQyOTBhOGM5ODBhMmVjNzI0YmQ3MDM5NWZiODlmMDVjN2YxNmM2ZDM2YTk2NzFjZGE4ZjM1MTIzNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxZmNhMDM4YmZhNTdmYTk1MmNkYzA3N2MzZDcwZGUzNTRiYTdlMDg3YWYxMTQxYmY3MDFiODFlYjg1M2EzOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNzc0NDBkMGIyMjRhOGExOGE0Y2M1NzQ1ZGRjODMyNmRhYjk3NmY0ZjMyMzU3ZjhjODdmYTJiZWRiZDBhZWIifQ"
         }
       ]
@@ -85,11 +89,11 @@
       "statement": "loadOpenWikiEnv reads ~/.openwiki/.env and copies each value into process.env only when the key is not already set, so a shell export wins over the saved file at runtime; deprecated keys are skipped and a missing file yields an empty map.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L286-L306",
+          "resource": "repo://src/config/env.ts#L289-L309",
           "version": "repo-lines-v1:sha256:4ce3eee4b2e02fb6ee325498a6d091d09aad3b4d891c4c532d98ef7573c23bac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZmEyMzE4YTllZjlmNjgwNjM2MzI4NTZmYjU2MzE3YWMzOTZjYTZjNDVhOWZmNjE5ZDkzNDE1OWY0NmRiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxODBlM2I3ODBkNjM0ZjI5ZjIwZTYxMmJmYmMwOTRhOGU3YWFmMWExNDhlNTgwNGM0ZDFlODU0ZmYxMTFjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYjg0NDliYjgwZmQxOTEyODJjNGQzM2NhMDljMjFlYTM1YzgyZDIxYjU2NDczM2RiNzhhYWU4ZTAzODlhZjgifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L679-L689",
+          "resource": "repo://src/config/env.ts#L697-L707",
           "version": "repo-lines-v1:sha256:44dcb5a574895946389832c9a95a614721c03f597d251db9fb90a4cfeca3a241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyOGE4MjI5ZWI2OWNlMWU4ODcyMjlkNmU1ZDlkZmU0NjIyNDI0OTMxMjZhYTJmMjM1MDBjMTc0OWIzNTAxM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1Zjk5MjBhZmQxMzBlMjhmZjBlZjM3MjcwMGE5ZTZlMmM3MTY4YzkyM2UxNTAwMzJhMTlkMjFhN2RjODA0ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjODc0YzcxMWI3Y2EzYWY1Nzc3NDQ2ZTZlMmZhM2UzYzdmYjNlMjM4YmFmMmNiYjRhZDQyNDA1Mjc1Nzc4MDMifQ"
         }
       ]
@@ -99,11 +103,11 @@
       "statement": "OpenWiki keeps two in-memory startup snapshots — the shell's values for managed keys (captureShellEnv/getShellEnvValue, idempotent so the first call wins) and the saved file's values (savedEnvAtStartup/getSavedEnvValue) — both never persisted or logged, so the setup wizard can distinguish shell overrides from saved config.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L226-L284",
+          "resource": "repo://src/config/env.ts#L229-L287",
           "version": "repo-lines-v1:sha256:c484764ab963ab9f3fb9df79cd2a028d8bea8e4077740c9105df5b110281d75c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMDY0MzY5NzdiNzUwYTQ2NTlhNjFjNTcxYjMyNTcyOTFiNTVmMGUyZTdkNDZkMGYxNjViMTJkZmE2MzBjOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTIwMmYyNTA2N2EzNDYzODc2Mzk5ODJjNjUzNmFkNGYzY2Y0ZWVjNzk3NWE2NjM4MGJlNzE2OTUyOTE4N2EifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L287-L293",
+          "resource": "repo://src/config/env.ts#L290-L296",
           "version": "repo-lines-v1:sha256:6b28d569aa1b7b1d582f6b124c6c73b4209ea28f81940581a5e66acf9e609eb7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg2NDVkYjI2M2FhMDE5NzQ2NmQ2NjE2M2M4ZGMyNmYwYzIxZTEwMDU1ZTNlZDJlNTFjMDQ5MTY2YzkzYzZlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM0Yzc4OWEwNjI5MGFhNzdlMzkyNGI1MTcyOTUwNmJjNGViMDA0YzFiNjNlODJlOWNkM2NmYTI0MGY3MjM1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWIwNTQ1N2JhZGI0Y2RiOTQ0OTBjN2E2YjdlMzc1NzBjZGVjOTNlZmQwYTAwYmM4MmM2YzdkMmY5OWJkMGMyNCJ9"
         }
       ]
@@ -113,7 +117,7 @@
       "statement": "saveOpenWikiEnv serializes all writes through a promise queue so concurrent saves cannot interleave, and a rejected save is swallowed in the queue chain so it does not permanently block later saves while the caller still receives the original error.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L322-L335",
+          "resource": "repo://src/config/env.ts#L325-L338",
           "version": "repo-lines-v1:sha256:6964e1f6743444490299e30a5ca5453d7db93c5797d99b4bce01f5232fa78e6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNzUxZDljMDg0ZGVkYzJkMGFiNDNmM2QzNWMxMmIwYzY1YjNlN2I3OGJmMzI4YzFmOGYxM2JlMDcxNmY1YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2OGIzYmU5NWZkMWY5MzcxNjg5ZTA0NWZkMGEyZjg3OWZlMWUzZTRiMDkyMzEyN2M2NDk3MWUwMjVjMzM3YjAifQ"
         }
       ]
@@ -123,7 +127,7 @@
       "statement": "saveOpenWikiEnvLocked writes the env file atomically by writing to a uniquely named temp file (mode 0o600) in the same directory and renaming it into place, avoiding the O_TRUNC data-loss window of a plain writeFile that could truncate ~/.openwiki/.env and lose saved tokens on a mid-write failure.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L366-L377",
+          "resource": "repo://src/config/env.ts#L369-L380",
           "version": "repo-lines-v1:sha256:bf89586e76611db81233b7eb3e4789b97995974c653e23338d10b309153b2f6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzM2VhNzUzYmU0Mzk5MjRkNmMyNDNkNTUwZWE2ZTU0YzIxNTZiMTBkZGFiMzMyYzNlNWRkMDVmOWNjNTc4ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OGQwMWQwMmEyZGE3MjNhZjNkOGIzNTc4ZTU1NGIzY2U5NzJjMTJhMTNkNjhjYzlkOTA2OWJhZTIyYzcxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMjZlZTBmNGI5OWQxODI3MGU0YTY3ZTc3MTI5MWE3MGUxMzI0ZGM3Y2UzNzA2YTliZmFiNzM5YjI1MGZhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNWRkNjU0YzU4ZTMyZjE0MjhhODhmZTk3MzA3MmRmOWQ4NGU5YTBjNjhkZmJlYWU0NTJhYjcwY2Q5MGIyMzQifQ"
         }
       ]
@@ -133,7 +137,7 @@
       "statement": "On save, keys with an empty value are dropped rather than persisted as KEY= (which would read back as configured), deprecated keys are removed, and process.env is updated to mirror the file except for keys whose value came from a shell export at startup, which are left untouched.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L337-L393",
+          "resource": "repo://src/config/env.ts#L340-L396",
           "version": "repo-lines-v1:sha256:fa35b4d645a170f7602cd05b8e2aec6c6105bedfb110ce0bf79be72feaa11f2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MzJmNjg5MWMxN2VkZjliYzAyYWFhN2Q3NjdkOWFjN2RhMmEyMGI1ODY5NzEwYjU3MjE4ZWFlOGYwY2JlY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MTgxNjc0OGRhN2Y5OTM4N2MwYzI4Njk0OTkyODcxMWFhMDFlMjRjMTI1YTE4MGEyNTk2N2YwZWE5OGI5ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MWI0Zjg0OWNmMWE4ZDgxZDFmMzAzMjMyODcxNThiNGMyNjZiZjg0ZGM5ZTk3MDA3ZjU2YjA5NjU2NzJlNWIifQ"
         }
       ]
@@ -143,11 +147,11 @@
       "statement": "formatEnv writes managed keys first in MANAGED_ENV_KEYS order followed by other keys sorted alphabetically, always double-quoting and escaping values via formatEnvValue (which replaces backslash first, then quote, then newline, then carriage-return, in that order for the reverse direction). parseEnv reads them back: it ignores blanks and # comments, accepts an optional export prefix, requires UPPER_SNAKE_CASE keys, and unescapes double-quoted values through parseEnvValue, which performs a single atomic left-to-right pass over /\\\\(.)/gsu (switch on n/r/quote/backslash, other escaped pairs left intact) rather than sequential replace() calls, preventing a corruption bug where a raw backslash produced by unescaping \\\\n could be re-read with the next character as a new escape pair (e.g. a Windows path C:\\name\\creds.json getting its backslash + name read as a newline + ame).",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L726-L752",
+          "resource": "repo://src/config/env.ts#L744-L770",
           "version": "repo-lines-v1:sha256:6cdcb9fe409cc8429b912f27c1d527f155fa9b8723821b65ecfac7daa657cb5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNzU3YjNmYjk2OGZhZjUxMGQ3MzQzMjkxMzE1YWI5NmFlODQ4NzQ1YTAxODM1MmRlN2MwYjBhYzJmNDZmZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NDdmNWZhMWJiZWJjMDYzNDJjNDM0ZDQzYzYwMTIwMDg2Mjk1ZWU0YWVhODYwYTlkZTM4YjJmNjU5YWIxZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMTgzNTBhMTIwMWFmZjhiNmRmM2QzYjM5NjNkMjM0ZjhiYzIwYzY3NDM3ZjI2ZDFjNzkwMTZiNDg2NGEyM2QifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L754-L771",
+          "resource": "repo://src/config/env.ts#L772-L789",
           "version": "repo-lines-v1:sha256:df5d56a07080156742bbefdf8881efdfb4dbd116dc7870b79efa593d3a6dd7d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNDhlNWUyM2Y5YjhkZWU2YzMzMzJiMjRjNGEzYjRkOWZhMzA5MTUwNjlmOWU2YzhhYmU0OGZkZWU1ZDdiZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxODg3MGE4MDQwOWY4YzRjOTk0ODA3YWY4MjU5Y2MwNGJkMGM1Y2EyZTlmMWMzYjEzZGVmMTBiMTYyNzg2ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -157,11 +161,11 @@
       "statement": "When OPENWIKI_PROVIDER is unset, resolveConfiguredProvider infers the provider from whichever credential env var is present in a fixed check order (OPENAI_API_KEY, then OpenAI-compatible, OpenRouter, Anthropic, Baseten, Fireworks, Nebius, NVIDIA, Mistral, then Bedrock access/secret keys) and falls back to DEFAULT_PROVIDER (openai).",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L137-L137",
+          "resource": "repo://src/config/constants.ts#L138-L138",
           "version": "repo-lines-v1:sha256:6e24dd433647f55f39004d4399349b92c931bc08c09d355bc02b73d7bb92aa47:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyNGRkNDMzNjQ3ZjU1ZjM5MDA0ZDQzOTkzNDliOTJjOTMxYmMwOGMwOWQzNTViYzAyYjczZDdiYjkyYWE0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyNGRkNDMzNjQ3ZjU1ZjM5MDA0ZDQzOTkzNDliOTJjOTMxYmMwOGMwOWQzNTViYzAyYjczZDdiYjkyYWE0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ViNGQ4ZTg3OTU1YWE4MzM0MWFhZmZiZTYyNjQ3OTRkY2M5NTI0MzNhODNmNzE2N2ZhNWQ5ZTJmMzUxNzZjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTc3M2M0N2Q1N2RkZjNiMDNlOTZjNDVkODdkYmIzZmEzOTI4ZGFkNTgwMzg1MWQ3MWJiMTRlZTFkZjFiNmM0YiJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L995-L1029",
+          "resource": "repo://src/config/constants.ts#L996-L1030",
           "version": "repo-lines-v1:sha256:96f2ece9e57e14c41bf85c03ea7f422ed561672b98f79a9a3ee39d59f6b86e35:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTAxMWI2NWI1YTk2MzBmZTU5YmU0MDU0MjM0ZmFiZmM5MTA4NTBmMWNmNWRmOWJlNTJlNGE4NzViN2JkZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4MTJjMzg1NDEwYWMyMDA0Mzc4MDZhNDY5YjMzZGI5MTUzZDEyNDc2NGZkN2ZjYzU0YWMwZjQ0YWRkZTQ0NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhODcxNjg3YTI4YTlkYTdkNzUxYzdiYjE4ZWRkZjExNGY1MGM5Y2E4ZmMxZDM3YWIzYjc3ZGQwYTk5MDdkYWUifQ"
         }
       ]
@@ -171,7 +175,7 @@
       "statement": "resolveConfiguredMaxOutputTokens resolves the per-request output-token cap with a provider-specific exception first: on openrouter runs, OPENWIKI_OPENROUTER_MAX_TOKENS (the legacy cap, when set) overrides even the provider-neutral OPENWIKI_MAX_OUTPUT_TOKENS; otherwise OPENWIKI_MAX_OUTPUT_TOKENS (provider-neutral, positive safe integer) applies when set; otherwise on bedrock OPENWIKI_BEDROCK_MAX_TOKENS defaults to 16000 via BEDROCK_DEFAULT_MAX_TOKENS; otherwise the cap is undefined (non-Bedrock providers fall back to the provider SDK default).",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1349-L1371",
+          "resource": "repo://src/config/constants.ts#L1378-L1400",
           "version": "repo-lines-v1:sha256:9d9501c2cb2541c19d42680f86001e5933c17cdd35752e2fddf092d1e2b3bfb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNWI2MzNiNjc2NmEyZmJjNDRmMmU2NDJjZWViOGNjMGUwY2M3YjVkOWVhNDRmZDNkOGI4Yzc3MmRmMDdjN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwNzVjNzA0OTdhZTI1YmIxODYzN2Q2YzYwNGJmZGIzZTg0YzM0N2FiZmZlMTU0YWNkNDNmMGMyZGQ5MzViNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNzA2OWRkN2IyNmMxOWU1MmNjZjM2ZDg3OTFkZWFhZGIxMTFjNmZkZTgyMWVkNmNhYmYyMTljYjQxZWIzYTgifQ"
         },
         {
@@ -185,11 +189,11 @@
       "statement": "The openai-compatible provider exposes three independent boolean toggles (true only when the value trims to \"true\"): OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API routes through the Responses API, OPENWIKI_OPENAI_COMPATIBLE_STREAMING forces the SSE streaming HTTP transport for gateways that only serve streaming, and OPENWIKI_OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED gates whether the provider supports reasoning effort at all.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1249-L1266",
+          "resource": "repo://src/config/constants.ts#L1278-L1295",
           "version": "repo-lines-v1:sha256:0ed67444708a42a2e657405a2b655f657d35261fd4a3f132778dddd2311d43d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYmNmODAwZmY3OWJkNDRmMGJkZjA1M2FhOTBhNDI3YWIxMzRlYmU5Mzk2ZmU1YmEyYjEwMjc2YWMwYTVjOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNWNlZjVkYTQzOThhMWJmOTFlNGQ3ZDRkZWQwZjdiMDQ4MjZlNGNlNWU4YjA0Zjc1OTMwMmIyN2E3OWE3MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNTUxNmFlNGNiMDMwMzM0MGYyNjcxZWJlNDI4ZGY2ZTIyM2JhNDY4Mjc0ZDVjM2FmN2E2YmRiYzM4MzllYTQifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1303-L1310",
+          "resource": "repo://src/config/constants.ts#L1332-L1339",
           "version": "repo-lines-v1:sha256:55bac5be8b03cd7c5f8e7fe0ff46160c09e75166fbfaf3afc9d1dfe6be2ff1b0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTEzZGRlNmMyYzdlZmJiMmEyNTkzOTE2NzNlMmJlZjIyMWM1OTk3OGM5ZmJhNDg5ZWYwZjUzYjQ5OWM3YjBhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTI1OTY3ZDk1YjJhN2ViMmE4ZmUzYTk1ZjY1OTkzNzIwOTk3NGJmMzUxMGRhMjRmMDIzYzI5NGEwOGUyYTBlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQ4MDg4Y2QxNTdkNTAwZGI5OTU0NDg1NjY5MTdjMzVmMjc0NjdjNGVjYjQ5YjA3ZGRjZWJmMTdmNWIwZTYwYiJ9"
         },
         {
@@ -203,11 +207,11 @@
       "statement": "OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES is a distinct axis from the streaming HTTP transport: it controls how LangGraph surfaces a run in the TUI (the messages stream mode) rather than whether the request is sent as SSE.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1268-L1287",
+          "resource": "repo://src/config/constants.ts#L1297-L1316",
           "version": "repo-lines-v1:sha256:7ee90b9761ea57358c9816896505bfa341d8736ad0175e30c7acc61c15680292:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjVjNThjNWZhMzY5NWE4ZTFlZWM2ZTVjYjYxZDE2ZTFhN2FkZjVmYjBhM2I1MjhjZTc5YzY1NTY3Nzc5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMmI5OWRjMWNkMzYwNjczMmUzM2E1ODcwNjIwNmU4ZmVhNTJhMjg4Y2E2NDViNTE0MDU0MjljMDMyMGQ2YzkifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1289-L1303",
+          "resource": "repo://src/config/constants.ts#L1318-L1332",
           "version": "repo-lines-v1:sha256:1789c3fb8556f3904cf62d8de8c6391c7eecb2efda5df488c83f492d612712b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MWQzNmVhYmRiYzBjY2I1OTNjMGE0MjRhMDk1YmIxZGIwZTU2OTkwYWMzNGUwOTJiZjg2YzYxMWRiMzdjMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxM2RkZTZjMmM3ZWZiYjJhMjU5MzkxNjczZTJiZWYyMjFjNTk5NzhjOWZiYTQ4OWVmMGY1M2I0OTljN2IwYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkODFhOTJhMWEwZTc3M2FjMzk1ODA2ZGFlYjgzZmVmMTAxNjE1MTY1ZDk4MGIyZmU1MTFlNTA4OGYzNTIwYzMifQ"
         }
       ]
@@ -217,11 +221,11 @@
       "statement": "OPENWIKI_STREAM_IDLE_TIMEOUT sets the milliseconds to wait for the first or next Bedrock stream chunk and is applied only to the bedrock provider by resolveStreamIdleTimeoutForProvider, with 0 disabling the stream watchdog so stalled streams may hang indefinitely.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1099-L1136",
+          "resource": "repo://src/config/constants.ts#L1128-L1165",
           "version": "repo-lines-v1:sha256:410f3c4191614997751e0ef334e9ca5781ddc569e9293ad56bee3b76061e9e8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNDc3MmVkMjY2NmQ2ZWEwZGFkNTlkYTZmNjM1YWNmMDM0MTVhYTczNWRiMWJjODYwOWJiZjkwMTY0ZGU3NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Mjg1OTc1NTcwOGQ4ZGE4ZGI2Y2Q5MzMyMzEzZDdlOWY1M2IwZTVhMzRlNjYyZGM3MjhiZGYxNzQwNmE0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MzM1NjM0ODFjOWMzZjdmNjdiZGVkZDMwYzRmMzcxNjcwOWMzMDhjNmVmZTFkNzAzYmY5ODFjZTU1ZWRiODkifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L654-L673",
+          "resource": "repo://src/config/env.ts#L672-L691",
           "version": "repo-lines-v1:sha256:161581db8cad7f6e8b1e5a4cd061cdd8c49733e06312e58bb161f7c977027e88:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYzU0ZGUyYTU1ZTgxNmQ0OWUxN2NkYTE1YjAyNzM1MDBjYjE3MDNhMzk4ODU1ZTA0MmUwYWQ2MDQwMDA5MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwOTdhMmQ0ZjQ3NTc3MTgzOTRhNmY5ZmNjZTNkYTJlZThiNjlhMWJlYzQ5ZDRkN2NlNzE4MTY2ODEzMmQ3ODkifQ"
         }
       ]
@@ -231,11 +235,11 @@
       "statement": "OPENWIKI_PROVIDER_RETRY_ATTEMPTS sets provider retry attempts as a positive integer. An explicit value always wins. When unset, the default adapts to page concurrency: a single-worker run gets DEFAULT_PROVIDER_RETRY_ATTEMPTS (3), while a concurrent run (pageConcurrency > 1) gets PARALLEL_PROVIDER_RETRY_ATTEMPTS (5), because concurrent workers make transient rate limits the common failure.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1201-L1230",
+          "resource": "repo://src/config/constants.ts#L1230-L1259",
           "version": "repo-lines-v1:sha256:18f5ef9fd1757fce5848db4b42a23136d55dd6430a772fe8f3e3632c8e365b85:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YWZmMjcwNTU4ODk2OTc5ZWI5MmY4ZTg3ZGM2OTc5ZTE4NDZlOGNhOWQ5YWM2MDgwZmZkZDhiMmQ4YTdmZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTdkNmFlMmI1MDIwMzc2NTg1Y2VhMGU4MjU4NmIwZTk0MzNlYzIzOWZiZGRkOGUzZjk3MTNiNDE0Mjk4ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZDY3NTFhODI1OTBkNzk5ZDU4MGYyMGY0MDJjMjdmMTQ2OThhMjk1OWY0NmJlNWM0YWU4NmRmOGFlZjg4NGEifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L87-L94",
+          "resource": "repo://src/config/constants.ts#L88-L95",
           "version": "repo-lines-v1:sha256:8752f1e09fe4f797c611febdd9365a8df343e5a1f876ef1fff6df0f4fe4bc0f6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgzYTI4ODhiMjM4MzA3NjM2MmEyNjExY2IyNDM1ZTQ0OGIzM2FkZTljOWFlNGYyNzlhNGRmNDlhOWE1NGE0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGViOWRjMjQ1NDFjYWVkYWE1ZWNiZjc5YWU0YzI0YWI1YThiNjY0MGY1MjcxOGZmNjI5MjNkYzQ2YTI4ZjUzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRhMjI5ZGY4NTkwNDcwN2U3MGMwZDY2N2ExNDM1ODBiNjg3ZjNiOThlNzg5YTM2N2I4ZmRjYTEzMzVhYTE3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE3YjY0YjE2ZDkzNTIwMDFiMTlkY2YwY2QzYWUyMDY1ZDY1ZGQ1NDYzOTUwZGU4OWRlMzZiYWEzMjBmYjc4NyJ9"
         }
       ]
@@ -256,23 +260,23 @@
     },
     {
       "id": "claim_b199ff634c134a8dbf6c31d18f832bac",
-      "statement": "getCredentialDiagnostics builds one diagnostic per key reporting its source (process.env, the env file, process.env over the file, or unset), a masked preview for secrets (verbatim via isNonSecretDiagnosticKey for non-secret settings including OPENWIKI_BEDROCK_MAX_TOKENS, OPENWIKI_PAGE_CONCURRENCY, BOB_BASE_URL_ENV_KEY, COPILOT_BASE_URL_ENV_KEY, MISTRAL_BASE_URL_ENV_KEY, OPENROUTER_BASE_URL_ENV_KEY and the other hosted-provider base URLs, OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY, the Entra ID keys OPENAI_COMPATIBLE_AUTH_ENV_KEY and OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY, and all four openai-compatible boolean toggles), and per-key validation warnings through a dedicated validator per key (invalid provider, model, token limits, boolean, reasoning effort, retry attempts, page concurrency, stream idle timeout, base-URL mismatch validated by getProviderBaseUrlWarnings for each hosted provider including openrouter via getBaseUrlDiagnosticWarnings, or credential formatting, plus a disabled-Bedrock-watchdog warning when the idle timeout is 0).",
+      "statement": "getCredentialDiagnostics builds one diagnostic per key reporting its source (process.env, the env file, process.env over the file, or unset), a masked preview for secrets (verbatim via isNonSecretDiagnosticKey for non-secret settings including OPENWIKI_BEDROCK_MAX_TOKENS, OPENWIKI_PAGE_CONCURRENCY, OPENWIKI_MAX_INPUT_TOKENS, BOB_BASE_URL_ENV_KEY, COPILOT_BASE_URL_ENV_KEY, MISTRAL_BASE_URL_ENV_KEY, OPENROUTER_BASE_URL_ENV_KEY and the other hosted-provider base URLs, OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY, the Entra ID keys OPENAI_COMPATIBLE_AUTH_ENV_KEY and OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY, and all four openai-compatible boolean toggles), and per-key validation warnings through a dedicated validator per key (invalid provider, model, token limits, boolean, reasoning effort, retry attempts, page concurrency, stream idle timeout, base-URL mismatch validated by getProviderBaseUrlWarnings for each hosted provider including openrouter via getBaseUrlDiagnosticWarnings, or credential formatting, plus a disabled-Bedrock-watchdog warning when the idle timeout is 0).",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L390-L445",
-          "version": "repo-lines-v1:sha256:3eb9f54e02322877dc2416bf5331adba8e385855b902a5a8b2f3de465deca8ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjQwOWMxYTE2YWY3ZDU0NWQzMzdmYzJkMmQ3ZmFmZThlZWY0MWIzMzIwNWVlNTVkOGVlODY5NGI4ZjY5ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNTVmYjg3YTgxOTgzMGQxYWIzNjJlNjhhOWRiYmY1MjdkMzE5MWZlNTYwYjExMWE2OGNkMDhkZmU1MjM1NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNTA5Y2ExNzM0MGEwMzk3ZjhlOTI5NWJhNjEyM2IyOTJhMWZmMjZjYjZjYTUxY2Q4MWI5NjQ1NGI2Yjc3ZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNWNkZjM4NDkzZDNmYjIzNzg4ZjE1OTQ3MjE2M2U1MzRjMjA0M2YxYzBjNGVlNWFkN2I0ODAxNTU2NGQ3MjkifQ"
+          "resource": "repo://src/config/env.ts#L311-L321",
+          "version": "repo-lines-v1:sha256:9ad5159d8f5a585490b4248733b916f52fa3b43fc3390b20141c092ede4f97fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOTQ1ZDRhMjBlMjMwNWQ4MzcyNDBlNzM2M2FkZjFkNTJlYjk1Y2M4NzRkNTUwNjIwNTY5MTU4ODg4MGI3MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0OTkzNDFkNDJjYjBlNGI4MjdiYmVmYzdkY2Y4ZGIwYTZiY2U1YzgyMjU1ZGExNWY5MjNkNDI5ZDM2MTE4MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NDdmNWZhMWJiZWJjMDYzNDJjNDM0ZDQzYzYwMTIwMDg2Mjk1ZWU0YWVhODYwYTlkZTM4YjJmNjU5YWIxZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L490-L555",
-          "version": "repo-lines-v1:sha256:712b0e59977aebc15fd111a7471e9cc77542322c1e25f1a1933116cf7a66a899:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyY2MyMjdiMDkxNjlmMjUzMDcwMWE1MDA1ZThhY2Q4OTU3ZjFlMTVlNGY2NDNmMGFlZjgwOGIzZTRiNzM5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNTQwMTg3MzY2YWNiMGIwOTFjMTBiMTY4ZGU1ZmU3YjBmNmRlZWRkYzc1NDM5ZTBiMjAzYTcyN2JhNzcxZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhOWZmZjNmMWYyZWZhOGJjNWFmMjI0NzcwN2ZjODBkYTMwZmY4ODYxMWVjY2ViMDZkODExODg0MTJmNjVlOWMifQ"
+          "resource": "repo://src/config/env.ts#L396-L455",
+          "version": "repo-lines-v1:sha256:a30fae6a6061a72d4c968a30a2a99c699e0548db4b4533240137e09092d21a81:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NTA0N2ViNDFjYjE4MDBkYTBiNzY1MWNmMzczMGU5ZDE2ZGU1NGQ0N2IwNDY2OThlYWM5OGFmNWJlMjI5MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMDM1NWUzZDNhNTU3MjdiNjNkODY5OWY1M2UwZDExYTBmMjUxN2NkNDJhMDRjYzAyNGQ3YjQ1NDkxNjFhYjEifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L581-L591",
-          "version": "repo-lines-v1:sha256:21a50c551e4b1248c28a883d9bbe04c973ca34deb08d9385ccd76763f9e14306:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYzliY2M2NGM5MTk1Y2JjMzBkZmI4YzJlYWQyYjc5ZTE0MGQ2ZmUwNmUwMGRhMWUwNTg1NGFkMzNhMzcwODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZTBmYWQxZTIzZGU5NzM3ZjJiZDM1MjdkYWNjZjBlOWNlNTUxZmUwNjJiMzQxZGJkZWUxZGEyZmYxMTA4NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkOTU5MWQ1MjQyNGZjMWRmYmMzMzAyMGQyMTRlZjNiODJkZmI2Y2FlMDEwZTIwZTdkOGM0YjRhZDQ4NjU0MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjM2VlODQ3NmM4MDI4NDM5MDg4ZGUyN2E0OTM1ZmQ0ZTc5MDgzNmRhOTFiNDc0ZGNmZDdjZWJmM2RjM2ZhN2QifQ"
+          "resource": "repo://src/config/env.ts#L477-L518",
+          "version": "repo-lines-v1:sha256:40af4c16f990f314aa735bfa58e66e84d5c6a2fd1c88f7ee432aa5919c96c6b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2UwNDg1YTI1NTQ1MTJhZjY0Zjg3NGE4MjQ0YTVjYTY2NzNiODZlMGFmMGZhNjBjMDUzODJhZGVmZGNkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNzZjNGI1MjllODQyMTVkY2YyNGJlOWJhOGUyMWU3OWRhNDNkMDhlMzJhNDQ2NDA3N2YwN2ZlMGQyYTY2MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZmMyNTNiMmM0YjhjMzQ3YjQ4NWVjYjc2ZjU2ZTY3M2ZiNDYwNjVmNzVmMDhiNzkxYzY0MmVhMjI4MzAyMmMifQ"
         },
         {
-          "resource": "repo://test/config/env-behavior.test.ts#L641-L665",
-          "version": "repo-lines-v1:sha256:b5b02ccdcb4c7613bf445ccfbc100fa635149b4a195cbec9b36715566ca40a0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0ZGI2NTQ0OWQ2NmE2N2M3NDI5NGRkZDFkNWU5NWY5Yzk3MzRhYzU5N2E0YTA5ZjU1NDZkYjI3Mjc1YzA2YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZWQ4MTU2ODA3MDAyYTJiNTAyN2E3YzFiN2IzZGM3OWYyNzgxOWEyNDk5ZDk4YjQyZGFkMDg1NzJhMDFmNjQifQ"
+          "resource": "repo://src/config/env.ts#L520-L553",
+          "version": "repo-lines-v1:sha256:4d16ccf31807824f250d12d4827c9ed6599c4e186dd42cf6c299145e7bfbcf0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDI5ZmQxODY4MGYzZDE3ZWUzMWI3YjhkOTU4YTcxNDNjODFlNGYwZDg5MmJhNjFkNWE3MGQ1MjM1YTAwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2Yjg1ZGI4ZTI4YjI4ODZlMzExMmRjZDJhZjgzNzA5NjYzNjEwOWFkNjdkNzQyZDhlZDY5ZDg1MDVmM2JhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYTllMGYyYzNhZDY4NGJmYWRjZTY2MGNhMjA2ZWI4NzU2Mjc2NDgwNjFiYjMxYTAzODk0ZmZmZWViZTI4NDYifQ"
         }
       ]
     },
@@ -305,7 +309,7 @@
       "statement": "resolveBedrockMaxTokens caps Bedrock Converse API output and defaults to BEDROCK_DEFAULT_MAX_TOKENS (16000) when OPENWIKI_BEDROCK_MAX_TOKENS is unset, because without an explicit maxTokens Bedrock caps output at 4096 and truncates long wiki pages; it throws on any non-positive-safe-integer value.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L1406-L1437",
+          "resource": "repo://src/config/constants.ts#L1435-L1466",
           "version": "repo-lines-v1:sha256:09c26aa550be540a89881dba2576e54e8f07e07071e3458d948eef1ee500b527:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OGY0MmNmMjMzODEzZWQwY2NiYjkyNWNhNzBhY2M3NDA0OWM1Mzk4YTRjNzk4ZmJkMDIxMTQxMzhiM2QyNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYTg2YjZhMWRlMWQzMmIxNzNkOWVmMzdlZjRhOGM2ZjZmY2VhZjVkNjY4NjM3MDgxZmUxYzg5NWFhN2FkNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjOTg4MGYyYTVmZjQyYjA2MTA5NWIyNmRmYTI1MGRlMDEwYWRkMzY3Y2FjMzFmNjlkZGExYzUwNmY5MGMxM2IifQ"
         },
         {
@@ -316,15 +320,19 @@
     },
     {
       "id": "claim_9386754d3f29438a9b88d80ae500aaf3",
-      "statement": "OPENWIKI_BEDROCK_MAX_TOKENS is a non-secret diagnostic key whose value is shown verbatim (via isNonSecretDiagnosticKey, which also lists OPENROUTER_BASE_URL_ENV_KEY and every other hosted-provider base URL alongside OPENAI_COMPATIBLE_AUTH_ENV_KEY and OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY) and validated by its own getBedrockMaxTokensWarnings validator (calling resolveBedrockMaxTokens and reporting an invalid output token limit on failure), distinct from the neutral getMaxOutputTokensWarnings and the OpenRouter getOpenRouterMaxTokensWarnings validators; the base-URL keys including OPENROUTER_BASE_URL_ENV_KEY route through getBaseUrlDiagnosticWarnings to the matching getProviderBaseUrlWarnings branch.",
+      "statement": "OPENWIKI_BEDROCK_MAX_TOKENS is a non-secret diagnostic key whose value is shown verbatim (via isNonSecretDiagnosticKey, which also lists OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY, OPENROUTER_BASE_URL_ENV_KEY and every other hosted-provider base URL alongside OPENAI_COMPATIBLE_AUTH_ENV_KEY and OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY) and validated by its own getBedrockMaxTokensWarnings validator (calling resolveBedrockMaxTokens and reporting an invalid output token limit on failure), distinct from the neutral getMaxOutputTokensWarnings, the input-budget getMaxInputTokensWarnings, and the OpenRouter getOpenRouterMaxTokensWarnings validators; the base-URL keys including OPENROUTER_BASE_URL_ENV_KEY route through getBaseUrlDiagnosticWarnings to the matching getProviderBaseUrlWarnings branch.",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L490-L555",
-          "version": "repo-lines-v1:sha256:712b0e59977aebc15fd111a7471e9cc77542322c1e25f1a1933116cf7a66a899:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyY2MyMjdiMDkxNjlmMjUzMDcwMWE1MDA1ZThhY2Q4OTU3ZjFlMTVlNGY2NDNmMGFlZjgwOGIzZTRiNzM5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNTQwMTg3MzY2YWNiMGIwOTFjMTBiMTY4ZGU1ZmU3YjBmNmRlZWRkYzc1NDM5ZTBiMjAzYTcyN2JhNzcxZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhOWZmZjNmMWYyZWZhOGJjNWFmMjI0NzcwN2ZjODBkYTMwZmY4ODYxMWVjY2ViMDZkODExODg0MTJmNjVlOWMifQ"
+          "resource": "repo://src/config/env.ts#L477-L518",
+          "version": "repo-lines-v1:sha256:40af4c16f990f314aa735bfa58e66e84d5c6a2fd1c88f7ee432aa5919c96c6b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2UwNDg1YTI1NTQ1MTJhZjY0Zjg3NGE4MjQ0YTVjYTY2NzNiODZlMGFmMGZhNjBjMDUzODJhZGVmZGNkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNzZjNGI1MjllODQyMTVkY2YyNGJlOWJhOGUyMWU3OWRhNDNkMDhlMzJhNDQ2NDA3N2YwN2ZlMGQyYTY2MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZmMyNTNiMmM0YjhjMzQ3YjQ4NWVjYjc2ZjU2ZTY3M2ZiNDYwNjVmNzVmMDhiNzkxYzY0MmVhMjI4MzAyMmMifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L623-L633",
-          "version": "repo-lines-v1:sha256:84ecb04393f9eefef5e09ab86904168e08d62a0bfb6a50e3676d0c21ff8d3a6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNTRkZTRmY2Y3NTllMDhjY2UxYTdjYTUxZThhMjI4M2U1MjUzOTZlNTlhYjAwYzEwODAzMTQ2ZDJjZGQwMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNTgzY2NmZjM2ODQ1NGZhOWNjZWY5NGQ2ZWFmMjg1MDBhYzg0MzU3MjQzYjUzZmVjOTEyYTA2YjlkOGJhYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZmIyODU1MTgxM2M1MTg2NDNmNDIxYjQwYjdlZmJlMjY4ZTQ5ZGY0YjgwZjAwNzUwYzczYTAwMGYzYTVkODEifQ"
+          "resource": "repo://src/config/env.ts#L520-L553",
+          "version": "repo-lines-v1:sha256:4d16ccf31807824f250d12d4827c9ed6599c4e186dd42cf6c299145e7bfbcf0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDI5ZmQxODY4MGYzZDE3ZWUzMWI3YjhkOTU4YTcxNDNjODFlNGYwZDg5MmJhNjFkNWE3MGQ1MjM1YTAwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2Yjg1ZGI4ZTI4YjI4ODZlMzExMmRjZDJhZjgzNzA5NjYzNjEwOWFkNjdkNzQyZDhlZDY5ZDg1MDVmM2JhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYTllMGYyYzNhZDY4NGJmYWRjZTY2MGNhMjA2ZWI4NzU2Mjc2NDgwNjFiYjMxYTAzODk0ZmZmZWViZTI4NDYifQ"
+        },
+        {
+          "resource": "repo://src/config/env.ts#L640-L655",
+          "version": "repo-lines-v1:sha256:5d87e2b4f4679bebddb18d8c396b5ada6c1f37228d998ffbe12f98bf61b197c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODIxZDRhM2Q0ODc0YzE1MTY3MzI4MTlhNjJhMjk4YjRjOTU1N2JiNjQzNTQxYjQxNzNjODUxNTVkZWY5YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZjQ3ZmQxZWNiZTRjMmFmY2Q2Yjg4NWY1ODlmOTBhMWY1N2JiM2I4MTdhYWU2ZmQxOWI3ZWQyYzQyNWUxZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWZhMjc0MmQ2YTZlZDQ5NWM3ZWExMjNlZjMxZDAzMTgwZDI1MWY4YmRmNmFiYzY2NjBiN2UyNDIyOWExYWQifQ"
         }
       ]
     },
@@ -333,11 +341,11 @@
       "statement": "REASONING_CAPABILITIES declares three transports: responses-reasoning (openai and openai-chatgpt GPT-5.6 models, and openai-compatible when the Responses-API opt-in is set) sent as the Responses reasoning.effort payload; chat-completions-reasoning-effort (NVIDIA NIM nemotron-3-super-120b-a12b, and openai-compatible when reasoning effort is opted in but Responses API is not used) sent as the reasoning_effort kwarg; and gemini-thinking-level (gemini-3.6-flash) sent as the Gemini thinkingLevel option. The agent model constructor applies the chosen transport via responsesReasoningOptions, chatCompletionsReasoningOptions, or geminiThinkingLevelOptions respectively.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1171-L1191",
+          "resource": "repo://src/agent/index.ts#L1197-L1217",
           "version": "repo-lines-v1:sha256:141977e380330a58da68100d6291e16f520bfe560744647fc1fa808cbc71570e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Y2U5OGNjYWFhMzZjYjJkOTAzNTg5Njk0YWY4ZTlkZjhjMGE0NjVmMWE2YTcyMWI1YzY4ZTA2OTIxODc2MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNjhhNGM4ZWEwMmM5OTdkYTcxMjIwMWFiOGVhMjA4YzMxNDQ3MDQ5ZDYyMjgwZTBhYmYyNjEzYTdiYjkxYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzYzA0YzBhNzc4NGJmOGY4ZWI3NmM1MjkyOTQ2MTNlN2NmN2Q3MGI3ZWY3NTEzMTYxYWY2NDdlNWUwNTIxNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YTU2MmEzZTcxMDJkMzU3MGU1ZmI2YTBjNTE2MGY5NDg5OGJhOTA0ZDQwM2Y4NjE0NTI5NzMxNTg5NDRlZDYifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1349-L1350",
+          "resource": "repo://src/agent/index.ts#L1375-L1376",
           "version": "repo-lines-v1:sha256:59d1c856a38e1fc32ec40b560bcd3e00133d900208abdc744a8072ed9b7e016e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU2YzIxNzQzOGI0NmExYjA4NWY5N2Y5YTNhNTEzM2UxZjljOWIwY2QxYzNmYTJjOWFmODRkY2RhODZhNDA5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1MDE2OWNmYzc2NDViMGNlNmJiMTI4M2EwYTRkYTFhMTZkM2FhY2VjOGJhYzhmZDBlN2VlMmViNGE4OTJkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODViNGU5MDNiOWQxNTUxNjM4MTlmZjMwYjRmNWUyOTVjZDE4M2Q4ZjBiOWQ3MDhjZWQ5YWUwZmMyN2M3N2Q1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNhMTAzNzJmNmE1NTA1ZWNlM2Q0YjY0NzFiNDY3ZmIwZjU1ZmEwNmQxNGI0OTk1YmQ0ODg5YzgwYjI2MjA5MiJ9"
         },
         {
@@ -391,16 +399,16 @@
           "version": "repo-lines-v1:sha256:d11a8a60aa361f15b50d8b0fc103b1c63a273cdf8f0a4cf1e2cb0a3691f76758:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI0ZTI0NDI4MDBjNGNhMjA4ZTBiYWEyZDlmY2I4NzQ2ZDA5YWI0ZTA5ZThmNjNjNTAzZjdjNjk4ZDllNjE2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZmNTA5MzViNmJkMGUyNmE3ODJkODMyNDc2MmY2NmUzNTc2YWNmNDg0OTFmZjA5MGEyM2MxYjM2YzhlZmViZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU1YTdkNGU3NzQzYWFmZjg1NjkyMzg5MzI2YzE1M2FlYTBjMTQ1ZjU0NzlmODJkMzFlMGUzYTU3NDI2MjI4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQxMWRkZTE3NDNiYjQ1ZTVhNzFiNjM2NDlhODk2OGJiMTA4MDQyYmJkYTZmYzk5MTgzYWNmYzczMDFlZDFiZCJ9"
         },
         {
-          "resource": "repo://src/config/env.ts#L138-L142",
-          "version": "repo-lines-v1:sha256:3b11790c7a0624f77372e1f8e3b9260547e46e72f574ba73701247f82f00243f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDMwOTIyYWYyNGEzYzgzM2EyOGFhNzc2OGU0OTZiYmVkZTk1MmJhOWNiMTgzNGI4MmM0MzQ1Y2FiMjZjNzE5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5MDg0MDc0ZWY4ZGNhZThjYjg2NjFkMzdjMGVhZTE2ZGE3MGJkZDUwMzY2OGEzOTJhZTNkZDZjOGNjMjgxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ0Y2FjYTQ2Y2QyYjQ2NGNkNzkyM2ExNGMzYTI5YWIzYjM2MzQzMjM3ODUzZDNhNGIwNTBhZGE4Y2U0ZTA0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA4OWE0MmFiMmJmYjQ3OGQ4NDFkNjc3YTZhOTgyMDk0YjdlYTkyMGUyZjczYjM1NWY4OTNjZTFmMzZmOWVkYiJ9"
+          "resource": "repo://src/config/env.ts#L140-L143",
+          "version": "repo-lines-v1:sha256:bc58eafe8d7613870fdb29316fb2bbfd5a650ec6984fa4ff3abe909353f13c68:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDMwOTIyYWYyNGEzYzgzM2EyOGFhNzc2OGU0OTZiYmVkZTk1MmJhOWNiMTgzNGI4MmM0MzQ1Y2FiMjZjNzE5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRlM2MxNjliODQ5MmIxMWMwM2I0ZTU1YjUwZWNlMjlhYzRiODMwNWU5NmNkNGYwM2FhODhjZTdjZGY4MTc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNmODc2Zjk5ZTBlMjRmZmVlMjMwNDI0NDk4YmYyNjkyNGY4NTVkZGJmOGFjZDQ5MTZhOGE4NTZhMGUyNWM3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmNmZDhlZDI1NTA0MDFlNWNkZjBmY2QxZjc4ODAxYTFhMDZlM2M3ZmRjMDQwZjc1YWU2ZDFmZTg2MzlkNWM2MiJ9"
         },
         {
-          "resource": "repo://src/config/env.ts#L436-L441",
-          "version": "repo-lines-v1:sha256:a1c8ae3ab1f1b5e8c5bdd3f26d2f5a1c94ffaabce0b70252771d4b1b23e8db9e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMwMDc2OTNlMjZlOWQ1NDUxNTMzODg3YmRiMTZjZGFmZjkwMjY2OTlkZGY0M2IzY2YzMmE4NjE2MjAwNjUyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA4ZTdlMDM2MjRlOWYxOWY2ODkwNWM4MjYxMDQyNmNiNzQwY2IxOTRhNDhmNjhkOTlkNjBiNjEzMmFiOTRkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM2ZTJkOGQxOTc4YTUxY2U1ZjcwZjk1MDU5MTRlMzJiNDdlMzJjZmRhMTQ0MmRjMmYyODg0ZGZhODdlMjA5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg2Njk1OWExOWMxMWVkZWFjYzBlNjFiZTNhNGM3NmEzMDlhODMzMTk4NzhhNTdjODE3NGVhMGM1Y2UyZTZhMCJ9"
+          "resource": "repo://src/config/env.ts#L442-L446",
+          "version": "repo-lines-v1:sha256:cdfd8c61db489668281755ca1c3642ffb3d958ec747ca609238ebe978359e249:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkxNzllMmI5NmM1ZTJlN2EwZDg5NjU4Y2IzOWFjNDU0OWJjMzU4ZWMxMDRmOWU1N2IwNGQ1MDRmN2Y0ZGExZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYxNTEzZWUwMDI5ZThkNzlmYjYyMjAzZjkwYTY3MmViYTdiY2RkZDYwMDNhOTY3ZWQ4OTcxM2VmY2RiMDIxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNmZmRkNDgzMWFiYTJkZWUyZThhYjFlZGEzZmM3NzhiNDhjYmQxOGFjNmIxNjFjNjg3MDQ4ZGY0MGRlYTM1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjVjMjUzMGU3NTgyODllZjBlOTk0ODEyNDQzOGQwMGRmYTUzN2JhOWJmNTg3Y2YwM2YwZWIxMWRkMTEzZGY5MiJ9"
         },
         {
-          "resource": "repo://src/config/env.ts#L530-L530",
-          "version": "repo-lines-v1:sha256:5fcb756ab4514cfcc086467cc6de72953ad5be58d056edcd7ab567a01c967eb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZjYjc1NmFiNDUxNGNmY2MwODY0NjdjYzZkZTcyOTUzYWQ1YmU1OGQwNTZlZGNkN2FiNTY3YTAxYzk2N2ViNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZjYjc1NmFiNDUxNGNmY2MwODY0NjdjYzZkZTcyOTUzYWQ1YmU1OGQwNTZlZGNkN2FiNTY3YTAxYzk2N2ViNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjFlYmYwNDJiMGM1ZWM4MDc0MzY2YTcxM2VlMGMzZjE5YmIxODVjMzQxMmIyMjY3OTU1OGM2OTZjMGJjZTMyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU1OTI0NzVkYWRlOWM4YjhjNzMyMTA4ZTZmM2I3ZTJkZDEwNWE0MGQ2NWNjNjI2MzEyZGEyNjM4N2Q4Y2IyMCJ9"
+          "resource": "repo://src/config/env.ts#L594-L598",
+          "version": "repo-lines-v1:sha256:79fca2b60476c9d89d6ac468caf5052074a7a3c87550486929993c8b702bba33:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5ZWRjY2IzZWExZDk4MjE5YzkwZmQ5MThiMTQwZGU1YWE5M2Q4NzE5M2YwMGQ5ZWEzMDA2MjM3NjNjMTY2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzIzYWNjNGYyYjg4NTFmMzQyNjI3YjQxM2E0ZDdkMzk0NDhjZDc3YWM2MmIyOGEzN2UxMjI3MmQ1OTRiZTgzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNThhMjM3YzVmOTczZGIyYmY3MjFkYmQ5OGE0NjZhN2QzMGZjNjQwMTM5YWM2YzM3NmZkMTJkYjE3ZGNiZDI1YiJ9"
         },
         {
           "resource": "repo://test/config/env-behavior.test.ts#L700-L742",
@@ -413,15 +421,15 @@
       "statement": "OPENWIKI_PAGE_CONCURRENCY sets how many repository page workers may run at once, accepting an integer from 1 to MAX_PAGE_CONCURRENCY (8) and defaulting to DEFAULT_PAGE_CONCURRENCY (1) when unset; the agent resolves it via resolvePageConcurrency and feeds it to resolveProviderRetryAttempts so the retry default can adapt to concurrency.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L366-L370",
+          "resource": "repo://src/agent/index.ts#L374-L378",
           "version": "repo-lines-v1:sha256:6b856540b52df58e77e68c3b8087e59a5da7d37880f6d460a01aa9659130d50f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzZWMxNDkwYzliYjg4M2U1OTI4YWI0ZmQwZGUzZDc4NzI1MzRlOWZjZDYyODAwZWJlYWM1ZDZjYmRiNjg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJkMTFjYWY0M2U5N2VmMzY5ZTZiZWVkMWEyNjhiZDA1ODM4ZjI5YjlkZDI1NGJmNjliYTY0ODg0MTQ3MjM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcyZTM5NjlkNmI4ODJkYTY0MDlkOWU3YTY0M2I0NDE5M2UyYTM2MDM5MjdjYmNkMjVmY2ZhY2NjNzk5ODFiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4ZGFkMjVhZWJhZmYyYTE1NzZlYzYyNTExZmMwZDZiODE1NWE5Mzg4Yzk5MDAyNDhlOGMzMjE3MmFjMWY4NSJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1160-L1188",
+          "resource": "repo://src/config/constants.ts#L1189-L1217",
           "version": "repo-lines-v1:sha256:d3fba8cc0110a9b788aab99a5188dbf86585e11568da37bde6efa1a5b5e2d732:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYTVhNWVlY2IzYWM5YjRmOThiMDc4M2I2M2Y3ZjIxNGNjMGM0YjI1YWE4MTUwNjZkZDlkZTUzYTBjMTliNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmOTM3NTVlZThkMzQ0YTlmMzk5NGU3YTZhNzhiOGMzOWY1ZmY1NTdiYjI4Zjc1MGQ1ODM3MTNkOTAwOTVlZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NmYwM2U2MmRlMGM0NzlmZmQ1MjM5MDI1MmE2MmI2ZWNiYjdiMzZhNzBjNjE5NzcwYzc1MWNjYjgwMDgzMmYifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L95-L101",
+          "resource": "repo://src/config/constants.ts#L96-L102",
           "version": "repo-lines-v1:sha256:3bc0df00789535aad0b89002af92b838940ab4d0817f19241393b53f8794616f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjZDM4ZDQ0OWUxYjhmMDRjMWVhYmFhNDMzNTBlZDEyYjE0ZmI2Mzk2NzZmZDBlYTBiOWZlMjg2ODI1OTNlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhOTUxZDc0NjY2ODhhZWYwYmFkMTJjZmE2NzZmZGEzZTM0NjgzODdhMmU1YmRiZWM1MDdlNjYwODA4MzYxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc0ZTBjOTZhNzkyYTA3NzU1N2YyNzBlMjkxOTc5NTUyMTY3MGU3M2VkNWMxZDUzYTg3ZWY0ZjBjZWU1ZTFiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ0OGEwYTc0NGJmNjAxZmZkMjQyZTNmNmViMzFjMjQ4MjFhZjQxNjE4MTFmMDVmYWJhNmE1MmU0OWExODIwNSJ9"
         }
       ]
@@ -431,15 +439,15 @@
       "statement": "OPENWIKI_PAGE_CONCURRENCY is a managed key (listed in MANAGED_ENV_KEYS), a non-secret diagnostic key (shown verbatim in the diagnostics panel via isNonSecretDiagnosticKey), and validated by its own getPageConcurrencyWarnings validator (calling resolvePageConcurrency and reporting 'invalid page concurrency' on failure).",
       "evidence": [
         {
-          "resource": "repo://src/config/env.ts#L444-L445",
-          "version": "repo-lines-v1:sha256:6a2825bb318ad31a2cf5c09f133575f21597f34a16b8c147be1da6c71f98e779:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0YmEzYTM5YjJhZjc0MmE1YTg3NzM2NTgwNDkwMjczMWM5MjVlZDk0Y2VhMWNlYzhiZDQ5ZjY3OGUzNzYzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI1NWZiODdhODE5ODMwZDFhYjM2MmU2OGE5ZGJiZjUyN2QzMTkxZmU1NjBiMTExYTY4Y2QwOGRmZTUyMzU1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJiN2EwMGFmN2Y5MTI1YjZmYjYzNDhiYWQ4ZTMzMTkwMmYzODA0MGE3YzE0NjZiZTc3OWFmNmIyOWY4MWZjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE1Y2RmMzg0OTNkM2ZiMjM3ODhmMTU5NDcyMTYzZTUzNGMyMDQzZjFjMGM0ZWU1YWQ3YjQ4MDE1NTY0ZDcyOSJ9"
+          "resource": "repo://src/config/env.ts#L448-L451",
+          "version": "repo-lines-v1:sha256:86517b789756c5d49ebf69b3ff430c4be382715dc540cb3f1ebf765da7d7ea81:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdjZjYxMWU3ODRkMGJhOWNjMGFkYzA1ODllMzgyNDRjMTAxZWYxZjk0YjE3MDNlNDY2MzhmOWMwZWVkY2RlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUxMDdjNjdkNDYzMjVhNzk5ZmQ3MWYxOTMyZjIyOTkxNWU5ZTI5MzZiODg1MmMyNzE1MWExMTMxMTQyMmMxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGUyMDQ3MDdkY2FiNDZmMDQ3ZGE1ZTQ5NGU5NmM1ZGRkNzZjN2Y3ODQ2ODY0YjgyZTk1OTQ4YTgzZmE2MzBiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmNmYjJjNDY5ZDc3Njk4NTUzM2VlYzE3MDEzZjZmNDU4OTJmYTlkNGY0NDc2OTU0MjkyOGQ1YmM1OTBhYTUzMCJ9"
         },
         {
-          "resource": "repo://src/config/env.ts#L523-L523",
-          "version": "repo-lines-v1:sha256:d9aa35762d7ade45019ec199f763df846a965d9dda7e69acb22bdafb59d5738d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDlhYTM1NzYyZDdhZGU0NTAxOWVjMTk5Zjc2M2RmODQ2YTk2NWQ5ZGRhN2U2OWFjYjIyYmRhZmI1OWQ1NzM4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDlhYTM1NzYyZDdhZGU0NTAxOWVjMTk5Zjc2M2RmODQ2YTk2NWQ5ZGRhN2U2OWFjYjIyYmRhZmI1OWQ1NzM4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU5Y2U5NWE0NDk3MWVkNGFjYjUzZTkzYmEzZThjZDFiYzIxNTU5N2EyMjc1YjUyNzA4MWM2NTYwZWJmNTg5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzk2Njg0OTVkOTdmYzYzYjVhZGM2N2M2YTYxZDlkZTUyMTdjYzU0NjU1NTJhYWJjMzY3YTRjNzMxYThjMzUwMyJ9"
+          "resource": "repo://src/config/env.ts#L520-L553",
+          "version": "repo-lines-v1:sha256:4d16ccf31807824f250d12d4827c9ed6599c4e186dd42cf6c299145e7bfbcf0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDI5ZmQxODY4MGYzZDE3ZWUzMWI3YjhkOTU4YTcxNDNjODFlNGYwZDg5MmJhNjFkNWE3MGQ1MjM1YTAwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2Yjg1ZGI4ZTI4YjI4ODZlMzExMmRjZDJhZjgzNzA5NjYzNjEwOWFkNjdkNzQyZDhlZDY5ZDg1MDVmM2JhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYTllMGYyYzNhZDY4NGJmYWRjZTY2MGNhMjA2ZWI4NzU2Mjc2NDgwNjFiYjMxYTAzODk0ZmZmZWViZTI4NDYifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L594-L604",
+          "resource": "repo://src/config/env.ts#L600-L610",
           "version": "repo-lines-v1:sha256:3b1849cc14fcea856137c071ab296a1e20c1531ef11f3fd88978f65b65d856aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzE1ZDc2YmU0ZjVkMjM0MjViNzFmYTMzNDA3OGMyZDUzNzcxYTNkYWVkYjc1OWQ5YWE2ZTdkYTBkMTMyYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYjg0OGRmOTVhMTM5ODQyODI2MWI3MTM2MWEyNjQ4ZThlNmYzZWYzYmY2MGE4MjY3MmNjZTIzZTE1OTFlYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZmM3ZDlhNDM0ZDVkZTA4MjM3ZmQxZmFkOTQ4OTgyZDg5MDhhNGFmZWM1MjYzYjBkNDFmMzM4NjM3ODJhNzUifQ"
         }
       ]
@@ -449,7 +457,7 @@
       "statement": "OPENAI_COMPATIBLE_AUTH selects the openai-compatible provider authentication mode (api-key default or entra-id) via resolveOpenAICompatibleAuthMode; a missing or blank value keeps api-key behavior, entra-id delegates to Azure Identity, and any other explicit value throws 'must be one of: api-key, entra-id' so an invalid mode fails closed.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L535-L556",
+          "resource": "repo://src/config/constants.ts#L536-L557",
           "version": "repo-lines-v1:sha256:0d8f832899e4d9f4ca2ed16b4ce5a87f03f06e7f475afb16a30bcac3742b3f3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0Zjc1ZGFmZjdiOTE1NDQ2OTJkZDA4YWRkNzBmNWMzODVjYmIwOTkyNTgxOGI1OGZkM2ZlYjkwMjQ2NWExNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5NjM1YjFjMWI3OGM4NWExODI5NzE5NzkwMjA5YmJhOWJkMmJlYjhkYzkxZmJjZjBhY2NlNDhjNTE2OWVkOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZGQzY2E3MDUyMjRjNzM5Yjg3MGY3M2M5YWJhNGVjMzdjNGY1MGM3MTFjZDZlZGVhYzhlNjVmYWQwNjU0M2UifQ"
         },
         {
@@ -467,7 +475,7 @@
           "version": "repo-lines-v1:sha256:8d16e93f5cb84cb6338f7a35a1560179a378935d4f37bc3bd1f00d4a75c5b370:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU1ZDBmNTgxMmE3ODc5ODI5MDNkMTk2MjY5MTRlYzFiNDY5OGU4Y2I1OTVhYWU1ZjYwMzcyNWRmYmNlYmQ5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgzY2UyYmNhNWYzYTRhNGFjODJhNTM4NDJlZDg5NGY1ZjhjNzNmZTE0MjQ0YjU2MDhmNzUxNWExNTUxYTRmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTY1Y2M0OWJlNzAwMTNkMGU2Yzk2NzFjMTIwZGJjNjA3MWEzMGZlMmI4MTgyOGUxYzYzOGE2OWM5N2I2N2E5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU2YjRmMzg0OWNlYzdmMjQ3OGQ4ZDJjYmI2NjQ1NWVkNmY0NDFmMjMyMTE4M2FjNzBkMGM5ZjEwZDVkM2M1YyJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L562-L569",
+          "resource": "repo://src/config/constants.ts#L563-L570",
           "version": "repo-lines-v1:sha256:9f5e5cd1004113b25cd12794f85b5bda5b9019ce52734492d0ac77f3065f878f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWE2MDNmZmU2NDIyOTEyN2VjNDhkNGRiZjNjMzg4YmUwZjQ4ZTYxMjkyMzg0ZjlmYzU0ODViYzMzMWNkNjcyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGFmNjMzY2UxMmIzZGYyZGEyYjIzNTBiMmZmMjAwNGQ4ODhkNjM5YWIwMzc5OWU1OTgwOTMxNDRlMzg1MDc5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjUyNWRlYzY4MjNjYzhjMjVhZmU4ODA1OTVhNWVhY2VmMTdkNDFjY2E4OTA1YmJjMGJkODAzMjgwMWM0N2UwZiJ9"
         }
       ]
@@ -477,12 +485,12 @@
       "statement": "createEntraTokenProvider returns an async API-key callback the OpenAI SDK invokes per request so a long-running model uses refreshed tokens without reconstruction; Azure Identity is loaded lazily on first invocation, AZURE_FEDERATED_TOKEN_FILE selects WorkloadIdentityCredential (with AZURE_CLIENT_ID and AZURE_TENANT_ID) explicitly, otherwise DefaultAzureCredential is used, and the scope passed to getBearerTokenProvider comes from resolveOpenAICompatibleEntraScope.",
       "evidence": [
         {
-          "resource": "repo://src/agent/entra-auth.ts#L16-L65",
-          "version": "repo-lines-v1:sha256:55321f4cf421ad25a87af63680ae52b724a50802137a30260472aa69d258312d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2YwZDZiNTA1ZTVjMWQzNWVjNGY2ZjM1YzQ1MjM1YWEyOWMyZGJjMDA4Y2ExNWJiNGVhYTA1YzQxZmNhMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNzJjZmFhYzQzNjgyMTE5MWJkMWViMDI1NTc1NDEzYmQyODI1ODcxMjBjZDYyNjI1YmFkYWYyNzE5ODZhN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YmYwZDM4NzE1ODQ3ZGMwNDdiNzRkNzAyMDI4YjY1NDZlYWMwZTRjZmQ1ZjEwNGI4MzM5YmMzY2M0ZDAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYTJhNTI3MGViMTU2ZGI5ZTNjM2IxOTQyNzJlN2EzNTYwZmQ2MmZmMmQxYjlkNDBmODQzZDJkMGE4NWRkMzgifQ"
+          "resource": "repo://src/agent/entra-auth.ts#L16-L64",
+          "version": "repo-lines-v1:sha256:989112f43da1fc949b5043170a21f4423c92c94bebf2e3bb76223579f5b7fef4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2YwZDZiNTA1ZTVjMWQzNWVjNGY2ZjM1YzQ1MjM1YWEyOWMyZGJjMDA4Y2ExNWJiNGVhYTA1YzQxZmNhMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YmYwZDM4NzE1ODQ3ZGMwNDdiNzRkNzAyMDI4YjY1NDZlYWMwZTRjZmQ1ZjEwNGI4MzM5YmMzY2M0ZDAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOTViOTgyNjc4MGE0OWNlYTMyZmE3ODQwYmQ2ZGUxY2RlOTFmNmFjZWExNzRiOTFmZDZhYWZhMDE5MzY3YWUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1336-L1339",
-          "version": "repo-lines-v1:sha256:8ed85d7b87402a4d15b91c375d527e042d8673a8f848fa3bf7170deb2e3f069d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI3ZWI0MTUzMWJlYTFkMGQyMTQyOWJmZjQ3ZmZmYjkzNDRhN2RiMjVlNGViM2UxZjkxMzdmMTY5MzMzODU1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmMGFmMWViYTM5ZTA1ZjllOWUzN2JjNzA5NmU0N2ZiYzkzZDk3MjRmN2NiYmE1MTQwZWNjZTkwOGZmNjhlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGFlZTBjMzg1YjU1OTY2NDhkN2M0ZDIxM2MzMDA0NGIzMjlkYWU1NDBiOTZiNjI4NWQ5MTQwMTYwY2RmZjJlOSJ9"
+          "resource": "repo://src/agent/index.ts#L1363-L1366",
+          "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         }
       ]
     },
@@ -509,12 +517,12 @@
       "statement": "providerUsesEntraId returns true only for the openai-compatible provider in entra-id mode, and providerRequiresApiKey returns false for it; createModel sets the ChatOpenAI apiKey to the Entra token callback when providerUsesEntraId is true, otherwise to the provider's static key, so a stale OPENAI_COMPATIBLE_API_KEY is ignored in Entra mode while the Responses-API and streaming toggles still apply on top of Entra auth.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1336-L1345",
-          "version": "repo-lines-v1:sha256:f38f00a89670e4d9dab06869ab59ce887dcb23253a6ca0b4c2f645665acda9b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyN2ViNDE1MzFiZWExZDBkMjE0MjliZmY0N2ZmZmI5MzQ0YTdkYjI1ZTRlYjNlMWY5MTM3ZjE2OTMzMzg1NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYmFlMDVkZTM2NjJhMjgzNmE1NGEyZDNiZjI5ODc5NDlkYzk4ODAwNmI3NzM0N2NkYmM4MWVkYzM4YTU0ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZjZkYTVjYTAzZTQ4MjhiOThkMzNmNDI1Y2UyMTNiOTk4YjgyM2RlYmE3MjI4N2I1NGQ0ZDY4NTZkNDY4NDEifQ"
+          "resource": "repo://src/agent/index.ts#L1363-L1366",
+          "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L574-L596",
-          "version": "repo-lines-v1:sha256:6011584ab14fd6d6888eb4cc70ae29707bd036881ebe5cd5e36b57bff4c7a9f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMWYzNWUwZWFkMGFjY2IxOTNmYWIxMGMyNzY1NmE5ZjAxZjE2MjBlMDM4OGQ1NDNmN2MzYWI5YTcxZTYxMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiMjYxZmU4OGEzZGQxYTRkMWFhZmI3YThjMmFjMzdhYzc0NjIwMzMwMmUwNGRkNjdkMTk5NjkwNDMzODVmNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzMmE3OGNhOTkzYzZmZjZmODlhODg5NDRhZjFmZWU1MDJiYmQ1NjNjMTVhYmEzYTM5NDEyOTZhYzUxMzRkNjcifQ"
+          "resource": "repo://src/config/constants.ts#L573-L596",
+          "version": "repo-lines-v1:sha256:62f069eb5f6405c8676c84869feaae24292c2b6b1bd40c975b1f7b1ac15eeb2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYTYwN2QyOTkxODdjZWY3ZTE4NGU3NjZlNmZmNmViZGZhMzY4NjcwNmZiZTZjNDg5ODczMzFmZWVmNGU0NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkY2UyNzliZDI0YmUwODgyMjQ0MDIyMDkwZWYxNjUwMTg0MDM2MTE1NWUzODU4MWFmNzJkZDUzMTRjMDc3MDgifQ"
         },
         {
           "resource": "repo://test/agent/create-model-entra.test.ts#L42-L64",
@@ -537,15 +545,11 @@
       "statement": "The openrouter provider honours an OPENROUTER_BASE_URL override: resolveProviderBaseUrl trims and returns the baseUrlEnvKey value when set, otherwise the provider's default baseURL, so an installation can target a regional endpoint such as https://us.openrouter.ai/api/v1 without code changes while --debug request capture follows the overridden URL; the default endpoint is unchanged.",
       "evidence": [
         {
-          "resource": "repo://.changeset/openrouter-base-url.md",
-          "version": "repo-file-v1:sha256:6b2f16dfb41ec53e7971178052c3a9604d419028b677dfddf2002849d94af2b8"
-        },
-        {
-          "resource": "repo://src/config/constants.ts#L455-L480",
+          "resource": "repo://src/config/constants.ts#L456-L481",
           "version": "repo-lines-v1:sha256:777fa1339deb9fa027504b6b83f4402a55fae3efb8ccb6def723c319cdd246e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhM2NhZDIwMmE3MzBlODZkYzAwODZmNDc3YzcxNTUwOTZjYjQ2Yjk2NDY2ZWQxMGRhNzQ1NGVjZTE5ODI0MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZDkxODE0MWFjNTllYjU3ODdjMjMxYWNkMTRlNTMzZGQ0NWVlYzcxMTE1ZDVlNjZkMTc1ZjUxNmRhYmRkNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YjFhOWFjODdlYzUwYTI3ZTdjZDRmOTZlYjc5YjZjNTc3MDVlMDA0MDVmYmUzZmU0OGUwODE0NmIxMmM0OTEifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L787-L810",
+          "resource": "repo://src/config/constants.ts#L788-L811",
           "version": "repo-lines-v1:sha256:69608d15f5ff62ab831a7057e4dfd0a1b44ee92719a34ab45607593e13d57393:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNDg2ZGNlNjIzMTc2NzVmY2NiOWJiMzZjY2Y2OWQwYTU5N2IzYjMyOWI1MWEzM2ZmOTA5OGQ5NGJiZGFjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYTUzYTZiOTgyOWU3YjFiMjI3NjVmZDMxZmQ2NjEyNGY0ZWNmNmM3ODE3ZmQwODFhNGFlYzBhOTA4ZjcxMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMjgxNDk4Nzg1ZDI3ODhhMjczNTc3YWQ3YWIwN2QxYjMwNDFkYTYyYTRmMWYxZTA4NDFlZTI2NzM5YTlmOGEifQ"
         }
       ]
@@ -555,14 +559,62 @@
       "statement": "In the agent's environment debug line, base-URL override keys including OPENROUTER_BASE_URL_ENV_KEY are formatted through formatUrlDebugValue, which redacts any embedded username/password, query, and hash from the URL before printing, so overridden endpoints are surfaced without leaking credentials.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L2763-L2830",
-          "version": "repo-lines-v1:sha256:8621c45a0bf06c175d7aa77d7f5f2338b95cf1bde525e22e7a531a55927a79ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNzc4NjcxODgzOTlhZTU0N2YzM2UxOGE1ZTkyMTUwNjcwZDE3ODU4MjZlNmY2ZmE4NmI5NjZlZDNlY2RjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNzBmYzA3ZTM4Zjk0OWE3NjcyNTQxMTQxMjEzZTk1YTM5YmM5Y2E4NDhjNWJlMjcyMzNjNjkxYjJkMzQ2MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMzc3ZGI2MmFjNWE2MTczZDNjOGM0ZjEyYjU2MDc4NTRmNTFhNjRhNWUxZjkzYzI2MWQwZGViNDMzMDgzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYTA4YjI1NTgyOGY2ZDU1ZTdmMzQ1N2NjOGU0OGQzNjk4NDEzNmNlMTA4Yzc2YTZlMWFmZjBhMDFmNzM5NGYifQ"
+          "resource": "repo://src/agent/index.ts#L2793-L2815",
+          "version": "repo-lines-v1:sha256:42261f6a6adb7ae2e4b232aaf653cacc129e294022da9d1776abba734dd41b30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMzg0ZWU2ZTNiZDgxYjAxYjZmMTRlODUwZTk4ZDQwZGI4NGUzYjkzZWQ1YzM3ZDFhOGI2NDMwYzk4MGVhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMzI3MTJlYmFkOGFiMDEzNTBhZTEyNzAwYjk0ZjU3MWRlNjIzMmM3OTE0ODVhMzEyYjNmNWFkYjVhNmMyYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NDUxY2Y2ZDExOGNlYWI1MjYxMTllNzAwN2FlZTgxMWI2MzJkNmFjNWZhODBjMjFlYzU5NDRlOTU3ZWZlNjcifQ"
+        },
+        {
+          "resource": "repo://src/agent/index.ts#L2850-L2880",
+          "version": "repo-lines-v1:sha256:8de791b965f97ef72dc0d9f37d4e90020243abf68150acb21cf9f0e5fc7c3425:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlY2IzOTJmOTNmNmYyMmQ0MTQ1MjIyYWY5ZWMxY2U5Y2RlMzVlMGM1NzE5MzdhZDk4NTNmOWYzNzg3M2NhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YTJmY2Q4MmJmZjYwODU2MzlmOWI1MTE2NGI4NDk2NDg5YmZlZWUwODQzMTVhZjM4NGNkMGRhOTQ0NjE4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a85c7c3289d498e934c975d128e724f",
+      "statement": "OPENWIKI_MAX_INPUT_TOKENS caps the estimated prompt size of repository worker transcripts. resolveMaxInputTokens returns undefined when unset and otherwise requires a positive safe integer (^[1-9]\\d*$), throwing 'Expected a positive integer' for invalid input. resolveRunConfig reads the resolved budget into runConfig.maxInputTokens (emitted on --debug as model.maxInputTokens) and runOpenWikiAgent passes it into runNativeRepositoryGeneration, which threads it to the planner and page workers. transcriptBoundingMiddleware mounts createTranscriptBoundingMiddleware only when a budget is configured (off by default); the middleware estimates prompt chars as maxInputTokens * ESTIMATED_CHARS_PER_TOKEN (4), counting system prompt, message content, and assistant tool-call JSON, and when the estimate exceeds the budget it cuts earlier-turn tool results oldest-first to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) chars plus an omission notice, stopping once the estimate drops back under half the budget (CUT_TARGET_BUDGET_SHARE = 0.5, so a maxInputTokens of 20000 targets 10000 tokens worth of chars), never cutting current-turn results after the latest assistant message and keeping stored state full. In diagnostics the key is non-secret (shown verbatim) and validated by its own getMaxInputTokensWarnings ('invalid input token limit'), distinct from the output-token validators.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/index.ts#L385-L399",
+          "version": "repo-lines-v1:sha256:c84133fb6b1349097d1d185d3597d05243debfd1596644035c3ae60eecad4bab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNzVhNTJmNTk4M2I3MDliZjI5MjFjMjM1MzkzOTYwYjNiMGE2YzAwYzgyNjJlM2VhYTBkZjZjYzQzOWE4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZmQwMzJkM2NkNjNjMDVjZjZjMTI2OWU4NGEwOGFmNWQyNWQyYjM2N2M3MTVhNGExMGM4ZWNhZmM3MDZiZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmMWQ3MDQ3OTYwZjRkODdhODFkYzQ2YjAzZDNiOWEwYWViNGZmYTkzNWI5ODNhMGQ1OWE1NjNjZDE2YTk1MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ZTFmMjQzM2EyYTVjNGVlMmU0YjBmMzIyYmJkNzdkMTBiZjlkNDQ3MjBkNzdlZjVmNDQyMWE5M2QzNzRkYWIifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L318-L334",
+          "version": "repo-lines-v1:sha256:3e8fb70c476becb382140d26daf6d5408ec0a7a167c332ceb306555e40c81ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiODcxZTM4NjEyZWQ4YWIwMzViYTVlMWI4ZjI3YTlmZDI2MmFkZTVhNjc3Njk4YjkyMGNjMDM5ODZhZDA0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjk3YTM5ZGVlZGI5Y2Q4ZDMwOGQ0NzY2OTk4ZWZmYjNiYTBkMTE2MDAzNzQ1OWM0YzAxYmY1Y2JlMjVkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOTZlOGQzOTlhMjYxNjg3NmY1NzlkZDZhZGNjM2QwMGY2NzBmY2FiYmFkMDFiMDVmMWIwNjJiNDg2MDNhZmYifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L336-L493",
+          "version": "repo-lines-v1:sha256:23582ed5c0f706420ee8b8c0cb82819bfea427cce92e01a446d48d826422d4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZjMWVlOTlkMjJhNjc0NjBmOTk3YjVkOTA2ZGVmZTBhOTUzOGZjOTMxMzY0MzNhY2M0YTRjYWExODIyMzc3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2OWUyMGM5MGFiYjZlN2U0ZmNlZjRmZDYzYWRhNTUzZWU3YTI0OWJmMjZjYjk0OWI4N2Q2ZjM1NWIzZWZiODNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNTFkYzZhYTMzMTI0ZTYxYzcxYTFiYzE3MWQwNTRmNzA2MzA1YTdhMTFhYWVmYmYyMzYzMTgzODhhMDU0OTM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjgwMmJjODIwODRhNTM1NjhjMGJmZDU3ODRmNzczZDQzNGQ3NDBlMzA5MGVkNDcxZjBhOTk1OWNlYzkyODQ5In0"
+        },
+        {
+          "resource": "repo://src/config/constants.ts#L1100-L1126",
+          "version": "repo-lines-v1:sha256:33d4ef85a339f68e4645adfbb92b6cd4aab126074259271a36d49fe458726017:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTFjYTQ5NWJkN2U0NmI1NThhNjQxM2M4ZTI5NDJhZWMwMWFjZjI2OWIzYTFkZWE2YmZiMjA2YTliMjUyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Mjg1OTc1NTcwOGQ4ZGE4ZGI2Y2Q5MzMyMzEzZDdlOWY1M2IwZTVhMzRlNjYyZGM3MjhiZGYxNzQwNmE0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGU3MDY3ZDZjMGQ2YjA4ZjFkZGI4ZWRiM2Y2ZjE4ZTA4MDBmYTU1NjJlYjc1ZTA4OGJkNzlkNDViZjZiZDcifQ"
+        },
+        {
+          "resource": "repo://src/config/env.ts#L421-L427",
+          "version": "repo-lines-v1:sha256:494114867e43034ba7016187df2c415f870ddf8c8cf2cef23c16c4f7d661cbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE1ZTgwMzAwMTIyNjFkYmZiYzg4YTk0ODM1YzhlZGIwNmJmMmVjMzRhMDJmZGIxYzQ5ZjExYWJkMjM0NjZmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhlMTBhM2FhZDllZWY2ODM4M2NjMjc3MmViYTExMTYzNzNmMmNhYzU4MWUyODYwYzNiZTMzNjlkMDBkZmJmYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBkZWQ3OWUxZmU1ZGNiYzYyMmIxYTgxNjU1ZTQ5YTBlNjZkOTA3ODQzYjUzYWIwNjRiOWZhZDE2NjY2NzFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOThhYzdmNzcyN2FiN2M5OTU5MDIzMzIxNjdmNDk4MDYwOGM3NzlkYThkMGJkZmFiNWRiNDI2NTVjZmI3MWQ2MyJ9"
+        },
+        {
+          "resource": "repo://src/config/env.ts#L638-L650",
+          "version": "repo-lines-v1:sha256:6a7a5f6f8486cc0f50b646e20d132d44ad1a19d85721784ea31646a6470117a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNTY0N2NkN2Q5MGNmZDgyOTI3MDZiN2UyMmQ3OTI4Y2JjNGJlY2U3YWFkNDg5NTIxODhkMTMzYzA0ZWQzMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTRiZDA5NDBiZGU2N2ViN2U3N2JlM2VhMDA4YzYzNjgxYjUyNTcxMWEyYWI0YmRmNDZjMjUxZGU0ODc1NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZmUzMTY3Mzc0ODYxYWNjMDNiYzA2ZjBkZDNhNzAxMjZmMjhjZTA3NmIyZGY5NWE2MTdkYTc4NDc5ZWE4ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjNmYTkxNDc4OTlmYWQ5MDUyMjQwZGEzZmQ1NDMyNmM0M2U2YjZhYTFmZGQ5YjExN2JhZDk5NmZiNTYyZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_184458147e2441829b904faa1f7b8b68",
+      "statement": "Repository file access is gated by a .openwikiignore file at the repo root, loaded by OpenWikiIgnore.load (not from ~/.openwiki/.env or process.env); a missing file is treated as no rules rather than an error. OpenWikiIgnoreRule.compile compiles each gitignore-style line into a rule supporting * / ** / ? globs (**/ spans zero or more directories, bare ** spans anything), leading-!/ embedded-slash anchoring to the repo root, trailing-/ directory scoping, and leading-! negation, applied in file order with last-match-wins so a later negated rule re-includes a path. Matching is case-insensitive (i flag) and paths are normalized with path.posix.normalize before matching so equivalent spellings (./secrets/x, secrets/../secrets/x, backslash variants) and .. escaping above the repo root cannot dodge an anchored rule; the aggregate OpenWikiIgnore.ignores answer is threaded through the agent backend, prompt, and run context as one cohesive object.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/openwiki-ignore.ts#L201-L326",
+          "version": "repo-lines-v1:sha256:618fe4f339317db14f6a69aa5a0c00e2d6c0d3230fbfaa7d177957580b6397cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODM0ODYzNDdhNmU1MDI2MjJiMzBiM2FjODZhNGZlNzQwZmJhYTE5MWEzZWRlN2U4NmYwYWYwNjI2OWZhMWEwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMmY2NWQ0ODkyNzk4YWFkMjlhMjNjMjEzNzFkMjU3MjgzYTQ2NDNiNjA3OTdiOWI5NGJmZWVlZDI3NTUxNmFkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/agent/openwiki-ignore.ts#L6-L200",
+          "version": "repo-lines-v1:sha256:f873b9496d8b4071ca28e9ff8835365b01d81106c543de349f69a3b93e8ed0e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NzMwM2ZmNDU3NjBmMWZiNzNkOWQ2ZWNhZDJjOWM2OGYyN2M4ZGEzMTZjMDQ3YWIwMmY1ZWYzZGI2NGQ1YTNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlZTcxMTI3ZjdmNWYxNzE3Yjk2ZTdlOTc2OTBhN2QxODFhNTA3MjM3ZmNhZDE4ODQwYmJiMDkzNDAyMmE5MjBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDhlMDEyMjRiMDk2OTU1ZWI3MzNhOWRmYTlhM2QyZjhjMTcwMTgzNTNlNWUyM2RiYzU4NjkxNWJhZThiMTk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMDczZTMxNDkyNjM0NzA5MzZhODEwYTEwODNiN2JkZjE2MGFjOTJkMjQ5NzM1ZTM3Nzk4ZmM3MWYzZTEzOTI2In0"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-11T08:06:00.631Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-17T08:05:33.559Z"
   }
 }
