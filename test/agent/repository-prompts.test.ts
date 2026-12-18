@@ -247,9 +247,12 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain(
       "[Model Providers](../concepts/model-providers.md)",
     );
-    expect(prompt).toContain("/openwiki/coverage/forms/ho-4.md");
-    expect(prompt).toContain("[HO-4](../../../forms/HO/MS/HO-4/2013-07.md)");
-    expect(prompt).toContain("forms → coverage → openwiki → repository root");
+    expect(prompt).toContain("/openwiki/architecture/agent-runtime.md");
+    expect(prompt).toContain("count directories, not the page filename");
+    expect(prompt).toContain("architecture → openwiki → repository root");
+    expect(prompt).toContain(
+      "[Repository runner](../../src/agent/repository-runner.ts)",
+    );
     expect(prompt).toContain("only the sparse Claim decisions");
     expect(prompt).toContain("inspect_claims");
     expect(prompt).toContain("retained automatically");
