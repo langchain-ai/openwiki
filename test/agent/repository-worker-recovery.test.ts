@@ -3,16 +3,26 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { BaseChatModel } from "@langchain/core/language_models/chat_models";
-import { AIMessage, type BaseMessage } from "@langchain/core/messages";
+import {
+  BaseChatModel,
+  type BindToolsInput,
+} from "@langchain/core/language_models/chat_models";
+import {
+  AIMessage,
+  ToolMessage,
+  type BaseMessage,
+} from "@langchain/core/messages";
 import type { ChatResult } from "@langchain/core/outputs";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { OpenWikiLocalShellBackend } from "../../src/agent/docs-only-backend.ts";
 import { runNativeRepositoryGeneration } from "../../src/agent/repository-runner.ts";
 
 const execFileAsync = promisify(execFile);
 
 class ScriptedToolCallingModel extends BaseChatModel {
   private index = 0;
+  private offeredTools: string[] = [];
+  readonly recordedTools: string[][] = [];
   readonly recordedMessages: BaseMessage[][] = [];
 
   constructor(private readonly responses: AIMessage[]) {
@@ -23,11 +33,15 @@ class ScriptedToolCallingModel extends BaseChatModel {
     return "scripted-tool-calling";
   }
 
-  bindTools() {
+  bindTools(tools: BindToolsInput[]) {
+    this.offeredTools = tools.flatMap((tool) =>
+      "name" in tool && typeof tool.name === "string" ? [tool.name] : [],
+    );
     return this;
   }
 
   _generate(messages: BaseMessage[]): Promise<ChatResult> {
+    this.recordedTools.push(this.offeredTools);
     this.recordedMessages.push([...messages]);
     const response = this.responses[this.index];
     if (!response) {
@@ -65,6 +79,7 @@ describe("repository worker recovery against ReactAgent", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await Promise.all(
       tempDirs
@@ -224,13 +239,19 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(await readFile(path.join(root, page), "utf8")).toContain(
       "# Quickstart",
     );
-    return model.recordedMessages
-      .slice(planning.length)
-      .map((messages) => messages.at(-1)?.text);
+    const messages = model.recordedMessages.slice(planning.length);
+    return {
+      prompts: messages.map((turn) => turn.at(-1)?.text),
+      tools: model.recordedTools.slice(planning.length),
+      results: messages
+        .at(-1)
+        ?.filter((message) => ToolMessage.isInstance(message)),
+    };
   }
 
   test("nudges after repeated searches even with intervening calls and a failed write", async () => {
-    const prompts = await runResearch([
+    const grep = vi.spyOn(OpenWikiLocalShellBackend.prototype, "grep");
+    const { prompts, results } = await runResearch([
       call("grep", { pattern: "entry", path: "/" }, "a"),
       call("ls", { path: "/" }),
       call("grep", { path: "/", pattern: "entry" }, "b"),
@@ -241,6 +262,10 @@ describe("repository worker recovery against ReactAgent", () => {
       ),
       call("grep", { pattern: "entry", path: "/" }, "c"),
     ]);
+    expect(grep).toHaveBeenCalledTimes(1);
+    const duplicate = results?.find((result) => result.tool_call_id === "b");
+    expect(duplicate?.status).toBe("error");
+    expect(duplicate?.text).toContain("Reuse");
     expect(prompts.slice(0, 5).join(" ")).not.toContain("repeating");
     expect(prompts[5]).toContain("repeating");
     expect(prompts[5]).toContain("submit_page");
@@ -248,8 +273,9 @@ describe("repository worker recovery against ReactAgent", () => {
   });
 
   test("successful page writes and edits reset the search history", async () => {
-    const search = (id: string) => call("ls", { path: "/" }, id);
-    const prompts = await runResearch([search("a"), search("b")], 100, [
+    const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
+    const search = (id: string) => call("glob", { pattern: "*.md" }, id);
+    const { prompts } = await runResearch([search("a"), search("b")], 100, [
       search("c"),
       search("d"),
       call("edit_file", {
@@ -261,13 +287,15 @@ describe("repository worker recovery against ReactAgent", () => {
       search("f"),
       search("g"),
     ]);
+    expect(glob).toHaveBeenCalledTimes(3);
     expect(prompts.slice(0, 9).join(" ")).not.toContain("repeating");
     expect(prompts[9]).toContain("repeating");
     expect(prompts[10]).not.toContain("Draft or refine");
   });
 
   test("distinguishes paginated reads from rereading the same range", async () => {
-    const prompts = await runResearch(
+    const read = vi.spyOn(OpenWikiLocalShellBackend.prototype, "read");
+    const { prompts } = await runResearch(
       [0, 1, 2, 0, 0].map((offset, i) =>
         call(
           "read_file",
@@ -278,6 +306,96 @@ describe("repository worker recovery against ReactAgent", () => {
     );
     expect(prompts.slice(0, 5).join(" ")).not.toContain("repeating");
     expect(prompts[5]).toContain("repeating");
+    expect(read).toHaveBeenCalledTimes(3);
+  });
+
+  test("retries a failed lookup before suppressing duplicates", async () => {
+    const read = vi
+      .spyOn(OpenWikiLocalShellBackend.prototype, "read")
+      .mockResolvedValueOnce({ error: "Transient read error" });
+    const { results } = await runResearch(
+      ["a", "b", "c"].map((id) =>
+        call("read_file", { file_path: "/README.md" }, id),
+      ),
+    );
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(
+      results?.find((result) => result.tool_call_id === "b")?.text,
+    ).toContain("Test Repo");
+  });
+
+  test("allows retries when ls reports a directory error as text", async () => {
+    const ls = vi
+      .spyOn(OpenWikiLocalShellBackend.prototype, "ls")
+      .mockResolvedValue({ error: "Directory unavailable" });
+    const { results } = await runResearch(
+      ["a", "b"].map((id) => call("ls", { path: "/src" }, id)),
+    );
+    expect(ls.mock.calls.filter(([dir]) => dir === "/src")).toHaveLength(2);
+    expect(
+      results?.find((result) => result.tool_call_id === "b")?.text,
+    ).toContain("Directory unavailable");
+  });
+
+  test("suppresses parallel duplicates and keeps them blocked across reminders", async () => {
+    const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
+    const args = { pattern: "*.md" };
+    await runResearch([
+      new AIMessage({
+        content: "",
+        tool_calls: ["a", "b", "c"].map((id) => ({ name: "glob", args, id })),
+      }),
+      call("glob", args, "d"),
+    ]);
+    expect(glob).toHaveBeenCalledTimes(1);
+  });
+
+  test("narrows both advertised and executable tools after half a budget without writing", async () => {
+    const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
+    const read = vi.spyOn(OpenWikiLocalShellBackend.prototype, "read");
+    const { tools, results } = await runResearch(
+      [
+        ...Array.from({ length: 7 }, (_, i) =>
+          call("glob", { pattern: `file${i}` }, `glob_${i}`),
+        ),
+        call(
+          "write_file",
+          { file_path: "/other.md", content: "wrong page" },
+          "failed",
+        ),
+        call("glob", { pattern: "blocked" }, "late_glob"),
+        call("read_file", { file_path: "/README.md" }, "verify"),
+      ],
+      16,
+      [
+        call("glob", { pattern: "still blocked" }, "after_write"),
+        call("read_file", { file_path: "/README.md", offset: 1 }, "late_read"),
+        call("inspect_claims", {}),
+      ],
+    );
+    const finish = ["edit_file", "inspect_claims", "submit_page", "write_file"];
+    expect(tools[7]).toContain("glob");
+    expect([...tools[8]].sort()).toEqual([...finish, "read_file"].sort());
+    expect(tools[11]).not.toContain("glob");
+    expect([...tools[12]].sort()).toEqual(finish);
+    expect(glob).toHaveBeenCalledTimes(7);
+    expect(read).toHaveBeenCalledTimes(1);
+    for (const id of ["late_glob", "after_write", "late_read"]) {
+      expect(results).toContainEqual(
+        expect.objectContaining({ tool_call_id: id, status: "error" }),
+      );
+    }
+  });
+
+  test("keeps discovery available for a worker that drafted early", async () => {
+    const { tools } = await runResearch(
+      [],
+      8,
+      Array.from({ length: 5 }, (_, i) =>
+        call("glob", { pattern: `file${i}` }, `glob_${i}`),
+      ),
+    );
+    expect(tools[5]).toContain("glob");
   });
 
   test.each([
@@ -286,7 +404,7 @@ describe("repository worker recovery against ReactAgent", () => {
   ])(
     "encourages a draft after distinct searches with a budget of %i",
     async (limit, threshold) => {
-      const prompts = await runResearch(
+      const { prompts } = await runResearch(
         Array.from({ length: threshold }, (_, i) =>
           call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
         ),
@@ -379,7 +497,10 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(prompts[3]).toContain("2 model calls");
     expect(prompts[3]).toContain("submit_page");
     expect(prompts[4]).toContain("1 model call");
-    expect(prompts.slice(5)).toEqual(prompts.slice(3, 5));
+    expect(prompts[5]).toEqual(prompts[3]);
+    expect(prompts[6]).toContain("1 model call");
+    expect(model.recordedTools[4]).not.toContain("glob");
+    expect(model.recordedTools[5]).toContain("glob");
     expect(await readFile(path.join(root, page), "utf8")).toContain(
       "# Quickstart",
     );

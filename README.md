@@ -291,7 +291,11 @@ Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to 
 
 Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit.
 
-OpenWiki asks workers to draft from verified evidence and follow dependencies only when they affect the assigned page. It sends a drafting reminder after three identical searches or reads, or after 12 research tool calls (half the configured limit if smaller, rounded up). A reminder or a successful page write or edit resets these counts. Reading different ranges of a file counts as distinct reads. Reminders don't block further research.
+OpenWiki asks workers to draft from verified evidence and follow dependencies only when they affect the assigned page. It skips duplicate `ls`, `glob`, `grep`, and `read_file` calls and directs the worker to reuse the earlier result. Different read ranges count as distinct requests. A failed lookup can be retried. A successful page write or edit allows fresh lookups.
+
+OpenWiki sends a drafting reminder after three identical requests or 12 research requests (half the configured limit if smaller, rounded up). A reminder resets these counts but doesn't unblock duplicate requests.
+
+If a worker spends half its budget without successfully writing or editing the page, OpenWiki disables `ls`, `glob`, and `grep` for the rest of the attempt. The worker can still use `read_file` for targeted verification until it spends three quarters of its budget. From then on, only `write_file`, `edit_file`, `inspect_claims`, and `submit_page` are available. Workers that draft before the cutoff keep their research tools.
 
 With five or fewer model calls left, OpenWiki prompts the worker to stop searching, finish the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
 

@@ -1281,6 +1281,23 @@ export function isRateLimitError(error: unknown): boolean {
   return false;
 }
 
+const FINISH_PAGE_TOOLS = new Set([
+  "write_file",
+  "edit_file",
+  "inspect_claims",
+  "submit_page",
+]);
+const DRAFT_PAGE_TOOLS = new Set([...FINISH_PAGE_TOOLS, "read_file"]);
+
+function rejectPageLookup(
+  { name, id }: ToolCall,
+  content: string,
+): ToolMessage {
+  if (!id)
+    throw new Error(`${name} rejection requires an active tool call id.`);
+  return new ToolMessage({ name, tool_call_id: id, status: "error", content });
+}
+
 /** Count model starts, including in-turn recovery and DeepAgents' own summarization calls. */
 class PageModelCallBudget extends BaseCallbackHandler {
   name = "OpenWikiPageModelCallBudget";
@@ -1304,8 +1321,12 @@ class PageModelCallBudget extends BaseCallbackHandler {
     this.remaining -= 1;
   }
 
-  reminderMiddleware(submitted: () => boolean) {
-    const researchLimit = Math.min(12, Math.ceil(this.remaining / 2));
+  pageMiddleware(submitted: () => boolean) {
+    const limit = this.remaining;
+    const researchLimit = Math.min(12, Math.ceil(limit / 2));
+    let wrotePage = false;
+    let allowed: ReadonlySet<string> | undefined;
+    let lookups = new Set<string>();
     const research: string[] = [];
     let repeating = false;
 
@@ -1315,23 +1336,50 @@ class PageModelCallBudget extends BaseCallbackHandler {
     }
 
     return createMiddleware({
-      name: "OpenWikiPageCallReminder",
+      name: "OpenWikiPageCallBudget",
       wrapToolCall: async (request, handler) => {
         const { name, args } = request.toolCall;
-        if (
-          research.length < researchLimit &&
-          RESEARCH_TOOLS.some((tool) => tool === name) &&
-          isRecord(args)
-        ) {
+        if (allowed && !allowed.has(name)) {
+          return rejectPageLookup(
+            request.toolCall,
+            `${name} is unavailable. Use verified evidence to finish the assigned page and call submit_page.`,
+          );
+        }
+        if (RESEARCH_TOOLS.some((tool) => tool === name) && isRecord(args)) {
           const key = name + JSON.stringify(args, Object.keys(args).sort());
-          research.push(key);
-          repeating ||= research.filter((prior) => prior === key).length >= 3;
+          if (research.length < researchLimit) {
+            research.push(key);
+            repeating ||= research.filter((prior) => prior === key).length >= 3;
+          }
+          const current = lookups;
+          if (current.has(key)) {
+            return rejectPageLookup(
+              request.toolCall,
+              `Duplicate ${name} skipped. Reuse the earlier result, or narrow the lookup to a specific missing detail.`,
+            );
+          }
+          current.add(key);
+          let success = false;
+          try {
+            const result = await handler(request);
+            success =
+              ToolMessage.isInstance(result) &&
+              result.status !== "error" &&
+              !(
+                name === "ls" && result.text.startsWith("Error listing files:")
+              );
+            return result;
+          } finally {
+            if (!success) current.delete(key);
+          }
         }
         const result = await handler(request);
         if (
           ToolMessage.isInstance(result) &&
           result.metadata?.[MUTATION_PATH_METADATA_KEY]
         ) {
+          wrotePage = true;
+          lookups = new Set();
           resetResearch();
         }
         return result;
@@ -1339,21 +1387,43 @@ class PageModelCallBudget extends BaseCallbackHandler {
       wrapModelCall: async (request, handler) => {
         this.checkAvailable();
         if (submitted()) return handler(request);
-        let reminder: string;
+        if (!wrotePage && this.remaining <= limit / 2)
+          allowed = DRAFT_PAGE_TOOLS;
+        if (allowed && this.remaining <= limit / 4) allowed = FINISH_PAGE_TOOLS;
+        const availableTools = allowed;
+        let reminder = "";
         if (this.remaining <= 5) {
           reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
         } else if (repeating || research.length >= researchLimit) {
           const reason = repeating
             ? "You are repeating the same search or read. Reuse the results."
             : "You have been researching without writing the page.";
-          reminder = `${reason} Draft or refine the assigned page now using verified evidence. Only look up specific gaps that affect this page or its required Claims. If ready, call submit_page now.`;
+          reminder = `${reason} Draft or refine the assigned page now using verified evidence. If ready, call submit_page now.`;
+          if (!availableTools)
+            reminder +=
+              " Only look up specific gaps that affect this page or its required Claims.";
           resetResearch();
-        } else {
-          return handler(request);
         }
+        if (availableTools === DRAFT_PAGE_TOOLS) {
+          reminder +=
+            " Broad searches are disabled. Use read_file only to verify a specific gap. Write from verified evidence and call submit_page.";
+        } else if (availableTools === FINISH_PAGE_TOOLS) {
+          reminder +=
+            " Searches and reads are disabled. Finish the page with verified evidence, inspect Claims if needed, and call submit_page. Omit unsupported details.";
+        }
+        if (!reminder) return handler(request);
         return handler({
           ...request,
-          messages: [...(request.messages ?? []), new HumanMessage(reminder)],
+          tools: availableTools
+            ? request.tools?.filter(
+                ({ name }) =>
+                  typeof name === "string" && availableTools.has(name),
+              )
+            : request.tools,
+          messages: [
+            ...(request.messages ?? []),
+            new HumanMessage(reminder.trim()),
+          ],
         });
       },
     });
@@ -1509,7 +1579,7 @@ async function runPageWorkerAttempt(
       submissionLimit("submit_page"),
       createWorkerToolCallRecoveryMiddleware("submit_page"),
       ...transcriptBoundingMiddleware(maxInputTokens),
-      budget.reminderMiddleware(() => submitted),
+      budget.pageMiddleware(() => submitted),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
