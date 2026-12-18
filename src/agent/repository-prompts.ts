@@ -167,6 +167,11 @@ hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
 /openwiki/concepts/model-providers.md as
 [Model Providers](../concepts/model-providers.md).
 
+For a repository file, count directories, not the page filename. From the
+same page, climb two levels (architecture → openwiki → repository root),
+then link to /src/agent/repository-runner.ts as
+[Repository runner](../../src/agent/repository-runner.ts).
+
 The page MUST begin with valid OKF concept frontmatter:
 ---
 type: <short descriptive concept type>

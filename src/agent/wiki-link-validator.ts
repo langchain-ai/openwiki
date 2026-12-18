@@ -220,8 +220,7 @@ export function stampBrokenLinks(
  *
  * Targets are checked by existence against the whole repository, not just the
  * wiki subtree: a wiki page may legitimately link out to a repo file (a design
- * doc, source file, etc.), which renders correctly on GitHub. A link is broken
- * only when its target genuinely does not exist.
+ * doc, source file, etc.), but must not climb above the backend root.
  *
  * In `repository` mode, a root-absolute path (e.g. `/openwiki/foo.md`) is
  * flagged outright, before existence is even checked: it happens to resolve
@@ -276,6 +275,15 @@ async function validateLink(
   }
 
   const resolvedPath = resolveRepoLinkPath(sourcePath, linkPath);
+  if (resolvedPath === ABOVE_ROOT) {
+    const root = outputMode === "repository" ? "repository" : "wiki";
+    return {
+      href,
+      line,
+      message: `link "${linkPath}" climbs above the ${root} root`,
+      sourcePath,
+    };
+  }
   if (!resolvedPath) {
     return {
       href,
@@ -513,35 +521,26 @@ function decodeAnchor(anchor: string): string {
   }
 }
 
-/**
- * Resolves a link path to a normalized repo-absolute path, or undefined when it
- * cannot be contained within the repo root.
- *
- * A leading-slash link is absolute from the virtual filesystem root. In
- * `repository` mode, `validateLink` flags root-absolute links before this
- * function is ever called, so any absolute `linkPath` reaching here is from
- * `local-wiki` mode, where the backend root already is the wiki directory. A
- * relative link resolves against its source file's directory in both modes.
- *
- * The result is not constrained to the wiki subtree: wiki pages may link out to
- * other repo files, so containment is enforced at the repo root instead.
- * `path.posix.normalize` clamps any leading `..` at `/`, so a normalized
- * absolute path can never climb above the repo root that the backend's virtual
- * filesystem maps (e.g. `/openwiki/a/../../../etc` normalizes to `/etc`, still
- * under `/`). The explicit absolute-path check below makes that containment a
- * hard guarantee rather than an implicit one.
- */
+const ABOVE_ROOT = Symbol("above root");
+
+/** Resolve relative paths before adding the leading slash so excess `..` segments survive normalization. */
 function resolveRepoLinkPath(
   sourcePath: string,
   linkPath: string,
-): string | null {
-  const candidate = path.posix.normalize(
-    linkPath.startsWith("/")
-      ? linkPath
-      : path.posix.join(path.posix.dirname(sourcePath), linkPath),
-  );
+): string | typeof ABOVE_ROOT | null {
+  if (path.posix.isAbsolute(linkPath)) {
+    return path.posix.normalize(linkPath);
+  }
+  if (!path.posix.isAbsolute(sourcePath)) {
+    return null;
+  }
 
-  return path.posix.isAbsolute(candidate) ? candidate : null;
+  const directory = path.posix.dirname(sourcePath).slice(1);
+  const relative = path.posix.join(directory, linkPath);
+  if (relative === ".." || relative.startsWith("../")) {
+    return ABOVE_ROOT;
+  }
+  return path.posix.join("/", relative);
 }
 
 /**
