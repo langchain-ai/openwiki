@@ -1,4 +1,6 @@
 import { scheduler } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
+import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import {
   AIMessage,
@@ -24,7 +26,9 @@ import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
 import {
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   resolveMaxInputTokens,
+  resolveMaxPageModelCalls,
   resolveTraceThreadId,
 } from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
@@ -50,7 +54,10 @@ import {
   AGENT_FILESYSTEM_PERMISSIONS,
   createAgentBackend,
 } from "./agent-backend.js";
-import { OpenWikiLocalShellBackend } from "./docs-only-backend.js";
+import {
+  MUTATION_PATH_METADATA_KEY,
+  OpenWikiLocalShellBackend,
+} from "./docs-only-backend.js";
 import { OpenWikiIgnore } from "./openwiki-ignore.js";
 import {
   createRepositoryPagePrompt,
@@ -95,9 +102,9 @@ const ClaimReconciliationSchema = z
   })
   .strict();
 
-const PLANNER_FILESYSTEM_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
+const RESEARCH_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
 const PAGE_FILESYSTEM_TOOLS = [
-  ...PLANNER_FILESYSTEM_TOOLS,
+  ...RESEARCH_TOOLS,
   "write_file",
   "edit_file",
 ] as const;
@@ -733,6 +740,7 @@ export interface NativeRepositoryGenerationResult {
 export async function runNativeRepositoryGeneration(
   options: NativeRepositoryGenerationOptions,
 ): Promise<NativeRepositoryGenerationResult> {
+  const maxPageModelCalls = resolveMaxPageModelCalls();
   const begun = await beginNativeRepositoryRun(options);
   if (!("run" in begun)) {
     options.onEvent?.({ type: "repository_progress", stage: "noop" });
@@ -763,6 +771,7 @@ export async function runNativeRepositoryGeneration(
     view,
     options.pageConcurrency ?? 1,
     options.workerStartStaggerMs ?? DEFAULT_WORKER_START_STAGGER_MS,
+    maxPageModelCalls,
     options.maxInputTokens,
   );
   options.onEvent?.({
@@ -892,7 +901,7 @@ async function runPlanningAgent(
       createFilesystemMiddleware({
         backend,
         permissions: AGENT_FILESYSTEM_PERMISSIONS,
-        tools: PLANNER_FILESYSTEM_TOOLS,
+        tools: RESEARCH_TOOLS,
       }),
       submissionLimit("submit_plan"),
       createWorkerToolCallRecoveryMiddleware("submit_plan", () => !submitted),
@@ -947,6 +956,8 @@ type PageAgentOutcome =
  * complete jobs, and a resumed run rebuilds ownership from scratch.
  */
 interface PageWorkerPool {
+  readonly maxPageModelCalls: number;
+
   /**
    * Whether the run was configured with more than one worker.
    */
@@ -1012,10 +1023,12 @@ async function runPendingPageAgents(
   view: ActiveBeginView,
   pageConcurrency: number,
   workerStartStaggerMs: number,
+  maxPageModelCalls: number,
   maxInputTokens?: number,
 ): Promise<RepositoryPageSnapshot[]> {
   const size = Math.max(1, Math.floor(pageConcurrency));
   const pool: PageWorkerPool = {
+    maxPageModelCalls,
     concurrent: size > 1,
     claimed: new Set(),
     acquiring: Promise.resolve(),
@@ -1127,6 +1140,7 @@ async function runWorkerLoop(
         run,
         next.job,
         model,
+        pool.maxPageModelCalls,
         onEvent,
         maxInputTokens,
       );
@@ -1263,6 +1277,174 @@ export function isRateLimitError(error: unknown): boolean {
   return false;
 }
 
+const FINISH_PAGE_TOOLS = new Set([
+  "write_file",
+  "edit_file",
+  "inspect_claims",
+  "submit_page",
+]);
+const DRAFT_PAGE_TOOLS = new Set([...FINISH_PAGE_TOOLS, "read_file"]);
+
+function rejectPageLookup(
+  { name, id }: ToolCall,
+  content: string,
+): ToolMessage {
+  if (!id)
+    throw new Error(`${name} rejection requires an active tool call id.`);
+  return new ToolMessage({ name, tool_call_id: id, status: "error", content });
+}
+
+/** Count model starts, including in-turn recovery and DeepAgents' own summarization calls. */
+class PageModelCallBudget extends BaseCallbackHandler {
+  name = "OpenWikiPageModelCallBudget";
+  exhausted = false;
+
+  constructor(private remaining: number) {
+    super({ raiseError: true, ignoreChain: true, ignoreAgent: true });
+  }
+
+  private checkAvailable(): void {
+    if (this.remaining <= 0) {
+      this.exhausted = true;
+      throw new Error(
+        `Page worker exhausted ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}.`,
+      );
+    }
+  }
+
+  handleChatModelStart(): void {
+    this.checkAvailable();
+    this.remaining -= 1;
+  }
+
+  pageMiddleware(submitted: () => boolean) {
+    const limit = this.remaining;
+    const researchLimit = Math.min(12, Math.ceil(limit / 2));
+    let wrotePage = false;
+    let allowed: ReadonlySet<string> | undefined;
+    let lookups = new Map<string, ToolMessage | undefined>();
+    const research: string[] = [];
+    let repeating = false;
+
+    function forgetMissingResults(messages: readonly BaseMessage[]) {
+      if (!lookups.size) return;
+      const visible = new Map<string, ToolMessage["content"]>();
+      for (const message of messages) {
+        if (ToolMessage.isInstance(message)) {
+          visible.set(message.tool_call_id, message.content);
+        }
+      }
+      for (const [key, result] of lookups) {
+        if (
+          result &&
+          !isDeepStrictEqual(visible.get(result.tool_call_id), result.content)
+        ) {
+          lookups.delete(key);
+        }
+      }
+    }
+
+    function resetResearch() {
+      research.length = 0;
+      repeating = false;
+    }
+
+    return createMiddleware({
+      name: "OpenWikiPageCallBudget",
+      wrapToolCall: async (request, handler) => {
+        const { name, args } = request.toolCall;
+        if (allowed && !allowed.has(name)) {
+          return rejectPageLookup(
+            request.toolCall,
+            `${name} is unavailable. Use verified evidence to finish the assigned page and call submit_page.`,
+          );
+        }
+        if (RESEARCH_TOOLS.some((tool) => tool === name) && isRecord(args)) {
+          const key = name + JSON.stringify(args, Object.keys(args).sort());
+          if (research.length < researchLimit) {
+            research.push(key);
+            repeating ||= research.filter((prior) => prior === key).length >= 3;
+          }
+          const current = lookups;
+          if (current.has(key)) {
+            return rejectPageLookup(
+              request.toolCall,
+              `Duplicate ${name} skipped. Reuse the earlier result, or narrow the lookup to a specific missing detail.`,
+            );
+          }
+          current.set(key, undefined);
+          try {
+            const result = await handler(request);
+            if (
+              ToolMessage.isInstance(result) &&
+              result.status !== "error" &&
+              !(name === "ls" && result.text.startsWith("Error listing files:"))
+            ) {
+              current.set(key, result);
+            }
+            return result;
+          } finally {
+            if (!current.get(key)) current.delete(key);
+          }
+        }
+        const result = await handler(request);
+        if (
+          ToolMessage.isInstance(result) &&
+          result.metadata?.[MUTATION_PATH_METADATA_KEY]
+        ) {
+          wrotePage = true;
+          lookups = new Map();
+          resetResearch();
+        }
+        return result;
+      },
+      wrapModelCall: async (request, handler) => {
+        this.checkAvailable();
+        if (submitted()) return handler(request);
+        forgetMissingResults(request.messages ?? []);
+        if (!wrotePage && this.remaining <= limit / 2)
+          allowed = DRAFT_PAGE_TOOLS;
+        if (allowed && this.remaining <= limit / 4) allowed = FINISH_PAGE_TOOLS;
+        const availableTools = allowed;
+        let reminder = "";
+        if (this.remaining <= 5) {
+          reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
+        } else if (repeating || research.length >= researchLimit) {
+          const reason = repeating
+            ? "You are repeating the same search or read. Reuse the results."
+            : "You have been researching without writing the page.";
+          reminder = `${reason} Draft or refine the assigned page now using verified evidence. If ready, call submit_page now.`;
+          if (!availableTools)
+            reminder +=
+              " Only look up specific gaps that affect this page or its required Claims.";
+          resetResearch();
+        }
+        if (availableTools === DRAFT_PAGE_TOOLS) {
+          reminder +=
+            " Broad searches are disabled. Use read_file only to verify a specific gap. Write from verified evidence and call submit_page.";
+        } else if (availableTools === FINISH_PAGE_TOOLS) {
+          reminder +=
+            " Searches and reads are disabled. Finish the page with verified evidence, inspect Claims if needed, and call submit_page. Omit unsupported details.";
+        }
+        if (!reminder) return handler(request);
+        return handler({
+          ...request,
+          tools: availableTools
+            ? request.tools?.filter(
+                ({ name }) =>
+                  typeof name === "string" && availableTools.has(name),
+              )
+            : request.tools,
+          messages: [
+            ...(request.messages ?? []),
+            new HumanMessage(reminder.trim()),
+          ],
+        });
+      },
+    });
+  }
+}
+
 /** Worker attempts per pending page before it is given up on. */
 const PAGE_WORKER_ATTEMPT_LIMIT = 2;
 
@@ -1280,6 +1462,7 @@ async function runPageAgent(
   run: ActiveRepositoryRun,
   job: PendingPageJob,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1292,6 +1475,7 @@ async function runPageAgent(
       job,
       snapshot,
       model,
+      maxPageModelCalls,
       onEvent,
       maxInputTokens,
     );
@@ -1333,6 +1517,7 @@ async function runPageWorkerAttempt(
   job: PendingPageJob,
   snapshot: RepositoryPageSnapshot,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1350,6 +1535,7 @@ async function runPageWorkerAttempt(
 
   let submitted = false;
   let fatalSubmissionFailure = false;
+  const budget = new PageModelCallBudget(maxPageModelCalls);
   const inspectClaimsTool = new DynamicStructuredTool({
     name: "inspect_claims",
     description:
@@ -1411,6 +1597,7 @@ async function runPageWorkerAttempt(
         (response) => !submitted && !response.text.trim(),
       ),
       ...transcriptBoundingMiddleware(maxInputTokens),
+      budget.pageMiddleware(() => submitted),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
@@ -1435,12 +1622,20 @@ async function runPageWorkerAttempt(
       resolveTraceThreadId(run.state.runId),
       onEvent,
       job.path,
+      budget,
     );
   } catch (error) {
     if (submitted) return { status: "submitted" };
     // A fatal submission failure is not retried: the store itself is refusing,
     // so a second attempt would fail the same way and the run should stop.
     if (fatalSubmissionFailure) throw error;
+    if (budget.exhausted) {
+      onEvent?.({
+        type: "text",
+        source: "main",
+        text: `${job.path} reached its per-attempt model call limit (${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}=${maxPageModelCalls}) without submitting.\n`,
+      });
+    }
     return { status: "skipped", snapshot, error };
   }
 
@@ -1475,6 +1670,7 @@ async function streamWorkerTools(
   traceThreadId: string,
   onEvent?: (event: OpenWikiRunEvent) => void,
   page?: string,
+  budget?: PageModelCallBudget,
 ): Promise<void> {
   // LangGraph copies `configurable.thread_id` into every run's metadata, which
   // is what LangSmith groups a thread by. Safe to share across concurrent
@@ -1483,6 +1679,7 @@ async function streamWorkerTools(
     { messages },
     {
       streamMode: ["tools"],
+      ...(budget ? { callbacks: [budget] } : {}),
       subgraphs: true,
       configurable: { thread_id: traceThreadId },
     },

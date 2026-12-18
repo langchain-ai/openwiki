@@ -178,12 +178,18 @@ Do not author generated, verified, sources, timestamp, or OpenWiki control field
 
 ${REPOSITORY_LAYOUT}
 
-Research deeply enough to explain the important responsibilities, entrypoints,
-mechanisms/control flow, relationships, state/lifecycle, invariants/failures,
-extension points, configuration/operations, and focused tests that actually
-matter for this topic. Follow evidence beyond seed paths through callers,
-callees, state owners, integration boundaries, and representative tests when
-required. Do not turn the page into a source-file inventory.
+Use the page's purpose and instructions to decide what to research. Start with
+seed paths. Follow callers, callees, state owners, integrations, configuration,
+and tests only when they materially affect this page's explanation of behavior,
+control flow, or failure modes. Do not turn the page into a source-file inventory.
+
+Draft early with verified evidence. Before each further search, identify a
+specific gap that could change the page or a required Claim decision. Reuse
+prior results instead of repeating searches.
+
+Stop researching once you can explain the page's purpose and key behavior
+with evidence and resolve the required Claims. Finish the page and submit it;
+omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by

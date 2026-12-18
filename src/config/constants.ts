@@ -93,6 +93,9 @@ export const DEFAULT_PROVIDER_RETRY_ATTEMPTS = 3;
  * headroom than a single sequential worker.
  */
 export const PARALLEL_PROVIDER_RETRY_ATTEMPTS = 5;
+export const OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY =
+  "OPENWIKI_MAX_PAGE_MODEL_CALLS";
+export const DEFAULT_MAX_PAGE_MODEL_CALLS = 100;
 export const OPENWIKI_PAGE_CONCURRENCY_ENV_KEY = "OPENWIKI_PAGE_CONCURRENCY";
 export const DEFAULT_PAGE_CONCURRENCY = 1;
 /**
@@ -1189,6 +1192,20 @@ export function resolveTraceThreadId(
 ): string {
   const override = env[OPENWIKI_TRACE_THREAD_ID_ENV_KEY]?.trim();
   return override ? override : runId;
+}
+
+export function resolveMaxPageModelCalls(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const value = env[OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]?.trim();
+  if (value === undefined) return DEFAULT_MAX_PAGE_MODEL_CALLS;
+  const limit = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(limit)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+  return limit;
 }
 
 /**

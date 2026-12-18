@@ -293,6 +293,18 @@ Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to 
 <details>
 <summary><b>Worker ordering, rate limits, and retries</b></summary>
 
+Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit.
+
+OpenWiki asks workers to draft from verified evidence and follow dependencies only when they affect the assigned page. It skips duplicate `ls`, `glob`, `grep`, and `read_file` calls while the lookup is running or its full result is still in the prompt. Workers can retry a lookup if it failed or if the prompt no longer contains the full result. Different read ranges count as distinct requests. A successful page write or edit allows fresh lookups.
+
+OpenWiki sends a drafting reminder after three identical requests or 12 research requests (half the configured limit if smaller, rounded up). A reminder resets these counts but doesn't unblock duplicate requests.
+
+If a worker spends half its budget without successfully writing or editing the page, OpenWiki disables `ls`, `glob`, and `grep` for the rest of the attempt. The worker can still use `read_file` for targeted verification until it spends three quarters of its budget. From then on, only `write_file`, `edit_file`, `inspect_claims`, and `submit_page` are available. Workers that draft before the cutoff keep their research tools.
+
+With five or fewer model calls left, OpenWiki prompts the worker to stop searching, finish the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
+
+The limit counts model calls for tool-call recovery and conversation summaries, but not individual tool executions or a provider's internal retries. It doesn't apply to the planner or coding-agent integrations. `OPENWIKI_MAX_INPUT_TOKENS` controls prompt size separately.
+
 Each worker owns exactly one page, and completed pages remain durable resume units. The quickstart page is written last so it can link to the pages it routes to. A worker that fails on a provider rate limit lowers the run's concurrency by one for the rest of the run; the page it was writing is restored and picked up by the next update.
 
 LangChain handles transient provider errors. Retry attempts default to `3`, or `5` when `OPENWIKI_PAGE_CONCURRENCY` is above `1`. Override with `OPENWIKI_PROVIDER_RETRY_ATTEMPTS=3` (a positive integer).
