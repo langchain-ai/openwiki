@@ -261,6 +261,10 @@ openwiki --update
 <details>
 <summary><b>Reinitializing a wiki and resuming interrupted runs</b></summary>
 
+After a successful generation, OpenWiki keeps the existing page paths when the source files, `openwiki/INSTRUCTIONS.md`, and planning request are unchanged. Committing the wiki alone does not change the layout. Init regenerates every page at its existing path; update can edit a subset in place.
+
+Set `OPENWIKI_PRESERVE_LAYOUT=true` in the shell to keep the existing paths even when source files change or the wiki predates this check. Set it to `false` to allow a new layout. The setting applies when starting a run, not when resuming it. A first init without any existing pages still plans a new layout.
+
 Running `openwiki --init` again replaces the existing generated repository wiki and Claims with a brand-new generation while preserving the user-authored `openwiki/INSTRUCTIONS.md` brief. On a persistent checkout, OpenWiki records in-progress repository generation in `openwiki/.run.json`, so rerunning the same command after an interruption resumes the durable page queue. Ephemeral CI runners start fresh after failure unless their workspace is preserved. A setup failure before the new run state is durable restores the previous wiki.
 
 </details>

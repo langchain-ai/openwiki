@@ -86,6 +86,18 @@ function pageJob(
 }
 
 describe("repository worker prompts", () => {
+  test("lists the original paths even after init cleared the wiki", () => {
+    const lockedPagePaths = [
+      "/openwiki/guide/auth.md",
+      "/openwiki/quickstart.md",
+    ];
+    const prompt = createRepositoryPlannerPrompt(
+      planningView({ mode: "init", lockedPagePaths }),
+    );
+    expect(prompt).toContain(JSON.stringify(lockedPagePaths));
+    expect(prompt).toContain("Init must regenerate every listed page");
+  });
+
   test("preserves actual user and connector planning context", () => {
     const prompt = createRepositoryPlannerPrompt(
       planningView(),

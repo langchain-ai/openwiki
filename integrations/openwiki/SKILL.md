@@ -82,6 +82,9 @@ for the single page OpenWiki assigns you.
    - populate `relatedPages` with useful conceptual and workflow neighbors so
      readers can navigate across system boundaries;
    - for init, include `/openwiki/quickstart.md`;
+   - when `lockedPagePaths` is present, use only those paths for pages and
+     `relatedPages`. Regenerate every listed page on init; update may select
+     a subset. Do not delete or rename locked pages;
    - for update, never delete `/openwiki/quickstart.md`; if the update adds,
      deletes, moves, or materially regroups wiki pages, include quickstart so its
      task-routing map is refreshed;

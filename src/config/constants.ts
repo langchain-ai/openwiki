@@ -105,6 +105,7 @@ export const MAX_PAGE_CONCURRENCY = 8;
  * so CI can name it after the change that caused the run.
  */
 const OPENWIKI_TRACE_THREAD_ID_ENV_KEY = "OPENWIKI_TRACE_THREAD_ID";
+const OPENWIKI_PRESERVE_LAYOUT_ENV_KEY = "OPENWIKI_PRESERVE_LAYOUT";
 export const DEFAULT_ANTHROPIC_MAX_OUTPUT_TOKENS = 16_384;
 const TRUE_ENV_VALUE = "true";
 export const OPENWIKI_GOOGLE_ACCESS_TOKEN_ENV_KEY =
@@ -1162,6 +1163,16 @@ export function resolveStreamIdleTimeoutForProvider(
   env: NodeJS.ProcessEnv = process.env,
 ): number | undefined {
   return provider === "bedrock" ? resolveStreamIdleTimeout(env) : undefined;
+}
+
+export function resolvePreserveLayout(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean | undefined {
+  const value = env[OPENWIKI_PRESERVE_LAYOUT_ENV_KEY]?.trim().toLowerCase();
+  if (!value) return undefined;
+  if (value === TRUE_ENV_VALUE) return true;
+  if (value === "false") return false;
+  throw new Error(`${OPENWIKI_PRESERVE_LAYOUT_ENV_KEY} must be true or false.`);
 }
 
 /**

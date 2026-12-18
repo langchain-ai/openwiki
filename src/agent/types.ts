@@ -124,6 +124,7 @@ export type UpdateMetadata = {
   gitHead?: string;
   model: string;
   status?: UpdateRunStatus;
+  layoutFingerprint?: string;
   language?: string;
 };
 
