@@ -1145,6 +1145,57 @@ class OpenAICompatibleCompletions extends ChatOpenAICompletions {
       defaultRole ?? "assistant",
     );
   }
+
+  private readonly streamRetries: number;
+
+  constructor(fields: ChatOpenAIFields) {
+    super(fields);
+    this.streamRetries = fields.maxRetries ?? 0;
+  }
+
+  /** Restart only aggregated calls: callers of stream() may already have consumed deltas. */
+  override async _generate(
+    ...[messages, options, runManager]: Parameters<
+      ChatOpenAICompletions["_generate"]
+    >
+  ) {
+    if (!this.streaming) return super._generate(messages, options, runManager);
+
+    const retries = options.maxRetries ?? this.streamRetries;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await super._generate(
+          messages,
+          attempt === 0 ? options : { ...options, maxRetries: 0 },
+          runManager,
+        );
+      } catch (error) {
+        if (options.signal?.aborted || !isInterruptedStream(error)) throw error;
+        if (attempt >= retries) {
+          throw new Error(
+            `OpenAI-compatible response stream interrupted after ${attempt + 1} ${attempt === 0 ? "attempt" : "attempts"}. Check the gateway connection and idle timeout.`,
+            { cause: error },
+          );
+        }
+        await scheduler.wait(Math.min(1000 * 2 ** attempt, 8000), {
+          signal: options.signal,
+        });
+      }
+    }
+  }
+}
+
+function isInterruptedStream(error: unknown): boolean {
+  if (!(error instanceof TypeError) || error.message !== "terminated")
+    return false;
+  const cause = error.cause;
+  return (
+    cause === undefined ||
+    (isRecord(cause) &&
+      (cause.code === "UND_ERR_BODY_TIMEOUT" ||
+        cause.code === "UND_ERR_SOCKET" ||
+        cause.code === "ECONNRESET"))
+  );
 }
 
 export function createModel(
