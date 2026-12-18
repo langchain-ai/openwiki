@@ -111,7 +111,9 @@ describe("canonical OpenWiki host skill", () => {
     expect(required).toContain("`git rev-parse --show-toplevel`");
     expect(required).toContain("`git -C <path> rev-parse --show-toplevel`");
     expect(required).toContain('`status: "noop"`');
-    expect(skill).toContain("resumes an interrupted run after repository source drift");
+    expect(skill).toContain(
+      "resumes an interrupted run after repository source drift",
+    );
     expect(skill).toContain("sourceChanged: true");
   });
 
