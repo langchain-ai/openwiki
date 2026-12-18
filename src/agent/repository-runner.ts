@@ -1369,9 +1369,13 @@ class PageModelCallBudget extends BaseCallbackHandler {
           this.remaining > 10
         ) {
           checkedCoverage = true;
-          const unread = seedPaths.filter(
-            (path) => !readPaths.has(normalizeVirtualPath(path)),
-          );
+          const reads = [...readPaths];
+          const unread = seedPaths.filter((path) => {
+            const seed = normalizeVirtualPath(path).replace(/\/$/u, "");
+            return !reads.some(
+              (read) => read === seed || read.startsWith(`${seed}/`),
+            );
+          });
           if (unread.length) {
             return createSubmissionRejection(
               "submit_page",

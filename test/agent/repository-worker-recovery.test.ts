@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -70,7 +70,9 @@ async function createTempGitRepo(): Promise<string> {
     "# Test Repo\n\nEntry point for repository recovery tests.\n",
     "utf8",
   );
-  await execFileAsync("git", ["add", "README.md"], { cwd: root });
+  await mkdir(path.join(root, "docs", "guide"), { recursive: true });
+  await writeFile(path.join(root, "docs", "guide", "start.md"), "# Start\n");
+  await execFileAsync("git", ["add", "README.md", "docs"], { cwd: root });
   await execFileAsync("git", ["commit", "-q", "-m", "init"], { cwd: root });
   return root;
 }
@@ -289,6 +291,21 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(
       results?.find((message) => message.tool_call_id === "final")?.status,
     ).toBe("success");
+  });
+
+  test("covers ancestor directories but not partial prefixes or sibling files", async () => {
+    const { results } = await runResearch(
+      [call("read_file", { file_path: "/docs/guide/start.md" })],
+      100,
+      [submit("early")],
+      ["docs", "./docs/guide/", "doc", "docs/guide/other.md"],
+    );
+    const rejection = results?.find(
+      (message) => message.tool_call_id === "early",
+    );
+    expect(JSON.parse(rejection?.text ?? "{}")).toMatchObject({
+      message: 'Unread seed paths: ["doc","docs/guide/other.md"]',
+    });
   });
 
   test("accepts the first submission when all seeds were read before drafting", async () => {
