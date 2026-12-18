@@ -8,6 +8,7 @@ import {
   MUTATION_PATH_METADATA_KEY,
   OpenWikiLocalShellBackend,
 } from "../../src/agent/docs-only-backend.ts";
+import { OpenWikiIgnore } from "../../src/agent/openwiki-ignore.ts";
 
 describe("OpenWikiLocalShellBackend", () => {
   test("recognizes canonical Claims state paths without reserving lookalikes", () => {
@@ -154,6 +155,78 @@ describe("OpenWikiLocalShellBackend", () => {
       expect(deletion.error).toBeUndefined();
     },
   );
+
+  test("matches extensionless files but finds no descendants beneath them", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, "bin"));
+    await writeFile(path.join(rootDir, "bin", "build"), "build script");
+    const backend = new OpenWikiLocalShellBackend({
+      rootDir,
+      virtualMode: true,
+    });
+
+    await expect(backend.glob("bin/build/**/*")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("build/src/*.ts", "/bin")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("bin/build/index.ts")).resolves.toEqual({
+      files: [],
+    });
+    await expect(backend.glob("bin/build")).resolves.toEqual({
+      files: [expect.objectContaining({ path: "/bin/build", is_dir: false })],
+    });
+    await expect(backend.glob("")).rejects.toThrow(TypeError);
+  });
+
+  test("keeps valid glob alternatives when a sibling is a file", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, "bin/real/src"), { recursive: true });
+    await writeFile(path.join(rootDir, "bin/build"), "build script");
+    for (const name of ["test.ts", ".hidden.ts", "skip.ts"]) {
+      await writeFile(path.join(rootDir, "bin/real/src", name), "export {};");
+    }
+    const backend = new OpenWikiLocalShellBackend({
+      rootDir,
+      virtualMode: true,
+      openWikiIgnore: OpenWikiIgnore.parse("skip.ts"),
+    });
+
+    for (const pattern of [
+      "bin/{build,real}/src/*.ts",
+      "bin/{build,{real,other}}/src/*.ts",
+      "{bin/real,bin/build,bin/*}/src/*.{js,ts}",
+    ]) {
+      const result = await backend.glob(pattern);
+      expect(result.files?.map((file) => file.path)).toEqual([
+        "/bin/real/src/.hidden.ts",
+        "/bin/real/src/test.ts",
+      ]);
+    }
+    await expect(
+      backend.glob("{real,build}/src/test.ts", "/bin"),
+    ).resolves.toEqual({
+      files: [expect.objectContaining({ path: "/real/src/test.ts" })],
+    });
+  });
+
+  test("keeps alternative retries bounded and subject to glob restrictions", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await writeFile(path.join(rootDir, "build"), "build script");
+    const backend = new OpenWikiLocalShellBackend({
+      rootDir,
+      virtualMode: true,
+    });
+
+    const restricted = await backend.glob("{build,.git}/src/*.ts");
+    expect(restricted.error).toContain("Git metadata");
+    const alternatives = Array.from({ length: 64 }, (_, i) => `dir${i}`);
+    const oversized = await backend.glob(
+      `{build,${alternatives.join(",")}}/src/*.ts`,
+    );
+    expect(oversized.error).toContain("separate searches");
+  });
 
   test("handles file-backed Git worktree metadata without crashing glob", async () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
