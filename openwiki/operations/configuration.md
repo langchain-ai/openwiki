@@ -1,7 +1,7 @@
 ---
 type: operations-reference
 title: Configuration and Environment
-description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, and the prompt-budget setting.
+description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, and the preserve-layout and prompt-budget settings.
 tags:
   [
     configuration,
@@ -45,10 +45,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Configuration and Environment
@@ -378,6 +378,16 @@ one page worker) gets `PARALLEL_PROVIDER_RETRY_ATTEMPTS` (5), because
 concurrent workers make transient rate limits the common failure and need more
 headroom.
 
+`OPENWIKI_MAX_PAGE_MODEL_CALLS` (`resolveMaxPageModelCalls`) caps the total
+number of model calls a single page worker may make for one page, bounding a
+run that has gotten stuck in a retry loop. It accepts a positive safe integer
+(regex `^[1-9]\d*$`, no fractions, exponents, or hex) and defaults to
+`DEFAULT_MAX_PAGE_MODEL_CALLS` (100) when unset. `runNativeRepositoryGeneration`
+reads the resolved limit into a `PageModelCallBudget`, which the page worker
+pool consumes; when a page job exhausts its budget without submitting, the run
+records a per-attempt limit message referencing the configured value rather
+than failing the whole run.
+
 ### Reasoning effort
 
 `OPENWIKI_REASONING_EFFORT` selects a reasoning effort from
@@ -422,6 +432,19 @@ the transport from the Responses-API toggle: `responses-reasoning` when
 (`gemini-3.6-flash`) supports only `low`/`medium`/`high`, and the NVIDIA NIM
 capability supports only `none`/`low`/`high`, so a value like `max` is rejected
 for those models even though it is valid for OpenAI GPT-5.6.
+
+### Preserve layout
+
+`OPENWIKI_PRESERVE_LAYOUT` (`resolvePreserveLayout`) controls whether a
+repository run reuses the existing on-disk wiki layout during initialization
+rather than regenerating it. It accepts `"true"` or `"false"` (case-insensitive,
+trimmed) and returns `undefined` when unset, so the setting is opt-in.
+`runNativeRepositoryGeneration` reads the resolved flag; when it is true (or
+when a previous `lastUpdate` layout fingerprint exists) the run's
+`ClaimsStore.discoverPages` recovers the prior page set so unchanged pages keep
+their existing content and placement. A value that is neither `true` nor
+`false` throws "must be true or false.", so an invalid toggle fails closed
+rather than silently regenerating the wiki.
 
 ## File-exclusion glob patterns
 

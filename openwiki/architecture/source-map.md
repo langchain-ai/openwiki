@@ -132,10 +132,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Source Map
@@ -343,15 +343,15 @@ mounts the middleware whenever a translation plan exists.
 `repository-runner.ts` owns the native runner's full responsibility set.
 `runNativeRepositoryGeneration` drives the loop — begin the durable run
 (`beginRepositoryRun`), run the bounded planner (`runPlanningAgent`,
-L813–L905), then run every pending page with fresh shell-free workers
-(`runPendingPageAgents` L999–L1041 / `runWorkerLoop` L1085+) — emitting
+L831–L926), then run every pending page with fresh shell-free workers
+(`runPendingPageAgents` L1019 / `runWorkerLoop` L1112) — emitting
 `repository_progress` events at each stage (`noop`, `planning`, `generating`,
 `finalizing`); the `generating` event from `emitGeneratingProgress` reports the
 focused page's position plus, when more than one worker is configured, the
-`completedCount` and the `inFlightPages` list. `runPageAgent` (L1270–L1318)
+`completedCount` and the `inFlightPages` list. `runPageAgent` (L1461–L1512)
 captures a `RepositoryPageSnapshot` via `captureRepositoryPageSnapshot` before
 any model work, then runs up to `PAGE_WORKER_ATTEMPT_LIMIT` (2) attempts via
-`runPageWorkerAttempt` (L1322+); a worker that exits without submitting is
+`runPageWorkerAttempt` (L1515+); a worker that exits without submitting is
 reset to the pre-run snapshot with `restoreRepositoryPage` before the retry, and
 if it still fails it calls `skipRepositoryPage` to restore the page and mark it
 `skipped`, collecting the snapshots and passing them to `finishRepositoryRun`
@@ -361,15 +361,15 @@ retrying. Each worker attempt is given an `inspect_claims` tool (backing
 `inspectRepositoryPageClaims`) and a `submit_page` tool (backing the sparse
 `submitRepositoryPage`). The planner and every page worker are grouped into one
 LangSmith thread: `resolveTraceThreadId` (from `config/constants.ts`) supplies
-the shared `configurable.thread_id` passed to `streamWorkerTools` (L1460–L1493);
-`PLANNER_AGENT_NAME` (L912) names the planner trace and `workerAgentName(page)`
-(L919) names each page-worker trace, so a run's thread reads as one planner and
-one worker per page. `parseWorkerToolEvent` (L1498+) normalizes DeepAgents
+the shared `configurable.thread_id` passed to `streamWorkerTools` (L1667);
+`PLANNER_AGENT_NAME` (L930) names the planner trace and `workerAgentName(page)`
+(L938) names each page-worker trace, so a run's thread reads as one planner and
+one worker per page. `parseWorkerToolEvent` (L1707) normalizes DeepAgents
 `tools`-stream chunks into bounded tool lifecycle events (dropping worker
 narration and any tool outside `WORKER_TOOL_NAMES`).
 
 The planner and page-worker middleware stacks each compose three OpenWiki
-middlewares. `createWorkerToolCallRecoveryMiddleware` (L156) recovers a worker
+middlewares. `createWorkerToolCallRecoveryMiddleware` (L161) recovers a worker
 turn that would otherwise exit silently before its completion tool succeeds:
 LangGraph's default router treats an empty `tool_calls` array as a finished
 turn, so the middleware inspects each model response for a turn that ended in
@@ -378,8 +378,8 @@ a `hasCompleted` callback), a response that stopped at the output-token limit,
 or a response carrying only unparseable (invalid) tool calls, and retries in
 place up to `MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise
 correction prompt (never echoing truncated arguments). `createTranscriptBoundingMiddleware`
-(L460) fits a worker's transcript within an estimated prompt budget before it
-reaches the provider — `boundTranscriptMessages` (L420) estimates the prompt
+(L476) fits a worker's transcript within an estimated prompt budget before it
+reaches the provider — `boundTranscriptMessages` (L431) estimates the prompt
 size in characters and, when it exceeds the budget, cuts earlier tool results
 in batched passes: it replays the transcript request by request, and once an
 estimate exceeds the budget it cuts `ToolMessage` results oldest first until
@@ -388,11 +388,11 @@ leaving results after the latest assistant message (the current turn)
 untouched; the cut set only extends forward, which keeps provider prompt
 caching effective, and stored agent state keeps every tool result in full.
 The middleware is mounted only when a `maxInputTokens` budget is configured
-(`transcriptBoundingMiddleware`, L483), so a worker keeps every earlier tool
+(`transcriptBoundingMiddleware`, L494), so a worker keeps every earlier tool
 result by default. `NO_DELEGATION_MIDDLEWARE` strips the general-purpose `task`
 tool that DeepAgents 1.12 adds even with empty subagents, so the non-delegating
 repository workers keep a bounded tool surface; inside its `wrapModelCall`,
-`coerceRepositoryWorkerModelResponse` (L500) normalizes OpenAI-compatible
+`coerceRepositoryWorkerModelResponse` (L516) normalizes OpenAI-compatible
 streaming aggregates that arrived without `role: "assistant"` (for example
 reasoning-only first deltas) back to `AIMessage`/`AIMessageChunk` with parsed
 tool calls before LangChain validates the `wrapModelCall` response.

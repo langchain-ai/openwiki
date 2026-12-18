@@ -48,8 +48,8 @@ sources:
     resource: repo://src/okf/claims-verification.ts
 generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.10.0
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Grounded Claims

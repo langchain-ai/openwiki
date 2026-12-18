@@ -4,6 +4,8 @@ title: Model Providers and Credentials
 description: Reference for OpenWiki's supported model providers (API keys, ChatGPT OAuth, Vertex ADC, AWS SDK, external CLI, the IBM Bob Apikey adapter, Mistral, and Microsoft Entra ID for OpenAI-compatible gateways), their environment keys, base URLs, authentication methods, the reasoning-effort transports they support, OpenAI-compatible gateway behavior (roleless-stream recovery, fetch normalization, strict-tool-calling), and where credentials and OAuth tokens are persisted.
 tags: [model-providers, credentials, oauth, authentication, configuration, env, reasoning, entra-id, mistral, openai-compatible, streaming]
 sources:
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-f8b008ed89162a0e204fc02d
     resource: repo://src/agent/bob.ts
   - id: openwiki-source-049f71d42424ecd8987d5e9f
@@ -42,10 +44,10 @@ sources:
     resource: repo://test/openai-compatible-responses.test.ts
   - id: openwiki-source-e7994f2fa6622122cd24d360
     resource: repo://test/openai-compatible-streaming.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Model Providers and Credentials
@@ -56,7 +58,12 @@ source of truth for every provider's display label, model options, environment
 keys, base URL, and authentication method. The agent's model factory
 (`createModel` in `src/agent/index.ts`) consumes that registry to build the
 right LangChain chat model, and all persisted credentials live in a single
-`0600` file at `~/.openwiki/.env`.
+`0600` file at `~/.openwiki/.env`. The LangChain runtime itself is pinned to
+exact versions in `package.json` (`@langchain/core`, `@langchain/openai`,
+`@langchain/anthropic`, `@langchain/aws`, `@langchain/google`,
+`@langchain/openrouter`, `langchain`), so a model-class override like
+`OpenAICompatibleCompletions` rests on a known base-class shape rather than a
+floating peer range.
 
 ## Provider registry and selection
 
@@ -248,10 +255,24 @@ with `expected AIMessage or Command, got object`, silently ending the run. Two
 fixes keep the streamed text and tool calls:
 
 - `OpenAICompatibleCompletions` (a `ChatOpenAICompletions` subclass installed as
-  the `completions` client only on the chat-completions transport) overrides
-  `_convertCompletionsDeltaToBaseMessageChunk` to coerce an undefined
-  `defaultRole` to `"assistant"`, so roleless deltas stay in the assistant
-  stream during aggregation.
+  the `completions` client only on the chat-completions transport, i.e. when
+  `provider === "openai-compatible"` and not using the Responses API) overrides
+  three methods. `_convertCompletionsDeltaToBaseMessageChunk` coerces an
+  undefined `defaultRole` to `"assistant"`, so roleless deltas stay in the
+  assistant stream during aggregation. `getNumTokens` estimates streamed usage
+  locally — `Math.ceil(text.length / 4)` via `extractContentText` — instead of
+  fetching tokenizer data, so offline or non-standard gateways that do not
+  return a `usage` block still produce a token estimate for LangGraph's
+  accounting. `_generate` retries an interrupted streaming call: when the
+  underlying fetch throws a `TypeError` whose message is `"terminated"` and whose
+  cause is `undefined` or carries one of `UND_ERR_BODY_TIMEOUT`,
+  `UND_ERR_SOCKET`, or `ECONNRESET` (`isInterruptedStream`), it restarts the
+  aggregated call (callers of `stream()` may already have consumed deltas, so
+  only aggregated `.invoke()`/`.stream()` entry points retry) with exponential
+  backoff capped at 8 s, up to `maxRetries` attempts; an abort signal or any
+  other error propagates unchanged, and exhausted retries throw
+  `OpenAI-compatible response stream interrupted after N attempts. Check the
+  gateway connection and idle timeout.`
 - `coerceRepositoryWorkerModelResponse` (`src/agent/repository-runner.ts`) is the
   repository-worker boundary safety net. Inside the `NO_DELEGATION_MIDDLEWARE`
   `wrapModelCall` hook it inspects the aggregated response: if it is already an
@@ -276,7 +297,7 @@ flowchart TD
     Resp -->|false default| Chat["ChatOpenAI chat completions"]
     Chat --> Fetch["createOpenAiCompatibleFetch normalizes content shape"]
     Chat --> Strict["supportsStrictToolCalling false"]
-    Chat --> Compl["OpenAICompatibleCompletions coerces roleless delta to assistant"]
+    Chat --> Compl["OpenAICompatibleCompletions: roleless delta to assistant, local usage estimate, stream retry"]
     Fetch --> Stream{"streaming opt-in?"}
     Stream -->|OPENWIKI_OPENAI_COMPATIBLE_STREAMING true| Sse["streaming true SSE request"]
     Stream -->|unset| Def["LangChain default transport"]
