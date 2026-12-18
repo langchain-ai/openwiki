@@ -1133,7 +1133,7 @@ function warnOnProviderModelMismatch(
   process.stderr.write(`${message}\n`);
 }
 
-/** Keep roleless completions deltas in the assistant stream before aggregation. */
+/** Adapt OpenAI-compatible Chat Completions before LangChain converts replies. */
 class OpenAICompatibleCompletions extends ChatOpenAICompletions {
   /** Estimate streamed usage locally instead of fetching tokenizer data. */
   override getNumTokens(
@@ -1141,6 +1141,21 @@ class OpenAICompatibleCompletions extends ChatOpenAICompletions {
   ): Promise<number> {
     const text = extractContentText(content, new Set());
     return Promise.resolve(Math.ceil(text.length / 4));
+  }
+
+  protected override _convertCompletionsMessageToBaseMessage(
+    ...[message, rawResponse]: Parameters<
+      ChatOpenAICompletions["_convertCompletionsMessageToBaseMessage"]
+    >
+  ) {
+    const needsAssistantRole =
+      (message.role === undefined || message.role === null) &&
+      Array.isArray(message.tool_calls) &&
+      message.tool_calls.length > 0;
+    return super._convertCompletionsMessageToBaseMessage(
+      needsAssistantRole ? { ...message, role: "assistant" } : message,
+      rawResponse,
+    );
   }
 
   protected override _convertCompletionsDeltaToBaseMessageChunk(
