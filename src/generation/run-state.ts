@@ -7,6 +7,7 @@ import type { UpdateMetadata } from "../agent/types.js";
 import { OPEN_WIKI_DIR } from "../config/constants.js";
 import { renameAtomicFile } from "../platform/atomic-rename.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
+import { resolveLanguage } from "../platform/language.js";
 import { RepositoryRunError } from "./errors.js";
 
 /**
@@ -276,7 +277,12 @@ const RepositoryRunStateSchema = z
     mode: z.enum(["init", "update"]),
     phase: z.enum(["planning", "generating"]),
     startedAt: z.string().min(1),
-    language: z.string().min(1),
+    language: z
+      .string()
+      .min(1)
+      .refine((v) => resolveLanguage(v).kind === "resolved", {
+        message: "unrecognized language",
+      }),
     languageChanged: z.boolean(),
     requiredRewritePages: z.array(z.string().min(1)),
     initialPages: z.array(z.string().min(1)),
