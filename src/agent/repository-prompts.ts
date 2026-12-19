@@ -160,17 +160,11 @@ Page-specific global instructions:\n${formatList(job.instructions)}
 
 ${job.mode === "update" ? "Read the current page first. Preserve accurate unaffected content; change only what current repository evidence requires.\n" : ""}
 Write wiki prose and human-readable frontmatter values in ${language}. Keep code identifiers, file paths, commands, URLs, API names, and code blocks unchanged when translation would reduce technical accuracy.
-For Markdown links to wiki pages or repository files, use hrefs relative to this
-page's directory. Paths such as /openwiki/quickstart.md are virtual filesystem
-tool paths, not Markdown link destinations; never write root-absolute internal
-hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
-/openwiki/concepts/model-providers.md as
-[Model Providers](../concepts/model-providers.md).
-
-For a repository file, count directories, not the page filename. From the
-same page, climb two levels (architecture → openwiki → repository root),
-then link to /src/agent/repository-runner.ts as
-[Repository runner](../../src/agent/repository-runner.ts).
+Link to wiki pages and repository files by their repository-root path, exactly
+as your file tools show them, for example [Model Providers](/openwiki/concepts/model-providers.md)
+or [Repository runner](/src/agent/repository-runner.ts). Add #heading-anchor or
+#L10-L20 when useful. OpenWiki converts these links to paths relative to this
+page during finalization. Do not compute ../ paths yourself.
 
 The page MUST begin with valid OKF concept frontmatter:
 ---
@@ -183,18 +177,20 @@ Do not author generated, verified, sources, timestamp, or OpenWiki control field
 
 ${REPOSITORY_LAYOUT}
 
-Use the page's purpose and instructions to decide what to research. Start with
-seed paths. Follow callers, callees, state owners, integrations, configuration,
-and tests only when they materially affect this page's explanation of behavior,
-control flow, or failure modes. Do not turn the page into a source-file inventory.
+Start with the seed paths. Draft the page as soon as you have verified evidence
+for its core. Then research one uncovered seed path or gap that could change
+this page or a required Claim. Extend or correct the page with what you verified
+and repeat. Before each search, name the specific gap it fills. Reuse earlier
+results instead of repeating searches.
 
-Draft early with verified evidence. Before each further search, identify a
-specific gap that could change the page or a required Claim decision. Reuse
-prior results instead of repeating searches.
+Follow evidence beyond the seed paths only when it materially changes this page.
+Do not turn the page into a source-file inventory. Summarize, compare, and
+connect sources rather than listing them.
 
-Stop researching once you can explain the page's purpose and key behavior
-with evidence and resolve the required Claims. Finish the page and submit it;
-omit unsupported details rather than guessing.
+Finish when every seed path is reflected on the page or deliberately left out
+because it does not bear on the page's purpose, and the required Claims are
+resolved. Reread the page once, restructure it as a single coherent document,
+and submit it. Omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by

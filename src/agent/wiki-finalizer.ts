@@ -20,7 +20,10 @@ import {
 } from "../okf/index-labels.js";
 import { OPENWIKI_PRODUCER_ACTOR } from "../version.js";
 import type { OpenWikiOutputMode } from "./types.js";
-import { validateWikiInternalLinks } from "./wiki-link-validator.js";
+import {
+  normalizeRepositoryWikiLinks,
+  validateWikiInternalLinks,
+} from "./wiki-link-validator.js";
 
 /**
  * Stable identifiers for deterministic wiki preparation operations.
@@ -33,6 +36,7 @@ export type WikiPreparationOperation = "migrate" | "provenance_snapshot";
 export type WikiFinalizerOperation =
   | "mermaid"
   | "index_sync"
+  | "link_normalization"
   | "link_validation"
   | "claims_sources"
   | "generated_provenance";
@@ -264,6 +268,11 @@ export async function finalizeWikiArtifacts({
   await runOperation("index_sync", () =>
     synchronizeWikiIndexes(backend, outputMode, labels, conceptType),
   );
+  if (outputMode === "repository") {
+    await runOperation("link_normalization", () =>
+      normalizeRepositoryWikiLinks(backend),
+    );
+  }
   await runOperation("link_validation", () =>
     validateWikiInternalLinks(backend, outputMode),
   );
