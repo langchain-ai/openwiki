@@ -1,5 +1,35 @@
 # openwiki
 
+## 0.10.1
+
+### Patch Changes
+
+- [#1254](https://github.com/langchain-ai/openwiki/pull/1254) [`411ab27`](https://github.com/langchain-ai/openwiki/commit/411ab27c197be1220b36165044949a539ab2fb40) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Skip duplicate searches and reads by native page workers. If a worker spends half its budget without writing, disable broad searches and then restrict the final quarter to writing, editing, inspecting Claims, and submitting the page. Limit each attempt to 100 model calls by default, configurable with `OPENWIKI_MAX_PAGE_MODEL_CALLS`.
+
+- [#1253](https://github.com/langchain-ai/openwiki/pull/1253) [`8ab2093`](https://github.com/langchain-ai/openwiki/commit/8ab20937f502524d44fe6aeac6052b6b3caad66d) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Skip glob searches beneath files such as `Makefile/**/*.ts` without losing matches from other directories in the same brace pattern.
+
+- [#1249](https://github.com/langchain-ai/openwiki/pull/1249) [`956cb06`](https://github.com/langchain-ai/openwiki/commit/956cb069fef44af159a71273451b94df1abb4a27) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Estimate token usage locally for streamed OpenAI-compatible Chat Completions so offline gateways no longer stall on tokenizer downloads.
+
+- [#1266](https://github.com/langchain-ai/openwiki/pull/1266) [`a0420e1`](https://github.com/langchain-ai/openwiki/commit/a0420e17b23a3306671f55ccc1f3284b46b93dd0) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Ask repository page workers to draft early, then research and revise until they have covered or deliberately excluded each seed source. Workers reread the page for coherence before submitting. If any seed paths remain unread, the worker gets one reminder on submission when tools are unrestricted and more than 10 model calls remain. This can increase model calls, transcript length, and cost per page. Budget defaults are unchanged.
+
+- [#1262](https://github.com/langchain-ai/openwiki/pull/1262) [`ad3425d`](https://github.com/langchain-ai/openwiki/commit/ad3425d68cd79bda66f5a279ce8a246b1acb847f) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Preserve tool calls when an OpenAI-compatible gateway omits the assistant role or returns it as `null` in non-streaming Chat Completions. Repository workers can now submit plans and pages without forcing streaming on these gateways.
+
+- [#1250](https://github.com/langchain-ai/openwiki/pull/1250) [`28df464`](https://github.com/langchain-ai/openwiki/commit/28df46481bb4d9fa6f4bb938d207213f091cf5ec) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry empty page-worker replies up to twice in the same turn before restarting the page, preserving earlier research and edits.
+
+- [#1267](https://github.com/langchain-ai/openwiki/pull/1267) [`731bb8a`](https://github.com/langchain-ai/openwiki/commit/731bb8a3c87de0afb28c2fef46fefded94d7e2f2) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Page workers link by repository-root path and OpenWiki converts those links to page-relative links during finalization, so links resolve at any folder depth.
+
+- [#1268](https://github.com/langchain-ai/openwiki/pull/1268) [`ac2b30d`](https://github.com/langchain-ai/openwiki/commit/ac2b30d3f450315b77ea8ff341a2201c29874518) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Require line ranges for repository evidence on new and revised Claims. Page submissions report all whole-file citations together so workers can correct them in one retry. Existing Claims can still be retained or confirmed unchanged.
+
+- [#1251](https://github.com/langchain-ai/openwiki/pull/1251) [`9899168`](https://github.com/langchain-ai/openwiki/commit/98991680ce790c50381b0e563f81e6cd66ab1449) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry interrupted OpenAI-compatible Chat Completions streams in repository workers and report a connection or idle timeout error if retries run out.
+
+- [#1260](https://github.com/langchain-ai/openwiki/pull/1260) [`b6e7dbe`](https://github.com/langchain-ai/openwiki/commit/b6e7dbee6acbbe7384882142b5929ceb3b2ba8e0) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry atomic file renames on Windows when a brief file lock causes `EPERM` or `EBUSY`, so generation can finish without skipping a page or interrupting the run.
+
+- [#1256](https://github.com/langchain-ai/openwiki/pull/1256) [`d0ace09`](https://github.com/langchain-ai/openwiki/commit/d0ace098457f4e902ac521776b11669c95a5b3c5) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Keep existing wiki page paths across repeat runs with unchanged inputs. Set `OPENWIKI_PRESERVE_LAYOUT=true` to keep paths even as the repository changes.
+
+- [#1255](https://github.com/langchain-ai/openwiki/pull/1255) [`e6037d9`](https://github.com/langchain-ai/openwiki/commit/e6037d9c06c9f8fed65a07d7bb0abeaf4f011369) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Pin the LangChain stack and ship a shrinkwrap so fresh npm installs of the same OpenWiki release use the same runtime dependencies.
+
+- [#1265](https://github.com/langchain-ai/openwiki/pull/1265) [`7a64bff`](https://github.com/langchain-ai/openwiki/commit/7a64bff12a60ecfc789f4fe95604645d2941122a) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Flag relative links that climb above the repository or local wiki root, even when a matching file exists at the root.
+
 ## 0.10.0
 
 ### Minor Changes
