@@ -116,6 +116,7 @@ import {
   OPENAI_COMPATIBLE_AUTH_ENV_KEY,
   OPENAI_COMPATIBLE_BASE_URL_ENV_KEY,
   OPENAI_COMPATIBLE_ENTRA_SCOPE_ENV_KEY,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   OPENAI_COMPATIBLE_STREAMING_ENV_KEY,
   OPENROUTER_API_KEY_ENV_KEY,
   OPENROUTER_BASE_URL,
@@ -1222,6 +1223,38 @@ function isInterruptedStream(error: unknown): boolean {
   );
 }
 
+/**
+ * Resolves extra HTTP headers for the OpenAI-compatible provider from
+ * OPENAI_COMPATIBLE_HEADERS. The value must be a JSON object mapping header
+ * names to string values.
+ *
+ * @returns Parsed header names and values, or undefined when unset.
+ */
+function resolveOpenAiCompatibleDefaultHeaders():
+  Record<string, string> | undefined {
+  const raw = process.env[OPENAI_COMPATIBLE_HEADERS_ENV_KEY]?.trim();
+  if (!raw) {
+    return undefined;
+  }
+  const message =
+    "OPENAI_COMPATIBLE_HEADERS must be a JSON object of header names to string values.";
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(message);
+  }
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    Array.isArray(parsed) ||
+    Object.values(parsed).some((value) => typeof value !== "string")
+  ) {
+    throw new Error(message);
+  }
+  return parsed as Record<string, string>;
+}
+
 export function createModel(
   provider: OpenWikiProvider,
   modelId: string,
@@ -1406,11 +1439,20 @@ export function createModel(
   }
 
   const baseURL = resolveProviderBaseUrl(provider);
+  const openAiCompatibleDefaultHeaders =
+    provider === "openai-compatible"
+      ? resolveOpenAiCompatibleDefaultHeaders()
+      : undefined;
   const configuration =
-    provider === "openai-compatible" && !chatOpenAiUsesResponsesApi
+    provider === "openai-compatible"
       ? {
           ...(baseURL ? { baseURL } : {}),
-          fetch: createOpenAiCompatibleFetch(),
+          ...(openAiCompatibleDefaultHeaders
+            ? { defaultHeaders: openAiCompatibleDefaultHeaders }
+            : {}),
+          ...(!chatOpenAiUsesResponsesApi
+            ? { fetch: createOpenAiCompatibleFetch() }
+            : {}),
         }
       : baseURL
         ? {
@@ -2890,6 +2932,7 @@ export function formatEnvironmentDebugValue(
 
   if (
     key.endsWith("_API_KEY") ||
+    key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY ||
     key === BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY ||
     key === BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY ||
     key === BEDROCK_AWS_SESSION_TOKEN_ENV_KEY

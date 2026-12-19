@@ -18,6 +18,7 @@ const OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_KEY =
 const OPENAI_COMPATIBLE_USE_RESPONSES_API_KEY =
   "OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API";
 const OPENAI_COMPATIBLE_STREAMING_KEY = "OPENWIKI_OPENAI_COMPATIBLE_STREAMING";
+const OPENAI_COMPATIBLE_HEADERS_KEY = "OPENAI_COMPATIBLE_HEADERS";
 const CHATGPT_TOKEN_KEYS = [
   "OPENAI_CHATGPT_ACCESS_TOKEN",
   "OPENAI_CHATGPT_REFRESH_TOKEN",
@@ -319,6 +320,55 @@ describe("createModel Anthropic output-token limit", () => {
       expect(body.max_tokens).toBe(64_000);
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("createModel OpenAI-compatible extra headers", () => {
+  test("passes OPENAI_COMPATIBLE_HEADERS to the model as default headers", () => {
+    const savedApiKey = process.env.OPENAI_COMPATIBLE_API_KEY;
+    const savedBaseUrl = process.env.OPENAI_COMPATIBLE_BASE_URL;
+    const savedHeaders = process.env[OPENAI_COMPATIBLE_HEADERS_KEY];
+    process.env.OPENAI_COMPATIBLE_API_KEY = "test-compatible-key";
+    process.env.OPENAI_COMPATIBLE_BASE_URL = "https://vllm.example/v1";
+    process.env[OPENAI_COMPATIBLE_HEADERS_KEY] =
+      '{"x-opencode-session":"ses_openwiki_123"}';
+
+    try {
+      const model = createModel("openai-compatible", "local-model", 0) as {
+        clientConfig?: { defaultHeaders?: Record<string, string> };
+      };
+
+      expect(model.clientConfig?.defaultHeaders).toEqual({
+        "x-opencode-session": "ses_openwiki_123",
+      });
+    } finally {
+      restoreEnv("OPENAI_COMPATIBLE_API_KEY", savedApiKey);
+      restoreEnv("OPENAI_COMPATIBLE_BASE_URL", savedBaseUrl);
+      restoreEnv(OPENAI_COMPATIBLE_HEADERS_KEY, savedHeaders);
+    }
+  });
+
+  test("rejects a malformed OPENAI_COMPATIBLE_HEADERS value", () => {
+    const savedApiKey = process.env.OPENAI_COMPATIBLE_API_KEY;
+    const savedBaseUrl = process.env.OPENAI_COMPATIBLE_BASE_URL;
+    const savedHeaders = process.env[OPENAI_COMPATIBLE_HEADERS_KEY];
+    process.env.OPENAI_COMPATIBLE_API_KEY = "test-compatible-key";
+    process.env.OPENAI_COMPATIBLE_BASE_URL = "https://vllm.example/v1";
+    process.env[OPENAI_COMPATIBLE_HEADERS_KEY] = "not json";
+
+    try {
+      expect(() => createModel("openai-compatible", "local-model", 0)).toThrow(
+        /OPENAI_COMPATIBLE_HEADERS/u,
+      );
+      process.env[OPENAI_COMPATIBLE_HEADERS_KEY] = "[1, 2]";
+      expect(() => createModel("openai-compatible", "local-model", 0)).toThrow(
+        /OPENAI_COMPATIBLE_HEADERS/u,
+      );
+    } finally {
+      restoreEnv("OPENAI_COMPATIBLE_API_KEY", savedApiKey);
+      restoreEnv("OPENAI_COMPATIBLE_BASE_URL", savedBaseUrl);
+      restoreEnv(OPENAI_COMPATIBLE_HEADERS_KEY, savedHeaders);
     }
   });
 });
