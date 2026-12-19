@@ -1577,7 +1577,7 @@ async function runPageWorkerAttempt(
   const submitPageTool = new DynamicStructuredTool({
     name: "submit_page",
     description:
-      "Complete the assigned page after writing it. Submit only sparse Claim decisions: confirmedClaimIds for rechecked issue Claims kept unchanged, claims for revisions/additions, and retractedClaimIds for removals. Other current Claims are retained automatically. Evidence must use repo://<repository-relative-path>, optionally with #Lx-Ly.",
+      "Complete the assigned page after writing it. Submit only sparse Claim decisions: confirmedClaimIds for rechecked issue Claims kept unchanged, claims for revisions/additions, and retractedClaimIds for removals. Other current Claims are retained automatically. Every new or revised Claim must cite supporting lines for each file using repo://<repository-relative-path>#Lx-Ly.",
     schema: ClaimReconciliationSchema,
     func: async (reconciliation, _runManager, config) => {
       if (submitted) {

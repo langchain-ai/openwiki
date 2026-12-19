@@ -214,14 +214,14 @@ describe("repository worker recovery against ReactAgent", () => {
     new AIMessage("Plan accepted."),
   ];
 
-  const submit = (id: string) =>
+  const submit = (id: string, resource = "repo://README.md#L1-L3") =>
     call(
       "submit_page",
       {
         claims: [
           {
             statement: "Start with README.md.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource }],
           },
         ],
       },
@@ -268,6 +268,21 @@ describe("repository worker recovery against ReactAgent", () => {
         ?.filter((message) => ToolMessage.isInstance(message)),
     };
   }
+
+  test("retries whole-file evidence with a range and completes the same page", async () => {
+    const { results, prompts } = await runResearch([], 100, [
+      submit("whole-file", "repo://README.md"),
+    ]);
+
+    const rejection = results?.find(
+      ({ tool_call_id }) => tool_call_id === "whole-file",
+    );
+    expect(rejection?.status).toBe("error");
+    expect(rejection?.text).toContain("Whole-file evidence: repo://README.md");
+    expect(rejection?.text).toContain("call submit_page again");
+    expect(results?.at(-1)?.text).toContain('"status":"complete"');
+    expect(prompts).toHaveLength(4);
+  });
 
   test("rejects unread seeds only once, counting successful reads across writes", async () => {
     const { results } = await runResearch(
@@ -641,7 +656,7 @@ describe("repository worker recovery against ReactAgent", () => {
         claims: [
           {
             statement: "Start with README.md.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L3" }],
           },
         ],
       }),

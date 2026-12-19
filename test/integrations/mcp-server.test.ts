@@ -376,7 +376,7 @@ describe("OpenWiki MCP lifecycle smoke test", () => {
           claims: [
             {
               statement: "The repository is introduced by its README.",
-              evidence: [{ resource: "repo://README.md" }],
+              evidence: [{ resource: "repo://README.md#L1-L1" }],
             },
           ],
         },

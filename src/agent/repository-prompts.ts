@@ -199,8 +199,8 @@ claims for revised or new propositions, and retractedClaimIds for removed
 propositions. OpenWiki automatically retains the other current Claims. Call
 inspect_claims before intentionally revising or removing otherwise-current page
 content when you need its Claim ids; ordinary focused updates should not call it.
-Every evidence resource MUST be a canonical repository URI such as
-repo://src/agent/index.ts or repo://src/agent/index.ts#L40-L82; a bare path such
+For new or revised Claims, cite each file with a supporting line range, e.g.
+repo://src/agent/index.ts#L40-L82; a bare path such
 as src/agent/index.ts is invalid. If submission validation fails, read the tool
 error, correct the page or Claim payload, and retry; the worker completes after
 one successful submission.

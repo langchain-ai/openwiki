@@ -306,7 +306,7 @@ async function completeCurrentPage(
     claims: [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ],
   });
@@ -1746,7 +1746,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1762,7 +1762,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1811,7 +1811,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1844,7 +1844,7 @@ describe("repository page queue", () => {
     const claims = [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ];
     failureHarness.stateWrites = 1;
@@ -1994,7 +1994,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2014,7 +2014,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2084,7 +2084,7 @@ describe("repository page queue", () => {
           claims: [
             {
               statement: `Statement ${index} about the README.`,
-              evidence: [{ resource: "repo://README.md" }],
+              evidence: [{ resource: "repo://README.md#L1-L1" }],
             },
           ],
         }),
@@ -2154,7 +2154,7 @@ describe("repository page queue", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2207,7 +2207,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2388,7 +2388,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2402,7 +2402,9 @@ describe("finishRepositoryRun", () => {
     expect(quickstartAfterFirst.pageVersion).toBe(version);
     const sidecar = await store.loadPage(next.job.path);
     expect(sidecar?.pageVersion).toBe(version);
-    expect(sidecar?.claims[0].evidence[0].resource).toBe("repo://README.md");
+    expect(sidecar?.claims[0].evidence[0].resource).toBe(
+      "repo://README.md#L1-L1",
+    );
     const markdown = await readFile(path.join(root, next.job.path), "utf8");
     expect(markdown).toContain("[README](../README.md#L1) [Second](second.md)");
     expect(markdown).toContain("openwiki: broken internal link [second.md]");
@@ -2584,7 +2586,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2626,7 +2628,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2967,7 +2969,7 @@ describe("update hardening", () => {
       claims: [
         {
           statement: "The repository exports a new feature flag.",
-          evidence: [{ resource: "repo://src/new-feature.ts" }],
+          evidence: [{ resource: "repo://src/new-feature.ts#L1-L1" }],
         },
       ],
     });

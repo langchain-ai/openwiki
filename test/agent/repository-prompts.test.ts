@@ -261,7 +261,14 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain(
       "final page body and reconciled Claim set must agree",
     );
-    expect(prompt).toContain("repo://src/agent/index.ts");
+    expect(prompt).toContain("repo://src/agent/index.ts#L40-L82");
+    expect(prompt).not.toContain("repo://src/agent/index.ts or");
+    expect(prompt).toContain(
+      "new or revised Claim MUST cite the supporting lines",
+    );
+    expect(prompt).toContain("cite the lines containing each value");
+    expect(prompt).toContain("a separate line range for each source");
+    expect(prompt).toContain("cite several ranges");
     expect(prompt).toMatch(
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );

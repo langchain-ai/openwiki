@@ -132,7 +132,7 @@ async function completePlannedInit(
     claims: [
       {
         statement: "The repository is introduced by its README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ],
   });
@@ -270,7 +270,7 @@ describe("HostSessionManager", () => {
       claims: [
         {
           statement: "The repository is introduced by its README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -467,7 +467,7 @@ describe("HostSessionManager", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
