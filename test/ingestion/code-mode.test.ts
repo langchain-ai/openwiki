@@ -969,6 +969,41 @@ describe("ensureCodeModeRepoSetup workflow provider block", () => {
     expect(notOptedIn).not.toContain("OPENWIKI_OPENAI_COMPATIBLE_STREAMING");
   });
 
+  test("enables LangSmith tracing only when it is enabled locally", async () => {
+    // A repo secret named LANGSMITH_API_KEY would otherwise upload every
+    // scheduled run's prompts even though the author declined tracing.
+    for (const tracing of [undefined, "false"]) {
+      const env: NodeJS.ProcessEnv = { OPENWIKI_PROVIDER: "openai" };
+      if (tracing !== undefined) {
+        env.LANGCHAIN_TRACING_V2 = tracing;
+      }
+      const run = requireWorkflowStep(
+        parseWorkflowSteps(await generateWorkflow(env)),
+        "Run OpenWiki",
+      );
+
+      expect(run.env).toMatchObject({ LANGCHAIN_TRACING_V2: "false" });
+      expect(run.env).not.toHaveProperty("LANGSMITH_API_KEY");
+      expect(run.env).not.toHaveProperty("LANGCHAIN_PROJECT");
+    }
+
+    const run = requireWorkflowStep(
+      parseWorkflowSteps(
+        await generateWorkflow({
+          OPENWIKI_PROVIDER: "openai",
+          LANGCHAIN_TRACING_V2: "true",
+        }),
+      ),
+      "Run OpenWiki",
+    );
+
+    expect(run.env).toMatchObject({
+      LANGSMITH_API_KEY: "${{ secrets.LANGSMITH_API_KEY }}",
+      LANGCHAIN_PROJECT: "openwiki",
+      LANGCHAIN_TRACING_V2: "true",
+    });
+  });
+
   test("pairs both AWS credentials and the region for Bedrock", async () => {
     const workflow = await generateWorkflow({ OPENWIKI_PROVIDER: "bedrock" });
 
