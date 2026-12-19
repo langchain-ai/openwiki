@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:33720fd2331b813c0cc8bc3b4db90d970467573d9fbea79031c575ef835831bb",
+  "pageVersion": "sha256:a768a467f7b19a5629642c47886be64e5033acf2bcb197f1c8d917199f79edef",
   "claims": [
     {
       "id": "claim_015f68c61f874418879c6446644e49d5",
@@ -300,15 +300,15 @@
     },
     {
       "id": "claim_cfcc720874a74ff8ad9769658febeb9b",
-      "statement": "The OKF output passes run in a fixed finalizer order: preparation migrates pages to OKF and snapshots provenance, then finalization validates Mermaid, synchronizes indexes, validates internal links, synchronizes claim sources, and finalizes generated provenance.",
+      "statement": "The OKF output passes run in a fixed finalizer order: preparation migrates pages to OKF and snapshots provenance, then finalization validates Mermaid, synchronizes indexes, normalizes repository wiki links (repository output only), validates internal links, synchronizes claim sources, and finalizes generated provenance.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L231-L240",
-          "version": "repo-lines-v1:sha256:84a8da8a5180410fdbf107b3f9030f29219d7b339ab37bd3aa012f004b78e284:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGZiY2Y1YjE1ZmViYmFjMmVhOTdmYWYxMmU1OGRiZTY3ZGM4YTA3ZWM0Y2JkNzg2N2UzMDg4MjI3ODE3NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZGYzZGVmZjI0MDNmZGM0ZjVhNWIyMjU1ZThlM2M0ZDIzMzBkYjI2ZWU2NzA5YTc5NTM3N2Y1NGU0YjY5MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YzE1YzA2YjQ1ZDQ2MmUwOWEyYzkyYTEyMDM3NWQwMzQyNmY5ZmRkNWZiNDJlYTNkMWMzNjAyZmZlMWE3ZTkifQ"
+          "resource": "repo://src/agent/wiki-finalizer.ts#L228-L244",
+          "version": "repo-lines-v1:sha256:509388c4bdefd5f01f4c67037c592d4ca1eec294ebf83dfb6358f5a16b222856:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzQyZjU1ZmU0NmNiYjY5YWNiZjhiNjcxODM4ZmFiOWQzNmFkYWUyYzdiNDAwNmJkOTFlNzgyMDliYTQ0NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZjdjNzM5NDJjZDMwYzA3OTU0Y2YwOWM4NTlhNDJjZTFlOWFkYzIxZDM1OTAxMmI1YTJlODU3OTBjOGEwZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YzE1YzA2YjQ1ZDQ2MmUwOWEyYzkyYTEyMDM3NWQwMzQyNmY5ZmRkNWZiNDJlYTNkMWMzNjAyZmZlMWE3ZTkifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L248-L285",
-          "version": "repo-lines-v1:sha256:cfb2290596a06239e83112a3ab83540ac3bb56acdf93a4da1133a7a7d0454a70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGNiYTZiODUxOTVjMGZhMWZiZmYyMWI3NWFlMWRiYWFmZTBmODg2ODQ1YzI5MmFiYmMzNGI4OWE4MDA5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OWI3OTNmYTYyNzA1MGQ2ODhmOTdlYzk0YjA5OGQ1NzI0YmU5MmMyYmUxZmY2MTliMmU1MjhmYjQ0MDk1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWE0MTcwY2M2YTMyNjcyNmFmNmI1MWRmMTI0Njc2YTUyNDNhN2M4YjNmMGMzNmY2N2NhM2I5YTI0NmJmMmUifQ"
+          "resource": "repo://src/agent/wiki-finalizer.ts#L262-L307",
+          "version": "repo-lines-v1:sha256:d0604e698f303eb2f2aa0ffb74cd7e2cefda19bca791e2d6d03c763635879e54:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZmVhMDY0MTllYTBhY2QyYTc4OWIzMzAzNjQ0MWE5YzA3MjYxMGU3MzM3ZGI0NDc1YzhlYzhiM2UyMjFlYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYjdkZDIzMmQ5ZjgwNTY2YmZlMWI3YzAxYzk4ZWZlMTk4MzQ2NjliOWM1ZWI5ZTk0NjI1MjY1MTZhOGRkMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlNDUwY2M1MDNjMzYxZTQ1Yzg1MzExZmNjNmQ0Njc4NGZlNGIwOWI3Mzc1YzBhNTQ1MzQzNWQyYWE5NTk3ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -317,7 +317,7 @@
       "statement": "migrateWikiToOkf (pre-run) normalizes every concept page's frontmatter in place without touching indexes, while synchronizeWikiIndexes (post-authoring) re-normalizes each concept file it visits and renders directory indexes; both share the same normalizeConceptFile/normalizeConceptContent repair path so a page is normalized at least once per run regardless of which pass reaches it first.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L232-L266",
+          "resource": "repo://src/agent/wiki-finalizer.ts#L236-L270",
           "version": "repo-lines-v1:sha256:aae6aa4b4dd4f95bcbad9bfe39001c3bce34559a326aeae52e218a44cf5c486a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5YmQxMmY1Zjg1YWEwZTZlYjZiOWRmNjNkYmQ5MjVlMDZmOWIxZWUzOTYwY2Y3M2I5ZDQ3NDU1NGQ1NjhiM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNzA1YTM4MDY5YjZiMzkzN2ZlZDRlNTMxMzQzMTFmOGY2M2NiZjAxMzcyMzU0MWRkNDZiODRjYmEzODk0ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3Yjc3YzEyNmZhNDA3YWRhY2U0OWIyMzE5ZmJjODc4N2NlOGVhZGVjMWE1OTM3YjQzNWYxNzg3NDQ0MzA5MTcifQ"
         },
         {
@@ -351,6 +351,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-17T08:05:33.559Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }

@@ -52,10 +52,10 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-cfc15a67b4c02c45974332dc
     resource: repo://test/generation/page-jobs.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Claims Reconciliation on Update
@@ -282,8 +282,9 @@ recompleted by this run.
 ### Update scoping to explicit requests
 
 The planner is not a broad wiki refresher. When the run carries an explicit
-user request, the planner prompt adds a **hard scoped-update mandate**: if the
-planning context names files or OpenWiki pages, or otherwise limits the
+user request, the planner prompt — built by `createRepositoryPlannerPrompt` in
+`src/agent/repository-prompts.ts` — adds a **hard scoped-update mandate**: if
+the planning context names files or OpenWiki pages, or otherwise limits the
 requested documentation scope, the planner schedules only directly requested
 pages/files and genuinely affected cross-references or navigation, preserving
 unrelated page framing and the existing information architecture. It must not
@@ -301,7 +302,8 @@ bounded by the request.
 Each page job is dispatched through `nextRepositoryPage`, which finds the first
 pending job without reserving or mutating it and enriches it with compact
 Claims context. Beyond the page path, title, purpose, seed paths, related pages,
-and instructions, the pending job carries:
+and instructions, the pending job (`RepositoryPageWorkerJob` in
+`src/agent/repository-prompts.ts`) carries:
 
 - `mode` (`init` or `update`) and `existing` (whether the Markdown page already
   exists on disk),
@@ -310,10 +312,11 @@ and instructions, the pending job carries:
 - `claimsRequiringAttention` — the page's Claims that carry a stale or
   unresolved issue, projected without opaque evidence versions.
 
-The page-worker prompt renders the last two directly: it states how many Claims
-the page currently owns and lists the issue-bearing Claims that require an
-explicit decision in this job. Issue-free Claims are **not** repeated in the
-assignment; the worker is told they exist and will be retained automatically.
+`createRepositoryPagePrompt` renders these into the page-worker system prompt.
+It states how many Claims the page currently owns and lists the issue-bearing
+Claims that require an explicit decision in this job. Issue-free Claims are
+**not** repeated in the assignment; the worker is told they exist and will be
+retained automatically.
 
 When a worker needs the stable ids of otherwise-current issue-free Claims — for
 example, to intentionally revise or remove a Claim whose prose it is editing —
@@ -459,6 +462,52 @@ flowchart TD
 
 How `reconcilePageClaims` maps a sparse decision payload onto confirm, update, add, and retract, and auto-confirms omitted issue-free Claims.
 
+### Rejecting whole-file evidence
+
+The reconciliation rules above govern _which_ operation each proposal maps to.
+A separate guard governs _what_ evidence new and revised Claims may cite. After
+the operations are derived but before they are applied, `reconcilePageClaims`
+collects the resources of every proposal that is genuinely new or genuinely
+changed — a `claims` entry carrying an existing id that `sameClaim` finds
+identical is reconciled to a **confirm** and contributes nothing to this set,
+because nothing about its evidence is being asserted. For each collected
+resource it asks the resolver whether the evidence resolves, and flags any
+`repo://` resource that has no `#Lx-Ly` line range — that is, a whole-file
+citation. If any whole-file evidence is found, the call rejects with
+`invalid_input` listing every offending resource once, sorted deterministically
+by code-unit order, and applies no decisions: session state is left exactly as
+it was before the call.
+
+The rejection enforces the model-facing rule that every new or revised Claim
+must cite the specific lines that support it, never a bare file path. A whole
+file can change for reasons unrelated to a Claim, so a whole-file token is too
+coarse to ground a precise proposition. Because the check only touches resources
+from genuinely new or changed proposals, two things bypass it entirely:
+
+- **Unchanged resubmissions** (`sameClaim`), whether submitted with the existing
+  id or id-less and matched exactly to an existing Claim. These reconcile to a
+  confirm and refresh their evidence versions without re-asserting the
+  evidence, so a pre-existing whole-file Claim is not retroactively rejected
+  merely for being resubmitted.
+- **Omitted issue-free Claims**, which never enter the proposal set at all.
+
+This is why a previously-allowed whole-file Claim survives unchanged
+resubmission while a revision that alters only the statement still requires a
+line range on every evidence resource it carries.
+
+```mermaid
+flowchart TD
+  A["collect resources from add + changed-update proposals"] --> B["confirm-only resubmissions excluded"]
+  B --> C{"resource resolves and has no #Lx-Ly range?"}
+  C -->|"yes"| D["flag whole-file"]
+  C -->|"no"| E["acceptable"]
+  D --> F{"any whole-file flagged?"}
+  F -->|"yes"| X["invalid_input: list offending resources, apply nothing"]
+  F -->|"no"| G["resolveClaims applies operations atomically"]
+```
+
+`reconcilePageClaims` rejects whole-file evidence only from genuinely new or changed proposals, leaving unchanged resubmissions and omitted Claims untouched.
+
 ### Behavior confirmed by tests
 
 The reconciliation contract is pinned by focused tests in
@@ -474,6 +523,13 @@ already-absent retraction is an idempotent retry; fingerprint delimiters
 (`\u0000`) do not conflate distinct Claims; a proposal or retraction naming
 another page's id is rejected; and a mid-batch evidence resolution failure
 leaves session state unchanged.
+
+The whole-file guard is pinned in the same suite: a mixed payload whose new and
+changed proposals cite whole-file resources is rejected once with every
+offending resource listed and applies no decisions; an unchanged whole-file
+Claim resubmitted either with or without its id confirms and preserves state; a
+revision that changes only the statement is still rejected while its evidence
+remains whole-file, and succeeds once the evidence carries a line range.
 
 ## Applying operations atomically
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:48781f35972e3195d8ad84e0484133042a4f7c348349852d146117e9c98ae041",
+  "pageVersion": "sha256:a469c6780581f17317649afe4be1105df7e8e8bbf577c9fa41c36e792631caba",
   "claims": [
     {
       "id": "claim_35bcc7d94294470cbce1e5d06f9fb26f",
@@ -263,7 +263,7 @@
           "version": "repo-lines-v1:sha256:df228cba528e813afebd0ee50cc1c9c59836d243ba5c1cd1f374e9078b833a85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzOWQxMDQ0YWI0ZThkNDI3NTM4Mzk5NTEzNWY4YjMyNzA2ZTZhZWU5ODQzZmQxNDAxZjI2MTY1YWUyMDY0ZWMifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L593-L618",
+          "resource": "repo://src/claims/brains/code/session.ts#L598-L623",
           "version": "repo-lines-v1:sha256:a38a5ad8f5545fb74cb45ab71feb2fc56fb10d00d17d02414e9b91a206b06571:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNWRlNTZiMmRhODNhZGYzZTQ1ZTFlYmYwOGM0M2IwODI3MDdkMmI4MTQxN2Q3ZWM1NzQ3MGQ5OGE5NzJkZDQifQ"
         }
       ]
@@ -277,7 +277,7 @@
           "version": "repo-lines-v1:sha256:15f745831a631056e03bf76d8a3b96e43194470298c65b2c340cca008505a28d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NTU2NWU4YTE0MDdiZmUzYzY4Njg2MjkxZmE3MGUwYzAwYzAwZjY5ODZmNjRmNDQ2OGE2MTU0YmMxN2QzZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY5MDA3YTdlNzVjY2RiMmMxOWVmYTlkOTVjNDNiZjc4N2YzM2EyYjljODI2NWM0YTVjZTY0MmZlNmRiZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MjkwMDU0ZWY0Yzc4OTM5NDA0Njc1Y2RkY2E1MGE3M2NjZjNkYWQ0OGVkOGYxMDIxOWRiMTczODk4YzQ4NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMWIwYjg4OTAwYWUwMzIyMWU1MmZjNzRjMDdjY2YyOTAzMTliOTUwNGRmYTE1NDYwZjNiMjZhNmNhZmNlNmQifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L301-L346",
+          "resource": "repo://src/claims/brains/code/session.ts#L306-L351",
           "version": "repo-lines-v1:sha256:03219e7d73098351ccfba22ca37747c0b92b22be78163ee6b575203881218001:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzJmNWVjMTlmMjVjZWI4NDMyYTRiNzljMmFhNDY1OTc2M2VjMzNjMmU0NjYxZWE1NDMzYTFiZmM4MTg2NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhOGU2NjJkOWNiMWY5YWQxNGY3YzA1MjZmMzVmMTE1NjViZTYwMDEyYTM4NGUwOWJlYjM3MWVkOGU0ZjgwMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYWUzYmNmNWJlYjNiOTJlZmRkNWQ5YjVjNjc0Mzk5ZGJiN2IzYTJkMGQ2ODdkOTQ3YjMxYWZlYzFhOWMxMDUifQ"
         }
       ]
@@ -287,11 +287,11 @@
       "statement": "Before writing a sidecar, finalization re-resolves every Claim's evidence a final time and refuses to persist the page if any resource disappeared or changed version since the mutation was accepted.",
       "evidence": [
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L325-L332",
+          "resource": "repo://src/claims/brains/code/session.ts#L330-L337",
           "version": "repo-lines-v1:sha256:b2aa8a6b3c23eb1845cfb433ef634575044235a0351289a1888fa6971c0d2da0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhN2U2NTA0NzRhZWY0ZTlmODUwMjQwZjkzODMzOTA3M2IxZGM5NDE1ODY5MjQ2YzlhYzk2ZDc4N2RkNjRkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkN2M4MzA3ZmU4MGI3YTZkZWQ2ODc4OTdkMDFiMjc1MzAwZDA3MzQ2NDZhMGVkYjU2NzM3ZTkyY2E0ZjNmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzExZTI1NjU5OTllMDYyYzE0OTQ4ZWVlZmQyMDkxZmI3NWU3NDliM2JmZTc0M2U2MzE4NTJjY2Y4MDAwZjMzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2YzMTgxMjRkNjUwZTYyNWU3ZDBlNjU5N2ZlN2RhYWNmYTZiNjE1OThmNDczM2FkZDI3YWI2ZGVjN2UyNWY4NSJ9"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L473-L493",
+          "resource": "repo://src/claims/brains/code/session.ts#L478-L498",
           "version": "repo-lines-v1:sha256:f750394f1e55a8c0642fa6dfedced6ce1ed3792da9b6d1a702037e1edeb19d33:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZDcwZTEyMmM1OGEzNzcwYTg2ZjAzMjQwMmVhNGJlNGQ0MmMwNTE4MjRkMDlhY2E1NmExZTg1NTY0MDNjNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MTI0ZTdhMDEwYTM5YTU0OTIxY2Y3ZjgwNDA0NzBhNWYwMWNjM2JmNGUzMGU3NDdmMzI1MTMyYzQ1ZWI1Y2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMDhjYjdiODU0OTI2NGYxNWIyNGMyM2EzOTJiOTQ2YjM0ODM1ZTMyMDg1NGUwYWM1YTA1MzNjNTZjOWMzNmQifQ"
         }
       ]
@@ -301,11 +301,11 @@
       "statement": "Finalization removes orphaned sidecars whose pages no longer exist, deletes sidecars for pages whose Markdown vanished during the run, and removes sidecars for pages recorded as deleted.",
       "evidence": [
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L348-L382",
+          "resource": "repo://src/claims/brains/code/session.ts#L353-L387",
           "version": "repo-lines-v1:sha256:f610d724f945c5d84382227490d577cc86b969287ab549e4ceb9887f351fbe8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWRkYzJkOTU0YTEzMWVlNWQ1MmM4YmU1YzhjOTlkM2FmMzM3M2JlYzgzNzM4MTk4MWU0NjdjZDQ5MDQ5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YjlhMGIxNmI5OTEwYmFhNWQwYTRkY2FmZjhhNjBjNDI5NjMzYmYyYWUzY2JhY2M4MjAyOTA3NTgwZDEwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NTk1ODVmNmU4NWY0Y2U3MmI4OGFiYWEyZjc0ZjM1NDFmYjc1ZjgzMWI2NzM2Mzg4ZjA5ZGM1NWMwOWRmZjQifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L359-L369",
+          "resource": "repo://src/claims/brains/code/session.ts#L364-L374",
           "version": "repo-lines-v1:sha256:57c6b28d02e00aad0741ffbccf5717645f14f47bf8e44a985976f18bfac165f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmU3NzAyZTk4ZWRlZTM4NDQ4NjgzYzhjYmQ3ZDA0MDcwNzM4MTA5Y2Q0M2M5NTY4MWViMzU3ODk3YjM2MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYTM0MDEzNWRhODNhNThhNTM1ZGE1MzcwM2VkYTNkYjk5OWI4ZDhjNzFhMjNkNGJkYTQ2N2MxNTQxOTVlMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNTlkYzMwZGI0YmNhY2E1Y2ZkNGIyODY0YjMzMTc0YzkwZmZjNmY3YzNlZDgyOWYyM2M4YjI5OWE5NjJkNjEifQ"
         }
       ]
@@ -315,7 +315,7 @@
       "statement": "Each page's Markdown is hashed before its sidecar is written so the persisted pageVersion describes the exact bytes on disk, and a page with a non-empty Claim set receives a durable verification event while a fully retracted page is persisted without one.",
       "evidence": [
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L383-L402",
+          "resource": "repo://src/claims/brains/code/session.ts#L388-L407",
           "version": "repo-lines-v1:sha256:97b0affc286ee644d44f3fbc3a2ec08d80ee6dd36719c329bc6a1c835827c783:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OTY1OGY3NDJhOTQ2MjNiYmI2N2IzMDg3MTEwMWU4Zjk1NjRkYjVhMjc1ODBjYzA3NTc0ZDg0MDVmMWI2NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0YmVjMWZjNzlhNzI4ZjFmODU4N2E0NmRlYTg0ZmVkMzcxYzBlZTcwYmU5OTlkN2FlMjE5NDYwOTlhMjMyNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZmUzNmQwNGUzZTYxMTA5NDFiYmRmMzNiODE2YTllOTAwOTU2NTAwYmE2MzFmZjQ5M2I1MjUxZmZlYmNhMDAifQ"
         },
         {
@@ -333,11 +333,11 @@
           "version": "repo-lines-v1:sha256:35074b9d614e1dd8227f974434c4fbc7ea723254535dbd507e30899391d6671a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ4NmVkODY2ZDIxYTcxOTM4YWM5MjExZDQ4NTI2NmZmOTIyMDVjNTFjNDcyYzdmNzY5MmRkMTQyNDRiNTQxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWYwYzRkMzhlODZiZDIyM2QwOWY2Y2UyYmFhM2RjYWJmMTZhYzQ0MWQ4MGUzYjUzMWZmNWQyYzgwYTE2ZGViZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWYwMWExYWU4NzVmM2MzYjlmMjk4M2U4ZjEzZjQxMGIyODgxYjMwYTI3Y2M1MTgwNTMyNGUzMzM5NmUyY2Y3YyJ9"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L333-L345",
+          "resource": "repo://src/claims/brains/code/session.ts#L338-L350",
           "version": "repo-lines-v1:sha256:ecd9fbc05f0d46c273905bd954e32077b7d8d5a453c5f971ce1d0e5e81369c03:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZGY3ZmI2NTEyZjc4MDc0NTBkYWJiYjFmODNiY2QyNjlkNTVkYzM0NGJkMzkxYTZlMTkwMWI4NTcxYjJkZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNmZiMTBiM2M3Y2I3NWU5ZDgxYzhkZDI5ZDBlZGRmNjAwODU0YTRlNmQyM2MwOGEzYjkxMGU5NzQzMTBkNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZGE5ODE4MzdkZWY1ODgzYTg1Y2QwYTdhODJjNWQyMjY5YmZhMDRiMzk3ZDhiM2EyYjc4N2RkZGM0NzVkNzYifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L396-L401",
+          "resource": "repo://src/claims/brains/code/session.ts#L401-L406",
           "version": "repo-lines-v1:sha256:35f7cb17cb47b1be6a00af25f87bebc3aeeca611e24fb4d3819752d56bd38207:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFkZjdmYjY1MTJmNzgwNzQ1MGRhYmJiMWY4M2JjZDI2OWQ1NWRjMzQ0YmQzOTFhNmUxOTAxYjg1NzFiMmRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDA2YWM5YjRlMDdmZWJkMzM4YWY4NmZjMzkwNDkyNzBkZDgwZTlmODY0MzE4YzE1ZmQ1ODk0ODQ4NjBkYTlmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE3MDVlMzg2YjE2OWY2ODFjOWIwZjQ3NjFlYmVjOTc4MGRmODI2NDhjNTA1YjhmOWU5ZGMwY2FhMTFlMjUxNSJ9"
         }
       ]
@@ -375,7 +375,7 @@
       "statement": "Only a page that is persisted, clean, non-empty, free of evidence debt, and carrying a verification event is eligible for a machine verification stamp.",
       "evidence": [
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L404-L417",
+          "resource": "repo://src/claims/brains/code/session.ts#L409-L422",
           "version": "repo-lines-v1:sha256:7aea6580c561ad226e70caa1a04bb386caa81dd8a49a429b4963c97f47cf8cb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYTNiZjVhNjhhOWQwMzk5ODk2NDkyYjk1OGVhYzU1OTdmM2ZmZWYyNTM0Y2IyZTBjMjIxYTZlODJkNDMzY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YjlhMGIxNmI5OTEwYmFhNWQwYTRkY2FmZjhhNjBjNDI5NjMzYmYyYWUzY2JhY2M4MjAyOTA3NTgwZDEwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiOWY4YTAxZGQxM2I2Y2Q4MWVlMmYyMjE4ZjY2MmYxZmEyMTdlNGY2OTVjNjVhNmUzMGQwNTFkMWJjN2U0ZDUifQ"
         }
       ]
@@ -389,7 +389,7 @@
           "version": "repo-lines-v1:sha256:2a7c9e0045572a82d4f952241b9bb1a7ead85e38ca9d8cb4e7b6c7a23568f4c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NGU4ZTEyY2ZiM2Y2MGFlYjA2ODAzNDkxY2E2NzNlZGE2ODViYzY1NWVmNWIyOGQ2NWU3MGZjNmFhZjVhYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkYzA3ZjI3NGY0YmNhOTQ2MGJlZWMzOTViZDc5ZjM2ODQ1YmNiZjEwZmZiZjlkNjFhYzVlYTkwMTY3MTMyMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L432-L464",
+          "resource": "repo://src/claims/brains/code/session.ts#L437-L469",
           "version": "repo-lines-v1:sha256:88edf185a10590454c59c660bece07a089d7c88390c0a30e47d081550b5e435e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNmEzMjE3NjhkMzY1ZmMwOGQxMjUyYWE1OTBmNmEyMTVhMTMzZTk5ZTMzN2ExMzViOTdhMzQyODJkYzQ1YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZmY4MWExMzQ3Y2QzYjY0OTEwNjg4NWI4M2ZhNzlkNDk5OTM0ZTVmYzNlZGE0NDRhYmQ1NTc4NWE0MzgxODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzOWFhMDI4YzQ0NTZlNWFkZjA1MjAwY2Q1ZGFlN2JlZDA4NmM3NDViNzdiZDA0MDQwZGU3OTQyZjhlMWZlMTEifQ"
         }
       ]
@@ -427,7 +427,7 @@
           "version": "repo-lines-v1:sha256:6b37be2d569b2af71d001feab4a39dc50c40e897cd7c06f25480ea8d0aa7f2bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhYTdlNmU2ZDcwY2Y2MjRhNGY1ZDNlMGQ2MDQxMThiOGEyMDUzZmQzZTFiYWEyNDIxODQzMDg3YTI3ZTAzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZhMWZjYWI3YTRkM2M2MGIzM2ZhYzkzZmE4Nzg3N2E5YjIyNzFhNGY5OWMyZmU4MmFlZWY1Nzg2ZjI5ZTZjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTFlMzEzOTY2M2Y2Y2MzNDAxMmZmZWQ4YWFlNDgzYzhlNzUwODhiYjVjZDlhNjUzNmI5OGVkZjJiYTFhZWUzMCJ9"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L306-L306",
+          "resource": "repo://src/claims/brains/code/session.ts#L311-L311",
           "version": "repo-lines-v1:sha256:0a131bd48a2247014080adbf66caf8fb66261d9a0414828f9a1d57ab3ce39514:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGExMzFiZDQ4YTIyNDcwMTQwODBhZGJmNjZjYWY4ZmI2NjI2MWQ5YTA0MTQ4MjhmOWExZDU3YWIzY2UzOTUxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGExMzFiZDQ4YTIyNDcwMTQwODBhZGJmNjZjYWY4ZmI2NjI2MWQ5YTA0MTQ4MjhmOWExZDU3YWIzY2UzOTUxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU1NGU5MjliYTNiYjFiNjJkMWNlMzA3MDE2ODM1M2JiODI3ZTA2MTA3ZTlmOWY1ODk1ZWM4Zjg1MTRjZjkzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTQ4NjYyNGRjNmM1ZTZlMjE4ODliN2ExMDExMzUzMzMyZmU3ZGMzZTc3MjJjZTM3YjE1ODZmMjVkODNjZDI3OSJ9"
         },
         {
@@ -441,11 +441,11 @@
       "statement": "finalize accepts an excludedPages set of pages whose jobs were skipped during an interrupted run and leaves them untouched, skipping their persistence, evidence recheck, and sidecar deletion; finishRepositoryRun validates that every skipped job carries its original page snapshot, derives skippedPages from the skipped jobs unioned with the plan's deferredClaimPages, and passes the set both to finalize and to the post-run durability assertion so skipped and deferred pages are exempt from Claims persistence and the no-orphan/durable-page checks and keep their prior manifest entry.",
       "evidence": [
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L301-L322",
+          "resource": "repo://src/claims/brains/code/session.ts#L306-L327",
           "version": "repo-lines-v1:sha256:c1b0d39dfec49946796d9397ea0b31091c0b3e7a79c54cc2a9b1416f400aa094:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNzJmNWVjMTlmMjVjZWI4NDMyYTRiNzljMmFhNDY1OTc2M2VjMzNjMmU0NjYxZWE1NDMzYTFiZmM4MTg2NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZTc0YWUzNWQyZDljNzRjZTYyZjJmZDU5YWQzNDk3OWVhMjQzMDYxYWI4OWIzNTJhZWUyMWUzNDNhMjU0YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhOGU2NjJkOWNiMWY5YWQxNGY3YzA1MjZmMzVmMTE1NjViZTYwMDEyYTM4NGUwOWJlYjM3MWVkOGU0ZjgwMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzZjJiNzU0NjVjODc3MTQ4NzYzOWJlN2Q3OWM2NWE4NGJlZDI5YWFmZGQ3YTIzMjkxNmRmNmRkZmM2YjMzNzEifQ"
         },
         {
-          "resource": "repo://src/claims/brains/code/session.ts#L348-L372",
+          "resource": "repo://src/claims/brains/code/session.ts#L353-L377",
           "version": "repo-lines-v1:sha256:87474ae6d67c7c85944af941d36b67cdbad6d41d7f8a4748f690f2cb61f39cea:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYWRkYzJkOTU0YTEzMWVlNWQ1MmM4YmU1YzhjOTlkM2FmMzM3M2JlYzgzNzM4MTk4MWU0NjdjZDQ5MDQ5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYThmNjFiOWNmYjQxOGZkMzBmOTA2OGQ5ZmY1N2UwOTBhNDUzZDM3OTljNTcyMjI5YzAzMjgzNDNlZDFmYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YjlhMGIxNmI5OTEwYmFhNWQwYTRkY2FmZjhhNjBjNDI5NjMzYmYyYWUzY2JhY2M4MjAyOTA3NTgwZDEwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MGNjZWEzODllNjI1YjJiNGEwYTdiOTgzMDUzYmUwZTk0MTg3NzI4M2EzZTdhNDRkNDZmMzNhOTFlY2JhY2UifQ"
         },
         {
@@ -464,11 +464,15 @@
     },
     {
       "id": "claim_d392d14fcda149f986ef6e2d3eb67a72",
-      "statement": "At submit_page the run grounds each page individually before advancing the queue: submitRepositoryPage runs page-local validation and front-matter repair without the run mutation lock, then takes the lock to run reconcilePageClaims (translating the sparse proposed Claim decisions into a complete confirm/update/add/retract operation batch), then claimsRuntime.finalize (excluding every other still-pending page plus every page in the plan's deferredClaimPages set so a concurrent worker's transient bytes and a deferred page's prior verification are not projected), then assertPageClaimsDurable, which reloads the freshly written sidecar and proves the page durable before the job is marked complete.",
+      "statement": "At submit_page the run grounds each page individually before advancing the queue: submitRepositoryPage runs page-local validation and front-matter repair without the run mutation lock, then takes the lock to run reconcilePageClaims (translating the sparse proposed Claim decisions into a complete confirm/update/add/retract operation batch, then rejecting any new or revised Claim whose evidence is a whole-file repo:// resource with no line range), then claimsRuntime.finalize (excluding every other still-pending page plus every page in the plan's deferredClaimPages set so a concurrent worker's transient bytes and a deferred page's prior verification are not projected), then assertPageClaimsDurable, which reloads the freshly written sidecar and proves the page durable before the job is marked complete.",
       "evidence": [
         {
-          "resource": "repo://src/generation/page-jobs.ts#L421-L537",
-          "version": "repo-lines-v1:sha256:96cad07657f3e8f6755431078e088af6f8f92a1c9582f11c29e19659c5a79832:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxODlmYmQ5MjM3ODdhMDUzMjBiOTcxZTk3NmRiOGNiMzVlNDg3YzgzM2EwZWU2MjhkYmJjMjM3NzM5NGNmZTNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNDYxNjI5NzYwNTk1OTZlZTBlYmM3ODVhYWMxMDRmZDljNTU0Zjg3N2RmMmI5NjFkYWI5NjZhNTM0ZjJjYWQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlODI1MGEwODZmYzUwZmRmNTdlY2QzYzkzODEyNjcxMzQzMTVmYzM3NjViMTE0ZGEzMmE1ZDlmMTE3MjU3MDQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZDA0MWIxMzgzMTYwOGE2M2M1ZjllYjI3YThhZGExODY1MjY2MzM2OTk0ZjZmYWUxNzg0MmQ4ZGI1YjY3NGQ1In0"
+          "resource": "repo://src/generation/page-jobs.ts#L432-L487",
+          "version": "repo-lines-v1:sha256:5639d610559fbd3a610035d7a2d4694fc9307c7dd299d3b3ae0ce2ec8e753774:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MTZjZGMzMzY0MDA3OTIzMDZiOTk5MWMwNWU1MDJjNzE2MTg3NGMxMDZiNmI4YzdkZDZhY2YwMWQxZjc3MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzM2UzNGM1M2UxZWE4Yzk2NGZkZDA3MmRlMzIzYzFkMTAxNTc5MDhlNmNiYzllMDE1MjQ2YmU5YzZmNjg4ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmU0MGI0ZGM5OGRjZGExZWE2MTIzZjE1ZTM3NzkyNGIxMGZmZjIzNmY0NmNhNmYxMDcyYjQ5NjQ4MDhkNjgifQ"
+        },
+        {
+          "resource": "repo://src/generation/page-jobs.ts#L559-L579",
+          "version": "repo-lines-v1:sha256:de7a17f79bbe3625559f93ae30402849cc3e4fcdb7fc477c8cac64bb87917dba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmM3YTllYjFmYjZjM2Q2MjE5ZTY4MjU1MzBmZmUyNWJmZWEwNjQ1ZmY4YWIzZDJjMGQ2Mzc1ZjA4OTgzYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZDZiNGI2MTg5NmFmNWQ3NGEzMGQzM2JjYWVmYTdkZTlhOGYyMjIzNGZiOGI1YmEzOWRhY2ZiZWVmMGJkMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NjE0OTJlMjA3ZjUzNjU5NDQ5MDI3ZmJmZTQzMDYwZDMxMTFhZTU3Y2M3MDc3YmU2MmJhOWE2MTRmODNkZTYifQ"
         },
         {
           "resource": "repo://src/generation/repository-run.ts#L1436-L1482",
@@ -495,12 +499,12 @@
       "statement": "submit_page takes a sparse ProposedPageClaimReconciliation with three optional fields (confirmedClaimIds, claims, retractedClaimIds); reconcilePageClaims confirms existing issue-free Claims omitted from every field automatically, rejects a submission that leaves any issue-bearing Claim without an explicit confirm/update/retract decision, and refuses a result that would leave a completed factual page with zero Claims.",
       "evidence": [
         {
-          "resource": "repo://src/generation/page-jobs.ts#L467-L552",
-          "version": "repo-lines-v1:sha256:97f46d6dda156aefd818067ec9034045db19de9dbe6da5f625016473d2e0afde:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYjYzOWI4OTVjZTU0ZTM2ZTRlZGM1MjllOTBjN2EwN2ZhNWUyYjFjMDNlZjllZTdkZWI2ZjRkNjA3MmE0MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZGUxZTUyMzA0MzNkZWQzOGRlNTA2MGEwYzA3NTczZDBkOWJhYjM5ZjgwMTRhMzBhZDViZDZiMmY4ZTBhMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZWQzMzA1NjE1NDRmMDAyNWI5YWY4ZGUwOTkyNDUyZTZmZDdkNGE2YTA4Y2M2YzkzNmY5YWVlMTJmZjFlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/generation/page-jobs.ts#L432-L554",
+          "version": "repo-lines-v1:sha256:2794aae2e5c32f8d7f81a7d19c0ecd1b4737633b412bb1fc7af60712421a1475:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NjE2Y2RjMzM2NDAwNzkyMzA2Yjk5OTFjMDVlNTAyYzcxNjE4NzRjMTA2YjZiOGM3ZGQ2YWNmMDFkMWY3NzM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2ZmQ1Y2U4NGQwN2Y2OGEzOTFiODc5OWRjOWE2ZDY3NWFhMTdlMmQ1YWJiZGFlMDdjZGIwOTMzY2FlOWRkOWM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MzNlMzRjNTNlMWVhOGM5NjRmZGQwNzJkZTMyM2MxZDEwMTU3OTA4ZTZjYmM5ZTAxNTI0NmJlOWM2ZjY4OGYzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmZTVkNjkwMjA3ZTM2OGEzOWI1ZGE1ZTUyMTE1YWRlOTA3OWViNjU1YjRjYTE1ZTVjZjViOWVjZmZiMTNkZmFlIn0"
         },
         {
-          "resource": "repo://src/generation/page-jobs.ts#L87-L96",
-          "version": "repo-lines-v1:sha256:7103ceaf7b103ad3525b3e9c7be26d0fc6539117505c09aa76d01b5c619952a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MDMxNTUxZmE5ODkzYTZlYjQyOGZiMTU2MGI4ODQxODI1NWVmN2QxYmI2NTgwYTA5ZGQ2ZDI1ZTA0NTg4ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMTk5ZjkzMmYzNmJkM2UzODY5YzI5NThhOGQ2NzAwNmM3YjM1ODIyODAyNzVkNTUwYzgyN2JmZDRlYmI1ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOWM0NDVkZjVmM2Y0MWY4MzlmMzY4YzM4OTBmOTEwYTJkMjlmNjQ4NjllNjFmNzQ2N2E1ODMwNjc4NDZiZGMifQ"
+          "resource": "repo://src/generation/page-jobs.ts#L87-L97",
+          "version": "repo-lines-v1:sha256:b05aa26b1c827b4c79ea274028a9b872bcdf2421f5e3737b680340d2a0d4db4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZDdiMWQ5ZjRkZTljNmFmYThiNTEzMzkxZjMxMzliOGZiNjBjMDY0MjU3NzNjZWY4OWQxODEwOGRiZmUxN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3NzgxM2FhNjFlZGQ1YmM4N2VjZmU5ZGFjMmJiZDEwNDk1YjIwZDBhOTFhNjA5MDRmMGI1MjEwNWM3MzhhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMGI0ODNhYzViYTUxYjJiMTUyMzhjNTE2MjRmM2VjZDI2OGNlZTRiMWExYmM5ZWNiNWYyYmJlOGJhOTE1YjMifQ"
         }
       ]
     },
@@ -509,12 +513,12 @@
       "statement": "A proposed Claim with an existing id that is unchanged folds into a confirm and a changed one becomes a partial update carrying only the differing fields; a proposed Claim without an id is matched against an existing identical Claim before falling back to an add. Retraction is delete-like across retries: an unknown id in retractedClaimIds is tolerated when no longer owned, while unknown update/confirm ids remain strict.",
       "evidence": [
         {
-          "resource": "repo://src/generation/page-jobs.ts#L472-L516",
-          "version": "repo-lines-v1:sha256:3a4ea00eed48aaec1cc13fe82e6aa13fbec515e3cc90c542fddd7010c3283033:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NWU3OThiNjMxYTZlMzQ1N2M0MjI2YTUxYzE0YTQyYzJhYjY0YjI4M2U1ODlkYWUwYjQyYjBkMmRlYjA1NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjOGY4ZWYzYWEyNmYzMWVlODY2Y2I1MGE0Mzg3MjU3YTM4YTk3MDk0ZTFjNmFhYTdmNGI1MDU4YjYzNmE2ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NGEyNTJiYjJjMmM5MWNjODFlYWRmMjY2OWIyZjM5MDg1MzhhMzY2MDNhNjkxNzljYTM5ZDBiODVkY2Q2ZGQifQ"
+          "resource": "repo://src/generation/page-jobs.ts#L472-L526",
+          "version": "repo-lines-v1:sha256:670fbfba304ced19f32f6770f2d936b048ace78c683bb97799c592258db4fa44:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYjYzOWI4OTVjZTU0ZTM2ZTRlZGM1MjllOTBjN2EwN2ZhNWUyYjFjMDNlZjllZTdkZWI2ZjRkNjA3MmE0MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZWQzMzA1NjE1NDRmMDAyNWI5YWY4ZGUwOTkyNDUyZTZmZDdkNGE2YTA4Y2M2YzkzNmY5YWVlMTJmZjFlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMifQ"
         },
         {
-          "resource": "repo://src/generation/page-jobs.ts#L519-L530",
-          "version": "repo-lines-v1:sha256:8eda486fa175b8b237a3a412ff297ef73c3e7491f3f7c9eda5761fac13e3b38f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MzdhYzAwNWMzYTRmZjA2N2IzODU0ZWY1NzQ5ZTI5ODY1ZDdjYTk3Y2RkMmE1MTU2MzljMzMwODNiMzlkYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MDk0MWUzZGNiMTBiYmY0YWQ2M2ZlZDRjZTEzYjY2MzM2ODBmNTZiYjAyMDA4NjUwMGY3N2IwMWEyZGE2NzgifQ"
+          "resource": "repo://src/generation/page-jobs.ts#L528-L549",
+          "version": "repo-lines-v1:sha256:44b2dea3df5a8f247e718c3fa107106bed3228b2a4490fc78c91cdd7959db88a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY5MDA3YTdlNzVjY2RiMmMxOWVmYTlkOTVjNDNiZjc4N2YzM2EyYjljODI2NWM0YTVjZTY0MmZlNmRiZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNjhiZDgxOWY1YTlhMGI2Y2I2Zjk3YjQwZWEyYjAyMzEwN2Q1ZmJiMjliMzYxNjA3Yzk4MGI5ZGRjM2RkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZjkyNDNlOTA2NTMwYjQ5ZjQxYzU4YzRiYzA3ZTc0NDQwODI0Mjk0NzFkYmQ2ZTllYmYyNzllMDlhNWY4NGUifQ"
         }
       ]
     },
@@ -548,27 +552,23 @@
     },
     {
       "id": "claim_a92c8d4dbffc46eea85b984004d4f8a7",
-      "statement": "The model-facing Claims substance and reconciliation standards live as shared constants in src/claims/guidance.ts: CLAIMS_SUBSTANCE_GUIDANCE (the materiality test, atomic-means-one-idea principle, and repo:// evidence-resource form requirement) and CLAIMS_RECONCILIATION_GUIDANCE (the sparse-decision rules). The page-worker prompt (createRepositoryPagePrompt) inlines both constants into the system prompt for every init/update job, while the MCP server INSTRUCTIONS constant inlines only CLAIMS_RECONCILIATION_GUIDANCE alongside workspace-discovery guidance, the deterministic page-job lifecycle, and a begin-view recovery / Claims-issue surface: when changedPathsTruncated is true the host recovers the remaining changed paths itself with git diff --name-only <baseGitHead>..HEAD, and claimIssuePages names every page with a Claims issue that OpenWiki adds to the plan and openwiki_next_page enumerates.",
+      "statement": "The model-facing Claims substance and reconciliation standards live as shared constants in src/claims/guidance.ts: CLAIMS_SUBSTANCE_GUIDANCE (the materiality test, atomic-means-one-idea principle, and the requirement that every new or revised Claim cite supporting line ranges via repo://<path>#Lx-Ly, rejecting whole-file evidence) and CLAIMS_RECONCILIATION_GUIDANCE (the sparse-decision rules). The page-worker prompt (createRepositoryPagePrompt) inlines both constants into the system prompt for every init/update job, while the MCP server INSTRUCTIONS constant inlines only CLAIMS_RECONCILIATION_GUIDANCE alongside workspace-discovery guidance, the deterministic page-job lifecycle, and a begin-view recovery / Claims-issue surface: when changedPathsTruncated is true the host recovers the remaining changed paths itself with git diff --name-only <baseGitHead>..HEAD, and claimIssuePages names every page with a Claims issue that OpenWiki adds to the plan and openwiki_next_page enumerates.",
       "evidence": [
         {
           "resource": "repo://src/agent/repository-prompts.ts#L207-L209",
-          "version": "repo-lines-v1:sha256:2427f4a50a46495179bab535df7fff81cabf36019ce31db8bb3d7326006035c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdlNGRiOWJlMmFiYzg0NDM4M2NiNTdiYjc3NWVjZDE1NGZjNDhjODc1YTBmNWM2Nzc3YWFmZGEyYWNmYzllMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU1Y2NjMzg2OTYzYWNjNzAzNDcxYjZhMmE1NGNmOTA0M2I4YWU3NDM5NGEwODM1NzYwN2MzNDE3ZGI5YWJiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTgyNzNlYWVhOWVkNDljZWNhZWViMGFkNTcwYTY1ODE1ZjA5ZDc3NzJlYTc0MmFjZTMyYWJhYWQ2OGY0MDJjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzA3OTFiMzI4YmJhNGY4ODhiMWEwY2MyMmNjZDFhOTRkMmMzMjM1MjUzMGEyOGNjM2VmODQ1OWViYTk0MWEwNiJ9"
+          "version": "repo-lines-v1:sha256:137a74a0d065c25c16af40313cdb38c26728432361c9283b9c1d87dbe0e78986:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTlkOTQ3ZTU0NDUzNzdhOGM1MjVkNjZjOTQ5NGQxOTM3YWRjYjM4ZGMyOGY4YjFkMjI1Yzc0NWU0NmNiNWQ0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU0NzBkZTYxNjUyYjAzMWZkNWI5MGVlNjk2M2VmMTJlMGU4Y2YyZDUwOTVjYzI2ODhlMzAwNTdlY2I5NTZhZCJ9"
         },
         {
           "resource": "repo://src/agent/repository-prompts.ts#L3-L5",
           "version": "repo-lines-v1:sha256:8dc305507c1d514e262dd86388c1233f4d90129ebfcfb3c5fb3218d92cfc391b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY1MWI3Yjc0YzAxOGE0ZmQ1MDE5ZGZlZmNhNzA3OTBiYzMzMGJjNTc0YmEzZjk3YTQ0Nzg5M2JjZWFhYTYyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM1NzRlZTQ1MzYxMTU0OGY0ZjRhOTllYTIyOThhYzcwNmI0ZDY0MThhNDRhNGZiYTU3NDc3YjA1ZGJlYTAzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU1YjA3MWIyZDJlNmE0ZjhmMTU4MjZmYTc3NjRiYTM5ZTkwZGFhYTBkM2MxNTU1MWM5N2Y4YzJiNjM2MWVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg0M2Q4NzExZjYxZmZlOGJhMzUyNGFmMDFjMzMzOWRiZmVjZDE4Y2NmYzI2YjE3YzhmNGE2YjhhOTVjNzA5OCJ9"
         },
         {
-          "resource": "repo://src/claims/guidance.ts#L18-L24",
-          "version": "repo-lines-v1:sha256:677a66ae8f486bcfa06a81254f02e3a9338d2ea190eaf20ca1e14174bb591b50:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFkYWJjNjFiMzI2NDY1MWYxZGY4M2E1MTU3ZGIwZWJjNzlmZmQ0Y2MwZjBkNDAwMjJjOGIyNGRhOTk3MmNkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU5MDJiZjg4NzY0N2NkMWRkNTAzYTRlM2FkNGRlODk2N2M2OWYyYTY0ZGY1NzNjNDkwODIzYjlhMWQxYjA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYzMGViZjI4MzhhMTI1ZTYyYmE4MGVlYWEzZTQ1MTgzZmYzZDQ4ZDk2NzM2MTM1NjllZjMyN2QxZTE1NjE2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://src/claims/guidance.ts#L7-L14",
-          "version": "repo-lines-v1:sha256:565af9035133ed8583e61b3fbbaf4728a06252372421e7982169f1b82aa128ba:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZhOThlZmQ0YTY2OGEzYTdkMDdjZGViMjI2OWQ2ZjI3NzQwODZjYTYzNDFlNWE0N2JlNzMyNTE3YzUwZDU4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ5NDc1ZTg4MWY4MTEwZTExNmI2ZDg2NTVkNjE2MDM2NTAxNWU5ZWJiZjFjZDg0YjZjNzAxMjAzNDVlYzc3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDYzMGViZjI4MzhhMTI1ZTYyYmE4MGVlYWEzZTQ1MTgzZmYzZDQ4ZDk2NzM2MTM1NjllZjMyN2QxZTE1NjE2MSJ9"
+          "resource": "repo://src/claims/guidance.ts#L7-L24",
+          "version": "repo-lines-v1:sha256:b33c843bfde59af7040572e53ca2589b3f3a3e8bfa92b5c9c487b8a2731097b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYTk4ZWZkNGE2NjhhM2E3ZDA3Y2RlYjIyNjlkNmYyNzc0MDg2Y2E2MzQxZTVhNDdiZTczMjUxN2M1MGQ1ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjczMWIwYzI0YjFhYzJmMTA4NGZiMDk2NzllMjk2MmVkY2ZhOGFkOWNiNTkyZGExODMyZGU0MmQ3YjM1ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkOTQ3NWU4ODFmODExMGUxMTZiNmQ4NjU1ZDYxNjAzNjUwMTVlOWViYmYxY2Q4NGI2YzcwMTIwMzQ1ZWM3NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlOTAyYmY4ODc2NDdjZDFkZDUwM2E0ZTNhZDRkZTg5NjdjNjlmMmE2NGRmNTczYzQ5MDgyM2I5YTFkMWIwNDEifQ"
         },
         {
           "resource": "repo://src/integrations/mcp/server.ts#L11-L56",
-          "version": "repo-lines-v1:sha256:4fb41d61f9a9f1b11031bb85f1c5adc577cc16823358f75e310bfcd0b16e2cba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MDU1Y2RmNzg0MDQyYjNlMDhlYmVlMzI4NTI1YjYzODUwYTcwOWVhMWU2Y2I1YzlmYTIyMzJmZGZhZTM2ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlZDYwOTI1MzgyZDA0YzVkYTc4M2UzZDVhMTMxMTIyYWZkMGIxNmJiMjUxZmRjYTY2YjQ2MGU1MWNmOTdiYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTJlOGIwMzNjMzE5NzNkYjg1ZDcwNDkwNWE0YzU1NzgxN2ZlNjZlMzcwZjJlY2I0YTk1ZGUxNmVlMGY0ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1MzQxZGYyNTUzMmYzNDFjZWYzNGNiMzQ4ZTA1MmQ2MDYwNzM2YTQzZGRiY2QxMmU3MDVjZjcxZmU5NzcwODAifQ"
+          "version": "repo-lines-v1:sha256:fd9e3196781e51e5d99ee23ab21cdd6dc64d83421d65fc099f7f72890ece9994:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MDU1Y2RmNzg0MDQyYjNlMDhlYmVlMzI4NTI1YjYzODUwYTcwOWVhMWU2Y2I1YzlmYTIyMzJmZGZhZTM2ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYjQ3YmRiZDk2NmQ4OTI5ZmU4YWYzN2ZhN2ZlYzljNzBkMjQ1NmQzYzE1MDI4MTA2NTViZGJkZGU0Y2JmNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTJlOGIwMzNjMzE5NzNkYjg1ZDcwNDkwNWE0YzU1NzgxN2ZlNjZlMzcwZjJlY2I0YTk1ZGUxNmVlMGY0ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkOWI2MmJkY2UzZWI3ZjA2MzMzZTBmOTcwMjIxYTFkMTNkYzdkYWRkMmUzNjY0Y2VkZThlOTRhYTAzMTkyN2YifQ"
         },
         {
           "resource": "repo://src/integrations/mcp/server.ts#L3-L3",
@@ -647,7 +647,7 @@
       "statement": "When an update plan sets deferUnplannedClaimIssues, the planner omits the required reconciliation jobs for unplanned stale or unresolved Claim issues and instead collects the issue-bearing pages (excluding those already in the plan or marked for deletion) into the plan's deferredClaimPages set; an init run may not defer, since init has no unplanned issues.",
       "evidence": [
         {
-          "resource": "repo://src/generation/page-jobs.ts#L177-L225",
+          "resource": "repo://src/generation/page-jobs.ts#L181-L229",
           "version": "repo-lines-v1:sha256:dcf3369735703702bd44586e12307032c3b6361c10875fac840c0a2f4636b9b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4N2YxYWUxYWFiMWI5ZTllZjQ0M2ZhMjk2ZmYyYjQzODVlNjA1MzNjNGIyMjczZDQ4NTI3YTc2ZWY3Mjc2YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MjJhNzU2ZmQ1NWY1YTQ2MDFhZTAzMjFlMDYwMTEyYThiYTBiMmYzNzA5NjBmNzFkMmFlNDY5NjYxZTcwYjIifQ"
         },
         {
@@ -677,10 +677,24 @@
           "version": "repo-lines-v1:sha256:afb179c268980e3c0d9aa5511f4145e6736171dab72e8c3c4fa423be4dd36199:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDU1ODhjNTg5ZjU4MmI2MzcwYmViMDJjYjA2YjNjOWI5ZjdkNWNiZDk5ZmI5OWUwOTQ1ZGRlZjIxOWUwNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOTM2MjFmNDJhZTQ3MjYwNzM1ZmM0NTIyMmQxY2ZiNDViMDE2YmZlNzQwY2UzNmJkMzU3NTA3ODM5Mzc4ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiZjQxM2M4YWZiNWQxOWExY2Y5NDJiMDQ3N2FjZGM0NmRiMTQ4ZWI4ODA4NWM2NDJmZmQ3Yzc1NTJiNjkwOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MWVhODE5ZTU0MTg5MmIwOGVmYTFkM2RjMzY3ZjM1YTQ3M2U5ZTM5NWQzYTU1NjU5YjNmZGRmNWYwZmQ1MTIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_aa0e28a99172490e8e9c0754dc1ead0b",
+      "statement": "reconcilePageClaims rejects whole-file evidence for new and revised Claims: after building the operation batch it collects the resources of every add and changed update, and for any that is a repo:// resource with no line range that still resolves it throws an invalid_input error listing the offending whole-file resources in sorted order; an unchanged proposed Claim folds into a confirm before resources are collected, so resubmitting an existing whole-file-evidenced Claim unchanged preserves it rather than failing the line-range rule.",
+      "evidence": [
+        {
+          "resource": "repo://src/generation/page-jobs.ts#L472-L487",
+          "version": "repo-lines-v1:sha256:6686cf5686e75d63507afb374fec40ca60098c5f726334ed197637239fcc3cb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYjYzOWI4OTVjZTU0ZTM2ZTRlZGM1MjllOTBjN2EwN2ZhNWUyYjFjMDNlZjllZTdkZWI2ZjRkNjA3MmE0MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZWQzMzA1NjE1NDRmMDAyNWI5YWY4ZGUwOTkyNDUyZTZmZDdkNGE2YTA4Y2M2YzkzNmY5YWVlMTJmZjFlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0MmU0MGI0ZGM5OGRjZGExZWE2MTIzZjE1ZTM3NzkyNGIxMGZmZjIzNmY0NmNhNmYxMDcyYjQ5NjQ4MDhkNjgifQ"
+        },
+        {
+          "resource": "repo://src/generation/page-jobs.ts#L559-L579",
+          "version": "repo-lines-v1:sha256:de7a17f79bbe3625559f93ae30402849cc3e4fcdb7fc477c8cac64bb87917dba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmM3YTllYjFmYjZjM2Q2MjE5ZTY4MjU1MzBmZmUyNWJmZWEwNjQ1ZmY4YWIzZDJjMGQ2Mzc1ZjA4OTgzYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZDZiNGI2MTg5NmFmNWQ3NGEzMGQzM2JjYWVmYTdkZTlhOGYyMjIzNGZiOGI1YmEzOWRhY2ZiZWVmMGJkMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NjE0OTJlMjA3ZjUzNjU5NDQ5MDI3ZmJmZTQzMDYwZDMxMTFhZTU3Y2M3MDc3YmU2MmJhOWE2MTRmODNkZTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }

@@ -5,7 +5,7 @@ description: How OpenWiki produces OKF v0.3-compliant pages — validated YAML f
 tags: [okf, frontmatter, provenance, index, mermaid, wiki-finalization]
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-19T08:04:23.900Z
 sources:
   - id: openwiki-source-adcadc660c1888613ec50f9a
     resource: repo://src/agent/wiki-finalizer.ts
@@ -27,7 +27,7 @@ sources:
     resource: repo://src/okf/index-sync.ts
   - id: openwiki-source-4a038504622ac182ad669f20
     resource: repo://src/okf/version.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 ---
 
 # Open Knowledge Format Output
@@ -42,8 +42,9 @@ persisted wiki is conformant regardless of what the agent wrote.
 
 These passes run in a fixed order inside the wiki finalizer: a pre-run
 preparation phase migrates existing pages to OKF and snapshots provenance, and a
-post-authoring phase validates Mermaid, synchronizes indexes, validates internal
-links, synchronizes claim sources, and finalizes generated provenance. See
+post-authoring phase validates Mermaid, synchronizes indexes, normalizes
+repository wiki links, validates internal links, synchronizes claim sources, and
+finalizes generated provenance. See
 [wiki finalization](../workflows/wiki-finalization.md) for the surrounding
 lifecycle and [architecture overview](../architecture/overview.md) for where OKF
 output sits in the system.
@@ -54,14 +55,16 @@ flowchart LR
     B --> C["agent authors pages"]
     C --> D["validate Mermaid fences"]
     D --> E["synchronize indexes"]
-    E --> F["validate internal links"]
-    F --> G["synchronize claim sources"]
-    G --> H["finalize generated provenance"]
+    E --> F["normalize repository links"]
+    F --> G["validate internal links"]
+    G --> H["synchronize claim sources"]
+    H --> I["finalize generated provenance"]
 ```
 
 Preparation migrates pages and snapshots provenance; finalization then runs
-Mermaid validation, index sync, link validation, claim-source sync, and
-provenance finalization in that fixed order.
+Mermaid validation, index sync, repository link normalization (repository output
+only), link validation, claim-source sync, and provenance finalization in that
+fixed order.
 
 ## Frontmatter fields and validation
 

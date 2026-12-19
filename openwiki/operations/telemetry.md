@@ -57,10 +57,10 @@ sources:
     resource: repo://test/telemetry/telemetry.test.ts
   - id: openwiki-source-9ba5e33980ba1f452c6884d4
     resource: repo://test/telemetry/with-run-telemetry.test.ts
-generated: { by: "openwiki/0.7.3", at: "2026-11-02T08:07:01.639Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Telemetry and Diagnostics
@@ -317,7 +317,7 @@ The closed set of detail values, exactly as implemented, is:
 | `provider_error` | `auth`, `rate_limit`, `overloaded`, `server_error`, `timeout`, `quota_exceeded`, `content_filter` |
 | `network_error` | `dns`, `refused`, `reset`, `unreachable` |
 | `build_error` | `run_context`, `snapshot`, `model`, `agent`, `stream_open` |
-| `okf_error` | `migrate`, `provenance_snapshot`, `mermaid`, `index_sync`, `link_validation`, `claims_sources`, `generated_provenance` |
+| `okf_error` | `migrate`, `provenance_snapshot`, `mermaid`, `index_sync`, `link_normalization`, `link_validation`, `claims_sources`, `generated_provenance` |
 | `checkpointer_error` | `create`, `persist`, `chmod` |
 | `output_error` | `json_parse`, `schema` |
 | `context_limit_error` | _(none — the family is the whole signal)_ |

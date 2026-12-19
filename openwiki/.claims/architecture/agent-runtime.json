@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3824b9fa3001716ca355899a23f77f6a4c1cc0de9378f3a14714e369d18479e5",
+  "pageVersion": "sha256:90d15e1d628b0d8b3ec50b93e15fb26da308e971a609e703f3c58eaeb00d5711",
   "claims": [
     {
       "id": "claim_b135795717474452be15e901f67a507f",
@@ -69,7 +69,7 @@
       "statement": "For the openai-chatgpt provider, resolveRunConfig refreshes the ChatGPT OAuth tokens before the model is built (writing rotated tokens back to the env) so createModel can remain synchronous; there is no background refresh loop.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1563-L1584",
+          "resource": "repo://src/agent/index.ts#L1578-L1599",
           "version": "repo-lines-v1:sha256:b46d04454af811e7fc5c1d4390f3f1449584b1bebaf325a3c0852d7828a8733f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MzFhMjhmMTI2M2FjY2ZkZDI5ZTg2ZWUyMDlhZjU4NGRjZGY2MDhkNjhmZDVlNWRlMDk5MTdkMDY5OThkNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYzhhZWUxOWFlM2E0Y2UxNjdkYmU5NWFiMmE1M2NmMGIxN2JmNjk1MWU1ZWY5ZTRmYTE3NWQ1NjEyY2RhYzEifQ"
         },
         {
@@ -137,11 +137,11 @@
           "version": "repo-lines-v1:sha256:3fcaa881cc6f01cbed50678578b50cd9cad048c24ebd2402add1ccea4c05b2eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZWQ0YjhkZWQ1NzU1ZmE1NmIyZTQ0ZThjN2QxZTY3MWVlZDA3NzlkZWJmNTY4MWVlMjdlOGQ5NjQzN2U4ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1210-L1448",
+          "resource": "repo://src/agent/index.ts#L1225-L1463",
           "version": "repo-lines-v1:sha256:bc1a2e8927ac6fdaa5352be40faef741b7c39a1e8573ad7a7bc53bcf3bd7c7fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMDRkMmYzNmMyZDVmODJiMDdhZTIzMDU5MmYyYzcyZjJjMTQyMTYzZjMyMTkxM2I4YTk0OTcxNTE5OTY2YjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZjNiOGRhMmYwNmY3MzExYjU5YWYxYmFhYzMyYTcxMGM0MjQ0YjJiYTcwMTJlYTQxNzUxZWUzYTU4YTdiY2Y5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIn0"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1422-L1434",
+          "resource": "repo://src/agent/index.ts#L1437-L1449",
           "version": "repo-lines-v1:sha256:3f6c490d620ba11eab17f08bcfee29c7ff0bc4757f653b7b07b671538e4f16bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMDFlMjFiNGE5ODg4MmM2YTI1MDVkNmYxY2U0OWNhM2MwNDA4OTgwMzY0Yjc4NTRiNjc5NzEwMGJiMzY0NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmOTQ4MDk4YTY2Y2NjMGYzZjE2MzgxYzA2YTAxY2Q0MTA1YjRmMDUxZDViNTg3MGY1OWUwZDBhYTM3OGNjNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3Yjc5MjFiYzA1NGQ0ZTdmOGRiZmIyN2U5NjRiOWRhNjQyNjNjYjM1MjllOTgxNjhmMjE4Y2RjZWJjMDdlOGYifQ"
         },
         {
@@ -155,7 +155,7 @@
       "statement": "The Anthropic branch raises LangChain's 4096-token default output limit to DEFAULT_ANTHROPIC_MAX_OUTPUT_TOKENS (16384) only for known Claude 4/5 families matching claude-(haiku|sonnet|opus)-(4|5), leaving older or custom Claude ids at the provider default, while an explicit provider-neutral max-output setting always wins.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1623-L1638",
+          "resource": "repo://src/agent/index.ts#L1638-L1653",
           "version": "repo-lines-v1:sha256:1e50767239e3b21a3abd87dd5adc1583c04e52e42ad2aac6e6f054e56a8ef681:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMjkyNzEwYjM0MTI0NDRmZGY5ZGZmOTQ5NjJjZThlYTFkMTJmNTA5NzBhODA0OTRjYzFmMGExYzQ5ZGY1ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNjgzZGU3OGVkZDQzOGFjYmM1MGRkNDFmOGVkMjk5YjE4YzRhYjg1MmFjMjY3OWY4MDUxMzQxMmQ0MzQ2ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YmY3MGM5YTBlNGJjZTQzOWE0ODI0NmU1NDgxYTBkMzAyZDUxYmVhZGMzNTM0ZGU1ODk1YjY4MzU5MGE0YzgifQ"
         },
         {
@@ -169,15 +169,15 @@
       "statement": "Both Gemini (AI Studio) and enterprise Gemini surfaces disable streaming and pin outputVersion v0 (via the shared GEMINI_THOUGHT_SIGNATURE_OPTIONS) so Gemini 3.x thought-signatures round-trip across multi-turn tool calls instead of being dropped by the streaming aggregator.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1270-L1280",
+          "resource": "repo://src/agent/index.ts#L1285-L1295",
           "version": "repo-lines-v1:sha256:eaf4815dbf7f575a7f07ca62b8c1fec3277b4e81a0099c4297acc29caeb76019:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZTYwNGQwZWU1MzE3YzVhYmQ3ZTUxMDc4OTY1OWYyMmRhZDVjZWIyMTE1MmRlMjdhYzM3MmM2ODA1NDNhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2OTA5YzlhOGVlMTc3ZGFkNjUwYTBiYzk4MDYwM2FiMTM4Mzg5Y2MxYzBjZmU2YWY3NmQwMGZlZDI0NDQ5NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YjczOTk2ZjZlY2Q4ZDFhM2M0NWQ0MDQ1Y2VlMTRiYWE4ZWRjODFiYWY4N2U2NjQ4NThmNDQ3NWU5MGQ3ZTkifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1605-L1608",
+          "resource": "repo://src/agent/index.ts#L1620-L1623",
           "version": "repo-lines-v1:sha256:1bb0cbe51a521600cf5f3188f4c2b75810ce47451d4bc05c405d321dbdd7029e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTRjMzgyMDIxNTE1ZTg5NThkNWM1MWZiNzhiMmY2ZGI5Y2UxOTcyYmU4ZjZlODQ5OTlhMDJkM2ViNzQzY2FkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc0ZWU4YThkMWFhODQ1MzkxYmM2NzllYjcwY2U3ZjQ2YTNjZDZmYjJkMTZmY2NhNjdmYTE3OGY0ZjhjMWUwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk1N2MzZjkwYzEwZDhlM2JhZGEyMzFhMmRkNDVmYjk5ODk3NTA2M2ZmN2ZjOTg3YTEwNjg3Zjg5MmM3YWQ0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVmMTQwN2VmZTcxMTAxNzVlYzliMTJkYmY1NTUxYzNkZmY2MDMxZTE2NzU4ZmVjOTQ3MTc2OTM5ZTU0ZDY2ZCJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1717-L1725",
+          "resource": "repo://src/agent/index.ts#L1732-L1740",
           "version": "repo-lines-v1:sha256:4e33c024fba750fdfb2b7a7b23f8229ccf0847e049fbddab413a9484a9d658d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI4ZmRlYjAzNjQ4Y2QyNGIyYzNhMzcyMjI0YTMzOTBiN2MxZGEzOWI0NjQ2NGUwZWVmMzYyYmY1NWQxYWE4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWExODkzNmQ1MTA4ZWQxZmMxNTg4ODVhMWY3NmU4ZWY1MTcxNzliMWNmN2M5NWM5NzBhZTIwNjQ2YmFjYWEwZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdmZWI0ZmEyMDM2ZmI0MTllZDc0NWE5ZjNkZjdhZDFhYmI2MTg2NGZiOTU4MjM3NDlhMzBlM2ExNGQ3ODg1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQ0NmY4NTk2MDI0ZWU5ZjUyZjc2N2NiNGM4YmU0ODc2NzM2ZjExMDdjYjUxODVmMDNkOWQyZTc0NmQxNDZlNSJ9"
         }
       ]
@@ -187,7 +187,7 @@
       "statement": "The openai-chatgpt branch reuses ChatOpenAI against the Codex Responses backend with useResponsesApi, zdrEnabled (forcing store:false), forced streaming, a per-model Codex fetch, and account-id/originator/beta headers the Codex backend requires.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1327-L1363",
+          "resource": "repo://src/agent/index.ts#L1342-L1378",
           "version": "repo-lines-v1:sha256:672a9291b93a0cd3503cd47cb5fae2d9a3546f6d791dbc095197146c28afbd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmNhNTM3NjU0NzAzYmI1NTExNmZkZjAzYmM0ZmI4ODIwNmExNmU5MGIwNDQwZGJlYTNlNTJiOTA0ZDIwNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxYTU3NTJlM2VlNzA1OWNjOGEyNThmYTljY2MyZjQwNzA3NDczMTJkYWEwMzVjOWI0YTM2MzBjMjQxNmY0ZDgifQ"
         }
       ]
@@ -197,7 +197,7 @@
       "statement": "The final shared ChatOpenAI fallthrough (openai, copilot, and OpenAI-compatible gateways) honors a per-provider base URL, selects the Responses API only when providerUsesResponsesApi declares it, threads the resolved reasoning config, and forces the streaming HTTP transport (streaming:true, spread rather than assigned so an absent flag does not become disableStreaming) for providers whose providerUsesStreaming returns true — copilot unconditionally (non-GPT-5 chat-completions models reject or return empty responses without streaming) and openai-compatible via OPENWIKI_OPENAI_COMPATIBLE_STREAMING — without disabling streaming when the flag is absent. Its credential is selected by branching on providerUsesEntraId: entra-id mode passes createEntraTokenProvider as the apiKey callback, otherwise getProviderApiKey supplies the static key. When an openai-compatible endpoint is not using the Responses API, the branch installs a createOpenAiCompatibleFetch wrapper that normalizes a singly-nested text-content array some gateways emit into the flat form the OpenAI SDK expects.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1391-L1448",
+          "resource": "repo://src/agent/index.ts#L1406-L1463",
           "version": "repo-lines-v1:sha256:ff631aa036841db0c2e6932998309aa59e957fc6d60b79600489dba9bcaf0637:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmM2I4ZGEyZjA2ZjczMTFiNTlhZjFiYWFjMzJhNzEwYzQyNDRiMmJhNzAxMmVhNDE3NTFlZTNhNThhN2JjZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MzBjYjZmNTEzMDNjM2E4M2QxMDAyZTVmZmU3MmYxOTFlNGJiZjJmNGQ2ZjExMzc3ZjM4MTFhNWM5YWYwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIifQ"
         },
         {
@@ -215,7 +215,7 @@
       "statement": "createModel applies OPENWIKI_REASONING_EFFORT only to models that declare a reasoning capability, dispatching by the model's declared transport: a Responses-API reasoning.effort payload for responses-reasoning, a chat-completions reasoning_effort kwarg for chat-completions-reasoning-effort, and ChatGoogle's thinkingLevel for gemini-thinking-level; an unsupported provider/model or an invalid effort value throws. The REASONING_CAPABILITIES table declares GPT-5.6 models (terra/luna/sol) for openai and openai-chatgpt as responses-reasoning (full effort range including max), nvidia/nemotron-3-super-120b-a12b as chat-completions-reasoning-effort (none/low/high), and gemini-3.6-flash as gemini-thinking-level (low/medium/high).",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1245-L1268",
+          "resource": "repo://src/agent/index.ts#L1260-L1283",
           "version": "repo-lines-v1:sha256:41644db8c502e7dee438df6b52d4b937e3b38483c5be472a359450690a91813e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MjUzMDFlZTg1MDE2N2M0NDM2Y2FjZjg0YTZkNWQwNDBlM2RhODc1MjY3NTgyYTdkYTNlNDYyZDU3NTc3NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwOTVlZTM0MDAwM2QzZWI3ZWE3MzhjNTQ2MDhiYmQ2MTZjZmU0ZWQxZGQzNjYzYTdjOGIzZGNkNWQwZWM1NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YWRlNTg4ODc1Y2Q3OGI4M2M2ZWVmZTdjZDkxMzcxYzM2NDM5MDEyMGU0ZDI1ZGU3ZDQwMjAzZjYyNzhjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YjAzNzZmNTllZmFkNWNlNTMwYTlkZjYwZWJiNDQ4YjU1MjYxN2FmMzhiN2Y0YmQ3MmIwYjc5YzMwN2YwMmUifQ"
         },
         {
@@ -229,7 +229,7 @@
       "statement": "For gemini-enterprise the served API surface is a function of the model id (anthropic, openai-maas, or default gemini) resolved by resolveVertexSurface, which routes claude/anthropic IDs to the Anthropic surface and - including the xai/grok family alongside ai21/codellama/codestral/deepseek/jamba/llama/meta/mistral/qwen - routes partner/open-weight IDs to openai-maas, with uniform ADC + project + region auth and only the transport differing between Claude, partner/open-weight MaaS, and native Gemini clients.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1647-L1741",
+          "resource": "repo://src/agent/index.ts#L1662-L1756",
           "version": "repo-lines-v1:sha256:6f243ff4c5c846dbe3aacc9e92c259434839773cea7f0f115a965d038c3606f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjQ4MGM2NWEyMWNlMjBmODhhYzQyZTEyMDhlNmRlNDY0N2FhZTE5ZjRjNGE5MmViYTU2MTYyY2Q0ZmIyODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwM2IxZTcwNTY3ODMyMjEyZWZiNjI3ZTc0YjFhOTMyZDIxODIzOTU3ZDlkYTM1Nzc1OGM0ZTU1Yjg1YmZkZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkOTFjMGQxNTJkYTU3MjE5NzMxOWMyY2JjZGE2YTIwMGUyMzBkZThhYTg2MzVjY2M2OWFhZDQ4Y2M5Y2UyMDUifQ"
         },
         {
@@ -243,7 +243,7 @@
       "statement": "The Claude-on-Vertex bridge neutralizes ambient ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN around the synchronous AnthropicVertex constructor so a stray native Anthropic key cannot clobber the Google OAuth token, and the Vertex MaaS surface injects a fresh ADC bearer token per request via a fetch wrapper so long sessions survive token expiry while createModel stays synchronous.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1660-L1700",
+          "resource": "repo://src/agent/index.ts#L1675-L1715",
           "version": "repo-lines-v1:sha256:2b97a20b932d6a0c49276ca80eb2df44191566921379a7f3acb81cce71dd28d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YWNmMGEwOGEyMjlmMDgzZGVjYTljODRmNWMxNGViZmE1YzI5Yzc3OTIzOTM3ODU4YWNiZmMxZGQ0OWNlZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMTk1YjJlNGZjN2I1YjQ2NmZjMDYzNmUwMjI0NTc5NDJhNjZhZGRkNWM5ZDUzM2YzYzRkZjQ2ZmVhNGFjNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YWQwMjMxNzdjNjY3ZjI0YWFmOGI1NTY2Y2FjYzAxOTUyNGY5OWQ0YjExNzhiMjQ4NjY3NmEzMzQ3ZDI4M2YifQ"
         },
         {
@@ -483,11 +483,11 @@
       "statement": "The provider-neutral OPENWIKI_MAX_OUTPUT_TOKENS setting caps per-request output tokens for every provider; createModel translates the single value to each SDK's field name (maxTokens for OpenAI/Anthropic/MaaS/Bedrock, maxOutputTokens for Gemini), and OpenRouter's legacy OPENWIKI_OPENROUTER_MAX_TOKENS cap takes precedence on openrouter runs. When unset the limit is omitted so the provider default applies — except for Bedrock, where resolveConfiguredMaxOutputTokens falls back to resolveBedrockMaxTokens (default BEDROCK_DEFAULT_MAX_TOKENS=16000, overridable via OPENWIKI_BEDROCK_MAX_TOKENS) so the Converse API no longer caps output at 4096; Anthropic's modern-Claude default is a separate, Anthropic-only behavior.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1229-L1240",
+          "resource": "repo://src/agent/index.ts#L1244-L1255",
           "version": "repo-lines-v1:sha256:47994cad7f67b2b000775bebcbfba9bfb7bd260031d2162ddb5897a3169adbeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMzY2NGVkZDQwMTkyYzQ0N2U5OGIyZDMzZDI0NWRhOWVjNDU1M2IzOTEzNmMyODJlYzE1OThhZTllOGQzMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MjEzYzg3MGFkNmU3OWQwZDc3ZTJkYTUyYjJkY2RmNjhhMmY3NTc2ODQ3OGU0OWVlZjIxMGNhNzM5Y2MyYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2MTRiMTI4OTAzMDk4MmUwM2ZmY2RlZmY3YWY0MzI1ZTRhODRjOTEyMDgxZGE1ZDA5OWFmMTU0ZTJiZTQyNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OTFkM2M2ZWU1NTNmMzU1YWE5NjJjMDMwY2ZkN2Q0ZGYzZmJkODExMzUzOWU5NGI3ZGE3ZGE2MmQ5MjJlNWYifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1383-L1391",
+          "resource": "repo://src/agent/index.ts#L1398-L1406",
           "version": "repo-lines-v1:sha256:a72dab75357245dfb8e75d80ee5d8611047c0c0676079a91dd31f59ed387ea0a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0ODg5NjE0MTI0ZmYwYmFkM2MxZTNhMzAyYzRlZjAwODVhMGQzMWFkNGJiZGE3OGUwNDBlNGY0OWE4YzlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjMzNzdiYjRkZDMwYmM0OTg2YzU2ZjIzYjdmOWQyM2FmMmYyNGVmNTlmMGM2ZDg5NDRlYWQwNWVlNGY4N2RkYiJ9"
         },
         {
@@ -505,11 +505,11 @@
       "statement": "The Bedrock branch threads an OPENWIKI_STREAM_IDLE_TIMEOUT stream idle-timeout watchdog into ChatBedrockConverse that aborts a generation stalled waiting for its first or next chunk, scoped to bedrock alone (resolveStreamIdleTimeoutForProvider returns undefined for every other provider) and disabled when set to 0.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1239-L1241",
+          "resource": "repo://src/agent/index.ts#L1254-L1256",
           "version": "repo-lines-v1:sha256:fd0a092812a83b226948fd90b740ecdb70159e27f3f5a52d7adcd92f13204865:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU1Y2U0N2U1ZWQxZTNkMzMwNzViZTU0MWI4ZTIwMjMwZjgxNGEyYjQ3ZDRmYjEyZTc2NTA1OWFmYmRmMTVmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ0ZjU2MTY3OWE3NzY0NDM0NzRkMWY5MmM1NGM1YjBhMWJjNjM1ZTI4MTBhZTk0OWU0OWI1ZWQzZjA2MGQzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGJjMjU4ZDUwMDczNzE0OTJhMzMzOWU2NTgzMTNhZGIxMDg1NTc3ZWQ3OGU1ZWZkNWQ1ZGY1YzJjNGRiNWM3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTRhZGU1ODg4NzVjZDc4YjgzYzZlZWZlN2NkOTEzNzFjMzY0MzkwMTIwZTRkMjVkZTdkNDAyMDNmNjI3OGMyMCJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1383-L1391",
+          "resource": "repo://src/agent/index.ts#L1398-L1406",
           "version": "repo-lines-v1:sha256:a72dab75357245dfb8e75d80ee5d8611047c0c0676079a91dd31f59ed387ea0a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0ODg5NjE0MTI0ZmYwYmFkM2MxZTNhMzAyYzRlZjAwODVhMGQzMWFkNGJiZGE3OGUwNDBlNGY0OWE4YzlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU4NDM0N2MyNDJlODA4MzZjMWVkNjJiNzBiMDY2Y2E2Y2I3YTNhMWRkNGNmOTdmNzNmOTVmMDUwNmQzMjNiYiJ9"
         },
         {
@@ -523,11 +523,11 @@
       "statement": "parseAgentStreamChunk is the single entry point that reduces each raw agent.stream chunk to an OpenWikiRunEvent (forwarded to onEvent) or null; it validates the chunk is a [namespace, mode, payload] tuple with mode in messages/tools/updates, then dispatches on mode — tools to parseToolStreamEvent (normalizing on_tool_start/end/error into tool_start and tool_end events with sanitized call text and finished/error status), updates to parseUpdatesChunk, and messages to direct extractMessageText — and null chunks are debug-logged (capped at three samples) so a noisy provider cannot flood the log.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1744-L1768",
+          "resource": "repo://src/agent/index.ts#L1759-L1783",
           "version": "repo-lines-v1:sha256:55b7d41772b14ad70e3412faf320bba53e00ad68d425a14e983772a5c554607a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNzRkMzM4NDI1OWRmMWM4MzY0Mjg4NGJiMjc1NzkzMTZjZmE1MjI4NDE2YjI4YjU4ZDVjYTU4NzJjZDdhODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhOTMxYWIxNmNhODBkNmRlMzUxYjAzOTc4ZmE2Y2M2MTI0MjgyOWUxYTE4OWZmOTIxNGMwNGFjNzMwMzVhN2IifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2121-L2152",
+          "resource": "repo://src/agent/index.ts#L2136-L2167",
           "version": "repo-lines-v1:sha256:b5189609f6d6738210cbb64f7cfbbd807eb864a2cc704bff2a27075ad9d778a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhN2E5ODEyMWUzYTI1ZTQ3NzZjNGRlMjg0MDI0MDhkZGIwMzcwNzZjMzIxOWZmYWYwZGJiNTRkMTIxODFjZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMjE3NzVlMmFkNjdmMWUxNGE2NjhkNTEyZDkyZjFjMjVmYWJiN2MxMDRhOGU1YjdiZjYzOTg5OGQ5YTgwNTYifQ"
         },
         {
@@ -541,11 +541,11 @@
       "statement": "parseUpdatesChunk handles the updates stream mode that is the default for the openai-compatible provider: a LangGraph updates chunk carries a per-node state diff { nodeName: { messages: [...] } } rather than raw message tokens, so it iterates the node outputs and returns the first non-empty assistant text from any node via extractMessageText; without this handler plain-text replies from openai-compatible endpoints are silently dropped.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1755-L1757",
+          "resource": "repo://src/agent/index.ts#L1770-L1772",
           "version": "repo-lines-v1:sha256:073e986eecf63a0a59d42c519d95f60ce35cb36b439c3827cf71a32c4109c2bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUyMjQ2MjJmODRmMDg0OTliMzM0YTQ0OTk4MDc1YTQyNmI5NjIyMTAzYTJjOWExYTE0NWJhYWUwYmNlNjcwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1OTgxYTE5N2U2ZGFlZjJlYmYxYThkZDBjNzkxZjY0N2U3OGQ4M2Q5MTRlNWY1YTIzZjBlYWE0MmQ3NTQ3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZkYThiZmJmNWIzMjg5YTgxZTk5NDZmZDE4NTU0NTBlZmNjMWQ5YTU1NjZiNDY3YjE3YzcxOGU0MTRhMDM3ZiJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1819-L1846",
+          "resource": "repo://src/agent/index.ts#L1834-L1861",
           "version": "repo-lines-v1:sha256:155fff9faa238e94aa1f6cd30953b58139a0d545cd5bb50a16711b46a0960a86:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ODA4ZTlkYTFlYjJkNWRiODE4N2UzZjUxY2FlNWU5ZTA2M2Y0NzhkZmZmMjIzNDkyYWYzYzg4ZWQ4MGM5ZjIifQ"
         },
         {
@@ -559,11 +559,11 @@
       "statement": "getStreamSource classifies a stream namespace as main or subgraph: a single-element namespace starting with model_request: (the top-level wrapper DeepAgents puts around the primary model call) is tagged main (assistant output for the transcript), a deeper namespace such as a nested task/subgraph is tagged subgraph (hidden from the main transcript), and an empty namespace falls back to main; both messages and updates paths stamp this source on text events.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1761-L1767",
+          "resource": "repo://src/agent/index.ts#L1776-L1782",
           "version": "repo-lines-v1:sha256:b611a90287d273987780fbc1fdb8ba0dd58e01c13cd5a6463256cbb9837f3a93:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGIwOTExNWJhZmM0NmZkYzZiYjcyZjIzNGU0OTVkMTQxZmRjZmYwZWFiODk1Y2I1ZTZmMTVjNjUwOGZjZjM1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmZDhlZDg5MGE4ZGZmMWRkOTNhNWI5MzM0OWNmNzY3MzExNmViMjJhZjBmYzU5YjQwZmRlZjY2ZDgzMmUxNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZkYThiZmJmNWIzMjg5YTgxZTk5NDZmZDE4NTU0NTBlZmNjMWQ5YTU1NjZiNDY3YjE3YzcxOGU0MTRhMDM3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2154-L2172",
+          "resource": "repo://src/agent/index.ts#L2169-L2187",
           "version": "repo-lines-v1:sha256:84fd7011cb04d642cc9f9d9858b3e1ac305666a319bd384436a2e8c1f20c2d72:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNmQzMTVmNzczNDExYjVlZDEwZGViMzZiYjk0ZDI5NWUyNTFmNDljMmQyMmU4ZTUzMTRkNzQwNzI2OGU3OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZTA1NThlNDZkYTg2MjVjMzY0ZGVmZTMxNzBjOTE5NDhmMjFmOTA2ZGI3NWIxZTJiZTVhN2M4MDI3YzU3MjkifQ"
         },
         {
@@ -577,7 +577,7 @@
       "statement": "extractContentBlockText suppresses any content block whose type string includes tool, reasoning, file, or image by returning an empty string, so base64 file, input_file, image, and image_url payloads never reach the terminal, while adjacent text blocks in the same chunk stream through normally; surviving blocks yield text from their text/content/output_text field and recurse into fields (block deltas) and delta (text-delta and block-delta content deltas).",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L2010-L2047",
+          "resource": "repo://src/agent/index.ts#L2025-L2062",
           "version": "repo-lines-v1:sha256:d8fe9892c3a02a309177ad0f2d9b0804c9947aae578c67290a6188838f84ccde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNGY0MmMyMDM5NDQ2MTgwMTY2OTE0NDFlMTY5Mjg1M2EwZjZhNWM3MTMwOTg0ZGJkOTFhMDg4MjZiODYxZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZTQxYTY4NTZkMTgwMWRhOWExNmRkMmI1MTExMzRhOTEwMTVlMmQ2MzU1ZTFlNzRjYjZlZDAyOTlmYjcyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiN2E0OWJlM2I0YTU5OGJkNjY2NzUzODU0YTFlOGQ1NjYxYTU5NDIwMTRlNzUyZjdlYzgzZmNmMTg5ZWMyYjUifQ"
         },
         {
@@ -591,11 +591,11 @@
       "statement": "extractMessageText is a recursive cycle-guarded walker over the many shapes LangChain/LangGraph payloads take (message tuples, chunk/message wrappers, serialized kwargs/lc_kwargs/generations records, content arrays) and only reads records whose role is ai/assistant or untyped, skipping human/system/tool messages so user input and tool results are never echoed as assistant text.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1848-L1921",
+          "resource": "repo://src/agent/index.ts#L1863-L1936",
           "version": "repo-lines-v1:sha256:9ad8a44bb9e6155440ac926e6e312274c8bc83ae276379112252d2c84d5913a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZmUwZmFmMmRjYzc5OTk0ODJmZTIzMmY4NjcxMmExOTJmNTNiOTFmODU3MjA5ZjUwZTc2NzllZjZhYWY4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhM2VlMzg1M2FkMTQxNTZkNGQ0NTlhNTExMDcwN2NiMjVmOGE1OWJiNzRjODc3YzNlMzk2ZjZmMzFiYmNkMDMifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2049-L2091",
+          "resource": "repo://src/agent/index.ts#L2064-L2106",
           "version": "repo-lines-v1:sha256:3be1d5293cf2440fbbe2dd24c65476e380681fec65136f02b830fc8ba216452a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4Y2RhYWZkZWQ1Y2VmMjFmMDM1Y2QyMTQzYzU4YTgyMjVmMmM5MDlmNTdlZGQwOGNhMzQ1N2ZjY2RiODQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZTQxYTY4NTZkMTgwMWRhOWExNmRkMmI1MTExMzRhOTEwMTVlMmQ2MzU1ZTFlNzRjYjZlZDAyOTlmYjcyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5OTZkYThmYjZiMTE4NzU5NzZmYzE1MWFlODM4ODk3ZmVjODhhNjc0MTNlMzc0MDMzMGZhMWNiY2FjODYwM2EifQ"
         }
       ]
@@ -613,7 +613,7 @@
           "version": "repo-lines-v1:sha256:9839ff0e6af7ddd03ffd243a9b329a8fc12f2e3a8df7d53be7d286355cd646bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZWM5YzZlOGU5NzlmZDgwOWQ4ZjVhYWVkMTUwODE0YjY0NjNmMzRlMzhjOTk3ZmNiYWEwZGYzM2U4NDBhZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhMzhlZTljYzczYzlmMWYyYzhmOGM1NmQwMGJkMDBkZTViMDczNjlmMTJlMDgwYWJiZDc5YzhjNDM3NTZjMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlOTQ0MmYxYzVjM2I0NTAwOTFmNTUxN2Q5ZjYxMDc1YTFiYmUxZmY2YTI4ZGFiNTQ4ZWZmZjhkZWVlNTQ5NDAifQ"
         },
         {
-          "resource": "repo://test/agent/create-model.test.ts#L718-L755",
+          "resource": "repo://test/agent/create-model.test.ts#L760-L797",
           "version": "repo-lines-v1:sha256:d2556426539ec9812435c62b8ddc9058aa1a9978b6098b0e09233087c6db1b4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGQ2NmNkYjNkMTdiNTJmNDg0NzdiOWI2NzA3ZWQyZmRhZDFkYzRmYmJmNzQ0YzgyNGQ5MDJmYmE4MmRmOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjA2Nzg2NjI0YWNhZmYzY2ExYWFlZDUzNDZlYWU0Njg0MWNjYjdiY2I4MzVjY2NmNWYyNzYxMWIzYWU1ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4OWI3NGI1MDkzMTA2MzFmOTUxZDQ2NmY4ZTg2YWYxM2JmMjJmNTc0ZmYwNTk0NTdmNDg1M2ZhMzM1MmM2NGQifQ"
         }
       ]
@@ -623,11 +623,11 @@
       "statement": "runNativeRepositoryGeneration drives the durable repository lifecycle directly: it begins (or reconstructs) the run, runs a planner when the run is in the planning phase, drains the persisted page queue through runPendingPageAgents, then finishes; a strict preflight that proves an update needs no work returns skipped before any model is invoked, and a source-changed run finalizes without advancing the source checkpoint and tells the user to run --update.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L740-L798",
+          "resource": "repo://src/agent/repository-runner.ts#L741-L799",
           "version": "repo-lines-v1:sha256:9173d730c8350aee5258750ec711697f729bc85c83d09c37666bc423dba579f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1OGU5MmJkYzc4OTAyNzg5YmE5N2Y5OWNiY2VhMTNiOTA1NDA1MTk3YzE1MmI0OGEwNDJiZDQwYWQ0YzY1YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwZWI3ZDk2Y2YyMTdmMmM4NzBjNWY0YjJjNWM1MzJjZDdiYWJmOWQwNDMyNGE1MTUwNzFlNzNkODBiMGQ4NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNjA1MGE5NGUzZDI3YjQ5NWIzZDJlZDBhMTQxZGJkYTJmOWUxMTViYmY4NWY1NTU2NjZkYmU5ZGQxNzJjZDEifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L784-L797",
+          "resource": "repo://src/agent/repository-runner.ts#L785-L798",
           "version": "repo-lines-v1:sha256:7fcb00b003cced007377092d9b204171b8b743be8f3f465dff673575b18e6d45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MmJjMmJmOTFhYzczMGYwOTU5MjI5ODBlMDljMjc4NDIwYWE5ZDYxOWE0YmY4YTRhYjIzMTE0OTVmMTE3YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYzIxMjIzZjAxZjdhYjE0YWVhYjk2Y2QxNjMzZjZkNWVjYThmNzM2NjZlYjg5MjdjOWJhMGE2N2I4NjkzYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwMWNhNGJkMjM4Zjc4MGI0NDg5ZDViYzk0Mjk0NjNhYjQ5NjUxNmY0Zjg3ZWI4NDE0ZWNhYmUwMGYyZWI1OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         }
       ]
@@ -637,11 +637,11 @@
       "statement": "The planner worker is a fresh read-only DeepAgent whose only completion action is submit_plan: its filesystem surface is the four RESEARCH_TOOLS (read_file, ls, glob, grep) with an empty writableWikiPages allowlist, its middleware stack is createFilesystemMiddleware plus a toolCallLimitMiddleware cap on submit_plan (MAX_SUBMISSIONS_PER_WORKER = 5) plus createWorkerToolCallRecoveryMiddleware(submit_plan, () => !submitted) plus the transcript-bounding middleware (when maxInputTokens is set) plus NO_DELEGATION_MIDDLEWARE, it is built with name PLANNER_AGENT_NAME (planning agent), it streams under the run's shared configurable.thread_id, a rejected invalid_input plan submission (and a later invalid_state rejection after a plan is installed) becomes a correctable ToolMessage rather than failing the run, and exiting without submit_plan throws.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L833-L924",
+          "resource": "repo://src/agent/repository-runner.ts#L834-L925",
           "version": "repo-lines-v1:sha256:3a33e2adedad92814616c425379da2c955a60274e33c0c998ee44f4cb7092b91:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZGExMjk5YTcxYjljMjc0MTAzZGMwNmJkNmVlMzdjNGZjZWMwMDg3MTQzOGJhY2QyOWE2YjA0NTNiNTY2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYmY2ZjUxMWI4YjlhNDMyNzEzMTFmMDk0ZWVjYTUzNzg1YzM0ODhjYTAwMTFjYjcxZDQzMWZhMGU0N2UxMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjY5ODNhZDViZThhMTkxYjE0ZTBkNDEyOGRhZTA3MDRiNTM4YjYxMzZhODY4ZTkxZmY2MWQ5N2RhNmVmNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNjU3OTY1ZjcwNTU1NmNiMjM5NjZmMmM3MGJkNzMzYzY2MzU4MmRjNDhiYTVlNzg2NDYzOTFkMDIzOTc3NzUifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L852-L882",
+          "resource": "repo://src/agent/repository-runner.ts#L853-L883",
           "version": "repo-lines-v1:sha256:ec4484d69e5854bc267a58cc891bd9a2b6f83d5de493942a51c611b95f255316:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YTc5ZjY2Y2FhZjU0NDY1MjBlM2VkY2YwNTI0ZjY3ODllYTZjMzI2YWRmNTg4ZGM5NDY1NGE0YzAwYzk3Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMTc1MmI1NWM0OTZlOGZmY2YzNWJmYzM3Y2I4MGE3ZjhmODg0ZDQ0ODZjZjk2NjViNWI2Yjc0YWRhNGZlNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYTc4MWE5NWRlMGJkNjIyOGY1NDlkZjM0NmYzOWNkZTYzNzQyYzg1N2YzYWI2MGI0NzAzMTgwMTRiYjVhNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4OTMzZmFmZDQxNjIwODMzODQxYjVjZTk4NDRmODE1ZDY2ZjkyNmFkYWQ5YzU4YzdkNDYwYjMxZjVkZjcyNDEifQ"
         }
       ]
@@ -651,34 +651,34 @@
       "statement": "runPendingPageAgents runs a page-worker pool of up to pageConcurrency workers over the persisted page queue: each worker waits a per-slot workerStartStaggerMs before its first job (default 1000 ms, ignored for a single worker), and a worker that skips a page on a provider rate limit lowers the live pool size by one (never below 1); quickstart is held back until every other page finishes so its task-routing map links to pages that exist, then a final single-worker pass documents it.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L929-L1075",
+          "resource": "repo://src/agent/repository-runner.ts#L930-L1076",
           "version": "repo-lines-v1:sha256:c1a55cda579c21c403714a47bc392ffe46e0e8de9ddc04fc2619918a1194b2c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTViM2E2YWMyMGRkNTg2ZDMzZjlmZTc1NmQ0ZDkxYjgxMWMwNTM2NGY4NWU5MTI5ZGYwMWU2NTNmM2FhMzBkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ODI4NzI2ZWVmN2Y0MDk3NTYwMmZiMjcyM2E2Mzg5ODEwNjVmZDBjNGM3YmFkYjlhMWFjOTdmYjEyNzJmYWU2In0"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1112-L1170",
+          "resource": "repo://src/agent/repository-runner.ts#L1113-L1171",
           "version": "repo-lines-v1:sha256:88b222716a78e19dc7fd0404ef2d84885b0e1f01897da2eae2950ce8836928fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYWM2ZmRmZjEwMjhkZmYwNzQ1N2Y3M2M5MzBhMmYxMTMwOWMxZGNiMjBhNjM5MTIwZWU4ZjhhMmIwZTAzMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMjE0MTE5MzAyZDQwOTU2MDljZjZlMjUxNDgzYTBiMGUzMzU0OTI1MTQ4MjA3ZGRkNWVjOTc3MDA0YWQwZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMDc4Nzk4OWI2YzliNDY5OTQ5MmEyZmExNzA4NjlmYWU5ZTc1ZjU5OWRhM2EwYmFhZGNjOTI5MGI1ZTk2MTgifQ"
         }
       ]
     },
     {
       "id": "claim_1da3eb2f1b18414e8d6357fe5538d609",
-      "statement": "runPageAgent drives one page job with a retry-before-skip loop of up to PAGE_WORKER_ATTEMPT_LIMIT (2) fresh worker attempts via runPageWorkerAttempt; each attempt is a fresh agent bounded to exactly its own page (writableWikiPages set to its job path) with PAGE_FILESYSTEM_TOOLS (the planner's four read tools plus write_file and edit_file) plus submit_page and inspect_claims completion tools, built with name workerAgentName(job.path) (worker agent: <page>); its middleware stack is createFilesystemMiddleware plus a toolCallLimitMiddleware cap on submit_page (MAX_SUBMISSIONS_PER_WORKER = 5) plus createWorkerToolCallRecoveryMiddleware(\"submit_page\", (response) => !submitted && !response.text.trim()) plus the transcript-bounding middleware (when maxInputTokens is set) plus the page model-call budget middleware (budget.pageMiddleware(() => submitted)) plus NO_DELEGATION_MIDDLEWARE; submit_page accepts sparse Claim reconciliation (confirmedClaimIds/claims/retractedClaimIds) and can be called at most once per attempt (a second call throws), while inspect_claims returns the page's full Claim set only for intentional revision.",
+      "statement": "runPageAgent drives one page job with a retry-before-skip loop of up to PAGE_WORKER_ATTEMPT_LIMIT (2) fresh worker attempts via runPageWorkerAttempt; each attempt is a fresh agent bounded to exactly its own page (writableWikiPages set to its job path) with PAGE_FILESYSTEM_TOOLS (the planner's four read tools plus write_file and edit_file) plus submit_page and inspect_claims completion tools, built with name workerAgentName(job.path) (worker agent: <page>); its middleware stack is createFilesystemMiddleware plus a submissionLimit cap on submit_page (MAX_SUBMISSIONS_PER_WORKER = 5) plus createWorkerToolCallRecoveryMiddleware with needsReminder (response) => !submitted && !response.text.trim() plus the transcript-bounding middleware (when maxInputTokens is set) plus the page model-call budget middleware (budget.pageMiddleware(() => submitted, job.seedPaths)) plus NO_DELEGATION_MIDDLEWARE; submit_page accepts sparse Claim reconciliation (confirmedClaimIds/claims/retractedClaimIds) and can be called at most once per attempt (a second call throws), while inspect_claims returns the page's full Claim set only for intentional revision.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L104-L120",
-          "version": "repo-lines-v1:sha256:543c9a1a26183ec42280450565036a0d579bba7867fa8b19ecc711b78fda448f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZmUzZDlhNzc0Njc5OGFmZWNhNjZiZjY5YWFmMGNjMGQxNjhmNTA2ZGRiMTkzM2IyY2QwNjJmNWUwN2RlZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZjNjZDc1NDJlZWEyYzAxZjc3ZDcyOWJlNTg2MTYzYWUyMDY0ZjcxZjYzMGJhNzFmNmJiMjk0MTMxMzkyZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMjhjNDdhZDMwZWNiZTMzNWM5YWEyZWZhN2RiYjBhZTY5Mjc4MmYzOWMzM2Y5MmQwYWE0Y2U3NzZjOWE4OTgifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1490-L1538",
+          "version": "repo-lines-v1:sha256:c5be245ddeff90688a0271fc7398da1042c1ba9d8a0146e7411bdcb266ca49fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzEyNzNiN2Q4YjZjMTRkMTdiYTQ0NzE4NzRhZTFmMDI3NzlmOTFlZWMyODRjMzI2MjhmZTExNDdmYjkzMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYjg1NmRjZmZhZWIyOWU2MjlhYWY2YmNjMDdiOTBhNzA1MDkwMmMxOTNmZTJiYWQ3ZDBkMjg5ZGY5MmQ2MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyY2VlZGEzMDliZjExYTg0YzVhYjAzNDUwZTNjZmRjZjVmNjczYzcwYzIwNDlkMDk2NGYzMTg2NTI1Y2YxMDIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1446-L1466",
-          "version": "repo-lines-v1:sha256:3b31639d3e9b843c405942caca5f280ce1e6edfef82b85e5ceab34e4426fc0c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMTYyNGUxYTA5MzlmYmI2ODYzYTg1NDNlNGIyOGQ5NTRjNDdkMDNhY2Q3Yjc1YzZkOWViMGZjNTFjZTNlM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NjY3MzdkMmMyMDgxNzMyNTE1ZDczOWVkNTYyY2Q5YWYyMjRlMzdiNTZmOGViMzE1YjM0Yjk5ZjBiYTI5ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTUxZjE0ZDM0YjE3OTdjYzE3NjY3YWI3NTQ5ZjFkMzZjMTM3OTkxMmRiYWExZTExOGI2YTlkYmNjNTE1YTkifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1549-L1580",
+          "version": "repo-lines-v1:sha256:aeac11ed6b4c465069a9a529d6a969478ed03bc3dc1af73d7e39f6d09dc457ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZjRiNmFlOGNmOGVkNWVhMDJkZmU0NjQ2ZGI2Yzc2YTRmMmE3ZWExMTU0YTIzOWVmMGY0ZDExMTY3ZTE5YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNGViYWFjMmI4ZTEyYjFkMTFjMjNiODZhYzcwNmU2N2UxZDg0ZjVjZDI0ZGE3ODRiNjBhMDk0Y2I3NWEyNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNDUxOTk1MWYyMjA1YmQxMmNmNjZkZjQ1YTk1MDkzNmUzYTM0MjUyMjRlNDIyNGUwMjgyZWEwZThmMTE0OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmN2NlZDUxYmMzNGM3YjUyMDJiNGU0MmM5ODY0NWU4NDMyYWY3NzVkYzNiNGI2YWNiOTFkY2FkZDIwZmNiOTYifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1509-L1517",
-          "version": "repo-lines-v1:sha256:fef44f3d5581578baec6346d46d5866fc6ac0aee7dc979770ccf78821ebf68d4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ1YjJkMTgyYTQyZDRlZjA0NGJmODMxMTY5ZTAzN2Y5OGQ2NTc2NzZkNDIxYTliYmY4YWE3YThhNDY5MzZjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg1MDUzODhhOGE5NGJkN2ZlMWI4OWZlODUzNTllMjU1ZDEzOTVmMDZhOGJlNGRjZWYzNWQxY2Y5NTg0N2ExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ3ODAzN2QxZmYwYjYwNmU3OGVjMmJiZGJhMzY0YmI4ZjQ1YzY0ZTE4YjFmOTAxZGQzYjZlYTZkMmM5OGU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM3ZjA0NDBmZTdkYWM2NzU2MWY3YzZiNGVkMWMzZTU3ZjQ4ZTNmMzRjY2EwODA2NDMzOTI1NjBiZTNiN2UyZSJ9"
+          "resource": "repo://src/agent/repository-runner.ts#L1583-L1613",
+          "version": "repo-lines-v1:sha256:859431b2ef2919eed2ffc64937ecd8a2791cd98abf037aea084d2c626bd8110d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDc4YzE3MDQ0OWZhYTNhZDQ3MTMzNzgwZjZiMGI2ZTE4ZjcyMjg3OTk3NTJjNDI3YTU4MTQ3MjIzZDM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NWEyMzM1MGE1YTBjYzUzZDZkMTczYzRmMDM5NTQ4ZWY4YmViZDY4NDNkNDZiNjBmOGE1Y2VlODk1NjdlNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YzkwYjVhYzE1OWRhODJjZDAxNWFhZTgxZGVkOWJkNWRlMDQ2Zjk2YTlkNWY0YTdjNmNkYjA5MDA0NTVlNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZDk1MDcwZDFiODAzOWQ1OWU4MmFjZjhkNjliMGFiNzBiMmUwMjMxNjY4OWZlYzFiYTlkOWM2YzYwYzVjYmIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1581-L1603",
-          "version": "repo-lines-v1:sha256:3da4cd8f6abc75a3ef4334e58377498517e338a5badb914ceb787ce6ea285a78:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNzMyNjIwMmRlY2FjYzA2MmNmMjNjMDhjNGM0MDQ3MzFiZDg2MTk5MWFmMjIyZTIxNTFhYTE4ZGRmNWY0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MGUyY2ZiMTQ3ZTFmYmRiMzcyMDM4MmZlOGYwNDUxZTZhZmI2M2QxNjMxZDIxYzNiZThhODFiZTJjZWIxZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4ZDBhZGZhMTRhYzIxMjgyOGYzNGY1MzhmNTM5ZWU1M2UzMTFhMGIxZmI4NDMwZWQxOTNiZjgwZGMxMDE0NzAifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1616-L1628",
+          "version": "repo-lines-v1:sha256:67a2831c822c09f0ecba16ec0ab96a610d9ff1613eb178d479d10bc174a2d093:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OWJjZGE3OTlmNDAyOGMzMGYxMzg5ZTIyZmNiMjQyMzZlYjVkMGQ2ZDI3YjlhOWI0N2Q1YWUzODczMTBlZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMDljMDVmMTY0ZjM2NzY5OWRmNWUzMGU2MjU2ZWZmZDYyODhhN2E0MzY3MjQzOWM1ZmMwNTY0YmM0N2MyNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmNWM5MWNlMDc5YWM4NTRmZGI3YzgyOTc1MmZhNjU4NmQwMTViYzM5MTI5OWQxZmNiZGIzYTcwYTg0OGU1Y2IifQ"
         }
       ]
     },
@@ -687,11 +687,11 @@
       "statement": "NO_DELEGATION_MIDDLEWARE filters the general-purpose task tool (added by DeepAgents even with empty subagents) out of every repository worker's model calls so planners and page workers are deliberately non-delegating, and coerceRepositoryWorkerModelResponse (invoked inside NO_DELEGATION_MIDDLEWARE's wrapModelCall) normalizes provider-streaming aggregates that arrived without an assistant role into AIMessage/AIMessageChunk so LangChain's wrapModelCall validator accepts them.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L111-L198",
+          "resource": "repo://src/agent/repository-runner.ts#L112-L199",
           "version": "repo-lines-v1:sha256:68fb7fe420972509243f7905fac5675a9564f7034404cd750044adea1aa1cc27:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzlhZjIxMzc3ZDk1ODgyOGI1NDg1NmEyODAxYzk2OTYwNzEwYjRjNDg2NTZjYWU4YzMxY2IxNDgyMDU5N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZWQ3MzIyNzAzMDBhYjBjZDFhNzk3ZTgwMWU2YjI4YzczZmI3Zjc5NzIyYmU4MmRlMDAwYTllZmY4NTFjNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjkzYjQyZGYxMjRjN2ZkNzUzMjA4NjM5Mzc3OWRjODUyMGFjZTI4NTZmMWZkOTU5ZWI4NTFhMWE5M2RhMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZWY0M2UwZDU1YTg5MGM1NTRkNzJhM2FhMWU3YmQ3NDM0NmRkN2Y0ZmM4MmUyZTU3ZTdkOWM3MmQ5NjQ0ZTIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L516-L564",
+          "resource": "repo://src/agent/repository-runner.ts#L517-L565",
           "version": "repo-lines-v1:sha256:4a2a2b0a04efd09af699f99969369ac68957356348de2eec3e44130320eee7ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZjA4MzI4Mjg4NWFlODYxMGQzMGZlMTg3MjFiNWExMDg2OTI0YjBiNjhlN2E2ZTU0MzllZDg1NGYzN2U1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMGVmNDQyNGQwYzU4Yjk2NzIzMzc5ZTYzZmE4NGFkNGNiZTI5YmFhYTM4MDJkYTEwMTdiZTkzZjMyYjcxNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2NTA4ZGRhYzA2YjA5MWUwYjkwMDYyMDBlYmQwMjJlOTY2NGExNTA0YmY0ZTJmZGI3MjZkNDBmY2FhMTAxODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNGMyMDhhNjc3ZjRkMTJiNjcyZWRlMTI2MThkYjI4M2YxYjU2Njg0MDVjMDRjNzQ2MDQzMTc4NjhiNzI3N2EifQ"
         }
       ]
@@ -701,19 +701,19 @@
       "statement": "A worker attempt that exits without submitting on a non-fatal error is retried by runPageAgent (after restoring the page and its Claims to the pre-run snapshot via restoreRepositoryPage, so both attempts start from the same state) up to PAGE_WORKER_ATTEMPT_LIMIT times, unless the error is a provider rate limit which is surfaced to the pool immediately rather than retried; an attempt that exhausts its per-page model-call budget (budget.exhausted) is reported as a text event and treated as a non-fatal skip, not a fatal run failure; only after attempts are exhausted is the page restored via skipRepositoryPage and recorded as skipped (reconsidered on the next update). A fatal submission failure (fatalSubmissionFailure) is not retried (the store itself is refusing) and propagates to the pool's single fatal slot, rethrown before finish so the run never finalizes with pending jobs; streamWorkerTools streams only bounded tool lifecycle events (never narration) and threads the trace thread id into every agent.stream call's configurable.thread_id and registers the attempt's PageModelCallBudget as a callback so every model start (including in-turn recovery and DeepAgents summarization calls) is counted, while parseWorkerToolEvent forwards only approved worker tool events (WORKER_TOOL_NAMES), tagging the page onto each.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1093-L1133",
+          "resource": "repo://src/agent/repository-runner.ts#L1094-L1134",
           "version": "repo-lines-v1:sha256:dde78e422d6edf13abe7dbb737355292f79369df81d9d4d63e8a7fa0b842ea6c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYWY0NGRhNjY5NmQ4NjY0MTVlMjczZTkyZmU5MzhjNjhmN2FmZTA5MDlmZjlhMDZmNWJiZGY3ODFiMjljYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiOWIwYTJmYzhiYWNmYWQ1NjQwZTdmOGJiYzk3OWM1MGExYjJjYzRkZDA5YThjOTA4NzJhZjg2OTFlZWNhYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1OWUxMTNiMWZjOTQwMDA1YjA5MGM4MWU3N2UyODNkYmM1YTY2OWJmY2U3YzNmY2Y0ZWM5OTlkOWI2YmNiOTEifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1271-L1289",
+          "resource": "repo://src/agent/repository-runner.ts#L1272-L1290",
           "version": "repo-lines-v1:sha256:fda564d8a0268608a5f420b038e695645fb20036834d4501897e53929dea9448:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGM3M2Y0NjllOGJlNWNmMzNiYzZhMDU5YTNmODlhZmE0Y2Q5NDAxYTY2YTFkYzJmNDNlOTY4NjBjNzE1YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZTNmNmMwMGUzZjA4YWVkMDRjNmEyN2EyNzdlMWM2NjVlN2M2OWQ2ZjlmY2RhMWVmMjgwMzI5YWE2YzIxZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMjBmNzYzYjM0ZTliN2FhMDY2Nzk3ODMyOTg2ZDIzNmRmZWI0ZWJhM2E0NDk3MTFkMjE5Y2MzYWUyMWIyNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMTAyNTk1ZDc3MTRiMzJlNzQ4ZjZhZWJhMjY2NmYxYmRhYTU2MjQ4YjE3YzhiZjI5ZWM4MGNjODRlNDI2ZjIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1620-L1636",
+          "resource": "repo://src/agent/repository-runner.ts#L1650-L1666",
           "version": "repo-lines-v1:sha256:05e3e5a155b5723dbb53cfaf7cc05bfc7a3ae56473c753bf550535809c0bbcbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmYWJhZDVkNmNiNTM0ODQxMjRhNjEwZjVkOGI5OWU4ZWI4MWZkN2Q2MmY2OThkM2QyN2Y5OTMwOWYyNzk1MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyZmEyN2ZlNjJjZTNhYjk1MDQwN2Y2OWM5YjNhMjIzZjAzYTdhM2NmYzc1M2YyMTVjMmRjZGFlZjc1MDQ2OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMDJjNjQzNzQwYjNmNmEyY2FiOWIwNjNiMDA2ZTM5OGFlMjA1ZmViYzI1Zjk1ODI4YWNhMjVjMTRjNGNlNDgifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1657-L1715",
+          "resource": "repo://src/agent/repository-runner.ts#L1687-L1745",
           "version": "repo-lines-v1:sha256:839747488554ee66f4dd93c455bbea91eacbaef9102dfcc4238e2f2376b6fe99:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxN2E0YzFlZjVlNDNlNTg3ODA3Y2Y1N2ZmNTJhOTc1N2M1ZGQ3N2VmZWJhNjQ2NTUzNWNmYjM4YTQwNWVhMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDdhNjhmZjEwMDI2MWU4NGZkMjRiZjU4OGQ0YTE3NWVjNGQ0YzIwNjEwZDE1NDE4ODNkNjczNjFiNzc4NDcifQ"
         }
       ]
@@ -741,12 +741,12 @@
       "statement": "HostSessionManager.tools() returns read-only retrieval tools (openwiki_list_workspaces, openwiki_list_wikis, openwiki_search, openwiki_read from createRetrievalTools) followed by exactly the six OpenWiki 0.5 lifecycle MCP tools in order - openwiki_begin, openwiki_submit_plan, openwiki_next_page, openwiki_inspect_page_claims, openwiki_submit_page, openwiki_finish - each with a Zod-validated input schema and a handler dispatching to the matching adapter method over the same durable lifecycle the native runner calls directly; the openwiki_begin description notes the capped lists and exact changedPathCount/claimIssueCount totals and the claimIssuePages list it surfaces.",
       "evidence": [
         {
-          "resource": "repo://src/integrations/core/retrieval-tools.ts#L122-L191",
-          "version": "repo-lines-v1:sha256:f387fa2cff560a4023e51ecd0060c8adca913a34663d32471848195ec4c2a50f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MjkwZjMwZGJiM2FhNWVmMTAwMjU3ZTAyZTQwNTA3MTUyMDEzYjZhNGE4NGQ2ZGFhNGFiNmRlZjJhZDQyNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmN2Y1MDA1NmE2MGEwMWZlMmVhZTE3N2MzYjYzZDM1MWUwOGVkYTk4NjRkMGExM2JjNzI3ZTA3M2NkMjZkNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMGUwMWM1ZjRiOGNiOTkxMWQxYTE4N2JmNDlkMDcxZGY4NjQyMzgxMzQ0M2NhNWNiOWY3NDA5YjkxN2ZhZmQifQ"
+          "resource": "repo://src/integrations/core/retrieval-tools.ts#L128-L198",
+          "version": "repo-lines-v1:sha256:96c0da04de190368261238cb2b449c25b3ce3280f90ad89abf3be1a254710346:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZmIxNjgwNjFiZDQ2YWQxOTlhMGQ3MDRhYzU3MjAwNzMzZjQxM2ViNWM4MTA2OTkxNDZhNTBiYjZlMDg1MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MDE5MGEzMDU4ZDliMWU3NmIzYzU1MzdlNzI3YjViYzM2ZGIwNTU0Yjg3MWU1MGRiYjhkYzk1Yjg2OTgyNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkOThhODc4YzNiYWRiZTZkNjgzNGY4Yjg2NGQ3OGUyNWMyMTI3NGMyMzVlMzY2YzI4ODU5NGRmNzg1YTJiY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
-          "resource": "repo://src/integrations/core/session-manager.ts#L190-L270",
-          "version": "repo-lines-v1:sha256:fae0a93057495740293315c09513310cf0969b908a610d191438c1a90c413b31:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0MzI3MjVkNWI1ODEwMjRkODA0NjNlM2E0N2E1Mjk2ZGIzN2RjODU5MDUyNDVkY2U1NTk1ZmRkNjk4N2UxOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjE3MDZmOWE1NzgwYzQ5NDQzNmE3MzBlNzY0NjdkMTk3YjYwM2EwM2Y2YWMxZTM5MGJhZjhmM2M1ODllY2UifQ"
+          "resource": "repo://src/integrations/core/session-manager.ts#L218-L287",
+          "version": "repo-lines-v1:sha256:2a5ae76fdcc55cca4201f19020597436b35485b04daa4a073adbb38f63a67698:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMDllNzE3YTg3YTliZTlhNDk2ZjkyMDkxYzY0NzdhMmI4YWY4NGM0MjJlNGJiNDc4Zjk5OTgwNGMwOTI2NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOTRkZjJkNjY4ZjI3ZDY0MWMyN2VlZDIwYjM2OTU1MTZhYWQ4MzAyNjFkMGE3ZGMxODcyZDVkZWE4Y2M5YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhOTI5M2ZkODA1NGI2ZTQ3MjQ4MzczZjM5ZjRkZDc3ODAwMTA1ZWI3NTgzNDg2ODcyNTQyODVjZDEyODJiNzgifQ"
         }
       ]
     },
@@ -769,11 +769,11 @@
       "statement": "Both the planner and every page worker of one repository run stream under one shared LangSmith thread: resolveTraceThreadId(run.state.runId) resolves the thread id once (the trimmed OPENWIKI_TRACE_THREAD_ID env override when set and non-empty, else the durable run id), and it is threaded into every agent.stream call's configurable.thread_id so LangGraph copies it into each run's metadata for LangSmith grouping. The shared thread id is safe across concurrent workers only because repository workers have no checkpointer, so it acts purely as a grouping label.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1621-L1626",
+          "resource": "repo://src/agent/repository-runner.ts#L1651-L1656",
           "version": "repo-lines-v1:sha256:94cc74db5123bc6a5bb07a846c17a13a23eb0a78fdcb4607f6e803bb9f1f4e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0MTkxMTk3OTlhNTA0NWY5Zjk5OTFjZjFmOTEwYTQ4ZmNiY2U0NTgyZGUwMTc2YzgzMmE2NGFiYzdmZjM2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRlNDIwOGNkNmZmYjhjNGEzNTQ3YjJmNTRhZGExOTk3OGMzZjM2NWU3OGY5NTAyZWY1MTQ1Y2RkMmFhODU0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQxMmY5NDhhY2Y2ZjBlMjY1NzVkNGM4NmEwYzUwNjFlMDRmZWM2OGY5NjZlZDYzZTAxYjgzYWU1MjA0NDQyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYxMTE5YjEwNzE4NWY2YTg3YzQ4YTFhMDQ3YzQ4MDMyZTlkNzdhOTczYTc4MDQxMTU1YWY3ZDIxMGVhMTQ5YSJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L919-L922",
+          "resource": "repo://src/agent/repository-runner.ts#L920-L923",
           "version": "repo-lines-v1:sha256:157b64689db643be86049c5aaa1bff80ece5543bc2f9b831d1f6f30fe9ff64de:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ0MGJjZmQ4MzdkZWIyMmNhMDFjZjFmNWFmYjVmODdhNTU3NWQ1OTBlZTBkYTZkYWVmYjljMzNjZWJlZThmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVlZjAxYmMwOGRiYzNiNjNlNGU3NWVhM2QyNmE1Yjk0MTg5MTg3N2UyN2FkODkxMzI5Yzg0MTFkN2Q4ZGM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQyNDE4NjEwYjY1NDM2N2Y3MWIwM2E4ZjM2NDY5NmIxNzU0MzRjZTg3M2FmNTI0MjQ0MTdkYTRhYTM2OWYyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVlM2JiMzc3YmE0MWZiMjBlZTEyZWYwMDM2NzlkNzMyMzE2OGM0MzA5YmM4ZDlkMmFiYmRlNDdmM2U0NzNjZCJ9"
         },
         {
@@ -787,15 +787,15 @@
       "statement": "The planner is built with name PLANNER_AGENT_NAME (the constant planning agent) and each page worker with name workerAgentName(job.path) (worker agent: <page> with the /openwiki/ prefix and .md suffix stripped), passed as the DeepAgent name so a run's grouped LangSmith thread reads as one planner plus one worker per page instead of the graph default name LangGraph.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L896-L896",
+          "resource": "repo://src/agent/repository-runner.ts#L897-L897",
           "version": "repo-lines-v1:sha256:6e5152c472d8d929e972e8cd417e7aafeb28e51268bec744a4aac1247ed36234:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU1MTUyYzQ3MmQ4ZDkyOWU5NzJlOGNkNDE3ZTdhYWZlYjI4ZTUxMjY4YmVjNzQ0YTRhYWMxMjQ3ZWQzNjIzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU1MTUyYzQ3MmQ4ZDkyOWU5NzJlOGNkNDE3ZTdhYWZlYjI4ZTUxMjY4YmVjNzQ0YTRhYWMxMjQ3ZWQzNjIzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIyNzg1Y2UyMmUyMDdkN2E3NzJiMjZjOGNjMTMzYjM5ZWI3OTA4ODQyNjJmODFmYjYyY2M0YzMwNDBkOWIyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDkyYzU4ZjkxMWEyOTIwMDU5NTY2YTBhM2NiYTAyMThkYWQ3MjNhNjU1ZjY2MDI4MmVlYWE0MDI3ZjcwNWFmYiJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L929-L940",
+          "resource": "repo://src/agent/repository-runner.ts#L930-L941",
           "version": "repo-lines-v1:sha256:5b7d7363e35bea89861515f63238e6c412b820996457e94c0058b9e376d64cb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNWIzYTZhYzIwZGQ1ODZkMzNmOWZlNzU2ZDRkOTFiODExYzA1MzY0Zjg1ZTkxMjlkZjAxZTY1M2YzYWEzMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwYjNjZGYwNzA1OGNiYjAyMjNhMzhkZjFjNWU0NzAyOWNiOWM1MjNiNTlhZjYyMmRlMWI0NGU5ZGNjYjVlYjYifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1584-L1584",
+          "resource": "repo://src/agent/repository-runner.ts#L1614-L1614",
           "version": "repo-lines-v1:sha256:26b42d439ac19eec727678c5505121e9fa3dc007c0b5fce4b233d128980c6f61:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZiNDJkNDM5YWMxOWVlYzcyNzY3OGM1NTA1MTIxZTlmYTNkYzAwN2MwYjVmY2U0YjIzM2QxMjg5ODBjNmY2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZiNDJkNDM5YWMxOWVlYzcyNzY3OGM1NTA1MTIxZTlmYTNkYzAwN2MwYjVmY2U0YjIzM2QxMjg5ODBjNmY2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIyNzg1Y2UyMmUyMDdkN2E3NzJiMjZjOGNjMTMzYjM5ZWI3OTA4ODQyNjJmODFmYjYyY2M0YzMwNDBkOWIyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGYwODIyNzc0NzM5MjA2MjBhNzdlZWZlMzdlNTBlN2JjNTZhYjMzZGUzNmY4NDJhY2ViODRlOTY1YWU1ZTQ3OSJ9"
         }
       ]
@@ -805,7 +805,7 @@
       "statement": "The openai-compatible provider can delegate authentication to Microsoft Entra ID: resolveOpenAICompatibleAuthMode resolves OPENAI_COMPATIBLE_AUTH to api-key (default) or entra-id (failing closed on any other value), providerUsesEntraId returns true only for openai-compatible in entra-id mode, and providerRequiresApiKey excludes that combination so credential resolution does not demand a static key. When active, createModel passes createEntraTokenProvider(baseURL, resolveOpenAICompatibleEntraScope()) as the ChatOpenAI apiKey callback; the scope defaults to https://cognitiveservices.azure.com/.default (Azure OpenAI Cognitive Services) unless OPENAI_COMPATIBLE_ENTRA_SCOPE overrides it.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1422-L1427",
+          "resource": "repo://src/agent/index.ts#L1437-L1442",
           "version": "repo-lines-v1:sha256:bf1b086443d22dd8caae814629818d9e2e3e9b1a4b0ba52b169b25dbd7b381ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAwMWUyMWI0YTk4ODgyYzZhMjUwNWQ2ZjFjZTQ5Y2EzYzA0MDg5ODAzNjRiNzg1NGI2Nzk3MTAwYmIzNjQ2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThkMzVkMzc1OGZkNTAxM2RmZTIxNzY1ZDdiZmFjNGM1ZmZlOTQyZDA2OGYwZTljZWEwNjQ2Y2MyZjM3YWFhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY1Nzk0NTQ2NDFmZDI0YTcyMzU0MTU1NDc2MDYyNjY1ZGI3YjBkOGQwMzgzZmNhOTkzYjAwNDBjODE2MzdhYyJ9"
         },
         {
@@ -841,11 +841,11 @@
       "statement": "The --debug OpenRouter request capture matcher isOpenRouterFetchInput recognizes any fetch whose URL starts with resolveProviderBaseUrl(\"openrouter\") ?? OPENROUTER_BASE_URL and includes /chat/completions, so debug request summaries are captured against a regional endpoint when OPENROUTER_BASE_URL is overridden rather than only the default endpoint.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L2317-L2327",
+          "resource": "repo://src/agent/index.ts#L2332-L2342",
           "version": "repo-lines-v1:sha256:460f3fbeb1284b85a2538e381bd87fb8814cc42c01f7ddf26ea431316717f7dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MDRiOGFmZDFlZWI3NDk5YzgxODdiMmU5YmVmOTA0YmQzZTRiYjQ4ZGNlZWNhMGFjMzQyZmI3MDhkZjI5OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZDNkNTkxMTIyZjlhMDRlZGJjNDczMjhlNTNkN2YwMWJhMzEwZGZlNTY0ZDZjZTlhMWNiZGI3ZjJlMGI1YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZTU1YWE2ODFhODAxZTQ1NTc4YTNjNzIxMWZiYjYzYWRjNDM4M2I3NjZlNjI0MjgwZDFkYmEwN2RiYTk5NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZjRmOTU2MjNlNzEzY2JjM2JjZDk4MDA1NmYxOTZlYjVjYjQxMzhmYmM0MTY1NmVlYWJjZjE2MjkyZGRjNmIifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2659-L2669",
+          "resource": "repo://src/agent/index.ts#L2674-L2684",
           "version": "repo-lines-v1:sha256:74d5e61917c1cc66192ef20338fefe54e3b80d1f4f24f39a3496736643a47a87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZjdlYzIyYjQ4OTQ0MDcwZGQ4YTFjZDE2MjhhYzBmNzBlMTgwMGM1OWUxMGNjNWY0ZWJlNGIzZGJlNmViYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmOTQ3OWIxNjkyNDkxNGU0NGJjNjdmMGUxMTAzMTBmNTRiNGFlOWYwNWMzMjM1MGYwNTY4NDBkMGRkY2UzYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ODBmMWM5YTZhZDc3YmFlYTlkYjUyYTg0MDBmNTQ3ZjA3MDFlYmUzZjU3ZGNhODllYzlkNWY3ZDZjNjNhNjEifQ"
         },
         {
@@ -859,11 +859,11 @@
       "statement": "createWorkerToolCallRecoveryMiddleware recovers a repository worker turn that would otherwise exit silently before submit_plan or submit_page succeeds: LangGraph's default router treats an empty tool_calls array as a finished turn, so it inspects each model response for three failure modes (the turn ended in plain text before the completion tool was accepted, the response stopped at the output-token limit before completing a valid tool call, or the response carried only unparseable tool calls with no valid ones) and retries in place up to MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2 times by appending a concise correction HumanMessage (never echoing truncated arguments) and re-invoking the model. The planner's plain-text reminder tells it to call submit_plan; an output-limit stop suggests a more concise payload (and, for page workers, raising OPENWIKI_MAX_OUTPUT_TOKENS); an unparseable tool call is told to retry with a single valid JSON tool call. Exhausted retries throw a descriptive error so the worker is skipped or the planner fails rather than finalizing with no submission.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L133-L229",
+          "resource": "repo://src/agent/repository-runner.ts#L134-L230",
           "version": "repo-lines-v1:sha256:78a0cd528586e3e94bb1ffa548a94035e6190a3df1809b9441a7f893534c6ecc:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZGQ1Yzc1OTY5ZWFhYTgyZDM5MzMyMjM0NjI5MDRkNGY3OTY2NjAxNDJmZjViZGQ4N2Y2ODNlMWRjYjY0ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNmQwMGNkN2JjNDYyZWNkMmY0YjY1OTliNzNiZWE1YTBiODUzZDQ2ZWU5NjdjNmY3Njg4YTAzOGJhOGI1ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzODNhYzE5OThhZDg4Mjg4NDVjNzBlZGZmOWQyNWZjYzc4OTU3ZjU1MzBhNzk4MzhkNTE4NGExZTE3MGZlNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTFmOWViN2EzNmE4YThlMDcyZTRiY2RjZjI0MzdmYjEzYTVhOWZiNDQ3OTYwMjliMzVmNWI2OWEyNGQzNjQifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L231-L302",
+          "resource": "repo://src/agent/repository-runner.ts#L232-L303",
           "version": "repo-lines-v1:sha256:cece62f5f19991e0e02ed765d42854e40db08d2635b06786db13134f280eeb5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMTg3ZjdhN2Q5MDA0NmZhMzgwMjBkMmU5MTJjMjc0YTZlN2JjNDBlYmY2YmNhNTQ3YjQ3ZjFjNjBhMmNhZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjc5M2JjZjY4ZjNjZDlkOTQ4NzVkZjE0NGZjZmQ2NzkwMDJlMWExNTE1NWI3M2VjODBmNjhjYzEwODEwOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMjM2MWMwN2IzODYwMTQwYjE1Nzk1ZDQ0NjM3OWNlOTI1ZTc2M2M2NTVkMzg0Y2YyZTU0ZDk1MGU4Nzg5YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNWE5ZmZlMzBiMTAxNmU0ZDYwN2Y1YzlkOWM3NTRhNzUzN2VlNWMwNjFmNGNiM2JmOTFmNDVjZjZiZjU3M2UifQ"
         }
       ]
@@ -873,11 +873,11 @@
       "statement": "createTranscriptBoundingMiddleware fits a repository worker's transcript within an estimated prompt budget (OPENWIKI_MAX_INPUT_TOKENS) before it is sent to the provider. boundTranscriptMessages estimates prompt size in characters (maxInputTokens * 4 plus the system prompt length) and, when it exceeds the budget, cuts earlier tool results oldest-first in batches down to half the budget (CUT_TARGET_BUDGET_SHARE = 0.5) rather than one result per over-budget turn, each cut truncating a result to DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT = 2,000 characters with an omission notice. Tool results after the latest assistant message (the current turn) are never cut. The transcript is replayed request by request and a cut result is cut identically on every later turn, so most turns resend the previous prompt unchanged (the cut set only extends forward once a turn crosses the budget), preserving provider prompt caching. The middleware only shortens the forwarded request; stored agent state keeps every tool result in full. When maxInputTokens is unset, transcriptBoundingMiddleware returns no middleware so a worker keeps every earlier tool result by default.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L325-L493",
+          "resource": "repo://src/agent/repository-runner.ts#L326-L494",
           "version": "repo-lines-v1:sha256:cf1a1999cd998ef1b5258bcda4122f2cee568d33f8aa5e91869985121f5469b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNmM1OWFjZTVmMDg5NDdkMjc2M2U1MDRjNjVlODZkZTIzNWQ0ZjY0Mjg4YTM4YzQ4YjJiY2VjZDQ3Y2YyZWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5NzJhNDI5MzgyYjJlMTQ3MThlMGUzN2IwNTcwYThhMTcwMjk5MWZjZDg0OThjZDg0MDYwYThiZjRmMDUwMTdiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NzQ1NzRhNGZjMmJlYzM3MWVmOWNlMGEyOGQ5NGQzZmM3MDk4NGQ5NWY1YmE1MzM1Y2ZhMGY5ZGUxZmY1NmExIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NDE0OTYzZDE2NjFhMzg4N2YzZmE0ZjE4ODdmYzQyZmEwZmI2MzUyZjNiNTAyYmI3NDgwOTU2ZmFkY2NlZGQ0In0"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L471-L493",
+          "resource": "repo://src/agent/repository-runner.ts#L472-L494",
           "version": "repo-lines-v1:sha256:792dea1f9311a53041e0c84da7239b051066ebe5045dc3a8f40317b7a052f364:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkY2I4ZTUzYWZhZDdjZmVlZDBiOWRiYzljYjc5YjJlN2M5NjdmNmI3MTlmYTYwYmUyMDc0OGU5MTA5MjQyMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MTQ5NjNkMTY2MWEzODg3ZjNmYTRmMTg4N2ZjNDJmYTBmYjYzNTJmM2I1MDJiYjc0ODA5NTZmYWRjY2VkZDQifQ"
         }
       ]
@@ -887,11 +887,11 @@
       "statement": "coerceRepositoryWorkerModelResponse preserves OpenAI-compatible streaming aggregates that arrived without role:\"assistant\" (e.g. reasoning-only first deltas) by treating a missing role as an assistant response (isGenericAssistantModelResponse), parsing the raw additional_kwargs.tool_calls (parsing AIMessage/AIMessageChunk tool-call fields from the raw OpenAI shape via parseRawOpenAiToolCalls and collapseToolCallChunks), and returning a proper AIMessage/AIMessageChunk so LangChain's wrapModelCall validator accepts it and the run retains streamed text and tool calls instead of failing.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L516-L564",
+          "resource": "repo://src/agent/repository-runner.ts#L517-L565",
           "version": "repo-lines-v1:sha256:4a2a2b0a04efd09af699f99969369ac68957356348de2eec3e44130320eee7ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZjA4MzI4Mjg4NWFlODYxMGQzMGZlMTg3MjFiNWExMDg2OTI0YjBiNjhlN2E2ZTU0MzllZDg1NGYzN2U1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMGVmNDQyNGQwYzU4Yjk2NzIzMzc5ZTYzZmE4NGFkNGNiZTI5YmFhYTM4MDJkYTEwMTdiZTkzZjMyYjcxNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2NTA4ZGRhYzA2YjA5MWUwYjkwMDYyMDBlYmQwMjJlOTY2NGExNTA0YmY0ZTJmZGI3MjZkNDBmY2FhMTAxODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNGMyMDhhNjc3ZjRkMTJiNjcyZWRlMTI2MThkYjI4M2YxYjU2Njg0MDVjMDRjNzQ2MDQzMTc4NjhiNzI3N2EifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L566-L621",
+          "resource": "repo://src/agent/repository-runner.ts#L567-L622",
           "version": "repo-lines-v1:sha256:3163fe6266113e87858eddf04b96837ef47e8d5d8da92e04261d7b68d6a8a956:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmOWI5NjgyZTI5MmM4MDRhYzllZDVhY2QzZmY3YzY1ODgzNmE1MWQ5OTBjNjk3MTI3M2Q1NzAzODc2MzUyZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkYTYyOTliYzM2YzRiZGMyMGVhYWY2NTE0MzljOGNhZTM2ZTE5Y2FlMDRjN2E3NGM0MjM3MzVhYTIwNjE2NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMDg3YWU2MmJkY2MxNDBjZTY5YzZmMTg1N2YzMzFjMThlMzJlNDBmZmJiZGE4ZjI1MTgzODRkM2U3Zjk2NmMifQ"
         }
       ]
@@ -909,11 +909,11 @@
           "version": "repo-lines-v1:sha256:b3d45b8424e88843a63eeef2a3b4122066a9c933f0c0795ab2a50ce37f8c9f88:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA3NWE1MmY1OTgzYjcwOWJmMjkyMWMyMzUzOTM5NjBiM2IwYTZjMDBjODI2MmUzZWFhMGRmNmNjNDM5YThmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjkwMDY4MGMyZGE0ZWNlMTc2OGY2OTk0N2MxNGZlMGY3MzhlMjRkZGIxYWMxNzUxZTliNGE2YmFhMGVmYTIzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYxZDcwNDc5NjBmNGQ4N2E4MWRjNDZiMDNkM2I5YTBhZWI0ZmZhOTM1Yjk4M2EwZDU5YTU2M2NkMTZhOTUyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWYwODAwZGNkYTk1YTU1OTgwYjVhZWNjNDI0ZGE1YTBkNjlhM2EyYTBlYTk3NmIyODMyNmQ5M2U4ODg2ZDVhNCJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L774-L783",
+          "resource": "repo://src/agent/repository-runner.ts#L775-L784",
           "version": "repo-lines-v1:sha256:82816499db8552a729bc6c2844c92528c92e2d3ed225c7dddd74fd2cccfa63e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZGEwYTNlOTBjNjUwNzZlNjkyMmJiMmM5MjQ1NDMzODc3OTJhOGNjMDg3YTBlYzE1ZDg0YTA5Y2Q3YTc4NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZTE1MTJjYjIwYzM0MzFmMDNhZDkzN2I5NzU3NDY1YTc2MmYwZDU0YWJmMDBkNmU5MzhiYjc2NmRjZTM1MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGZiZmY5MDQ3ZmZkZTVmZmZjMzI5NDkxN2Y0MzI2MWIyNzYyOGM3NTUyNGI5MjQ0MmExZjI5NWNhZDFhNDcifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L907-L909",
+          "resource": "repo://src/agent/repository-runner.ts#L908-L910",
           "version": "repo-lines-v1:sha256:4c0b6d8ae17acf3a7ffb276827f447d9d81d6c2da5d0b8ac12bfd6e1c1a65c08:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBjMTdmMjAzYmZmZDIyYTA2NDgxMDdmMTQ0ZGRlZDQ0MDgxM2I4MTRkMjhlMjNjNzE4NjcwZmE2OThjYTYxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlkODg3NDIxZDZkOTg1MmE0ODllYjQ4MGY5NTg1ZDE1ZTc0Y2UyOTc2NzkxYzM5ZDRjYjk2MDlkNjJkNzQ3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdkZmNhY2VlMDljNjgxNWE5Y2EyOGMyYmU0MThlNjE1MWI3MTBmN2ZhY2E3M2NjMGJlOWMzNjhmYjAxMmFhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE5ZTQ1MDVlZjEzZmRmNjIyOWUwOThkNmMwMzc2NmE0NjAwODA2MmIxNDgyZDdkZWYzMmM3NGZjNDBiZDg2MSJ9"
         }
       ]
@@ -923,11 +923,11 @@
       "statement": "When an openai-compatible endpoint is not using the Responses API, createModel installs a createOpenAiCompatibleFetch wrapper in the ChatOpenAI configuration that detects chat-completions POSTs, parses the request body, and normalizes a singly-nested text-content array some gateways emit into the flat form the OpenAI SDK expects, then re-serializes the body so a worker's first message to such an endpoint is not rejected.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1391-L1401",
+          "resource": "repo://src/agent/index.ts#L1406-L1416",
           "version": "repo-lines-v1:sha256:b7ff06b14a508e29e4b63b038cd99dd0733c0de5a87437d15ba0ba600aa85c81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YWQzNWExMzUxMDE5OTEzZTA2NDlmOWYxMzJmYTAwNjk4MDAzYWM2ZDRkNWZhZWMwNTgxZjlkYTYxNWI0ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MzBjYjZmNTEzMDNjM2E4M2QxMDAyZTVmZmU3MmYxOTFlNGJiZjJmNGQ2ZjExMzc3ZjM4MTFhNWM5YWYwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNTI5ODBkNjlhNTMwM2M1MzkwNTdiMDJhZjE4MzI4OTI1ZmM1YTczNTQwNDRiZmM2YmJlMTUwYTcyY2Q4NjgifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1452-L1490",
+          "resource": "repo://src/agent/index.ts#L1467-L1505",
           "version": "repo-lines-v1:sha256:79e11beba77a3df755ac8e0ba4540afc071fbd1122a655a3eff6cc8fdefbf692:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZDJlZmViOTZlNmU2MzA2YmM2ZGZjNTk2OGZjMjljMWY5OGFhYjQ1MDhiYTU0Yjg4MjllNTA3MjVmODRhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTYyNGZiMDYxMjhhZGI3MDMzNDlhNWMzNTZkYWU5OWY2ZmUxMjE4ZGEwMDA4Yjg0ZTU4MzhiNTIwM2ZmOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxZGNlODE2NWNmMjZjOWQ2MTRjYzk2NjVjNmUzMzk2NGFjMTlkMmYxMTU4MTk4MjU4YWJhNDBhNjdhMzkwZTUifQ"
         }
       ]
@@ -937,36 +937,58 @@
       "statement": "Each page worker attempt is bounded by a PageModelCallBudget: a BaseCallbackHandler (constructed with ignoreChain/ignoreAgent so it counts only real model starts, including in-turn recovery retries and DeepAgents' own summarization calls) whose handleChatModelStart decrements a remaining count and throws once it reaches zero, so the run never burns provider calls on a looping worker. The budget starts at maxPageModelCalls, resolved once for the run from OPENWIKI_MAX_PAGE_MODEL_CALLS (resolveMaxPageModelCalls, default DEFAULT_MAX_PAGE_MODEL_CALLS = 100), and its exhaustion flips an exhausted flag the attempt reads to report the limit before skipping the page (to be reconsidered on the next update).",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1298-L1313",
+          "resource": "repo://src/agent/repository-runner.ts#L1299-L1314",
           "version": "repo-lines-v1:sha256:3f40b49f63fbb7b7d77240d538217e701f17227d9ca1adca38a977cb88876843:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5M2E1ODNmMDdlYTliNjY4OGUzYjgyMmQ5MThhMTFhNGI5MTAzNGQ3YzA5ZjdiNDIwYjk3YjlhNzllNGY5MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5OTE2NTAwODU5MmYzOGQ3NWM1YTViYzNhM2MyOGY4YWMzMjQ5Nzk4OTQ0MmVhYmU0NmMxNjcwYzhlYjA5NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMjJhOTIwOGNjZGQ5Y2NmYjAxZjVlNGY1MDk5NDhkODhjMzBhNTAwZjA0YjVmMzdhMGY0YmYwMDc0N2JjOTAifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1627-L1635",
+          "resource": "repo://src/agent/repository-runner.ts#L1657-L1665",
           "version": "repo-lines-v1:sha256:f7aa6cd102d58e740851036064a35fd1de1207752e443a9a993b9712def14d4a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVkYmY4Mzg3NTM2ODk2NmYzMTNhZTYzOTUzOWM0MDM3MDA0NWJhNTNlMmUyY2VlOTNiYjY3ZDVkYTE3Yjk4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5ODMwNTM5NDhjOTI5NjZkYWJkN2IxNDJlOTliYTM2NjFkYmFiMWYzNzRlYjBlYzNhMzYwZGNmMmJiYTc5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTAyZTAwMWI0ZmNhYzY2NWYxNjQyOTBjYjMyY2U5ZjhmNGViM2QxNDk0ZDgxYTE2MmQ0ZGI4ZGQ2NzY4NzdiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNiOGEwM2VjMTM2N2M2ODU0ZWU0MTk2ZjBjMzM0MjI5YjE5ZjM0N2Q0MDhmZDY3Njc0ZWIwNmE2NjNiNjc0NSJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L743-L743",
+          "resource": "repo://src/agent/repository-runner.ts#L744-L744",
           "version": "repo-lines-v1:sha256:b7a759e588bc3cbbddd585ce0cdca5c4f46e97b9f1d29de405d832adb4b038bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdhNzU5ZTU4OGJjM2NiYmRkZDU4NWNlMGNkY2E1YzRmNDZlOTdiOWYxZDI5ZGU0MDVkODMyYWRiNGIwMzhiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdhNzU5ZTU4OGJjM2NiYmRkZDU4NWNlMGNkY2E1YzRmNDZlOTdiOWYxZDI5ZGU0MDVkODMyYWRiNGIwMzhiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY3MjllYmM0ZmQ2YTAyMGI3NGY3ZjI3Zjc1NzQwNzQwMjQ0YWM4ODQ0NzMxMjU4OGI2NmZlMTAzMWM4ZTM2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU1MjY0MDdkNDE0NDZjNjFmOGVkMWRhNTk2ZDI2NGE0YWUzNmZkNDAzMWFkODA2Mzk2NWYwZWE1OTg3NjA3ZSJ9"
         }
       ]
     },
     {
       "id": "claim_5674c29e940c48f4b63896a0e6ce35ab",
-      "statement": "The budget's pageMiddleware steers a page worker from open research toward submission as the call budget runs down. Its wrapToolCall intercepts read tools (read_file, ls, glob, grep) to skip a duplicate lookup (same tool name and sorted arguments) with a 'reuse the earlier result' rejection and to track recent research keys (up to researchLimit = min(12, ceil(limit/2))) flagging a worker that repeats the same lookup three or more times; a successful write/edit, recognized via the openwikiMutationPath metadata the docs-only backend stamps on every mutation, resets the research tracker and duplicate-lookup cache so a worker that keeps writing is never throttled. Its wrapModelCall restricts the model-facing tool set once no more than half the budget remains (DRAFT_PAGE_TOOLS = read_file, write_file, edit_file, inspect_claims, submit_page, disabling broad ls/glob/grep discovery) and narrows to FINISH_PAGE_TOOLS (write_file, edit_file, inspect_claims, submit_page, disabling even reads) at a quarter of the budget, while appending research/drafting/finish reminders; once submit_page has been accepted the middleware forwards the request unchanged.",
+      "statement": "The budget's pageMiddleware(submitted, seedPaths) steers a page worker from open research toward submission as the call budget runs down and gates the first submission on seed coverage. Its wrapToolCall intercepts read tools (read_file, ls, glob, grep) to skip a duplicate lookup (same tool name and sorted arguments) with a 'reuse the earlier result' rejection, to track recent research keys (up to researchLimit = min(12, ceil(limit/2))) flagging a worker that repeats the same lookup three or more times, and to record every successful read_file's normalized file_path in a readPaths set; a successful write/edit, recognized via the openwikiMutationPath metadata the docs-only backend stamps on every mutation, resets the research tracker and duplicate-lookup cache (and drops any lookup whose ToolMessage result was trimmed out of the visible transcript) so a worker that keeps writing is never throttled. The seed-coverage gate fires once, on the first submit_page call that arrives while no tool restriction is active and more than ten calls remain: it rejects the submission with an invalid_input ToolMessage listing any seed path in seedPaths never read (directly or as a parent of a read path), instructing the worker to cover them or state why they are irrelevant, then call submit_page again; it is a correctable rejection (not fatal) and runs at most once per attempt. Its wrapModelCall restricts the model-facing tool set once no more than half the budget remains (DRAFT_PAGE_TOOLS = read_file, write_file, edit_file, inspect_claims, submit_page, disabling broad ls/glob/grep discovery) and narrows to FINISH_PAGE_TOOLS (write_file, edit_file, inspect_claims, submit_page, disabling even reads) at a quarter of the budget, while appending research/drafting/finish reminders (a 'stop searching and submit now' reminder at five or fewer calls, a 'repeating the same search or read / researching without writing' reminder when the research tracker fires plus a nudge to write verified evidence and continue with the next uncovered seed path or gap, and tool-set-specific notes that broad searches or reads are disabled); once submit_page has been accepted the middleware forwards the request unchanged.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1280-L1286",
-          "version": "repo-lines-v1:sha256:4f6c7aea12b4c9256dead16f043f36d91ff8c198be09ab66ee9fa4bb9f36024a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVjYTk4N2Y1MDgwZGE1OWUzMGNjMDNmODYxMmFmZDQ3ODlmOGQ3YmJiNjEwN2M5ZGYyZjQ5YThkYWJhNzU4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY2MzFiMzA0ZWYyNTMyM2FkZWNiOTI2MTZiMTlhMDg5YmUxNDdlM2ZjYjJmOGY4NjQ2OTJkNmMzY2FlM2JiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjYyYzRmZmVkYzU3NjM1NmZjOWVkYTk3YTY1NjczNTVhMWI5NmQ3NDc1OTQxMTIxYzRlNzEwNjk4NjJkNDg2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlZWQwZDRiYjUzODQ5MjBmZGMyZGIyNmMxZjI1NWY2ZWVjM2RmYTk2NGM0MzA2MzZlOTVhYjgxNzE5YjQzMCJ9"
+          "resource": "repo://src/agent/repository-runner.ts#L1318-L1326",
+          "version": "repo-lines-v1:sha256:b6ac8203e4d56fd9b73e54307c9e083a4baead6eba7145f4dead8edb4ff16c92:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI1MmJmOWUwMDNjNWZlNmRkZTlhY2VmNTIxM2E1MGQwYjMzNWJiZjBmMzQ4ZTM4YTMxMDM0MzkzZWI1MjRiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM4ZGQ2OWZmMDQ5NzEwMmJmZjU4ZTQ5MDVlMzJmN2JjMjgyYTU1YmUyMjkxNmU3Yjg2ZTZhNWUxZjIzNTM3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWIyMmE5MjA4Y2NkZDljY2ZiMDFmNWU0ZjUwOTk0OGQ4OGMzMGE1MDBmMDRiNWYzN2EwZjRiZjAwNzQ3YmM5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ViYzUzMTgxZTRiNWVjNWNlM2U0MzBlMTU3ZDk1NTMwOWQ5MGJmNDNkNzVkMzE1MmY0Zjc1MmE4MThlNmZjYyJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1320-L1410",
-          "version": "repo-lines-v1:sha256:eba67bd8c07212da969532f5d839baca159522c708aa15ceb1f17700e7b8795d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MDQwMzc3YTZmMGFlODdlMzNkMGM2MTcxY2FiODg5ZTM0MmU2YjJkMTE5ZTI1OTlmNzlkNGEyNjQ3ZDJlZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTg0MThjMTNmZmUyMGQzMWYyMTBjNmQwZTAwYjE0ZTJmOWQzODRjZWFjNDM1OTU3MjNlZGQ3YjUwZGZjODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MzcyYjk1MDEwNmUxNjQ2ZmEwZDMxZWVmMTY4OWM3YWU2YjVkY2Q4ZjMyNjAxMmNjMzFiZjMzYTBlOWExNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ODZjMjJjMGY4ZGVmOWYxMTgxYmM2NjMwMWRiMzdmMjNiY2Y5NTA4NTllMDJjYTNiN2VjYTRlYjY0ODIxNjYifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1357-L1381",
+          "version": "repo-lines-v1:sha256:1858deac37469ce588f265646949f292b6ae2fcfb674d943153f120a0056675f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMTZkODU0NDc5ZWJlNTk4OTcyNGE0MjMzMjI3MWE0MGNhY2U1YTAwYzc4YjU0NDU1MzQ1YTllMjU5OGQxZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MmUwYzkxYzk2ODg4MDRkY2RjNWQ3ZDc1MGIxZTNlMGY2YTkxYzI5MTM2NGQ1OTU2MDA2ZjYxOGUyMGU5MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3NzI2YmFiNzdmOWMwZDdmZjc3ZDgzNzU4MmIzMWQ5NzJmMjM4YThiNjk5N2I5MTE0NjU5YTY3OThmOGZmNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MjkzZTllN2JhY2MzYTY5MzcyYWNkNGJkNDI5OTJiOTJkYWYwMjAwYTMzZDhmMjZlZDk1NGRiMWVlMDExYTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L1393-L1429",
+          "version": "repo-lines-v1:sha256:c96afa625f3c003539bd2f1844cfc148cd9356865b81ab74fcf7692b3f762e7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZjVlYWEwODhhMzRhNGY1NDk5MGI1YjY3ZjRhY2RkZmQyZThhN2M2MjdhM2IwZWYxYjgyMTFmMzEzOWQ2ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0N2FjN2M1ZjY0MTQwNGJmYmY0YTJiZWY0NjQ3Y2MzMjhmNTNhNzUwZmMyMWMzMTQ1ZTJjZTZmOGQ5MmUwZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMDQ3YzFiOWE5NDA0MjEyMjQwMGZlZDYxZjZjYzIzYzQ1ZWIzNjJmOTkzYzZiY2YzNTM3YWI2Mzk3OTNkZmEifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L1431-L1474",
+          "version": "repo-lines-v1:sha256:805725a9358da217702b007d59b59c0ea08f14af3dc81c6bac1c471b5777303e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NGRkNzViMjZhOTY4MTk1MzQwNzczYjE0ZTczZTY2ODMwY2YxMjNmMTg4OTRhMDYyYjA1MmUyODYyYWFiZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85cbad0a0b554958814a482de0591c4e",
+      "statement": "For an openai-compatible provider not using the Responses API, createModel installs an OpenAICompatibleCompletions subclass of ChatOpenAICompletions that recovers roleless tool-call replies: _convertCompletionsMessageToBaseMessage coerces a non-streaming completion message whose role is missing or null but that carries tool_calls to role 'assistant' before LangChain converts it, and _convertCompletionsDeltaToBaseMessageChunk defaults a missing delta role to 'assistant', so an OpenAI-compatible endpoint that omits the assistant role on a tool-bearing reply (or emits reasoning-only first deltas) does not lose the tool calls or fail the agent loop; it also locally estimates streamed usage tokens and restarts only aggregated (non-streamed-consumed) _generate calls on an interrupted stream.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/index.ts#L1137-L1212",
+          "version": "repo-lines-v1:sha256:cc7b8c5c16fa2b5f6ea40ee01d45c42440cbbe22b1fd8fd7920b290dda9ffb6c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyM2M0NWM4ZTc0Y2NiMTJhOTQ0Njk3MjIzNDYzY2JkMjVlZWVkY2ExZGM5MmRhZDFiOGY3MWQ4MDFhNTliYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOTQ5YTU3M2IwYmM2ZDM2OGYzOGE1MzdlZmNjNWUzYTE2YjdjZmI0N2QyODVmZWYxNGM1NmQzNzllMGM2ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYWIyMjE5ZTE0YWZjMGZlMmVhNDU5MzEzMmE0NDA0MGJhYmQ1OWJkMDVlMzBlMTA5ZWRjNmY2MDEyYWIxMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNTVjYzllMjk2MDIyMzM0ZTNmYWVhMjM3YjBhNzliZGZjMWJiYzM0OTBkMzNhZmE5ZThhY2I1NjYyMmE1ZjIifQ"
+        },
+        {
+          "resource": "repo://src/agent/index.ts#L1458-L1463",
+          "version": "repo-lines-v1:sha256:67fc18cacf38ca33f5cedcfb28af5cf25baf0d4e02bbfcc2fc4cd815e1167c0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmNiMjVhMTIyYjQ0MjIxYTYyMzRlYzY2MGE3YjVmYjdmOWJkZTdiM2I5ZTJiM2M1NTlhMGQ5NmZhYzczOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYzYjhkYTJmMDZmNzMxMWI1OWFmMWJhYWMzMmE3MTBjNDI0NGIyYmE3MDEyZWE0MTc1MWVlM2E1OGE3YmNmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTU5M2M2NjhlMjRlMjFmOGZlMDI1MWQ0OGZhMmI1NTMwNjE5OGI1MGZmOWU0ODc1YzEyZDBiOWNlYzI3ZGNlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQwZjJkM2EzYWFkYTI3NTg2NDU3OGQwYTQzOTE1NjM4ZDU0M2ZlY2EyYzk0ODU4ZGI5NDEyMTFlODZjZWYyYiJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }
