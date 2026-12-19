@@ -242,17 +242,16 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain("currently owns 7 Claim(s)");
     expect(prompt).toContain("Write only /openwiki/auth.md");
     expect(prompt).toContain("Repository files are at the filesystem root");
-    expect(prompt).toContain("use hrefs relative to this");
-    expect(prompt).toContain("not Markdown link destinations");
+    expect(prompt).toContain("by their repository-root path");
     expect(prompt).toContain(
-      "[Model Providers](../concepts/model-providers.md)",
+      "[Model Providers](/openwiki/concepts/model-providers.md)",
     );
-    expect(prompt).toContain("/openwiki/architecture/agent-runtime.md");
-    expect(prompt).toContain("count directories, not the page filename");
-    expect(prompt).toContain("architecture → openwiki → repository root");
     expect(prompt).toContain(
-      "[Repository runner](../../src/agent/repository-runner.ts)",
+      "[Repository runner](/src/agent/repository-runner.ts)",
     );
+    expect(prompt).toContain("Do not compute ../ paths yourself.");
+    expect(prompt).not.toContain("count directories");
+    expect(prompt).not.toContain("../../src/agent/repository-runner.ts");
     expect(prompt).toContain("only the sparse Claim decisions");
     expect(prompt).toContain("inspect_claims");
     expect(prompt).toContain("retained automatically");

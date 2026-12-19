@@ -94,6 +94,48 @@ export interface WikiLinkReport {
   stampedFiles: string[];
 }
 
+/** Converts repository-root Markdown destinations before validating the generated wiki. */
+export async function normalizeRepositoryWikiLinks(
+  backend: BackendProtocolV2,
+): Promise<void> {
+  const pages = await collectMarkdownFiles(backend, "/openwiki", {
+    includeIndexes: true,
+  });
+  for (const sourcePath of pages) {
+    const original = await readText(backend, sourcePath);
+    const normalized = normalizePageLinks(sourcePath, original);
+    if (normalized === original) continue;
+
+    const result = await backend.edit(sourcePath, original, normalized);
+    if (result.error) {
+      throw new Error(`Unable to rewrite ${sourcePath}: ${result.error}`);
+    }
+  }
+}
+
+/** Rewrites only the path, right to left so earlier destination offsets stay valid. */
+function normalizePageLinks(sourcePath: string, content: string): string {
+  const directory = path.posix.dirname(sourcePath);
+  const lines = content.split("\n");
+  const links = extractMarkdownLinks(content);
+  for (const { href, line, column } of links.reverse()) {
+    const text = lines[line - 1];
+    const destination = text.slice(column, column + href.length);
+    const { path: linkPath } = parseLinkDestination(destination.trim());
+    const target = linkPath.replace(/^repo:\/\//u, "/");
+    if (!path.posix.isAbsolute(target) || isExternalHref(target)) continue;
+
+    const relative = path.posix.relative(directory, target);
+    const replacement = relative
+      ? relative + (target.endsWith("/") ? "/" : "")
+      : "./";
+    const start = column + destination.indexOf(linkPath);
+    lines[line - 1] =
+      text.slice(0, start) + replacement + text.slice(start + linkPath.length);
+  }
+  return lines.join("\n");
+}
+
 /**
  * Validates relative wiki links and GitHub-style heading anchors after
  * generation, stamping broken links in place instead of failing the run.
@@ -342,6 +384,7 @@ async function validateLink(
 async function collectMarkdownFiles(
   backend: BackendProtocolV2,
   directoryPath: string,
+  options: { includeIndexes?: boolean } = {},
 ): Promise<string[]> {
   const result = await backend.ls(directoryPath);
   if (result.error) {
@@ -357,13 +400,14 @@ async function collectMarkdownFiles(
 
     const entryPath = path.posix.join(directoryPath, name);
     if (entry.is_dir) {
-      files.push(...(await collectMarkdownFiles(backend, entryPath)));
+      files.push(...(await collectMarkdownFiles(backend, entryPath, options)));
       continue;
     }
 
     if (
       path.posix.extname(name).toLowerCase() === ".md" &&
-      !EXCLUDED_FILES.has(name)
+      (!EXCLUDED_FILES.has(name) ||
+        (options.includeIndexes && name === "index.md"))
     ) {
       files.push(entryPath);
     }
@@ -409,10 +453,8 @@ function maskMarkdownCode(content: string, maskInlineCode = true): string[] {
  * Extracts every inline Markdown link with its 1-based line number, skipping
  * image links and anything inside code.
  */
-function extractMarkdownLinks(
-  content: string,
-): Array<{ href: string; line: number }> {
-  const links: Array<{ href: string; line: number }> = [];
+function extractMarkdownLinks(content: string) {
+  const links: Array<{ href: string; line: number; column: number }> = [];
   const lines = maskMarkdownCode(content);
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -421,7 +463,11 @@ function extractMarkdownLinks(
       if (match.index !== undefined && line[match.index - 1] === "!") {
         continue;
       }
-      links.push({ href: match[2], line: index + 1 });
+      links.push({
+        href: match[2],
+        line: index + 1,
+        column: match.index + match[1].length + 3,
+      });
     }
   }
 
