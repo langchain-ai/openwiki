@@ -168,9 +168,10 @@ behavior, responsibilities, architecture/ownership, relationships, flow,
 invariants, lifecycle/failure semantics, configuration, security, persistence,
 operations, and extension seams. Do not create a Claim merely because a symbol,
 path, parameter, return type, or inheritance relationship exists.
-Each Claim must cite one or more repository resources, preferably bounded
-language-agnostic spans such as repo://src/auth.ts#L20-L48. Use a whole-file
-resource only when the whole file is genuinely the evidence. Every resource
+New and revised Claims must cite the supporting lines in each file, such as
+repo://src/auth.ts#L20-L48. Whole-file citations are not enough. Cite the lines
+containing each specific value and use a separate range for each source in a
+comparison. If support spans several places, cite several ranges. Every resource
 MUST begin with repo:// and use a repository-relative path; never submit a bare
 path such as src/auth.ts.
 The reconciled page must retain or establish at least one material

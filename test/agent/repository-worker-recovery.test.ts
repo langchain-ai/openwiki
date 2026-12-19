@@ -231,7 +231,7 @@ describe("repository worker recovery against ReactAgent", () => {
         claims: [
           {
             statement: "Start with README.md.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L3" }],
           },
         ],
       }),
@@ -255,6 +255,32 @@ describe("repository worker recovery against ReactAgent", () => {
         ?.filter((message) => ToolMessage.isInstance(message)),
     };
   }
+
+  test("retries whole-file evidence with a range and completes the same page", async () => {
+    const { results, prompts } = await runResearch([], 100, [
+      call(
+        "submit_page",
+        {
+          claims: [
+            {
+              statement: "Start with README.md.",
+              evidence: [{ resource: "repo://README.md" }],
+            },
+          ],
+        },
+        "whole-file",
+      ),
+    ]);
+
+    const rejection = results?.find(
+      ({ tool_call_id }) => tool_call_id === "whole-file",
+    );
+    expect(rejection?.status).toBe("error");
+    expect(rejection?.text).toContain("Whole-file evidence: repo://README.md");
+    expect(rejection?.text).toContain("call submit_page again");
+    expect(results?.at(-1)?.text).toContain('"status":"complete"');
+    expect(prompts).toHaveLength(4);
+  });
 
   test("nudges after repeated searches even with intervening calls and a failed write", async () => {
     const grep = vi.spyOn(OpenWikiLocalShellBackend.prototype, "grep");
@@ -507,7 +533,7 @@ describe("repository worker recovery against ReactAgent", () => {
         claims: [
           {
             statement: "Start with README.md.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L3" }],
           },
         ],
       }),

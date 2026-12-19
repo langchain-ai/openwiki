@@ -142,6 +142,10 @@ describe("canonical OpenWiki host skill", () => {
       "final page body and reconciled Claim set consistent",
     );
     expect(skill).toContain("must retain or establish at least one material");
+    expect(skill).toContain(
+      "New and revised Claims must cite the supporting lines",
+    );
+    expect(skill).toContain("repo://src/auth.ts#L20-L48");
     expect(skill).toContain("Every resource\nMUST begin with repo://");
     expect(skill).toContain("never submit a bare\npath such as src/auth.ts");
     expect(skill).toContain("Never directly edit openwiki/.claims");
