@@ -148,6 +148,9 @@ importers:
       prettier:
         specifier: ^3.9.6
         version: 3.10.2
+      skillunit:
+        specifier: ^0.7.5
+        version: 0.7.5(typescript@6.0.3)(vitest@5.1.2)
       tsx:
         specifier: ^4.23.12
         version: 4.23.15
@@ -2959,6 +2962,34 @@ packages:
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
+
+  skillunit@0.7.5:
+    resolution: {integrity: sha512-dvrcVfebwvYmGmC/r+xHRf91Zj1ubCVfRfiR0b3tctYKoG81ZUsi2QjmiBPEFjU09s3KkyUSaXui0/+3WB2ENQ==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    hasBin: true
+    peerDependencies:
+      '@jest/globals': '*'
+      '@playwright/test': '*'
+      cypress: '*'
+      jasmine: '*'
+      mocha: '*'
+      typescript: '*'
+      vitest: '>=5'
+    peerDependenciesMeta:
+      '@jest/globals':
+        optional: true
+      '@playwright/test':
+        optional: true
+      cypress:
+        optional: true
+      jasmine:
+        optional: true
+      mocha:
+        optional: true
+      typescript:
+        optional: true
+      vitest:
+        optional: true
 
   slice-ansi@9.0.1:
     resolution: {integrity: sha512-aBY19bn/XA+hKOKX0qL7Z0UfdBsbQvc9hn993U8ALUjzxCvDcuZqLoRXjGJrUARWAlwMnsRVD9sw2AFNOYvalA==}
@@ -6274,6 +6305,13 @@ snapshots:
       simple-concat: 1.0.1
 
   sisteransi@2.0.1: {}
+
+  skillunit@0.7.5(typescript@6.0.3)(vitest@5.1.2):
+    dependencies:
+      yaml: 2.9.1
+    optionalDependencies:
+      typescript: 6.0.3
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.1.6(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   slice-ansi@9.0.1:
     dependencies:
