@@ -24,10 +24,10 @@ sources:
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -65,9 +65,9 @@ resumed run finalizes against the same pre-authoring bytes it started with.
 ## Finalization pipeline
 
 `finalizeWikiArtifacts` first rejects an empty producer actor, then runs its
-operations in a fixed internal order: `"mermaid"`, `"index_sync"`,
-`"link_validation"`, an optional `"claims_sources"`, and finally
-`"generated_provenance"`.
+operations in a fixed internal order: `"mermaid"`, `"index_sync"`, a
+repository-only `"link_normalization"`, `"link_validation"`, an optional
+`"claims_sources"`, and finally `"generated_provenance"`.
 
 ```mermaid
 sequenceDiagram
@@ -75,6 +75,7 @@ sequenceDiagram
     participant Fin as finalizeWikiArtifacts
     participant Mermaid as validateWikiMermaid
     participant Index as synchronizeWikiIndexes
+    participant Norm as normalizeRepositoryWikiLinks
     participant LinkVal as validateWikiInternalLinks
     participant Claims as synchronizeClaimSources
     participant Prov as finalizeGeneratedProvenance
@@ -87,6 +88,7 @@ sequenceDiagram
     Caller->>Fin: prepared baseline, at, producerActor, producerActorsByPage, claimSources (minus skippedPages)
     Fin->>Mermaid: validate fenced diagrams
     Fin->>Index: rebuild directory indexes
+    Fin->>Norm: rewrite repo-root links to page-relative (repository mode)
     Fin->>LinkVal: stamp broken internal links
     Fin->>Claims: project Claims evidence into OKF sources
     Fin->>Prov: reconcile generated stamps vs baseline
@@ -100,7 +102,7 @@ sequenceDiagram
     Caller->>Caller: emit frontmatter report advisory
 ```
 
-Whole-run finish sequence. `finalizeWikiArtifacts` runs the five ordered
+Whole-run finish sequence. `finalizeWikiArtifacts` runs the ordered
 deterministic operations shown in the middle; `finishRepositoryRun` brackets it
 with skipped-page validation, Markdown restore, Claims finalization, the
 whole-run durability proof, manifest rebuild, and metadata. The caller wraps
@@ -109,11 +111,14 @@ the `index_sync` operation so it can capture the `WikiFrontmatterReport`
 non-fatal advisory after the run is complete.
 
 The order matters. Mermaid and index synchronization can rewrite page and index
-bytes; link validation then runs over the final structure, including the
-freshly regenerated indexes. Claims-source projection and generated-provenance
-reconciliation both read page bodies, so they run last, after all other body
-edits have settled. Because index synchronization may add or change links,
-link validation is placed after it so it sees the final set of hrefs.
+bytes; in `repository` mode, `link_normalization` then rewrites any
+repository-root-absolute Markdown destinations to page-relative paths before
+links are checked, and link validation runs over the final structure,
+including the freshly regenerated indexes. Claims-source projection and
+generated-provenance reconciliation both read page bodies, so they run last,
+after all other body edits have settled. Because index synchronization may add
+or change links, link normalization and validation are both placed after it so
+they see the final set of hrefs.
 
 `"claims_sources"` only runs when the caller passes `claimSources`; the
 repository run supplies the session's per-page evidence resources (filtered to
@@ -189,6 +194,30 @@ since generated provenance is optional trust metadata. For changed pages, only
 terminal line endings are canonicalized; prose wrapping, indentation, and every
 other producer-authored Markdown choice remain untouched.
 
+## Page-relative link normalization
+
+Before links are validated, a repository-mode run rewrites every
+repository-root-absolute Markdown destination to a path *relative to the page
+that links it*. `normalizeRepositoryWikiLinks`
+(`src/agent/wiki-link-validator.ts`) walks every Markdown file under `/openwiki`
+— concept pages *and* regenerated `index.md` files — and, for each inline link
+whose destination is an absolute path (a leading `/`, or a `repo://`-prefixed
+source locator stripped to `/`), replaces it with the `posix.relative` path from
+the source file's own directory. A link to the repository root itself becomes
+`./`. Only the path segment is rewritten; anchors and trailing slashes are
+preserved, and links already relative or external are left untouched. Edits
+are applied right-to-left within each line so earlier
+destination offsets stay valid, and a file is rewritten only when its content
+actually changes.
+
+This is why link normalization sits between `index_sync` and
+`link_validation` in the pipeline. Index synchronization may emit fresh
+root-absolute destinations (its directory links point at child directories), and
+those destinations must be page-relative before the validator flags
+root-absolute hrefs as broken. The normalization pass is repository-only: in
+`local-wiki` mode the backend root already *is* the wiki root, so there is no
+separate repository root to rewrite away.
+
 ## Link-validation invariants
 
 `validateWikiInternalLinks` (`src/agent/wiki-link-validator.ts`) checks relative
@@ -213,6 +242,10 @@ The validator enforces these invariants on generated pages:
   a link is broken only when its target genuinely does not exist. Paths are
   resolved leading-slash-absolute from the virtual filesystem root or relative
   to the source file, then normalized and required to stay under the repo root.
+  A relative path whose `..` segments climb above the backend root is flagged
+  with *"climbs above the … root"* (resolved by `resolveRepoLinkPath` before the
+  existence check, so excess `..` segments survive normalization), and an
+  unresolvable path yields *"cannot be resolved"*.
 - **Root-absolute links are flagged in `repository` mode but tolerated in
   `local-wiki` mode.** In `repository` mode a leading-slash path (e.g.
   `/openwiki/foo.md`) is flagged outright, *before* existence is even checked,

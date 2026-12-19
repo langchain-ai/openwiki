@@ -57,7 +57,7 @@ sources:
 generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-17T08:05:33.559Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # OpenWiki Quickstart

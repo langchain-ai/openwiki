@@ -306,7 +306,7 @@ async function completeCurrentPage(
     claims: [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ],
   });
@@ -1746,7 +1746,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1762,7 +1762,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1811,7 +1811,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1844,7 +1844,7 @@ describe("repository page queue", () => {
     const claims = [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ];
     failureHarness.stateWrites = 1;
@@ -1994,7 +1994,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2014,7 +2014,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2084,7 +2084,7 @@ describe("repository page queue", () => {
           claims: [
             {
               statement: `Statement ${index} about the README.`,
-              evidence: [{ resource: "repo://README.md" }],
+              evidence: [{ resource: "repo://README.md#L1-L1" }],
             },
           ],
         }),
@@ -2154,7 +2154,7 @@ describe("repository page queue", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2207,7 +2207,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2323,6 +2323,46 @@ describe("finishRepositoryRun", () => {
     expect(reportText).toContain("quickstart.md");
   });
 
+  test("refreshes Claims and manifest hashes when only a legacy link changes outside the plan", async () => {
+    const root = await createRepository(["a/b/legacy.md"]);
+    const page = "/openwiki/a/b/legacy.md";
+    const store = new ClaimsStore(root);
+    await writeWikiPage(
+      root,
+      "a/b/legacy.md",
+      `${validPage("Legacy")}\n[Readme](/README.md)\n`,
+    );
+    const before = await store.hashPage(page);
+    await store.writePage(page, {
+      schemaVersion: 1,
+      pageVersion: before,
+      claims: [],
+      verification: { by: "openwiki/test", at: STARTED_AT },
+    });
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, {
+      pages: [
+        {
+          path: "/openwiki/quickstart.md",
+          title: "Quickstart",
+          purpose: "Refresh.",
+        },
+      ],
+    });
+    await completeCurrentPage(run, "Quickstart");
+    await finishRepositoryRun(run);
+
+    const version = await store.hashPage(page);
+    expect(version).not.toBe(before);
+    const markdown = await readFile(path.join(root, page), "utf8");
+    expect(markdown).toContain("[Readme](../../../README.md)");
+    expect(markdown).not.toContain("openwiki: broken internal link");
+    expect((await store.loadPage(page))?.pageVersion).toBe(version);
+    expect(
+      (await readRepositoryPageManifest(root)).pages[page]?.pageVersion,
+    ).toBe(version);
+  });
+
   test("refreshes an untouched page version changed by finalization", async () => {
     const root = await createRepository();
 
@@ -2340,7 +2380,7 @@ describe("finishRepositoryRun", () => {
     if (next.status !== "pending") throw new Error("Expected a pending job.");
     const write = await first.backend.write(
       next.job.path,
-      `${validPage("Quickstart at run 1")}\n[Second](second.md)\n`,
+      `${validPage("Quickstart at run 1")}\n[README](repo://README.md#L1) [Second](/openwiki/second.md)\n`,
     );
     if (write.error) throw new Error(write.error);
     await submitRepositoryPage(first, {
@@ -2348,7 +2388,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2357,10 +2397,17 @@ describe("finishRepositoryRun", () => {
     const quickstartAfterFirst = (await readRepositoryPageManifest(root)).pages[
       "/openwiki/quickstart.md"
     ];
-    expect(quickstartAfterFirst).toBeDefined();
-    expect(
-      await readFile(path.join(root, "openwiki/quickstart.md"), "utf8"),
-    ).toContain("openwiki: broken internal link");
+    const store = new ClaimsStore(root);
+    const version = await store.hashPage(next.job.path);
+    expect(quickstartAfterFirst.pageVersion).toBe(version);
+    const sidecar = await store.loadPage(next.job.path);
+    expect(sidecar?.pageVersion).toBe(version);
+    expect(sidecar?.claims[0].evidence[0].resource).toBe(
+      "repo://README.md#L1-L1",
+    );
+    const markdown = await readFile(path.join(root, next.job.path), "utf8");
+    expect(markdown).toContain("[README](../README.md#L1) [Second](second.md)");
+    expect(markdown).toContain("openwiki: broken internal link [second.md]");
 
     await writeFile(path.join(root, "NOTES.md"), "# Notes\n", "utf8");
     await git(root, ["add", "NOTES.md"]);
@@ -2539,7 +2586,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2581,7 +2628,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2922,7 +2969,7 @@ describe("update hardening", () => {
       claims: [
         {
           statement: "The repository exports a new feature flag.",
-          evidence: [{ resource: "repo://src/new-feature.ts" }],
+          evidence: [{ resource: "repo://src/new-feature.ts#L1-L1" }],
         },
       ],
     });

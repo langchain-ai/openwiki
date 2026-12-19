@@ -269,7 +269,7 @@ vi.mock("deepagents", async (importOriginal) => {
                     claims: [
                       {
                         statement: "The repository has a README.",
-                        evidence: [{ resource: "repo://README.md" }],
+                        evidence: [{ resource: "repo://README.md#L1-L1" }],
                       },
                     ],
                   };

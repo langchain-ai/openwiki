@@ -242,17 +242,16 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain("currently owns 7 Claim(s)");
     expect(prompt).toContain("Write only /openwiki/auth.md");
     expect(prompt).toContain("Repository files are at the filesystem root");
-    expect(prompt).toContain("use hrefs relative to this");
-    expect(prompt).toContain("not Markdown link destinations");
+    expect(prompt).toContain("by their repository-root path");
     expect(prompt).toContain(
-      "[Model Providers](../concepts/model-providers.md)",
+      "[Model Providers](/openwiki/concepts/model-providers.md)",
     );
-    expect(prompt).toContain("/openwiki/architecture/agent-runtime.md");
-    expect(prompt).toContain("count directories, not the page filename");
-    expect(prompt).toContain("architecture → openwiki → repository root");
     expect(prompt).toContain(
-      "[Repository runner](../../src/agent/repository-runner.ts)",
+      "[Repository runner](/src/agent/repository-runner.ts)",
     );
+    expect(prompt).toContain("Do not compute ../ paths yourself.");
+    expect(prompt).not.toContain("count directories");
+    expect(prompt).not.toContain("../../src/agent/repository-runner.ts");
     expect(prompt).toContain("only the sparse Claim decisions");
     expect(prompt).toContain("inspect_claims");
     expect(prompt).toContain("retained automatically");
@@ -262,19 +261,39 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain(
       "final page body and reconciled Claim set must agree",
     );
-    expect(prompt).toContain("repo://src/agent/index.ts");
+    expect(prompt).toContain("repo://src/agent/index.ts#L40-L82");
+    expect(prompt).not.toContain("repo://src/agent/index.ts or");
+    expect(prompt).toContain(
+      "new or revised Claim MUST cite the supporting lines",
+    );
+    expect(prompt).toContain("cite the lines containing each value");
+    expect(prompt).toContain("a separate line range for each source");
+    expect(prompt).toContain("cite several ranges");
     expect(prompt).toMatch(
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );
-    expect(prompt).toContain("callers,");
-    expect(prompt).toMatch(/only when they materially affect\s+this page/u);
-    expect(prompt).toMatch(
-      /Stop researching once you can explain the page's purpose/u,
+    const instructions = prompt.replace(/\s+/gu, " ");
+    expect(instructions).toContain(
+      "Draft the page as soon as you have verified evidence",
     );
-    expect(prompt).toMatch(/draft early with verified evidence/iu);
-    expect(prompt).toContain(
+    expect(instructions).toContain("research one uncovered seed path or gap");
+    expect(instructions).toContain(
+      "Extend or correct the page with what you verified and repeat",
+    );
+    expect(instructions).toContain(
+      "beyond the seed paths only when it materially changes this page",
+    );
+    expect(instructions).toContain(
       "Do not turn the page into a source-file inventory",
     );
+    expect(instructions).toContain(
+      "Finish when every seed path is reflected on the page or deliberately left out",
+    );
+    expect(instructions).toContain("the required Claims are resolved");
+    expect(instructions).toContain(
+      "Reread the page once, restructure it as a single coherent document",
+    );
+    expect(instructions).not.toContain("Stop researching once you can explain");
     expect(prompt).not.toContain("execute");
   });
 

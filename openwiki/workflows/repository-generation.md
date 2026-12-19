@@ -50,10 +50,10 @@ sources:
     resource: repo://test/agent/repository-worker-recovery.test.ts
   - id: openwiki-source-77febf5d49f26cc2405db8dd
     resource: repo://test/generation/repository-run.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Repository Generation Lifecycle
@@ -812,10 +812,34 @@ manifests, major directories, entrypoints, and public surfaces — then trace
 representative end-to-end flows and inspect focused tests before submitting the
 smallest complete information architecture. Update-specific context appends the
 committed per-page update windows and Claims requiring attention, so the planner
-can decide which pages actually need work. The page-worker prompt
-(`createRepositoryPagePrompt`) bounds each worker to exactly its assigned page,
-injects the sparse-Claim reconciliation guidance, and requires
-`submit_page` with canonical `repo://` evidence resources.
+can decide which pages actually need work.
+
+### Scoped update mandate and locked layout
+
+For an update run, the prompt carries a **locked layout** directive whenever
+the begin view supplies `lockedPagePaths`. When present, the existing layout is
+locked: the planner may use only those paths for `pages` and `relatedPages`,
+must regenerate every listed page on `init`, may select a subset on `update`,
+and must not add, move, rename, or delete pages. When `lockedPagePaths` is
+absent, the planner may reuse existing paths for existing topics but is told
+not to reorganize pages merely to change naming or grouping. This keeps a
+structure-preserving update from drifting into an unsolicited re-architecture.
+
+A **scoped update mandate** is injected when the run is an update and the
+user/connector planning context is non-empty. It treats a narrow request — one
+that names files or OpenWiki pages, says to document only specific files, or
+otherwise limits the documentation scope — as a hard constraint. The planner
+must preserve unrelated page framing/theme and the existing information
+architecture, schedule only directly requested pages/files and genuinely
+affected cross-references or navigation, and must not refresh
+`/openwiki/quickstart.md` merely because a scoped update touches other pages
+(it is included only when the user explicitly requests it or when the page map,
+navigation, or task-routing links actually change). A narrow request is
+therefore never a license for a broad wiki refresh.
+
+The page-worker prompt (`createRepositoryPagePrompt`) bounds each worker to
+exactly its assigned page, injects the sparse-Claim reconciliation guidance, and
+requires `submit_page` with canonical `repo://` evidence resources.
 
 ### Worker tool-call recovery
 
@@ -878,6 +902,63 @@ every later turn, so the prompt prefix sent on earlier turns stays the same and
 provider prompt caching stays effective. The full results are retained in
 stored agent state; only the prompt sent to the provider is bounded. When the
 budget is unset no middleware is mounted, so the transcript is unbounded.
+
+### Research-stall steering
+
+Each page worker mounts a `PageModelCallBudget` (`pageMiddleware`) that counts
+model calls and steers a worker that is spinning rather than finishing. It
+combines three guards that tighten as the budget runs out:
+
+- **Duplicate lookup skipping** — every research tool call (`read_file`, `ls`,
+  `glob`, `grep`) is keyed by name plus sorted args and remembered in a
+  per-attempt `lookups` map. A repeat of the exact same call is rejected with a
+  `ToolMessage` telling the worker to reuse the earlier result or narrow the
+  lookup; the underlying backend is never called again. The map is rebuilt when
+  a page write/edit succeeds (the result set may have changed), and trimmed
+  results dropped from the transcript are forgotten so a genuinely re-issued
+  read is allowed again. A failed or error-status lookup is retried once before
+  it is suppressed, and an `ls` that reports a directory error as text is
+  treated as a retryable failure rather than a cached result.
+- **Research limit** — the middleware records each distinct research call and
+  flags the worker as `repeating` once it sees the same key three times. It
+  also defines a `researchLimit` of `Math.min(12, Math.ceil(limit / 2))`
+  distinct lookups. When the worker hits that limit or is repeating, it is
+  reminded to write what it has verified into the page now and continue with the
+  next uncovered seed path or gap, submitting only when the seed paths are
+  covered or deliberately excluded. A successful page write or edit resets the
+  research history, so a worker that drafts then verifies again gets a fresh
+  research window.
+- **Progressive tool restriction** — if a worker reaches the halfway point of
+  its call budget without having written the page, its tool set narrows to
+  `DRAFT_PAGE_TOOLS` (`write_file`, `edit_file`, `inspect_claims`,
+  `submit_page`, plus `read_file`); at a quarter of the budget remaining it
+  narrows again to `FINISH_PAGE_TOOLS` (the same set without `read_file`).
+  Restricted research tools are rejected with a message telling the worker to
+  use `read_file` only for a specific gap, write from verified evidence, and
+  call `submit_page`. In the last five calls a stronger reminder tells the
+  worker to stop searching and finish immediately. Tool restriction is a soft
+  nudge, not a hard gate: a worker that drafts early keeps discovery tools
+  available, and a successful write resets the window.
+
+These guards keep a page worker from burning its entire model-call budget on
+repeated searches and nudge it toward drafting from already-verified evidence.
+
+### Seed-coverage gate
+
+Before a worker can submit, the same `pageMiddleware` enforces a seed-coverage
+gate (issue #1266): the first `submit_page` attempt — when tools are still
+unrestricted and more than ten calls remain — is rejected with `invalid_input`
+if any of the page's `seedPaths` have not been read. A seed path counts as
+covered when a `read_file` returned the exact path _or_ a descendant directory
+read covered it: the check normalizes the seed path (stripping a trailing `/`),
+then treats a seed as read when a recorded read equals it or starts with
+`${seed}/`. So reading `/docs/guide/` covers the seed `docs/guide/`, and an
+ancestor-directory read covers its descendants, but a partial prefix or a
+sibling file does not. The rejection names the unread seeds and asks the worker
+to cover them or state why they are irrelevant, then submit again. The gate
+fires only once per attempt (it sets a `checkedCoverage` flag), so a worker is
+not re-blocked after correcting the issue, and reads accumulated across writes
+are counted so a seed read before drafting still satisfies a later submission.
 
 ### Shared LangSmith trace thread
 
