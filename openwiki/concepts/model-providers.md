@@ -44,10 +44,10 @@ sources:
     resource: repo://test/openai-compatible-responses.test.ts
   - id: openwiki-source-e7994f2fa6622122cd24d360
     resource: repo://test/openai-compatible-streaming.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Model Providers and Credentials
@@ -257,22 +257,27 @@ fixes keep the streamed text and tool calls:
 - `OpenAICompatibleCompletions` (a `ChatOpenAICompletions` subclass installed as
   the `completions` client only on the chat-completions transport, i.e. when
   `provider === "openai-compatible"` and not using the Responses API) overrides
-  three methods. `_convertCompletionsDeltaToBaseMessageChunk` coerces an
-  undefined `defaultRole` to `"assistant"`, so roleless deltas stay in the
-  assistant stream during aggregation. `getNumTokens` estimates streamed usage
-  locally — `Math.ceil(text.length / 4)` via `extractContentText` — instead of
-  fetching tokenizer data, so offline or non-standard gateways that do not
-  return a `usage` block still produce a token estimate for LangGraph's
-  accounting. `_generate` retries an interrupted streaming call: when the
-  underlying fetch throws a `TypeError` whose message is `"terminated"` and whose
-  cause is `undefined` or carries one of `UND_ERR_BODY_TIMEOUT`,
-  `UND_ERR_SOCKET`, or `ECONNRESET` (`isInterruptedStream`), it restarts the
-  aggregated call (callers of `stream()` may already have consumed deltas, so
-  only aggregated `.invoke()`/`.stream()` entry points retry) with exponential
-  backoff capped at 8 s, up to `maxRetries` attempts; an abort signal or any
-  other error propagates unchanged, and exhausted retries throw
-  `OpenAI-compatible response stream interrupted after N attempts. Check the
-  gateway connection and idle timeout.`
+  four methods. `_convertCompletionsMessageToBaseMessage` preserves tool calls
+  in **non-streaming** replies: when a gateway returns a final message whose
+  `role` is `undefined` or `null` but carries a non-empty `tool_calls` array, it
+  rewrites the role to `"assistant"` before LangChain converts the reply, so the
+  tool calls survive instead of being dropped into a generic-role message.
+  `_convertCompletionsDeltaToBaseMessageChunk` coerces an undefined
+  `defaultRole` to `"assistant"`, so roleless deltas stay in the assistant
+  stream during aggregation. `getNumTokens` estimates streamed usage locally —
+  `Math.ceil(text.length / 4)` via `extractContentText` — instead of fetching
+  tokenizer data, so offline or non-standard gateways that do not return a
+  `usage` block still produce a token estimate for LangGraph's accounting.
+  `_generate` retries an interrupted streaming call: when the underlying fetch
+  throws a `TypeError` whose message is `"terminated"` and whose cause is
+  `undefined` or carries one of `UND_ERR_BODY_TIMEOUT`, `UND_ERR_SOCKET`, or
+  `ECONNRESET` (`isInterruptedStream`), it restarts the aggregated call
+  (callers of `stream()` may already have consumed deltas, so only aggregated
+  `.invoke()`/`.stream()` entry points retry) with exponential backoff capped
+  at 8 s, up to `maxRetries` attempts; an abort signal or any other error
+  propagates unchanged, and exhausted retries throw `OpenAI-compatible response
+  stream interrupted after N attempts. Check the gateway connection and idle
+  timeout.`
 - `coerceRepositoryWorkerModelResponse` (`src/agent/repository-runner.ts`) is the
   repository-worker boundary safety net. Inside the `NO_DELEGATION_MIDDLEWARE`
   `wrapModelCall` hook it inspects the aggregated response: if it is already an
@@ -297,7 +302,7 @@ flowchart TD
     Resp -->|false default| Chat["ChatOpenAI chat completions"]
     Chat --> Fetch["createOpenAiCompatibleFetch normalizes content shape"]
     Chat --> Strict["supportsStrictToolCalling false"]
-    Chat --> Compl["OpenAICompatibleCompletions: roleless delta to assistant, local usage estimate, stream retry"]
+    Chat --> Compl["OpenAICompatibleCompletions: roleless non-streaming + delta to assistant, local usage estimate, stream retry"]
     Fetch --> Stream{"streaming opt-in?"}
     Stream -->|OPENWIKI_OPENAI_COMPATIBLE_STREAMING true| Sse["streaming true SSE request"]
     Stream -->|unset| Def["LangChain default transport"]

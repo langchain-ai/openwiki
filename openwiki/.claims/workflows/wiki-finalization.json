@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:99d66f0e7d32924b9bbbb879c5cedaebb8a30b7c60128c054280a7de91cf5f40",
+  "pageVersion": "sha256:57de0ebeef69b924e1ac9c8735db41321e42757a533bb1b6580bbca166e21228",
   "claims": [
     {
       "id": "claim_9fea18d761f54f39a632b03243af4a9d",
       "statement": "Wiki finalization is a deterministic, code-owned phase run after the agent authors page bodies; finalizeWikiArtifacts derives all outputs (indexes, OKF sources, generated stamps, broken-link stamps) mechanically rather than asking the model to decide.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L248-L285",
-          "version": "repo-lines-v1:sha256:cfb2290596a06239e83112a3ab83540ac3bb56acdf93a4da1133a7a7d0454a70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGNiYTZiODUxOTVjMGZhMWZiZmYyMWI3NWFlMWRiYWFmZTBmODg2ODQ1YzI5MmFiYmMzNGI4OWE4MDA5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OWI3OTNmYTYyNzA1MGQ2ODhmOTdlYzk0YjA5OGQ1NzI0YmU5MmMyYmUxZmY2MTliMmU1MjhmYjQ0MDk1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWE0MTcwY2M2YTMyNjcyNmFmNmI1MWRmMTI0Njc2YTUyNDNhN2M4YjNmMGMzNmY2N2NhM2I5YTI0NmJmMmUifQ"
+          "resource": "repo://src/agent/wiki-finalizer.ts#L252-L294",
+          "version": "repo-lines-v1:sha256:addf2f417a84f6b9872b9e41edbbdd732ccef6d1e203ea940667db83043aa0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGNiYTZiODUxOTVjMGZhMWZiZmYyMWI3NWFlMWRiYWFmZTBmODg2ODQ1YzI5MmFiYmMzNGI4OWE4MDA5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OWI3OTNmYTYyNzA1MGQ2ODhmOTdlYzk0YjA5OGQ1NzI0YmU5MmMyYmUxZmY2MTliMmU1MjhmYjQ0MDk1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWE0MTcwY2M2YTMyNjcyNmFmNmI1MWRmMTI0Njc2YTUyNDNhN2M4YjNmMGMzNmY2N2NhM2I5YTI0NmJmMmUifQ"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "prepareWikiForAuthoring runs two ordered operations, 'migrate' (migrateWikiToOkf) then 'provenance_snapshot' (snapshotGeneratedProvenance), and returns a PreparedWikiState carrying the pre-authoring generated-provenance baseline.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L226-L240",
+          "resource": "repo://src/agent/wiki-finalizer.ts#L230-L244",
           "version": "repo-lines-v1:sha256:9a6c65f382d7556813616527dbe0850f0942d564608bc7fd8874fe15399884d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGE0ZjkzYjFiMTE0ZjFjYjQ0NGQ5ZTZlYjNmODJkZTc4NjRmMWJkOGRlMjhhMzU3YmRiMGY1ODE0YWM3NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzY2E1NjZkNWE3ZDdmNmQwZjNkZmIzNTY1MzE3N2NjNjczZjE2Nzc1YTdkNmFhNDYxODlkN2U5YWI0NDcwN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YzE1YzA2YjQ1ZDQ2MmUwOWEyYzkyYTEyMDM3NWQwMzQyNmY5ZmRkNWZiNDJlYTNkMWMzNjAyZmZlMWE3ZTkifQ"
         }
       ]
@@ -55,7 +55,7 @@
       "statement": "The pre-authoring provenance baseline is serialized into .run.json (entries sorted by page path for determinism) and rehydrated after a process restart, so a resumed run finalizes against the same pre-authoring bytes it started with.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L145-L166",
+          "resource": "repo://src/agent/wiki-finalizer.ts#L149-L170",
           "version": "repo-lines-v1:sha256:61525875b24b3f99b557846b864dfe9709e209bdcf7039dd968972b482edab00:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NmRlMTQ2YmJkN2I0ZDU1ZjAzYTQzYzkwMzE5NGJmYjg3YTRiMWZhNDM5NDVmMTg1YmJmZmZkYzFkN2U4ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyODhiN2ZhYmQzZTI0MWU4MDkyY2VjYWJlYmUzYjc0Mjc2MTljOTRjODhlYzkyNGM0NGRiNjM3MmQ2MzczZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMjIxZTc1OTQyYjVjOTVhNjg1MmE0ODRlZDQ5MGExMjc3NDU0NWY2YzhiYmZkYzJhYTE4NDIzZDlhMjJhMTkifQ"
         },
         {
@@ -66,11 +66,11 @@
     },
     {
       "id": "claim_7bac21ccef994ec2a10c528052c9bd5f",
-      "statement": "finalizeWikiArtifacts rejects an empty producer actor and then runs its deterministic operations in a fixed order: 'mermaid', 'index_sync', 'link_validation', an optional 'claims_sources', and finally 'generated_provenance'.",
+      "statement": "finalizeWikiArtifacts rejects an empty producer actor and then runs its deterministic operations in a fixed order: 'mermaid', 'index_sync', a repository-only 'link_normalization', 'link_validation', an optional 'claims_sources', and finally 'generated_provenance'.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L248-L285",
-          "version": "repo-lines-v1:sha256:cfb2290596a06239e83112a3ab83540ac3bb56acdf93a4da1133a7a7d0454a70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGNiYTZiODUxOTVjMGZhMWZiZmYyMWI3NWFlMWRiYWFmZTBmODg2ODQ1YzI5MmFiYmMzNGI4OWE4MDA5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OWI3OTNmYTYyNzA1MGQ2ODhmOTdlYzk0YjA5OGQ1NzI0YmU5MmMyYmUxZmY2MTliMmU1MjhmYjQ0MDk1YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWE0MTcwY2M2YTMyNjcyNmFmNmI1MWRmMTI0Njc2YTUyNDNhN2M4YjNmMGMzNmY2N2NhM2I5YTI0NmJmMmUifQ"
+          "resource": "repo://src/agent/wiki-finalizer.ts#L264-L296",
+          "version": "repo-lines-v1:sha256:5c7b3736ac06635de80f1236db19fef4143efa2b133e28f600010607226a10a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNTY1NjZhNWRiZDEzNDVhZDFmNjYxMDFjYWI3ZDA4YTJiZDk4NWY2M2I1ZjI1ODkwNmU5MDJlYTY3NmE1YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NTI0NDk0OTkzMTU0MDE4OTVmMjRkNzdiNWM3NDE5NGRhZmI1NDk5NTc0YjNlOGUyMWRlNWIzNmMwMTJkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1ZmI0NGU1NjU3ODcwMzg0N2I2ZjM4ZTA5MjFjMmNhYjg5NTgwY2NiMmM1OTJhYjE5Zjg5ZjNhZDE2YTVmNjIifQ"
         }
       ]
     },
@@ -79,7 +79,7 @@
       "statement": "The 'claims_sources' projection step only runs when the caller passes claimSources; the repository run supplies the session's per-page evidence resources to it (filtered to exclude skippedPages).",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-finalizer.ts#L270-L274",
+          "resource": "repo://src/agent/wiki-finalizer.ts#L279-L283",
           "version": "repo-lines-v1:sha256:9272497be65b7ac1e24ba67308811cf1bc9fa50f02e7d91c7cb3592722331ef0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODg0NGFmMmIzNmNiYmU5NmQxNDUwZjgwMzY5ZDQzOTc5ZTY5MGM5ZGZhMDExZmY4ZjYzZDVjYzY2NGNiMmI5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdiNzdjMTI2ZmE0MDdhZGFjZTQ5YjIzMTlmYmM4Nzg3Y2U4ZWFkZWMxYTU5MzdiNDM1ZjE3ODc0NDQzMDkxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFmZTA2ZWY4NGVjMTQ3MjQ3MjA3MGQ1MTU2MjkwYWMyZDQ3NTZjMTM1MTE1ZGQzNTBkNWIyM2ExNzAzYjcwNCJ9"
         },
         {
@@ -193,11 +193,11 @@
       "statement": "validateWikiInternalLinks does not fail the run on a broken link; it stamps each break in place with an HTML comment above the offending line so a later update run can repair it inline, and strips prior stamps before each pass so a fixed link leaves no residual comment and stamps never accumulate.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L167-L214",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L209-L256",
           "version": "repo-lines-v1:sha256:f909b58154b2110309a32c011a870ec3c53128a6c792140db4bdf5a8514602dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5OGQxYWZlMTBjYTllMjkyZDZlNzE4N2MzZGRjODI1Njk2YWUxOTlhYTJhYzhkOTNhMjA2MWQ5OWM3YWQ0NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmOGQxOTYyMWZmNDZlNzVjODZiOGIxOGYzYTAxNjFhZjE2MmNlNGJlZjIyNWUzNDYyY2Y4NzU1NmM1Yjc5NGUifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L105-L154",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L147-L196",
           "version": "repo-lines-v1:sha256:58fca2bd6b14452be23304209f68a09a6e022df4edd289975ae012bddf696a2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2YjU1YjdkNDg4YzdmNmI4NDk2ZjlhNmZkY2JiNmZlNTkyYTc1OWE1MWJhYTM4MmRjM2MyNTIxZDc1YzEzZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMDE0MTI4ZjJmYzc0NDc5YzM0ZWFiNzg0ZWI0MWZhNzliNjg1Mzk5YjZmNTI3NzA0ODA3YTZmMDhhZjg1MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWJhMzQyMTkzMDEyMDc2MDYzZGY3YzVkMWU3YTgyY2YxMGI0MzZiN2NlNzY3MmU0NTA4NjI5NjQwMjU1NDcifQ"
         }
       ]
@@ -207,11 +207,11 @@
       "statement": "Link validation ignores external hrefs (any URI scheme or protocol-relative '//' prefix) and empty hrefs.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L236-L247",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L277-L288",
           "version": "repo-lines-v1:sha256:f5027996dd6ae2cc06b4aec74644247a4e44495b5417d797d11353d74e58b6fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZGY2MzBmYWZmMWFmMDFhODNhOGZmYjg0MGQ5Nzk4ZGQ1YjFmNzllMmM2ZWYxN2Q2MDdhMjQ5MWU5ZTY4NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4MjgyYmEyZDJkMTQ5MWVkNTNlMzgyOTEyYTI1NWQ1ZTc3NzEyNGVlMDcwNjEwZjQ3ODFjODljMGU0MjU4Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZTc3YTg3NDI5ZTE5NzIwZGM2YzZkMzQ3OTk0OTIwYzdiMjgyNDJkYjk2OWRlNDFjMzFkZGQ5ZWI3MjhiNDkifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L551-L553",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L596-L598",
           "version": "repo-lines-v1:sha256:48bf0ccdafa7728cbc500b71dee5c8dade1b726932be25c40b24d2eb4edfc0db:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIxOWJkN2YzNjZhNTNiMWYzNDMwMGYyNTZhNjE5NzIyYzAyNDczNzAxZTI4OWU0MDE2YmU4MWM2OWY2NjEyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGVjOTRlOGUzMmQzZjVjZGIxODAxMzdjZTMwMzhkMDRhMDc0NzZjNTk1YjA1ZmFmZWExNjM3YjM0MzAyM2ZkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDgyOGU0ZTU2NjY4ODBkNDU1NjVhM2M1MzM3NWU2Y2Q4OGU2ZGMwYTIyYWZjNDkzN2Y1N2IyNjM5ZWM4Njk1NSJ9"
         }
       ]
@@ -221,16 +221,16 @@
       "statement": "Link targets are checked for existence against the whole repository (resolved leading-slash-absolute from the virtual root or relative to the source file, normalized and constrained under the repo root), so a wiki page may legitimately link to a repo file and a link is broken only when its target genuinely does not exist.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L265-L302",
-          "version": "repo-lines-v1:sha256:9ae770df63cdf428f6ee5cbf01aac9625a9243dc3714a9b528a223e7a40e2540:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YTkxYzNhOWUxMjczM2FkM2FlMGEyMmNiMTM0Nzk2ZmYxYmYxMTM2NmE4YzczNmZmN2FhYzBhYTlkNGVjMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMDIxNGZlZjM5YmM0ZTM5NmM3OTk3ZjJkOTgxMjA1YTY5NTFjYzI3ZGFhZWYyZWM0NTI0OTJkMTI3MWZmZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjEzZGRiOTIyMjA5YWZlZjNkZTIzZmRlOWJhZTYwNWYxMTAzZGM5NTUxMjc0MTQzNjFlNDdmMTY2NzNjMGIifQ"
+          "resource": "repo://src/agent/wiki-link-validator.ts#L277-L339",
+          "version": "repo-lines-v1:sha256:cc93ed6c95e6f4e7792cbe7f5f914c87f70167a9e594b2b9f12b7fada7e7d659:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZGY2MzBmYWZmMWFmMDFhODNhOGZmYjg0MGQ5Nzk4ZGQ1YjFmNzllMmM2ZWYxN2Q2MDdhMjQ5MWU5ZTY4NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYjEwYjAzZGQ1ZDQ5YzlhY2VhN2Y0Y2ZlMzE3NDFiOGVmYWQzNTNjNjk4ZjFiNWZjNmFmZjdhZGY0YjViMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4MjgyYmEyZDJkMTQ5MWVkNTNlMzgyOTEyYTI1NWQ1ZTc3NzEyNGVlMDcwNjEwZjQ3ODFjODljMGU0MjU4Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNWI5YjY4ZjY1ZjQ5YjA0ZWZlMWJlMmQyODU3MTY1NjYxZGU4NGU1MzA3YTM0OTRmY2I4MTAwOGIyOWE0NjAifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L534-L545",
-          "version": "repo-lines-v1:sha256:241e32e5ba2e6667e553db65d1534ec44ca89f75faa81bcf988a3809c8a10685:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZTBlNjdkODU5NzYwNmYwMDg2OThkM2ZkNzFiYmNkODE2NzllMzViYjIxMmUwMjg2NGZlOTRmYjBmYzhlNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZmVlNmIzMTg4OTIyNzQ1YmJhYjUyM2ZhZThjNDc5NDIxZGRlNDU0OWJlNzJiNTNjYzBmODFkY2Y0ZWY4ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNmE5NmMzYWI5M2Y0NjczODYyNWU4OWQ4YzEyODYwMGI1ODY5ZDBjMmZkNmI4ZDFmNTI1MmMxNTRiNjkzYzMifQ"
+          "resource": "repo://src/agent/wiki-link-validator.ts#L573-L591",
+          "version": "repo-lines-v1:sha256:eb8987737a93068f7de735da2799a6f8d052ef4dce02afa668e909ff579788ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZTBlNjdkODU5NzYwNmYwMDg2OThkM2ZkNzFiYmNkODE2NzllMzViYjIxMmUwMjg2NGZlOTRmYjBmYzhlNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGYwMDlmODlhNDc4MTUxZTYzNWFiM2VjZWZkMTU0NGQ1MmVjYWU1NDk4OGZkNGJmMzNiM2RiMWZkMWZmOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MzJkNTdkNzlhNDc5MDc0OWQ3ZWNiM2YyNjQxNDg3NTVjYWExNGJkMjU1ZjMxOWIxYzRjODQ5NjQ5MWUxMTQifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L559-L575",
-          "version": "repo-lines-v1:sha256:53f41faec80dfc2060fe248d8ee5c70eea6828c2685a9a640a5e11f13eeedc54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMTNlMTYxNWJhNjQyYTNhMjgwZWQ5MDBhZmFhZDNhMGRkOTFlYmFhNTczYmYyZTkzZGFmZjk4NmQ1M2YxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NWJlNWQ3OWE1MWEzMzdkZTAxNjhlYWU4ZjM2NWQ0MDJlMTkxMGQ5YzBlNjBlZmMwODBjYTBiN2U0NDA4NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NjA0YzkyZDk1ZTM2MDNmNWMyNzBjZWZkZDc5ODZiZTVlMWM2OWYwYmU3YWE2N2UxOTJjM2ZkOTQ2MDczMjQifQ"
+          "resource": "repo://src/agent/wiki-link-validator.ts#L601-L617",
+          "version": "repo-lines-v1:sha256:6a6d3f938f90701171bc942043690fc787a8386eb5032761d6eb802d7f9577cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjQ5YWM3M2M5ODFjNmEyOTBlYWUwMDVhZjI0YWIzNDhlZTMwY2JiZWVhMjhlMmU3MDkwM2YxOGFhMjA5MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODIxZDRhM2Q0ODc0YzE1MTY3MzI4MTlhNjJhMjk4YjRjOTU1N2JiNjQzNTQxYjQxNzNjODUxNTVkZWY5YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4MmE5MDBhNTc1MDljMDU2NDM0ZmUyMDUxOTcyYjUzNjg5ZTAyOTlmYmI5ZmI5NGY0OTZiNDI4MjVjOTg1NmEifQ"
         }
       ]
     },
@@ -239,7 +239,7 @@
       "statement": "Heading anchors are validated for same-page links against the source's own headings and for cross-file links only when the target is a .md file. Anchors on directories are out of scope and never flagged. GitHub line anchors (#L10, #L10-L20, #L10C2-L20C8) are recognized via LINE_ANCHOR_PATTERN and left unflagged on every target, including .md files, because GitHub resolves them against source lines rather than headings.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L304-L314",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L354-L364",
           "version": "repo-lines-v1:sha256:ad82eb232ab1b447224693c17a7e2087c475ba80fc0ffc5f6a147c9c97d1afe0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMmEzMTM3YjJhNjlmYjY5M2Y2NWNjY2EyZDczOGVmMGY2Mzc5MmU0NTZkZThkOTJiYjk1ZTZjMTRjMmJhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZWVmZGQ1MTEzZDk5MDU2ZjFlMTlkZTFiN2Q1YmVkZTZlMGEzMDFmOWU4ZjdiZTRlYWQzZjhmOGRhODY2YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZDYyZGY3OTZmNGRhODYxNjRiY2NjZmMwNjYzZGI3OTdlMDEyOGNmYTE1N2VjNmZmNjA0MGI0NTMyYTI3ZDAifQ"
         },
         {
@@ -253,7 +253,7 @@
       "statement": "Anchor slugs mirror GitHub/github-slugger exactly: lowercased, punctuation removed, each whitespace character replaced by a single hyphen (not collapsed), duplicate slugs suffixed -1/-2/..., and Unicode letters, numbers, and combining marks retained so non-English and decomposed-accent anchors resolve.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L437-L480",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L491-L534",
           "version": "repo-lines-v1:sha256:2bad3a5eae2fd9002dd3ee05a0d90c74017ee823032981a2ff5ec5fc7df1093b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1YTAyMjY1NjNkNDZkMjA4N2I2M2I0NjcwNjJkMTNlZjA2NTNkYmY3YmQyZDBkNzA3M2VlZjFhYWU0MzViOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkYTEyMDhjZjA3MTMxMGViMTBmYTA4ZmYwNTk1YTcwNmRlYWNlYTUyZjhjNzhjMjE4MTI2YWFiZDM0MTcwYTAifQ"
         }
       ]
@@ -281,7 +281,7 @@
       "statement": "finishRepositoryRun records source drift rather than rejecting it: it computes a repository source snapshot via createRepositorySourceSnapshot once before finalization (deriving sourceChangedBeforeFinish by comparing the snapshot fingerprint against run.state.sourceFingerprint) and, only when that pre-finish check did not already detect drift, a second time after the durability proof; the final sourceChanged is sourceChangedBeforeFinish OR the post-finish fingerprint mismatch. When sourceChangedBeforeFinish is already true the second snapshot is skipped entirely. Source drift never throws or re-plans the run; the run still completes and returns { status: 'complete', sourceChanged: true } so the native runner can tell the user to run openwiki --update to reconcile the drifted source.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L780-L794",
+          "resource": "repo://src/agent/repository-runner.ts#L781-L795",
           "version": "repo-lines-v1:sha256:55bddf9cb55049262c76b1c98a06cd8bae42ba204e5da40366f9fed580f54143:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNzI0ZWYxNjM3OTdjZWQyODBkYTJkM2Y0MjE4M2M5YTFjNmY2ZDZhYjEzZjhiN2QzOTYwMWNhYWYyODU1YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZTg5NjBmZDZhMDRhMTZmNTZkNzY0ZWNhN2YxNjcxZjMxZmQ3NDI3NTJlMWMzYWFlODc5ZGEyMjJlZWQ1ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ZTc3YTU5N2FmODM2NWRlNGU5YTU5NzA5YjQzNDg2NTJjMWVmODhjOGZkNTUwN2E3Y2QzNDIxYmFmNWUxOWEifQ"
         },
         {
@@ -445,11 +445,11 @@
       "statement": "Link and heading extraction masks fenced code blocks (backtick or tilde fences) and inline code spans before scanning, so link syntax appearing inside code is never treated as a Markdown link. Heading extraction preserves inline code text because it contributes to anchor slugs, so a heading like '## Use `foo`' exposes the #use-foo anchor.",
       "evidence": [
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L367-L421",
-          "version": "repo-lines-v1:sha256:c4db493bd045558bce8510e15c179de7ed780be949a5df18027b3469ec4204b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2YyMTFhOGI2ZGFmZTRkMDQzYWYxYzYwODcyZmY1NWFlNjczNTYzOTRhZDVlMWE3MzY5MWMzNDEyMzljZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNmJjODI4ZWExNzE4MTliYzM1Y2M0OGFiZWIzNjg1MmYwZDZjZjNmNzE1OTM0YmMwMWE1YzJhYjQ0OTBhYWMifQ"
+          "resource": "repo://src/agent/wiki-link-validator.ts#L419-L475",
+          "version": "repo-lines-v1:sha256:c24aebbe6bb1cc01ad88406dd6276580c341f7fa7e045df99beef687dc8893e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2YyMTFhOGI2ZGFmZTRkMDQzYWYxYzYwODcyZmY1NWFlNjczNTYzOTRhZDVlMWE3MzY5MWMzNDEyMzljZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNmJjODI4ZWExNzE4MTliYzM1Y2M0OGFiZWIzNjg1MmYwZDZjZjNmNzE1OTM0YmMwMWE1YzJhYjQ0OTBhYWMifQ"
         },
         {
-          "resource": "repo://src/agent/wiki-link-validator.ts#L423-L435",
+          "resource": "repo://src/agent/wiki-link-validator.ts#L477-L489",
           "version": "repo-lines-v1:sha256:a5b6e4bced042fa50e1854e680f0024fd40eb3b99b8b3df9b787007a93a1c5ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1MzczZmM2MmJiY2IxNGE3ZjM3OTJmMzU5ZGQxMjcyZTdjNjhiMDZiMWY4NDQxNDQwODRlMGQ5OGQzMTRkNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ZmMyYzQ4MWU1YzNkZGY2ZjRmYzA4YjA5ZDA4MWIyMDFjYTQ0NzU1OWRiZTQ5Njg0ZTlkZmRhYWE3ZTE5MGMifQ"
         }
       ]
@@ -471,10 +471,38 @@
           "version": "repo-lines-v1:sha256:7b80b18b39ab99d8262f66655feefdd2c873e5390bbe0b97fb8164c4628a49f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDdjYjljZDkyZTFiYzdmY2M1NDFjMzk1ZWQ0NmJiNzQ5YzJiMmNhYjI4YzEyNzgzYTIyNDU2ZWVlYzY0ZDgwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdlOTNhMGQ2YzM3MTU0YzY4YTEyMmJiOTIzYjU0ZjY2ZWU1Y2I4MzQ0OWI5ZWI0YjJkNDEyODgwYmJjY2MyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGY5YzY4OTE1YzJiNjZiZGQzNmFmMmUzZGM0ZWNlNTg1ZWJlNzA4MjI0YTUyMDM2NGNmZjg3MTVhZGE2Mjc0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVmOGY0MGU4NDQ4MmE1MGU3ZmY0MGM1ZjQ0Yjk1Mzg4NjY3NmFlNWI1ODNlNGRlZDU1M2ZiMDU3MzVkZWJmOSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_7120c68552c942759c34b4bf0041c35d",
+      "statement": "In repository mode finalizeWikiArtifacts runs a 'link_normalization' step (normalizeRepositoryWikiLinks) between index_sync and link_validation that rewrites every repository-root-absolute Markdown destination (a leading '/' or a repo://-prefixed source locator) to a path relative to the linking file's own directory, with the repository root becoming './'; anchors and trailing slashes are preserved, already-relative or external destinations are left untouched, and the pass is skipped in local-wiki mode where the backend root already is the wiki root.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/wiki-finalizer.ts#L268-L272",
+          "version": "repo-lines-v1:sha256:07dc01bae8466fb847787c6f48a1be6ddfe44ebd75e911b5c547f0dfc27391f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFkNmEzMGFlYWQyZjUzYmFmNWEwMTMxZDc0YzFhMDVmZjhmMTQ0MzBlNDI3NDY1YWZlMjE1YTJjMDhmZGIzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE3NjcxZmU5YmFlMjI5OWZiYjA4MjI2MjJlZGYwZmQ4NTgzMDUwNjVhNDJlZjQ1YWYzZGU5MDQ0ZGE3MWMxYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWViZDMxYzVjOGM2ZTFmOThmYjM2NTJlOWM0MzgxYzg4NjYxYzUxOTk5ZGE3YWM1YTkyNDc1NWYwN2Q2NjI5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQ2NTY2ODZiZjEwNzZkMGQ5OWEzOWI2Yjg0NDc1MDJjMGU4YjUyM2YxODU0ZWNkNDZjYTlhZDVmZDk3NWE3YSJ9"
+        },
+        {
+          "resource": "repo://src/agent/wiki-link-validator.ts#L97-L137",
+          "version": "repo-lines-v1:sha256:3cf12d962ed85d873664bc041344c7be1c5c1410a92fb73d6b3a847000731ecd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOGE2ZWE5YmNjNjc2MmJlNDIyN2ZlYmYwMjA3NDVkMzlmNTU1ZWY0OThkYjNhMDJhNmUyYzM2MTEyNDJmNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2ZTQzMDliMDNlMjU2YmI3NTYwZTBlNWU3MWY4NzVhZDFmYTE2NjA2ZTQ2YzYyNGI0ZTAyYTdkZTY3MGVjNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiM2FkODNkZWIwNjMxMGQyNTNjYjNmMWRiN2M5NDFhZTFhNjc3N2JlY2I1NDA2ODQyNzhlMGUxZDAxMzdhZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecea6dd058f2425aa43628bd09e8d186",
+      "statement": "validateLink flags root-absolute paths in repository mode before any existence check (because no real consumer resolves a leading '/' against the repository root), and resolveRepoLinkPath detects relative paths whose '..' segments climb above the backend root (returning an ABOVE_ROOT sentinel, resolved before normalization so excess '..' survives) so validateLink reports 'climbs above the … root'; in local-wiki mode root-absolute paths are tolerated because the backend root is the wiki root.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/wiki-link-validator.ts#L304-L339",
+          "version": "repo-lines-v1:sha256:00dc4ed8fbd75c5e64aa8c4de64f75a480a03eabd98e09b9510fd0d9105702ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYjEwYjAzZGQ1ZDQ5YzlhY2VhN2Y0Y2ZlMzE3NDFiOGVmYWQzNTNjNjk4ZjFiNWZjNmFmZjdhZGY0YjViMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ZjgyNmFlZjE0MDAwOTU1MDE5ZTRmZjU3NzQxMjZlZDc5Nzc3NGU0MDUxYzU1MWYxZDU0YmNjOGEzODBiNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNWI5YjY4ZjY1ZjQ5YjA0ZWZlMWJlMmQyODU3MTY1NjYxZGU4NGU1MzA3YTM0OTRmY2I4MTAwOGIyOWE0NjAifQ"
+        },
+        {
+          "resource": "repo://src/agent/wiki-link-validator.ts#L573-L591",
+          "version": "repo-lines-v1:sha256:eb8987737a93068f7de735da2799a6f8d052ef4dce02afa668e909ff579788ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZTBlNjdkODU5NzYwNmYwMDg2OThkM2ZkNzFiYmNkODE2NzllMzViYjIxMmUwMjg2NGZlOTRmYjBmYzhlNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGYwMDlmODlhNDc4MTUxZTYzNWFiM2VjZWZkMTU0NGQ1MmVjYWU1NDk4OGZkNGJmMzNiM2RiMWZkMWZmOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MzJkNTdkNzlhNDc5MDc0OWQ3ZWNiM2YyNjQxNDg3NTVjYWExNGJkMjU1ZjMxOWIxYzRjODQ5NjQ5MWUxMTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }
