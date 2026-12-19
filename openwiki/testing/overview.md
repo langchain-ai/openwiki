@@ -70,6 +70,8 @@ sources:
     resource: repo://test/agent/vertex-surface.test.ts
   - id: openwiki-source-10e644b1d94ea2cd8435efb2
     resource: repo://test/agent/wiki-finalizer.test.ts
+  - id: openwiki-source-1b1798681a3d3f3e37497ee1
+    resource: repo://test/agent/wiki-link-normalizer.test.ts
   - id: openwiki-source-6c102b5d95bb9061f84077ab
     resource: repo://test/agent/wiki-link-validator-dogfood.test.ts
   - id: openwiki-source-ec2cf91ad5479869cf22a245
@@ -188,10 +190,10 @@ sources:
     resource: repo://tsconfig.json
   - id: openwiki-source-fbadcd8591b65031efaaedce
     resource: repo://vitest.config.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
   - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Testing Guide
@@ -339,7 +341,7 @@ matching path. The most important mappings:
 
 | Test directory                                                                                                                                            | Source subsystem it validates                                                                                 |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, worker-response coercion, transcript bounding, and the real-model planner-truncation / malformed-tool-call recovery test), the agent backend glob-safety and conversation-history offload, update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, and the wiki internal-link validator plus its dogfood test |
+| `test/agent/`                                                                                                                                             | `src/agent/` — model creation (incl. the Mistral createModel branch), middleware, prompts (planner/page-worker and system prompts), Vertex AI surface dispatch, streaming, redaction (incl. `MISTRAL_API_KEY`), the repository runner (including parallel page workers, retry-before-skip, worker-response coercion, transcript bounding, and the real-model planner-truncation / malformed-tool-call recovery test), the agent backend glob-safety and conversation-history offload, update-noop fast-skip, repository source fingerprinting, OKF middleware, frontmatter validation, the wiki finalizer, the wiki translation middleware, OpenAI-compatible Entra (Microsoft Entra ID) token-provider and model-auth wiring, the wiki link normalizer, and the wiki internal-link validator plus its dogfood test |
 | `test/claims/`                                                                                                                                            | `src/claims/` — grounded-claim core, the code claim brain, and evidence resolution                            |
 | `test/connectors/`                                                                                                                                        | `src/connectors/` — connector config, resilient fetch, MCP client/runtime, and per-source ingestion           |
 | `test/generation/`                                                                                                                                        | `src/generation/` — repository run lifecycle (including per-baseline fast-forward caching, the commit-messages-since-baseline planner context, and begin-view bounding), page planning, page-manifest persistence, and run-state persistence                                 |
@@ -561,7 +563,18 @@ invalid_tool_calls exhaust retries` feeds three identical malformed
 worker produced invalid tool calls without a valid tool call` error (the
 `formatIncompleteWorkerResponseError` summary) rather than silently exiting the
 graph, pinning that recovery eventually fails loudly instead of looping
-forever.
+forever. The same file's `runResearch` suite exercises the page-worker research
+window and seed-path coverage enforced by the runner through the same
+real-model harness: `retries whole-file evidence with a range and completes the
+same page` pins the **Claim evidence line-range validation** — a `submit_page`
+whose Claim evidence is a bare path (`repo://README.md`) is rejected with a
+`Whole-file evidence: repo://README.md` tool error and a
+`call submit_page again` instruction, and the retry with `repo://README.md#L1-L3`
+completes the page. Other tests in the suite pin the seed-path-read coverage
+check (unread seed paths are reported once, ancestor directories are covered
+but partial prefixes and sibling files are not), the `OPENWIKI_MAX_PAGE_MODEL_CALLS`
+research cap (a "Write what you have verified" nudge at the limit, repeated-search
+detection, and tool restriction), and the page-budget reset on a retry.
 
 The suite also pins **transcript bounding** (`boundTranscriptMessages` and
 `createTranscriptBoundingMiddleware`, both exported from
@@ -723,6 +736,17 @@ tree into a temp root (not the live checkout, so a broken link in someone's
 working tree cannot be rewritten by `pnpm test`) and asserts the real
 checked-in content passes validation — `filesScanned` and `linksChecked` are
 both greater than zero and `issuesFound` is `0`.
+
+`test/agent/wiki-link-normalizer.test.ts` exercises the wiki link normalizer
+(`normalizeRepositoryWikiLinks` from `src/agent/wiki-link-validator.ts`) against
+throwaway temp wikis: it rewrites repo-root-absolute links (`/openwiki/…` and
+`/src/…`) to repository-relative paths resolved from the linking page's folder,
+preserves anchors, self-links, and directory semantics, edits each Markdown
+destination exactly once (skipping matching examples and evidence text inside
+code fences, `repo://…` citations, and external/heading/relative links), and
+reports a failed rewrite rather than silently leaving a root path. It also
+proves a normalized missing target is then diagnosed by
+`validateWikiInternalLinks` using the converted path.
 
 `test/agent/translation-middleware.test.ts` exercises the wiki translation
 middleware (`resolveTranslationPlan` and `createWikiTranslationMiddleware` from
@@ -1013,7 +1037,14 @@ concern, mirroring `src/generation/`:
   `retractedClaimIds`) are rejected, retracting every Claim on a factual page
   is forbidden, an already-absent retraction is an idempotent retry, Claim
   fingerprints containing delimiter characters are not conflated, and session
-  state stays atomic when evidence resolution fails.
+  state stays atomic when evidence resolution fails. It also pins **Claim
+  evidence line-range validation**: a proposed Claim whose evidence is a bare
+  path (e.g. `repo://a.ts` with no `#L1-L1` range) is rejected with
+  `Evidence must cite the lines that support the Claim, e.g.
+  repo://src/agent/index.ts#L12-L18. Whole-file evidence: …` and the session
+  is left untouched; a revision that only changes the statement still needs
+  ranges, and resubmitting an unchanged whole-file Claim round-trips the same
+  rejection.
 - `test/generation/repository-run.test.ts` is the end-to-end run-lifecycle
   test described in detail below. It also covers the **per-baseline
   fast-forward caching** during `beginRepositoryRun`: a docs-only Git commit
@@ -1643,7 +1674,7 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **LangSmith trace names:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "names the planner and each page worker after its page"` (`PLANNER_AGENT_NAME` + `workerAgentName(page)`).
 - **Repository-worker response coercion:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "coerces roleless generic streaming aggregates before LangChain validates wrapModelCall"` (roleless `ChatMessageChunk` → `AIMessageChunk` with collapsed tool calls), `-t "coerces generic assistant messages before LangChain validates wrapModelCall"` (`ChatMessage` → `AIMessage`), or `-t "leaves non-assistant generic model responses untouched"`.
 - **Rate-limit / worker-tool-event helpers:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "recognizes status fields, codes, messages, and causes"` (incl. Bedrock `ThrottlingException`/`ValidationException` classification) or `-t "forwards only approved tool lifecycle events"`.
-- **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation, empty page replies and malformed calls without losing edits"` (planner `max_tokens` truncation + empty page-worker turn + page malformed `submit_page`, all recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts.
+- **Repository worker malformed-tool-call recovery (real model):** `pnpm exec vitest run test/agent/repository-worker-recovery.test.ts -t "recovers planner truncation, empty page replies and malformed calls without losing edits"` (planner `max_tokens` truncation + empty page-worker turn + page malformed `submit_page`, all recovered by the recovery middleware against a real `ScriptedToolCallingModel`) or `-t "surfaces the root cause when planner invalid_tool_calls exhaust retries"` (three malformed plans reject loudly instead of looping). Use this for `repository-runner.ts`/`createWorkerToolCallRecoveryMiddleware` recovery changes; use `test/agent/repository-runner.test.ts` for the deepagents-mock retry-before-skip, concurrency, and coercion contracts. The same file's `runResearch` suite pins the **Claim evidence line-range validation** (`retries whole-file evidence with a range and completes the same page`), seed-path-read coverage, and the `OPENWIKI_MAX_PAGE_MODEL_CALLS` research window — use `-t "retries whole-file evidence with a range and completes the same page"` for the line-range validation path.
 - **Agent backend glob safety and conversation-history offload:** `pnpm exec vitest run test/agent/conversation-history-offload.test.ts` — use this for `src/agent/agent-backend.ts`/`createAgentBackend` changes: excessive brace-nesting glob rejection (`rejects excessive brace nesting before glob expansion`), the parenthesized-file-pattern blocklist (`rejects parenthesized file patterns before routing`), the call-stack overflow guard (`returns a tool error when a glob exceeds the call stack`), the `CONVERSATION_HISTORY_MOUNT` write/edit/read offload round-trip (`permits the summarization history offload on docs-only runs`), the docs-only guard staying intact for non-offload writes, chat-mode history staying out of the workspace, the agent-layer deny rule for the history mount, and the `mount prefix matches deepagents' historyPathPrefix default` sync guard.
 - **Transcript bounding:** `pnpm exec vitest run test/agent/repository-runner.test.ts -t "mounts transcript bounding on planning and page workers when OPENWIKI_MAX_INPUT_TOKENS is set"` (middleware mounted on planner + page workers only when the budget is set), `-t "leaves the transcript unchanged while it fits the budget"` / `-t "cuts earlier tool results oldest first down to half the budget"` / `-t "never cuts the current turn's tool results"` (the `boundTranscriptMessages` budgeting contract), or `-t "bounds the transcript the middleware sends using the request's system prompt"` (the `createTranscriptBoundingMiddleware` `wrapModelCall` integration).
 - **Repository worker prompts (planner/page-worker):** `pnpm exec vitest run test/agent/repository-prompts.test.ts` (incl. the commit-messages-since-baseline section, prompt-injection containment in quoted commit bodies, and the scoped update-window mandate).
@@ -1652,7 +1683,7 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Source fingerprinting / changed paths:** `pnpm exec vitest run test/agent/repository-source-fingerprint.test.ts`.
 - **Page manifest persistence:** `pnpm exec vitest run test/generation/page-manifest.test.ts`.
 - **Run-state persistence:** `pnpm exec vitest run test/generation/run-state.test.ts`.
-- **Plan construction and Claim reconciliation:** `pnpm exec vitest run test/generation/page-jobs.test.ts`.
+- **Plan construction and Claim reconciliation:** `pnpm exec vitest run test/generation/page-jobs.test.ts` (incl. the `reconcilePageClaims` suite's Claim evidence line-range validation, where whole-file evidence like `repo://a.ts` is rejected with `Evidence must cite the lines that support the Claim`).
 - **Per-baseline fast-forward caching / commit context / begin-view bounding:** `pnpm exec vitest run test/generation/repository-run.test.ts -t "fast-forwards every page after a docs-only Git commit"` (no-op fast-forward), `-t "asks Git about a shared baseline once while fast-forwarding"` (single baseline lookup), `-t "fast-forwards only the pages whose own baseline is unchanged"` (per-baseline caching), `-t "does not fast-forward a page whose baseline is missing from a shallow clone"` (shallow-clone full-review fallthrough), or `-t "commit context for the planner"` (the commit-messages-since-baseline list shape, caps, and edge cases).
 - **Host protocol schema:** `pnpm exec vitest run test/integrations/protocol.test.ts`.
 - **Host session manager (incl. begin-view bounding):** `pnpm exec vitest run test/integrations/session-manager.test.ts` (ten-tool surface, cross-host resumability, active-run guards, and the begin-view path-limit bounding tests `bounds begin path lists above the limit and keeps exact totals`/`keeps every begin path at or below the limit`/`accepts a plan submitted after a truncated begin`), or `pnpm exec vitest run test/integrations/begin-view.test.ts` for the pure `toHostActiveBeginView` projection (`HOST_BEGIN_PATH_LIMIT`/`HOST_BEGIN_CLAIM_ISSUE_LIMIT` capping with exact totals and `claimIssuePages`).
@@ -1679,7 +1710,8 @@ file or directory, or `-t "<name>"` to scope by test name.
 - **Ink components (expanded suite):** `pnpm exec vitest run test/cli/components/` (the shared primitives, the first-run telemetry notice, the header, the status/help/dry-run/error/auth panels, the run view, the Markdown renderer, and the interactive wiki-workspace manager), or scope by file — e.g. `pnpm exec vitest run test/cli/components/wiki-workspace-manager.test.tsx` for the workspace-selection keyboard flow, `test/cli/components/first-run-notice.test.tsx` for the telemetry-notice wrapper/width, `test/cli/components/header.test.tsx` for the compact header wordmark/provider/model, `test/cli/components/panels.test.tsx` for the status/help/dry-run/error views, `test/cli/components/run-view.test.tsx` for the ingestion summary and run view, or `test/cli/components/markdown.test.tsx` for the `MarkdownText`/`getTokenChildren`/`renderPlainTable` renderer.
 - **Mistral API-key redaction:** `pnpm exec vitest run test/agent/redaction.test.ts -t "redacts the exact value of MISTRAL_API_KEY when set"` (`sanitizeDiagnosticText` replaces the secret with `[REDACTED:MISTRAL_API_KEY]`).
 - **Mistral setup-wizard provider article:** `pnpm exec vitest run test/setup/credentials/steps.test.ts -t "orderedSetupSteps"` (the `mistral` provider's `provider` → `api-key` → `model` → `langsmith` step order).
-- **Wiki internal-link validator (dogfood):** `pnpm exec vitest run test/agent/wiki-link-validator-dogfood.test.ts` (checks the checked-in `openwiki/` tree passes validation) or `pnpm exec vitest run test/agent/wiki-link-validator.test.ts` (scoped unit cases).
+- **Wiki internal-link validator (dogfood):** `pnpm exec vitest run test/agent/wiki-link-validator-dogfood.test.ts` (checks the checked-in `openwiki/` tree passes validation) or `pnpm exec vitest run test/agent/wiki-link-validator.test.ts` (scoped unit cases: valid relative links, repo-root-absolute flags, stamp/strip helpers, reserved-file skipping, output-mode scoping).
+- **Wiki link normalizer:** `pnpm exec vitest run test/agent/wiki-link-normalizer.test.ts` (repo-root-absolute link rewriting to repository-relative paths, anchor/self-link preservation, single-edit idempotency, failed-rewrite reporting, and the normalize-then-validate flow).
 - **Wiki translation middleware:** `pnpm exec vitest run test/agent/translation-middleware.test.ts` (resolveTranslationPlan switching/sweep rules, beforeAgent full-pass translation, pending-marker retry on model failure/output-limit truncation, per-page failure isolation, and array/structured content flattening).
 - **CLI error diagnostics (`--debug`):** `pnpm exec vitest run test/cli/diagnostics/error-diagnostics.test.ts` (stack extraction/redaction/truncation, HTTP status, OpenRouter metadata, `previous_errors` cap).
 - **Env parsing/formatting:** `pnpm exec vitest run test/config/env.test.ts` (double-quoted unescaping, carriage returns, Windows-path regression, the OpenAI-compatible Entra auth round-trip, `MANAGED_ENV_KEYS` membership including `OPENAI_COMPATIBLE_AUTH`/`OPENAI_COMPATIBLE_ENTRA_SCOPE`, `OPENWIKI_PAGE_CONCURRENCY`, `BOB_BASE_URL`, `MISTRAL_BASE_URL`, `OPENROUTER_BASE_URL`, and the hosted OpenAI-compatible base URLs).

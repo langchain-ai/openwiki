@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:87e666cf5ffaef17116e411e98f71743914ab4d67e59769bced7ad9f3d5f88c5",
+  "pageVersion": "sha256:5bdd2df33fc2ba5479b49f86e4e3dde39119ee647873b8d52fc15609cdf13010",
   "claims": [
     {
       "id": "claim_881dbd60dd434311a4774d72dabe29af",
@@ -143,7 +143,7 @@
       "statement": "OpenWiki has no background ChatGPT token refresh loop; ensureFreshChatGptTokens runs once at run startup before the model is built, refreshing and persisting rotated tokens when the persisted token is expired or within the 60-second near-expiry threshold, and failing with a re-login message when no usable token set exists.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1560-L1584",
+          "resource": "repo://src/agent/index.ts#L1575-L1599",
           "version": "repo-lines-v1:sha256:b5411929e5fb9f4918bcd70da576618de797baf38e0b454bb128cc60cd412955:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYmZhMzEzNGM2N2IyZGY4MWZjMmZhOGVhOWQ1M2I4ZTUyNTA1ZjU0YzYyMDEwYmJlNjI3ZDZiNTkwYWNhNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYzhhZWUxOWFlM2E0Y2UxNjdkYmU5NWFiMmE1M2NmMGIxN2JmNjk1MWU1ZWY5ZTRmYTE3NWQ1NjEyY2RhYzEifQ"
         },
         {
@@ -165,7 +165,7 @@
       "statement": "For the openai-chatgpt provider, createModel builds a ChatOpenAI Responses-API client pointed at CODEX_RESPONSES_BASE_URL with useResponsesApi, zdrEnabled (store:false, required by the Codex backend), forced streaming, the chatgpt-account-id/originator/OpenAI-Beta headers, and a createCodexFetch wrapper that adapts the request body at the fetch boundary.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1327-L1363",
+          "resource": "repo://src/agent/index.ts#L1342-L1378",
           "version": "repo-lines-v1:sha256:672a9291b93a0cd3503cd47cb5fae2d9a3546f6d791dbc095197146c28afbd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmNhNTM3NjU0NzAzYmI1NTExNmZkZjAzYmM0ZmI4ODIwNmExNmU5MGIwNDQwZGJlYTNlNTJiOTA0ZDIwNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxYTU3NTJlM2VlNzA1OWNjOGEyNThmYTljY2MyZjQwNzA3NDczMTJkYWEwMzVjOWI0YTM2MzBjMjQxNmY0ZDgifQ"
         },
         {
@@ -197,7 +197,7 @@
       "statement": "createGeminiEnterpriseModel routes a single Vertex project+region+ADC credential to different transports keyed off the model ID via resolveVertexSurface: gemini (ChatGoogle generateContent), anthropic (AnthropicVertex via ChatAnthropic createClient), and openai-maas (Vertex OpenAI-compatible endpoint from vertexOpenAIBaseUrl, which also routes xai/grok model IDs).",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1641-L1742",
+          "resource": "repo://src/agent/index.ts#L1656-L1757",
           "version": "repo-lines-v1:sha256:3cedbc6d32d0d52a1ebcc5e93c0877bb972f6c03a3d9e6abd4a8d54ff4080502:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZTk3MGQ4Yzg3NjA1NGExNTUwMjhmZGEzNGM1OGVhMmY1NzgzNjcxYzc0NzNmMzEyMTkwMWYwZDIzMjRmYzMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzkyOWU5MWUwZjk5YzNlODI1ZGU2OWI0MzVmYjY0ODRkMWIwYTFkZjJmNDY1NjFhYmYxYTI5ZjA0MTg4Yjg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NTZhYjE0YzQ1ZWNkMmE0ZmNjOWI4MTEwMGRkZTYxMDFhMTVjMDI5OTA3ZjYzYWI3NTllNmI3MDBmNGM1Yzg4In0"
         },
         {
@@ -215,7 +215,7 @@
       "statement": "The Vertex openai-maas surface injects a fresh ADC bearer token on every request via createVertexAuthFetch (the OpenAI SDK's apiKey is only a placeholder the Authorization header overwrites), while the Claude-on-Vertex surface uses withAnthropicAuthEnvNeutralized to remove ANTHROPIC_API_KEY/ANTHROPIC_AUTH_TOKEN around the AnthropicVertex constructor so a leftover key cannot clobber the Google OAuth token.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1664-L1712",
+          "resource": "repo://src/agent/index.ts#L1679-L1727",
           "version": "repo-lines-v1:sha256:1190044902bc56d6bd8c6cf5722ef04ac494a53d2e4e07b830506e19814bd0b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY5MDA3YTdlNzVjY2RiMmMxOWVmYTlkOTVjNDNiZjc4N2YzM2EyYjljODI2NWM0YTVjZTY0MmZlNmRiZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMzExMzY2N2FlMWY2ZjQ5MzNmZTQ1MTAzZDgyOGEyZmRhMDgxMTJkNzBlMmMwNTllMmEzZThhZjZjYzg3OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1Mjc3YWNiNDMxNjBkMTc5NThlNTk5NzIwNDMyMjVmYTEwM2EyZjIwOTFhOGY5ZmNlODk4N2YwZTUwMDhiYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZjRiYmVlYzU0ZmRmYTk0MGMxYjkzMTJlNDk5MGUzNzhlZGNiOWM0NjU0NWVmNmY2MjQ0MzE4ZWYzN2UyNmYifQ"
         },
         {
@@ -317,7 +317,7 @@
       "statement": "Bedrock defaults its maxTokens to BEDROCK_DEFAULT_MAX_TOKENS (16000) via resolveBedrockMaxTokens (overridable by OPENWIKI_BEDROCK_MAX_TOKENS, validated as a positive integer) to avoid the 4096-token Converse API default cap, and resolveConfiguredMaxOutputTokens falls back to this Bedrock default when the provider-neutral OPENWIKI_MAX_OUTPUT_TOKENS is unset (after the OpenRouter legacy OPENWIKI_OPENROUTER_MAX_TOKENS and explicit OPENWIKI_MAX_OUTPUT_TOKENS take precedence); createModel passes it through as maxTokens.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1383-L1391",
+          "resource": "repo://src/agent/index.ts#L1398-L1406",
           "version": "repo-lines-v1:sha256:a72dab75357245dfb8e75d80ee5d8611047c0c0676079a91dd31f59ed387ea0a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0ODg5NjE0MTI0ZmYwYmFkM2MxZTNhMzAyYzRlZjAwODVhMGQzMWFkNGJiZGE3OGUwNDBlNGY0OWE4YzlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU4NDM0N2MyNDJlODA4MzZjMWVkNjJiNzBiMDY2Y2E2Y2I3YTNhMWRkNGNmOTdmNzNmOTVmMDUwNmQzMjNiYiJ9"
         },
         {
@@ -339,11 +339,11 @@
       "statement": "providerUsesStreaming forces the streaming HTTP transport for the copilot and bob providers (returning true for each): Copilot because its API rejects or empties non-streaming requests for non-GPT-5 models (Claude, Gemini) served over chat completions, mirroring the openai-chatgpt forced-streaming rationale; Bob because long generations can outlast the endpoint's response timeout, while streaming returns output (including tool calls) as it is produced. createModel applies it as a conditional spread rather than assigning streaming:false, since LangChain turns an explicit false into disableStreaming; it is used by both the bob ChatOpenAI branch and the generic ChatOpenAI branch (which serves copilot).",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1394-L1419",
+          "resource": "repo://src/agent/index.ts#L1409-L1434",
           "version": "repo-lines-v1:sha256:3db77786858d862948bad59234d7c688abd3f2433ccaebad412fe72b88096055:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZDA4NGQyOWM2NmE5YTY3NDcyMGI5ZDc4NDk2YjJkODkyNzFiYjMxMDA5MDA5NTI1NThiZDExODhmNzkwZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MDg5YTJlOTQxZTI3MjFmNWFiNmM4MDYwYjc0MzFhMjMzZDFiODMzODYyMWJkNWYyMWZmNTc4NDYxMTM1ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNDE3MjhlYjdiMWUwYmJlYzljMjFiNzcwZDE0YzE3OGEwODNiYTliYWRjYTM5ZmZkZWQ0MWRiMDNlMTZjYjcifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1421-L1443",
+          "resource": "repo://src/agent/index.ts#L1436-L1458",
           "version": "repo-lines-v1:sha256:7bb186f5139f7ff8aceab2cdb3ebdaecb9342bc568bc87ac501db7484e8b2834:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NWEyYThhMzM1ZDU5ODJkNTE2MzY0YjEwOGU3Njg2Y2U0YmE0NTExYTMwZjMxMDY5MGYxM2U3YWJjOTMzNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZmU1ZTUwOTkyNDI5MjMwMjBlMWYwZjBiMDVkNzRkMTg4ZThhYmI5MjVhZTUyZTljMGExZjJiM2YyNDUxOTUifQ"
         },
         {
@@ -357,7 +357,7 @@
       "statement": "resolveReasoningConfig in src/config/reasoning.ts reads OPENWIKI_REASONING_EFFORT, validates it against REASONING_EFFORT_VALUES (none/low/medium/high/xhigh/max), and returns a {effort, transport} resolution only when a capability is declared for the provider+model pair; otherwise it throws 'not supported'. createModel spreads exactly one of three option sets keyed off the transport: responses-reasoning (reasoning:{effort} on ChatOpenAI), chat-completions-reasoning-effort (modelKwargs:{reasoning_effort}), or gemini-thinking-level (thinkingLevel on ChatGoogle).",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1245-L1268",
+          "resource": "repo://src/agent/index.ts#L1260-L1283",
           "version": "repo-lines-v1:sha256:41644db8c502e7dee438df6b52d4b937e3b38483c5be472a359450690a91813e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MjUzMDFlZTg1MDE2N2M0NDM2Y2FjZjg0YTZkNWQwNDBlM2RhODc1MjY3NTgyYTdkYTNlNDYyZDU3NTc3NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwOTVlZTM0MDAwM2QzZWI3ZWE3MzhjNTQ2MDhiYmQ2MTZjZmU0ZWQxZGQzNjYzYTdjOGIzZGNkNWQwZWM1NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YWRlNTg4ODc1Y2Q3OGI4M2M2ZWVmZTdjZDkxMzcxYzM2NDM5MDEyMGU0ZDI1ZGU3ZDQwMjAzZjYyNzhjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YjAzNzZmNTllZmFkNWNlNTMwYTlkZjYwZWJiNDQ4YjU1MjYxN2FmMzhiN2Y0YmQ3MmIwYjc5YzMwN2YwMmUifQ"
         },
         {
@@ -371,11 +371,11 @@
       "statement": "gemini-3.6-flash supports reasoning effort via the gemini-thinking-level transport (values low/medium/high), which createModel maps to ChatGoogle's thinkingLevel option; the gemini provider also disables streaming and forces outputVersion v0 via GEMINI_THOUGHT_SIGNATURE_OPTIONS so Gemini 3.x thought-signatures round-trip across multi-turn tool calls.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1270-L1281",
+          "resource": "repo://src/agent/index.ts#L1285-L1296",
           "version": "repo-lines-v1:sha256:ca8c58598d65c91bdcd2cfad74c49cdb486c7d5ae68feb50cf0a0f7bd9b6d09f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZTYwNGQwZWU1MzE3YzVhYmQ3ZTUxMDc4OTY1OWYyMmRhZDVjZWIyMTE1MmRlMjdhYzM3MmM2ODA1NDNhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2OTA5YzlhOGVlMTc3ZGFkNjUwYTBiYzk4MDYwM2FiMTM4Mzg5Y2MxYzBjZmU2YWY3NmQwMGZlZDI0NDQ5NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNzMxODgxMzE5OGFkOTI2MTVkYzE4MzI0NmQ5NjA5ODQ5NGE2OTM2YjU1YjMzMTBhNWU4YTMzY2JkNmJkZTYifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1596-L1608",
+          "resource": "repo://src/agent/index.ts#L1611-L1623",
           "version": "repo-lines-v1:sha256:5beb939847d6a1870b1474bf20fd93a6e18cc4c745649a0048ad26c8929152dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllOTI2NzRhNjBkODg3NzM1MDhmYTNmOWE5YWIyNDU2NmEyOWU3YTc4YjFhZDYzNTFkMDk5MjdjMTFjZDJlYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NGVlOGE4ZDFhYTg0NTM5MWJjNjc5ZWI3MGNlN2Y0NmEzY2Q2ZmIyZDE2ZmNjYTY3ZmExNzhmNGY4YzFlMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MWE5MGZmNWIxMGU0NWQyOGQ5NDFkOGY2YTg1ZDIxNjA2NTNmN2FiNzU3ODRjMGUyNDIwZTZlMjBjYTE4MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZjE0MDdlZmU3MTEwMTc1ZWM5YjEyZGJmNTU1MWMzZGZmNjAzMWUxNjc1OGZlYzk0NzE3NjkzOWU1NGQ2NmQifQ"
         },
         {
@@ -401,7 +401,7 @@
           "version": "repo-lines-v1:sha256:c11e301d7bd1a73b3aeeecfd3084fc4d8ebb8c0a139cdd6efa8fd2f2dc8f6029:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MTkzNjliZGMyYTBlNGY2NDJjNzY2ODRiMzAzZTYwODQ1ZTFiNGMxNWZhNWZkNDdiYzU4MWVmYzA2M2UwYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNmU4MDAxODZlNWI5NTU4YmJjYTIyMTliOGQzZTI1ZWU2ZTUxYzhiMDlhMjAxYThkOTQ4ZGFmZDRjY2VmMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://test/agent/create-model.test.ts#L726-L755",
+          "resource": "repo://test/agent/create-model.test.ts#L768-L797",
           "version": "repo-lines-v1:sha256:896c8ce2072f6f55190346e949f752d8da9b04eeb5fae6294bc45547d3490ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NDQ4N2ZlM2UwODAyYWIyM2FjZGQ3ZTEzZTZkMDdiY2Y1MGI2MjdmYjVhZGZiNDgzMWI5NzQxZTI1ODg1MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNzU5N2FkOWY2YTY1YzVlMzhjZWU3MmI3OGZlNWZhODljZWI0YzdkZjE4MmNmNDYzNTkwZjk4OTUxYWRlNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4OWI3NGI1MDkzMTA2MzFmOTUxZDQ2NmY4ZTg2YWYxM2JmMjJmNTc0ZmYwNTk0NTdmNDg1M2ZhMzM1MmM2NGQifQ"
         }
       ]
@@ -411,7 +411,7 @@
       "statement": "The bob (IBM Bob) provider is an api-key provider targeting https://api.us-east.bob.ibm.com/inference/v1 (overridable via BOB_BASE_URL) and is the only provider with fixedModel \"premium\", so resolveModelId returns it verbatim and skips model selection; createModel builds a ChatOpenAI client with a placeholder apiKey and injects the real key per request through createBobFetch.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1406-L1420",
+          "resource": "repo://src/agent/index.ts#L1421-L1435",
           "version": "repo-lines-v1:sha256:0b104cb5d54d8962de284c3ef49694a65a2a83f8479eadab016f0017b1dacf50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNGJjYWYwN2I2MzgyZTFjYWM0ZjY3M2RjMmZjYTFmOWEyNGNmNDNjNzk2M2JlMGFmNTQ0NjA1YTAwYjVhOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3Y2E0NDY3ZmE2ZGJjNzRiODVmYTIxYWE2YWFkZjFlNTBiMWRhOGQ3MDg0ZTYwMmQxYTY4NWIxZWJjM2JmZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMDgyNDZhMWRhODZlZWIyYWVkZTdhM2NiMTdiODUxYWEzOGZlMzQyODdmNWQ4M2MyYzdjZmMxMTRiZTM5ZDUifQ"
         },
         {
@@ -519,7 +519,7 @@
           "version": "repo-lines-v1:sha256:5b446bfc0aefab61795fc7055b0160677021f529860d2723bd832f4e9b572fa5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1421-L1426",
+          "resource": "repo://src/agent/index.ts#L1436-L1441",
           "version": "repo-lines-v1:sha256:ef6e1710e543f81a78de25c46ca5fc225d8ba3f2653985b67f392ec03fbb90b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg1YTJhOGEzMzVkNTk4MmQ1MTYzNjRiMTA4ZTc2ODZjZTRiYTQ1MTFhMzBmMzEwNjkwZjEzZTdhYmM5MzM1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         },
         {
@@ -569,11 +569,11 @@
       "statement": "createModel has a dedicated mistral guard before the shared ChatOpenAI construction: it throws if getProviderApiKey(\"mistral\") is missing or blank (MISTRAL_API_KEY is required for the Mistral provider.) and throws if OPENAI_CUSTOM_HEADERS is non-blank (Remove OPENAI_CUSTOM_HEADERS when using the Mistral provider.), then falls through to the generic ChatOpenAI branch that reads the key via getProviderApiKey and the base URL via resolveProviderBaseUrl; mistral does not get a dedicated client class.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1210-L1216",
+          "resource": "repo://src/agent/index.ts#L1225-L1231",
           "version": "repo-lines-v1:sha256:9af638ccb27d88a651edd4c353689ffc1c9e5d55c6a8c888ac00399187c23c66:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA0ZDJmMzZjMmQ1ZjgyYjA3YWUyMzA1OTJmMmM3MmYyYzE0MjE2M2YzMjE5MTNiOGE5NDk3MTUxOTk2NmI5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YxNjNmNzc4NmM0MmNhODg5MjcwZjc1M2E3ODA2MjY0MjZjMDNmOTczYTA1YWRlYWVkZDRmYTRkMjcwZjBkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg0ODAyZDk0NmQ3YmY1ZjExMjgwOWRlNzg5MjUyYWU2NmY5NGM1ODlkYjA5MGMwYTNjODlhYTcxMmU5MzFlNSJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1371-L1381",
+          "resource": "repo://src/agent/index.ts#L1386-L1396",
           "version": "repo-lines-v1:sha256:8ee794dcc3ef2c642a7d3640638ab1eb97f67619531f7cc4189aae56d548c6a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkOTgwNTFiMGYzMDhlZWVhODBkNTRiYWIwZWQ2ZmQ2OGM4ZDI4NjViMmMwOWY3Y2Q2MzNhNWNkZDVjODE0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YmYxNTAyNmQzYzdiNjNjZGM0OTdjMWU0NTU0ZDhiMmY1MGU5YWU4NDk3MDZkMzBjMzQ3NGFiNWEzN2JhOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OGQ4ZjQ1ODgwN2VlNWRiZjM0ZDQ0N2E2NzJjMTc2YzU4NjFlM2UzNTcwZDViNjRjZWRmMjY3MWEwZWMxZjYifQ"
         }
       ]
@@ -593,11 +593,11 @@
       "statement": "createModel layers OpenAI-compatible gateway compatibility fixes on the shared ChatOpenAI construction, all gated on provider === \"openai-compatible\" and none affecting the openai/fireworks/nvidia/mistral providers that share the branch. On the chat-completions transport (the default, OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API unset) it installs createOpenAiCompatibleFetch, whose normalizeOpenAiCompatibleChatCompletionsBody rewrites doubly-nested text-block message content (content: [[{type:\"text\",text}...]]) back to the single-array shape strict gateways expect, leaving the request untouched when it is not a recognized /chat/completions POST or holds no content to fix. It sets supportsStrictToolCalling:false so optional tool fields (the Claim id) preserve non-strict semantics, while an explicit strict:true passed to bindTools still overrides. When OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API=true it switches to the Responses API transport and skips fetch normalization.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1400-L1476",
+          "resource": "repo://src/agent/index.ts#L1415-L1491",
           "version": "repo-lines-v1:sha256:13d178c56a6cd12272241570ee388ebb59d2839f68a0cc2cb2185f4d9d450805:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMzFiZjE4NTViMWMxNGRiMjQ4MTc3NjI2OWU3ZTgzODc2ZmY1MzE3NWE0MWJlMWI1OTMzNzJhYmJlNTMwNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNTUxMDRiMzBkYzdjZDlkYjI3MTQyZDhmMzkwMTZiM2EwMzgxY2JiNGE2MjE1NTc5YTFmZTAyNGFmN2M2NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNDdkNTU5MTVkMTRjOGFiMmJmODkxMWNkNTRiODdmZjhhOGFlZTkyZDdiMTM4MjhlYzg2ZGE0Mzg4NDgyNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMDRiZGEwYjkyY2Y4MjNhY2M2MDEyMTU4Mzg4MTA5NGU4NGZmYTUzYjJjYTVjNjhiNTg5NGQzMzMwMDQwYTUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1431-L1433",
+          "resource": "repo://src/agent/index.ts#L1446-L1448",
           "version": "repo-lines-v1:sha256:5a0759d0a4990fe8de224e2eefdeb033ebe2610878606b05cf76475796449d04:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNiYWUwNWRlMzY2MmEyODM2YTU0YTJkM2JmMjk4Nzk0OWRjOTg4MDA2Yjc3MzQ3Y2RiYzgxZWRjMzhhNTRkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYzYjhkYTJmMDZmNzMxMWI1OWFmMWJhYWMzMmE3MTBjNDI0NGIyYmE3MDEyZWE0MTc1MWVlM2E1OGE3YmNmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY1Nzk0NTQ2NDFmZDI0YTcyMzU0MTU1NDc2MDYyNjY1ZGI3YjBkOGQwMzgzZmNhOTkzYjAwNDBjODE2MzdhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjYyZTRmYTVkZGI2MTczYTVlN2U1ZmI2YmZlZDBmYTZkYjk1Mjg4ZGRkMDdiNWY2NTUzMmFjMTFkZDU4NWI3MCJ9"
         },
         {
@@ -612,27 +612,27 @@
     },
     {
       "id": "claim_ff494992f64d4ed1ada3e0d566f2f6cd",
-      "statement": "OpenAI-compatible gateways that emit a reasoning-only first SSE delta without role:\"assistant\" (z.ai GLM) cause LangChain to aggregate the stream into a ChatMessageChunk/ChatMessage (generic role) that the agent loop's wrapModelCall validator rejects with `expected AIMessage or Command, got object`, silently ending the run. Two fixes preserve the streamed text and tool calls. OpenAICompatibleCompletions (a ChatOpenAICompletions subclass installed as the `completions` client only on the chat-completions transport, i.e. when `provider === \"openai-compatible\"` and not using the Responses API) overrides three methods: _convertCompletionsDeltaToBaseMessageChunk coerces an undefined defaultRole to \"assistant\", keeping roleless deltas in the assistant stream during aggregation; getNumTokens estimates streamed usage locally (Math.ceil(text.length / 4) via extractContentText) instead of fetching tokenizer data, so offline or non-standard gateways that do not return a usage block still produce a token estimate; and _generate retries an interrupted streaming call when the underlying fetch throws a TypeError \"terminated\" whose cause is undefined or carries UND_ERR_BODY_TIMEOUT/UND_ERR_SOCKET/ECONNRESET (isInterruptedStream), restarting the aggregated call (only aggregated .invoke()/.stream() entry points retry, since stream() callers may already have consumed deltas) with exponential backoff capped at 8 s up to maxRetries attempts, rethrowing on abort or any other error and throwing `OpenAI-compatible response stream interrupted after N attempts. Check the gateway connection and idle timeout.` when retries are exhausted. coerceRepositoryWorkerModelResponse (src/agent/repository-runner.ts) is the repository-worker boundary safety net inside the NO_DELEGATION_MIDDLEWARE wrapModelCall hook: it passes through an AIMessage, but rebuilds a generic ChatMessageChunk/ChatMessage whose role is undefined or \"assistant\" (isGenericAssistantModelResponse) as an AIMessageChunk/AIMessage, parsing the raw additional_kwargs.tool_calls via collapseToolCallChunks (stream chunks) or parseRawOpenAiToolCalls (final messages) so tool calls survive the coercion. Separately, the openai-compatible provider defaults to the safe \"updates\" LangGraph stream mode rather than \"messages\" (which routes .invoke() through chunk aggregation where roleless deltas break); OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES=true opts back into \"messages\" for endpoints known to emit a role:\"assistant\" first delta.",
+      "statement": "OpenAI-compatible gateways that emit a reasoning-only first SSE delta without role:assistant (z.ai GLM) cause LangChain to aggregate the stream into a ChatMessageChunk/ChatMessage (generic role) that the agent loop's wrapModelCall validator rejects with `expected AIMessage or Command, got object`, silently ending the run. Two fixes preserve the streamed text and tool calls. OpenAICompatibleCompletions (a ChatOpenAICompletions subclass installed as the `completions` client only on the chat-completions transport, i.e. when `provider === openai-compatible` and not using the Responses API) overrides four methods: _convertCompletionsMessageToBaseMessage preserves tool calls in non-streaming replies by rewriting role to assistant when a final message has undefined/null role but a non-empty tool_calls array; _convertCompletionsDeltaToBaseMessageChunk coerces an undefined defaultRole to assistant, keeping roleless deltas in the assistant stream during aggregation; getNumTokens estimates streamed usage locally (Math.ceil(text.length / 4) via extractContentText) instead of fetching tokenizer data, so offline or non-standard gateways that do not return a usage block still produce a token estimate; and _generate retries an interrupted streaming call when the underlying fetch throws a TypeError terminated whose cause is undefined or carries UND_ERR_BODY_TIMEOUT/UND_ERR_SOCKET/ECONNRESET (isInterruptedStream), restarting the aggregated call (only aggregated .invoke()/.stream() entry points retry, since stream() callers may already have consumed deltas) with exponential backoff capped at 8 s up to maxRetries attempts, rethrowing on abort or any other error and throwing `OpenAI-compatible response stream interrupted after N attempts. Check the gateway connection and idle timeout.` when retries are exhausted. coerceRepositoryWorkerModelResponse (src/agent/repository-runner.ts) is the repository-worker boundary safety net inside the NO_DELEGATION_MIDDLEWARE wrapModelCall hook: it passes through an AIMessage, but rebuilds a generic ChatMessageChunk/ChatMessage whose role is undefined or assistant (isGenericAssistantModelResponse) as an AIMessageChunk/AIMessage, parsing the raw additional_kwargs.tool_calls via collapseToolCallChunks (stream chunks) or parseRawOpenAiToolCalls (final messages) so tool calls survive the coercion. Separately, the openai-compatible provider defaults to the safe updates LangGraph stream mode rather than messages (which routes .invoke() through chunk aggregation where roleless deltas break); OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES=true opts back into messages for endpoints known to emit a role:assistant first delta.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1136-L1202",
-          "version": "repo-lines-v1:sha256:e8906632b18768e58bc65168f722a5d9be0e94b2a764f33ce3cf6ea9fb652973:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1N2FkNmU0MDkxZTA3NjM4MTEwMDAzZGQ5MjViN2U0NWJlNDQ3NTUwNjJjMmU1NWY3Yzk2MzdjMDIzMDYxZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwM2FlNTZhNzM2NmUwNmM1NTcwOTUxNzM4YjA3ODdiMmQzNzVhMDcxN2Q5YmZlMjczYmNlMWRiZjc1MjYwZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhY2I2ZGFmNzBiM2FiZTA3NDI0OGUzOWI2MDMyMjA1NGQ4Njk1MDcyYzMzNmE0YjMyZjQ0NmE0NzA2OWEwMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NWRhN2UwOWZhM2YwYzRiYmE2MjI1MGIzODg4OWM0NDFkZTgwMjJkZTk4YmRjN2NmZGNiZDZiNTA3ZTEwZTkifQ"
+          "resource": "repo://src/agent/index.ts#L1136-L1209",
+          "version": "repo-lines-v1:sha256:c7690d328adc9bbd344dc62a708eada825880347eaedb0e1562a4b768319a9a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5N2YwMDZlOWUxMTg2NmJhY2QxMjUyYzViMDhkMGIzMDU2YzhlMzA3OWM1NmM0NGJkMGIxOTA5YTkzOThiMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhY2I2ZGFmNzBiM2FiZTA3NDI0OGUzOWI2MDMyMjA1NGQ4Njk1MDcyYzMzNmE0YjMyZjQ0NmE0NzA2OWEwMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ODY0ZGNhMDhhZWE4N2M2OWQ5OTQ1YzQyYmRmZDU4MDFhMWIxYTJkOWRkZTRhZTk3OGY5Y2I0Mjk5ZTc3ZWQifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1382-L1390",
-          "version": "repo-lines-v1:sha256:57c33c1d22a519648674ab3a3a90f03a2392fe6b8965bff7e4e9fd15b054227e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJkMTFjYWY0M2U5N2VmMzY5ZTZiZWVkMWEyNjhiZDA1ODM4ZjI5YjlkZDI1NGJmNjliYTY0ODg0MTQ3MjM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg1YTJhOGEzMzVkNTk4MmQ1MTYzNjRiMTA4ZTc2ODZjZTRiYTQ1MTFhMzBmMzEwNjkwZjEzZTdhYmM5MzM1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjkwODlhMmU5NDFlMjcyMWY1YWI2YzgwNjBiNzQzMWEyMzNkMWI4MzM4NjIxYmQ1ZjIxZmY1Nzg0NjExMzVkYyJ9"
+          "resource": "repo://src/agent/index.ts#L1460-L1463",
+          "version": "repo-lines-v1:sha256:d8e2475b92e0125c55a6dd7d1e09ea2d333446e0678fe536b3208088207a3ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVmOTRkYjIwODI0ZDk0NDJjMjgzOTkwNzRiN2I4MWM0NjdiNjIzZjUwMmU5MTgyM2YwOGM5MjNhYmM0MGNiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYzYjhkYTJmMDZmNzMxMWI1OWFmMWJhYWMzMmE3MTBjNDI0NGIyYmE3MDEyZWE0MTc1MWVlM2E1OGE3YmNmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZiY2Q1MWUzMGQxNDM5NzNjYjI1NGMzMzdhOWMzNjY2NWQ5MWE2M2RkM2ZmODM2ZWNlYmY5MDZlNzYzZTE1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQwZjJkM2EzYWFkYTI3NTg2NDU3OGQwYTQzOTE1NjM4ZDU0M2ZlY2EyYzk0ODU4ZGI5NDEyMTFlODZjZWYyYiJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L671-L674",
-          "version": "repo-lines-v1:sha256:e2e999d1b1a92731302be60de01f068c0c45a73555cd82b72537cb0573d266f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGEzNzcyMjkwNjQ5NTA4NDFjYmZmMjdiZGMzYzY2NjBiOGQzYzFmYzdkMjcwOGE4ODI0YTRlZGIxMjQ2YTVjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzZDUzNWNlMzgwNjNkNmI0YzUxZDhjMzg2YTdmOWIzZTU4MGExNGExMGMwN2IxOThkZmFmMTljOTNhM2JmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2UzMTU5OGNlZWE3ZTc5Y2VlN2MxNzQyYjZiNjU0MWViZGVkYmM5ZTQ3MWNkNmE0ZTA0MzhhZWVjNTEzYTA2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGFmZDc3NjVhMWUxOWU2NjUxYTZlOGFiZmVhNmI3NDgyNzI5ZDUwNzFlMmIzMzQ5ZDJmODUzZGFjYzM4OGFiZSJ9"
+          "resource": "repo://src/agent/index.ts#L679-L691",
+          "version": "repo-lines-v1:sha256:7627bf9cef9871e8514bbdbdb78e92d830ac67e023e3cf8d39f7eddc4724d114:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2EzMGZhYjEyZjljM2ZmZDE2YjEyZGJmYzI3M2ExOWUzOWZlMGMzZDNlY2QxZDA3OGMzOWMzNmM2MDdmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YTg3YzcxZGYwZDhhNzZjOTEwNzA1MjJiMzVhZWViYWIzYzE3M2I2Y2Y1ODRjMWQ2NDU1YjYwODAwM2E5ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNzc3NjMyMGM3YWMxOTY1ODRmYmRlM2U1MGI0ZTA0MTUyNTc4ZjY5NDFlZGYxMDM4NmEzYzE3MGExMTM3YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjZDkxZmUyZmJjMjZjMmMyYjA0MzMyOGQwMTZiMjg1Y2IyZGNiNzJmNzQxYzg0NmM3YzBjNzM4NTY5ZDUzNWQifQ"
         },
         {
           "resource": "repo://src/agent/repository-runner.ts#L116-L123",
-          "version": "repo-lines-v1:sha256:3c8b0fbe216da2a13d200e22c1798c43029988bb32b79ffd6aba3b49a4111cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVlMjZjZDkyMzY2ZjYwZDhlZDkyZDAyMzlmMDdmZWY3NGNhYzE0YWE2OWFkZGY5YzJjYzBkMTFlYjAwYTQ2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY0N2QyYjUyM2NlZjQ2NmIxN2I0MzU0MWMwMTQ2ZDQ3M2U5Yjg2YzBhODdiMjgwZTRkYTBlMjhmZjcyNjczMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U0MTM3Njk1MDExMmQyNjNjOTZlMzYyYmNkZWJlMWEzMTk1OTM1MDFjYTliZjY4Yjg4OGQ5OWNjMDUwYmVlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE2Y2YwOGRjYjI2ODZkOTdhN2IzMDY1N2IyMzUxYTE0NzMxY2EzZTdkOWYwODg5MDU4MzZlMmYyOTA2NGQ1NyJ9"
+          "version": "repo-lines-v1:sha256:2697b943c7e4536ea28de5b2aa82f0c0af7712ea30baa4a3c7f9a886cc5429c2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ4MzljMDg0YzgyNWE0ZjlmNGI4OGE3YjcyOTRjNTc5ZjQ2MGE5ODAxZDQ3MjkzYmZiZDM5Y2M4NTA0ODBiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQxYzJjYjYwMzNkYzFmZDA4MjE5MGRiYTMwOGRlYjZkYjg3NDg0MGZkNWU5NzE4ZWQ3NzQ1MjBiZTdhZmQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2I1OTNkZGIyYzJiYTQ4NTQxMDIyMDgzMjUxY2U1ZDZjMzQzZGJlYWU1NTcxYzhjMmQ5OTMzNTY1NzM4NGIyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzI2MTE5ZDk3YmFkMWMzZTQxNWNkYTZhNWI4NTY2NGZlOGZkYTYzNjZiYWQ1ZDEwYWMwZjNlNzk2NGRiNzBhMSJ9"
         },
         {
           "resource": "repo://src/agent/repository-runner.ts#L514-L566",
-          "version": "repo-lines-v1:sha256:b23a29a2d6910c85b11afe26511ef56c030fa273cbeb9c950f4b322f9e64631e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MzZiNWZmMDJkY2RkZDllNmI4NDg5OGE2NTE4MDRiNWViZmZjMjcxZTQ3NzkyZTU0MzljMDk0Njg2ZTI0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDA2MzVhZWFhZDk4ZmJhYzIwMDIyMDM3OGNkZGUwOWFiNjgyYjMyYTc1ZTM0MDFlNTIzNTJmNTJkZDFkOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OTljZTcwMzcwODUzMWMxYjkyMmIyOTgwMmY2MDQwNzdhOWI2OTE4M2UwM2ViMmFkYTIwMGI2MGY4ZmE4NDAifQ"
+          "version": "repo-lines-v1:sha256:bb440156b171b0550a8f38cd922d9ea56081ba8137b21ce461d89ea6f2dae715:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmI0NzljZDkzNmM4MTE0ZTI5YjQ4OWY5MjllZjk2MzkyNGU5YzZiYmJiZjM4MjhkMjhmNDNkN2Y5NmU2OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NDRmZTA5ZTZlZjhlMTZmMWMzN2EwNWEzOWNjNTIxNWRkMjUxNzE3NTZiYmI2M2M1MjllYmQ3ODQ5Y2RmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTU0ODk1ZDY3NTQwM2FhZTM4NGJkZjI1N2IwYTdjOTY5MWVhYjU1MDZlZmVjODgzYzA4ODQ5YWI2MTczZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiNzAzZjA5NmU1Mzk1MzU1ODkwYmE1MDExNWUzMzFkNWJiZmM0Nzg0ZWE3N2Q2YTg5MmFmZmM1ZTNiZGRhMTIifQ"
         }
       ]
     },
@@ -675,6 +675,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4ae42b5bf5da8a39f6ccefdf3ba3f50fdd865f747d05d7853e7048ca476b18a4",
+  "pageVersion": "sha256:76b4789474e6acd81bb3a9b4ab623619d4059f045849c46a44eba91c61c1ea3a",
   "claims": [
     {
       "id": "claim_5836585e22d244e79875961ea0a09258",
@@ -15,11 +15,11 @@
           "version": "repo-lines-v1:sha256:73222e93d7a59960a04ad2d04e2047d3d382e90bdcb1b2837d88709fe306cb63:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZjMTQ3NTdiOGUxZTlkNmE3ZGVlOTkwMmU5MDQwN2FkOGNmNjczYjNlOGQ3NjNlMjc5NTBkMTlkMDY3OGQ2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTEwYjQ0ZDliYjU0MDFlZTQ1YTBhZDhjMTNkZWJhNjNhZDVmNzUwYjQ0ZGJmOTg5Y2I0YTNkOThjNGViZDEwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRhNmQ4MjdmNjM4ZTQ2NGVjNDYxNzAwNWMyMTI4OGQ4OTM3MGVhNzcwMmIyMmEwMzE5NTVmNmIxYzA1MWQ2ZiJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L139-L153",
+          "resource": "repo://src/config/constants.ts#L143-L157",
           "version": "repo-lines-v1:sha256:79750013380d6c92a70688f57297adeb769bf7439be9f82a5fd9b37c3a77a515:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NzlmMWQ0YzY4NTZlZDI2YWUwNzI3MjRmMDYzOGZhYzdjNDI1YmJiNTg1OWQzZjE1ZGMwNzE2YmM5M2I4YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDYzMmRkY2YxYmYzMmM2YWRjZGRhMTk4NmVhYjg2OGRlYjNjMTQ3MmJmNjEzNzgyZTUyNDYxMWQxMTRjMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZDk3NmQ4NWMyMDRlZGQwN2Q5NmVlNDQ4MmYwNDg4MmU5YzRiMzg5N2E2MTEzMDM0MTdhMWYyY2VjMDQ3YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMjg5NjA0MjI3YWMzZWZkNGZhZjMwNjE2NGJlOTQyOTc3MmMwM2FkNTQ1NWFhNGU5NjM0YWNhMDgzYjdiZTYifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L280-L296",
+          "resource": "repo://src/config/constants.ts#L284-L300",
           "version": "repo-lines-v1:sha256:f4763bf1fb492e8d98df8eeb825d7e7ecf57fb598ba20d55274dee860545d9b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzY2M2OTI1ZWEyOTJkMmU3M2MwYWE2YzY2YTJmM2RkODJlODM4ZDQ5MDc1NTNkZTA2N2RhZmMyZjgyOTU4MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMGI5ZTExMDJiMDAyMDJkZDU1ODYxODVjODFkNjdlOGMwMWYwNmNiYTk3MDZiNzJhZWFhMzFjNDkwNmIyZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNGVjYzI4MWI0YWU1NjU3NmMxZWViZmIyNDVlNTM4MGMxNTljYWUwOWJkNGZjM2I1NTAxNTg0MDI5ZTBlMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3YjZhNzIxZDgwZDlmNDdiYjk3Mjg4M2RkMTQ5MTQ4OTRjZTI1YTkxZmQyMjc2YmY3OWFlYWJiY2ViNDQ1OTYifQ"
         }
       ]
@@ -29,7 +29,7 @@
       "statement": "OpenWiki runs in two modes: a default `code` mode that documents the current repository and writes to `openwiki/` in the repo, and a `personal` mode that documents connected sources and writes to `~/.openwiki/wiki`.",
       "evidence": [
         {
-          "resource": "repo://README.md#L268-L275",
+          "resource": "repo://README.md#L272-L279",
           "version": "repo-lines-v1:sha256:eda92663d1eae7b6889942085d91994447ae257dbfd01e507710b830a54a8aa3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRjM2ZiNDc1ZGVmZGY3Y2NkMTkxMGVmMjAyYzIwMmY2NDU3YWRhM2QzNjRmNzIzODU2MmI5ZTE0NjA3Zjg2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRhY2VmZjFkOTI5YWNkM2I0ZmU5YmY1OTZlODlhMzE1MTkyOGYxMjNlZTJlOTllMzUwYmI2MWVkMjAxZTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M4ZWQ0OTRlYTNkMWU4MTgzMzRhNTUzYmE1Y2UxMWU0MGI1YjgyNWY5ZGMwNGM3ZjAzZWFhNTRkZThjZTJmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBiYzhjMTdlZjAwNWQzZWZjNGI0MzQ3ZWE2MTJkYjE0MDI5ZWE5NGQzZDIwOWZhNmYwNDEzMmM1N2IwNWE1MSJ9"
         },
         {
@@ -57,20 +57,20 @@
       "statement": "The `dev` script runs the CLI from TypeScript source with `tsx` (`src/cli/cli.tsx`) while the shipped `openwiki` binary and `start` script run the compiled `dist/cli/cli.js`, so development and released behavior share the same entrypoint code.",
       "evidence": [
         {
-          "resource": "repo://package.json#L46-L68",
-          "version": "repo-lines-v1:sha256:d329f37c29bb3929a0bc56bc2e5c86a217ad1eb1f57d0c15516efa5df6c2abd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NWRiOTExZDJjOWZjYTVkZjllZmNjMzExMjdhMGJjMGI0MzUzYjI1NGIzYTMzMjQ4YjAxNTc2NTBlZjU2MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MDljNWYzMWE3NDlhMDNjM2RlNWNiYjEzYzUxYjM5YTNlN2MzNmIyZmRhZGY5Y2EwZDczYTQ0ZGMxODRhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NmQ1NDU2NzAzM2ZlODIwYjEyNTA4MTk5MzY1NjZiNGNlZDk1ZjYwMzgzYWQ4YTMxOWExMTc3ZGVlNmFlMzYifQ"
+          "resource": "repo://package.json#L10-L12",
+          "version": "repo-lines-v1:sha256:73222e93d7a59960a04ad2d04e2047d3d382e90bdcb1b2837d88709fe306cb63:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZjMTQ3NTdiOGUxZTlkNmE3ZGVlOTkwMmU5MDQwN2FkOGNmNjczYjNlOGQ3NjNlMjc5NTBkMTlkMDY3OGQ2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTEwYjQ0ZDliYjU0MDFlZTQ1YTBhZDhjMTNkZWJhNjNhZDVmNzUwYjQ0ZGJmOTg5Y2I0YTNkOThjNGViZDEwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRhNmQ4MjdmNjM4ZTQ2NGVjNDYxNzAwNWMyMTI4OGQ4OTM3MGVhNzcwMmIyMmEwMzE5NTVmNmIxYzA1MWQ2ZiJ9"
         },
         {
-          "resource": "repo://package.json#L47-L47",
-          "version": "repo-lines-v1:sha256:6c98f5b27764c9bd348099f9395de2706c4a09eaaac02b733869c4af1c6f69a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM5OGY1YjI3NzY0YzliZDM0ODA5OWY5Mzk1ZGUyNzA2YzRhMDllYWFhYzAyYjczMzg2OWM0YWYxYzZmNjlhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM5OGY1YjI3NzY0YzliZDM0ODA5OWY5Mzk1ZGUyNzA2YzRhMDllYWFhYzAyYjczMzg2OWM0YWYxYzZmNjlhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxZjZiNzRjNzQxYjk4OGZmYjljZWY1YTkyNjRkODFiZGNjYjdkZTljYzRhNDNiMjA1Njk1ZWUyNTk1ZGY4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDYwOWE4ZWM1OGQwNTMxODY2OGRhNWViMjM5ZDhjMTg4YTNjYjkwYjBmNDIxOWFjZWQ3Y2RlMjU3NTFhMjZmYSJ9"
+          "resource": "repo://package.json#L46-L69",
+          "version": "repo-lines-v1:sha256:852f4b9634189d640c92ce5dfcafd8690890b95a9d4fd39664a2255906f3ef56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjM1OGU1ZDFkY2Q3YjhlMTJlMDE5OGI4Mjg4ZDY3MDBlNmM0M2Y5NTUxNGM0MTlkZWE2NTE5N2IzNWM0NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTcwODdkNzg2YTUzZTg1ZjIwMTJjMGFiMTQwNWI4MDcyODVlOGMzZDQwYmI1YWExY2YzMDNkNTkxMTcxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YzRlODU1OWJjYzcwODA5Y2M3MGRmMzc1OWZmNWY2YzhmNmRiNGQxMzNiZjc1MjhlMWVkZmQ2ZmY0ZGY2NzcifQ"
         },
         {
           "resource": "repo://package.json#L52-L52",
-          "version": "repo-lines-v1:sha256:41c8fde954bcf9e508950d8b999477a903597b3b0afe5b9a3a49c4a575c939e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjOGZkZTk1NGJjZjllNTA4OTUwZDhiOTk5NDc3YTkwMzU5N2IzYjBhZmU1YjlhM2E0OWM0YTU3NWM5MzllNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjOGZkZTk1NGJjZjllNTA4OTUwZDhiOTk5NDc3YTkwMzU5N2IzYjBhZmU1YjlhM2E0OWM0YTU3NWM5MzllNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDM0NDZjMjU1NmNmZWU4MjRlZWI0YTlhYWQ0MmQyZjgxNjYxY2I5MTY2NThjOWRjMjRiNjBkM2NiOTUwZmRhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTJlOTJkMjlhODRkNTZhODM3ZjM4Zjc3NzMyZGI3NjI0NDRhOWMwNTUxNzBjZDExZDU2N2RhN2E5OTk2NmRjZSJ9"
+          "version": "repo-lines-v1:sha256:f64982d63ed7384692665169570ddb324de9a3f9fa1cf0ac248f82b6f4d278ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY0OTgyZDYzZWQ3Mzg0NjkyNjY1MTY5NTcwZGRiMzI0ZGU5YTNmOWZhMWNmMGFjMjQ4ZjgyYjZmNGQyNzhhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY0OTgyZDYzZWQ3Mzg0NjkyNjY1MTY5NTcwZGRiMzI0ZGU5YTNmOWZhMWNmMGFjMjQ4ZjgyYjZmNGQyNzhhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDYwOWE4ZWM1OGQwNTMxODY2OGRhNWViMjM5ZDhjMTg4YTNjYjkwYjBmNDIxOWFjZWQ3Y2RlMjU3NTFhMjZmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWFmZThiMThmYmIxNjFlYjJjMTUyMjhjYWJjZGQwYmE0MmUyN2FlMDRjODJlZjkzNzFjNjk1YzY2YjQ4YzcxMSJ9"
         },
         {
           "resource": "repo://package.json#L66-L66",
-          "version": "repo-lines-v1:sha256:8a399580bf99293ce4401ce3e32ba81489ca891dd9ec3f2b1f2227286ad647fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGEzOTk1ODBiZjk5MjkzY2U0NDAxY2UzZTMyYmE4MTQ4OWNhODkxZGQ5ZWMzZjJiMWYyMjI3Mjg2YWQ2NDdmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGEzOTk1ODBiZjk5MjkzY2U0NDAxY2UzZTMyYmE4MTQ4OWNhODkxZGQ5ZWMzZjJiMWYyMjI3Mjg2YWQ2NDdmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDM2YzliYzk1MDgzZjNmZGZlZGEyYzI1MDA5YmFlMWYzMTBlNjkyM2Y1ODE2M2ViNDljNWE0OGJkZDgwYTU0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIyZGU0YmE3NjRkNTRjOGRlM2Q2YjlmZDE3MjU4MzIwMDkzZDVlNDE3NjEwNzY4ODY3OTZmMjMwYzJmZjAyNyJ9"
+          "version": "repo-lines-v1:sha256:994a5a709eee7e3bc4e043a714628f580a99415827f91f29fcbdc73759c3af57:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk0YTVhNzA5ZWVlN2UzYmM0ZTA0M2E3MTQ2MjhmNTgwYTk5NDE1ODI3ZjkxZjI5ZmNiZGM3Mzc1OWMzYWY1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk0YTVhNzA5ZWVlN2UzYmM0ZTA0M2E3MTQ2MjhmNTgwYTk5NDE1ODI3ZjkxZjI5ZmNiZGM3Mzc1OWMzYWY1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RlMzE3ZDZkYmEyODdiM2QyNGJiZTQ3ZjYwMjE0MDE4YzMzMTdlZWI4ODk0N2I0NTMyYTliOWFjMzJjYTI0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODAzMTBkMzIyZmQ2ZDcyYTk4NTgwOGNhYzY1OWUxMjZhYjhlZGIxMzdiOTZjYTc1YzJlN2ZhZGRhZmE1NjM1MSJ9"
         }
       ]
     },
@@ -79,16 +79,16 @@
       "statement": "The developer build produced by `pnpm run build` compiles both the server and client TypeScript project (via the `typescript7` compiler binary) and copies visualizer assets, and `pnpm test` gates changes by typechecking, building, and running the Vitest suite with coverage.",
       "evidence": [
         {
-          "resource": "repo://package.json#L46-L68",
-          "version": "repo-lines-v1:sha256:d329f37c29bb3929a0bc56bc2e5c86a217ad1eb1f57d0c15516efa5df6c2abd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NWRiOTExZDJjOWZjYTVkZjllZmNjMzExMjdhMGJjMGI0MzUzYjI1NGIzYTMzMjQ4YjAxNTc2NTBlZjU2MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MDljNWYzMWE3NDlhMDNjM2RlNWNiYjEzYzUxYjM5YTNlN2MzNmIyZmRhZGY5Y2EwZDczYTQ0ZGMxODRhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NmQ1NDU2NzAzM2ZlODIwYjEyNTA4MTk5MzY1NjZiNGNlZDk1ZjYwMzgzYWQ4YTMxOWExMTc3ZGVlNmFlMzYifQ"
+          "resource": "repo://package.json#L46-L69",
+          "version": "repo-lines-v1:sha256:852f4b9634189d640c92ce5dfcafd8690890b95a9d4fd39664a2255906f3ef56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjM1OGU1ZDFkY2Q3YjhlMTJlMDE5OGI4Mjg4ZDY3MDBlNmM0M2Y5NTUxNGM0MTlkZWE2NTE5N2IzNWM0NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTcwODdkNzg2YTUzZTg1ZjIwMTJjMGFiMTQwNWI4MDcyODVlOGMzZDQwYmI1YWExY2YzMDNkNTkxMTcxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YzRlODU1OWJjYzcwODA5Y2M3MGRmMzc1OWZmNWY2YzhmNmRiNGQxMzNiZjc1MjhlMWVkZmQ2ZmY0ZGY2NzcifQ"
         },
         {
           "resource": "repo://package.json#L48-L48",
-          "version": "repo-lines-v1:sha256:0c86a5bae67106838a0c07436d27640151fffbe216ca5b9a8323709b998f2c3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NmE1YmFlNjcxMDY4MzhhMGMwNzQzNmQyNzY0MDE1MWZmZmJlMjE2Y2E1YjlhODMyMzcwOWI5OThmMmMzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NmE1YmFlNjcxMDY4MzhhMGMwNzQzNmQyNzY0MDE1MWZmZmJlMjE2Y2E1YjlhODMyMzcwOWI5OThmMmMzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTEyNDdhZDdlNjU0NDE1OGVmZDE0NGRmNTNjYzBhODc4MGVjYjA3OGQ4ZTNmNWIxODJmZDE4NWE0NzdjY2ZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM0NDZjMjU1NmNmZWU4MjRlZWI0YTlhYWQ0MmQyZjgxNjYxY2I5MTY2NThjOWRjMjRiNjBkM2NiOTUwZmRhYiJ9"
+          "version": "repo-lines-v1:sha256:6c98f5b27764c9bd348099f9395de2706c4a09eaaac02b733869c4af1c6f69a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM5OGY1YjI3NzY0YzliZDM0ODA5OWY5Mzk1ZGUyNzA2YzRhMDllYWFhYzAyYjczMzg2OWM0YWYxYzZmNjlhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM5OGY1YjI3NzY0YzliZDM0ODA5OWY5Mzk1ZGUyNzA2YzRhMDllYWFhYzAyYjczMzg2OWM0YWYxYzZmNjlhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIxZjZiNzRjNzQxYjk4OGZmYjljZWY1YTkyNjRkODFiZGNjYjdkZTljYzRhNDNiMjA1Njk1ZWUyNTk1ZGY4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDYwOWE4ZWM1OGQwNTMxODY2OGRhNWViMjM5ZDhjMTg4YTNjYjkwYjBmNDIxOWFjZWQ3Y2RlMjU3NTFhMjZmYSJ9"
         },
         {
           "resource": "repo://package.json#L67-L67",
-          "version": "repo-lines-v1:sha256:ecf358e5d1dcd7b8e12e0198b8288d6700e6c43f95514c419dea65197b35c457:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNmMzU4ZTVkMWRjZDdiOGUxMmUwMTk4YjgyODhkNjcwMGU2YzQzZjk1NTE0YzQxOWRlYTY1MTk3YjM1YzQ1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNmMzU4ZTVkMWRjZDdiOGUxMmUwMTk4YjgyODhkNjcwMGU2YzQzZjk1NTE0YzQxOWRlYTY1MTk3YjM1YzQ1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzY2MTJkNTJiYmQ1ZDk0NmViNDNlODMwNzBkZTM5YTM1OWYzMWVjZGNmN2UwMDJhZTI3NjViZWZmZjViMGY4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDljNGU4NTU5YmNjNzA4MDljYzcwZGYzNzU5ZmY1ZjZjOGY2ZGI0ZDEzM2JmNzUyOGUxZWRmZDZmZjRkZjY3NyJ9"
+          "version": "repo-lines-v1:sha256:c3e5827163eca3259b79056be8f7646587817c62aaccdaddbec97e8b6f44bf6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlNTgyNzE2M2VjYTMyNTliNzkwNTZiZThmNzY0NjU4NzgxN2M2MmFhY2NkYWRkYmVjOTdlOGI2ZjQ0YmY2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlNTgyNzE2M2VjYTMyNTliNzkwNTZiZThmNzY0NjU4NzgxN2M2MmFhY2NkYWRkYmVjOTdlOGI2ZjQ0YmY2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTNkZmU4OWZkZjYzOTNiYTFmZjNjNmQyNTNiNWRlZTkyZmQ2MWU3NjAyOGRkOWY0OTE3MzQ2NTkxYjEzM2E0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZhNjVjYWJmYWU2OWVkODcyMmE1ZWY5YjRkZTYyOGUzZTVlNGQ2NzE0MGU4ZGViZmVkMTY5ODYwZmQ3M2MyZiJ9"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "statement": "OpenWiki stores local credentials, the personal wiki, connector data, conversation history, and skills under `~/.openwiki` by default, and the `OPENWIKI_CONFIG_DIR` environment variable selects a different writable state directory without moving or deleting the existing `~/.openwiki`.",
       "evidence": [
         {
-          "resource": "repo://README.md#L305-L311",
+          "resource": "repo://README.md#L323-L329",
           "version": "repo-lines-v1:sha256:ecf3c524d5f2cadc27fe91dd80d487241533bd003dcf6b5aa6a6b6b7c16c8521:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYxMTZmYTEzMzQxMDY3NTVjNmFiYjU4OGEwZWJiNjZmN2NhNmNkOTRkMmVjMGM4NmRkZmE5NjVmMzY4Njk4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJjNjQ4MDkxMDk0MmFjZWUwMzgxYjQ5MzRhODZlOGIyZWU5MzhmMzAyODExMjk3MTRjNDlkZGE0OTE0MjVkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDEzMzFiMzQ0N2MwOTgzMmFkMmUwNDE5YWRmMDY1MjExYTZkMTI2ZjY5MGI2MmIwMDQ5YjUxM2U0NjQ5ODZmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M4ZWQ0OTRlYTNkMWU4MTgzMzRhNTUzYmE1Y2UxMWU0MGI1YjgyNWY5ZGMwNGM3ZjAzZWFhNTRkZThjZTJmZCJ9"
         }
       ]
@@ -117,12 +117,12 @@
       "statement": "Repository (code) generation follows the resumable page-job flow `begin → submit_plan → next_page → submit_page → … → finish` with a durable ordered page queue; in-progress runs are recorded in `openwiki/.run.json` so an interrupted run on a persistent checkout resumes, while ephemeral CI runners start fresh after failure unless their workspace is preserved.",
       "evidence": [
         {
-          "resource": "repo://README.md#L261-L265",
-          "version": "repo-lines-v1:sha256:18eec32c2bda2fd949f242c251b057c7254f175c2838d05218b035653d79f2c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2MzZWYxMjEwMDMzNGFjNWE0NGFiNjIyZjU5YTNjYTNhMzA5ZDEwZDQ3MmY1NzkyOGU1YWUwOWYxMWFjMDg5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzYwMjQ4M2JhZjE2NTUwYTNjM2VhNjkzNmQ1OTg1ZjhiYzA4OWI0Zjk2YjM2MjJlNmEyMGRjMTUwZjQ2YmZlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU4YzI5MjdmZDYyMjk5MjljNTA4YTA0M2YxNTcxNjdkYmRjM2M2OGY1MzgwM2Q4MmRiMTE1NWUxMjUxZTA5YyJ9"
+          "resource": "repo://README.md#L267-L267",
+          "version": "repo-lines-v1:sha256:01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ0MzUzMTZmM2IwOWQxZTQyMzVlNTU0ZWYzOWU1YjQ1Mjg2NDhhYTdiOGIyZGVlOGI0ZDEwOGMwMzgzNjY0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNkYmVlNDVkYjFjMmRhOTM0NDVjNjFmYTg2OWI4MTcwMmFhNWI3NDA1NWE2Y2ZhNjBkOGNlNmE1MGRlZWY2OSJ9"
         },
         {
-          "resource": "repo://src/generation/run-state.ts#L12-L24",
-          "version": "repo-lines-v1:sha256:7a142e6e8649a097223e03ac45cf125110567667e6cfdb74e4be3c3d758d978d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMTBhY2FmNDUwOTBhMTI0NDZjOTI2ZTcwZWViNGY4NmUyYmIzZTMyOTc5ZTM3ZTMwOWYwZDVkMjYxNTNhNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljYmM2NzhjZmE2MTQzMTQ5OTdiNTdiNTg3ZjlhMDQ4ZDNlMzE0Y2FmMTNjZTI0ZmQzZmUzZmVlYzMyMTczYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2ZjViZTlhMTY4Y2MzOGQ3ZGM3NTFmYzcxYmYzOTYxZmQ4MWZjN2I1ZDUzYjBiYjc0ZDgxYjQ0NGMzMmZhZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZTQ4MTVkNzQ3OWFlNjU3OTFlZTFjYjMyYzdlOTgxNGVlOGIzMGRiM2Y5ZGNiZmQwYTc1ZjYxMmU1ZmQ5NDEifQ"
+          "resource": "repo://src/generation/run-state.ts#L13-L16",
+          "version": "repo-lines-v1:sha256:0664393997adb2ae1d99543741a83139deb92e40418133f1b7884f4e5457663e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUxMGFjYWY0NTA5MGExMjQ0NmM5MjZlNzBlZWI0Zjg2ZTJiYjNlMzI5NzllMzdlMzA5ZjBkNWQyNjE1M2E3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZmNWJlOWExNjhjYzM4ZDdkYzc1MWZjNzFiZjM5NjFmZDgxZmM3YjVkNTNiMGJiNzRkODFiNDQ0YzMyZmFkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmUxZjU2ZWVkMDhlYmM4Y2VmMzIxNDA3YmVkNmQzODIxN2IyMTZkZGY2YzNlMWFiZTMzNGU3MzU5ZmRmMjY3OSJ9"
         }
       ]
     },
@@ -131,11 +131,11 @@
       "statement": "Grounded Claims are material propositions that point to exact repository evidence such as `repo://src/server.ts#L40-L82` with the observed evidence version; the clean Markdown is kept separate from structured Claim state stored under `openwiki/.claims/`. On update the page worker submits only sparse Claim decisions (`confirmedClaimIds` / `claims` / `retractedClaimIds`), so issue-free Claims are retained automatically without being repeated through every model turn, while the complete current Claim set remains available through on-demand inspect. Claims currently apply only to repository code wikis, not connector-derived facts.",
       "evidence": [
         {
-          "resource": "repo://README.md#L349-L367",
+          "resource": "repo://README.md#L367-L385",
           "version": "repo-lines-v1:sha256:6c9169c10da07c8f06aaba5d242897c5e9862fa81c6c540397c2ad1eaa2ea71d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwOTk5Y2VjYzM0OWMxNDE3OGNlODQ2NmQ0N2FiZmVmZjBhMjlmYTNkOGM5NTdiYTY0NjMwNjMzMmJmNGMwMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NWFjYWVmNDZiZjM3ODhhODU1MjZkZjBmOTFhNGJlNTE4M2FiMDEyYWM4YjQ4N2U0MzQzNDE1OTcyYWM1ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MmQ2MzZiYjM4ZDAxODg3NmE1N2RlOTQ0MWRiN2YxOTcwYjZkNDE5YmFlOThiYzQ4MjVkNWY1Yzk0YzE4YTIifQ"
         },
         {
-          "resource": "repo://src/claims/guidance.ts#L15-L24",
+          "resource": "repo://src/claims/guidance.ts#L16-L25",
           "version": "repo-lines-v1:sha256:3503abc368dd3f99b2f1a1cbb939779918e4bce8b4bcd25772f59d7e1716c53e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOTAyYmY4ODc2NDdjZDFkZDUwM2E0ZTNhZDRkZTg5NjdjNjlmMmE2NGRmNTczYzQ5MDgyM2I5YTFkMWIwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNjI5ZDMxOGRmODM5NTk2OGMxZjk1Y2QyMzE4NzMzNGExNTkyNTcyNTFkYmM1Y2E3ZWI2MWE0NTkxMmFmYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -163,19 +163,19 @@
       "statement": "Each repository page job has a `PageJobStatus` of `pending`, `skipped`, or `complete`; `skipped` is a third durable status (distinct from `complete`) that records a page worker that failed or exited without calling `submit_page`, rolls the page back to its pre-worker state so completed pages are not lost, lets the run `finish` once every remaining job is `complete` or `skipped`, and is reset to `pending` when the run resumes.",
       "evidence": [
         {
-          "resource": "repo://src/generation/repository-run.ts#L1227-L1288",
+          "resource": "repo://src/generation/repository-run.ts#L1281-L1342",
           "version": "repo-lines-v1:sha256:1fa8ee5f3c609c15ec3a35d19a896eeaad62587341436e115ba543dc6e79bfab:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MjliYWI5ZWE2MjU0MTVmMGU2MGI3NDMyZGI3YzQ4NmYyZjNiNDU1OTVjYmQzNWExNDIyMjA5NTIwODU4MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNmQ4NDNjZTkyNDBkMDI5Y2ZjODhiNTYwMzk3Y2I2OTU3MzllNGExMjVlZTY4OGQ3MjQ4ODQ2NmJjOGZjNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YzcxNjlkZjAxNWUxMGZjYzUyNTdiMTFlYjE4ZDJiNjljYjk1YTc5MzdiOTQ2NDAwNzZhYjhiNzIzNjUxYTMifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L1667-L1673",
+          "resource": "repo://src/generation/repository-run.ts#L1721-L1727",
           "version": "repo-lines-v1:sha256:34fa37c61117f6f3d963d1df738e9829b4080a2bfcf317df7276f2712c52b43e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNjOWFjNTI0MWRmYzJlYmNjNWEyNzRlMjVlNmU4ZGFlMDAxZWFkNGQ0Mzk0NzcwZGY2NGVkMTc1OWYwMWU4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTk5MTE0YjM2NjRkZWVkZTU2N2QwNjI3MWVlMmRlNDNlODFlMTIyNDZjZjQyZGE4NmM2OGM1OTA4MjU3NzY4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjVkMTRjMWExODY0MzMzMzQwMWYwMWQyZjYzY2VjNTBjNjgwYWE1ZmZjNTVjZWE1YWRmNGRkZGNiNGMyY2JjOCJ9"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L685-L701",
+          "resource": "repo://src/generation/repository-run.ts#L727-L743",
           "version": "repo-lines-v1:sha256:29d88df31df1da478b8d484d3f5ccde3c8c2adf2a4ecc10bb86a268059ce8c39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4N2Y1YzQ1MDNjMjllM2Q5OGViYTc0NGFkMjRiZGI3NzIwOWRjZmRlMzkzNmJiM2MxMmJmODU5YWQ4ODM3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmM2I4ZGEyZjA2ZjczMTFiNTlhZjFiYWFjMzJhNzEwYzQyNDRiMmJhNzAxMmVhNDE3NTFlZTNhNThhN2JjZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzYzdhNjdhOTk3NjFlMjgzNmZkNjY3YmRmZDI4NTM1NWQ5OGZhNzAzMzk4M2U4ZTEzNTJjMzkyMDc3ZjlhZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MjQ0MjRjMDU5Njk1OTE1Zjc5ZmVhOTA2Y2Y2NjExYmMzNTA1YmQzYTk0ODU3NDU5ZGViY2FkYTc2YTkwODcifQ"
         },
         {
-          "resource": "repo://src/generation/run-state.ts#L32-L34",
+          "resource": "repo://src/generation/run-state.ts#L33-L35",
           "version": "repo-lines-v1:sha256:354e3b17e4131ab6f2eb4b0069b1c11cc5ad4f7d6066d424d3e17092ad9842cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyOTQ0ZjEwMWI4MmNiNGI0ZTE0OWY0NzkyZTU2NGUxMTFmODQwODBjN2ZlMzhhMjYyMjFlZTliZDMzYjQ2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzAzZjc5ZjMxNWY1MGRiYzkwZjlmYmJhZGI2OWVmM2RlZmNmNGQ1NmMzZTFiM2MzYjk4ZDk1Y2QyMWM4N2Q2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE2YzM1ODU4ZmQzZmRmNWUwNDhlY2ZhMDNhN2Y0MzIzZWVlOTc1MTk2YmUyZWYxYTkwYWVhYWUxNmUyNGI3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRjYzVmNWQ2MzBlNDI0MzFmODAyNGNhYzc0ZTJmNTk5Y2ExMDMwN2YwZDA2YTU5OTUyNTViZmE1ZGY4NzIwNiJ9"
         }
       ]
@@ -185,12 +185,16 @@
       "statement": "Finalization is deterministic and runs once: `finishRepositoryRun` refuses to finish while any page job is still `pending`, validates that every `skipped` job carries its original page snapshot, restores skipped pages to their pre-worker Markdown and Claims, persists and proves the reconciled Claims durable, restamps the page manifest so only pages this run actually regenerated advance to the current source checkpoint while all other tracked pages keep their prior checkpoint, and removes `openwiki/.run.json` last so any earlier failure leaves the run resumable; when repository source changed during the run (detected by re-fingerprinting source before and after finalization), the run finalizes without advancing the source checkpoint and writes `interrupted` update metadata instead of `complete`.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L738-L794",
-          "version": "repo-lines-v1:sha256:89a74c5b79a97a8a8b84c2dadcc55171618d83fcd189cfbd192649e191c3569d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1OGU5MmJkYzc4OTAyNzg5YmE5N2Y5OWNiY2VhMTNiOTA1NDA1MTk3YzE1MmI0OGEwNDJiZDQwYWQ0YzY1YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwZWI3ZDk2Y2YyMTdmMmM4NzBjNWY0YjJjNWM1MzJjZDdiYWJmOWQwNDMyNGE1MTUwNzFlNzNkODBiMGQ4NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNjA1MGE5NGUzZDI3YjQ5NWIzZDJlZDBhMTQxZGJkYTJmOWUxMTViYmY4NWY1NTU2NjZkYmU5ZGQxNzJjZDEifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L782-L793",
+          "version": "repo-lines-v1:sha256:79e9f9a91f97b460f92555addb1a75676ef4c7c5aa0020befb7f187e883be7e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZWUyZTNkZDNkOTIwZWMzNjYyYWRkZDE2NWJkYTQ4MjM4N2NkY2Q0NTZlYmJhN2E5MGYzOGQzZTA3YTlmNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNTBiZmVhODY2Zjg1MDEwN2QwYzhlNDY1MmUwYzZhNTBkYTQ5ZWJmYzdkODIyNDQzY2UxZTE1ZjdjODc3ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZjdkNjE0YjE1OTcyOTVmYzQ2OWYwYmEyM2E5NWE3YTlmMTk3NmE2OGM2NzE5YzQ5ZTZhZmY0NjgxZWYzOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxOTdhZjc4OTBlYWM3NzllZjdkOTVhN2Q5YWIzMjUyOTA5NjMzYjBkMmEwNjgxMDE1MmMxZTYxNTNkYzMyYzQifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L1653-L1802",
-          "version": "repo-lines-v1:sha256:e0504f4f3cc15d5e36a449bff093ae035f2f044e24bfa497b75fa83acbfa98a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMWE4ZTk0MTc5MzE0MTkyYjgxNDdmMWFiNzEwNGNiMTA0YTU3OWE1NGY0Njk5NmVmMGY0OTFjYjUxMGM1ZGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2M2FmNmQwZTIwMTkxYjQ0MGY3ZTUzMGUwZDMwNTU5ZDZhZWNiNzgwNmRlNzMzNWQyOTNkMzgyODc0ZGI1MWFhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1N2ZlNzVmMTYyZDUwMjZiMjBhOGYwOTBlODU5NzAwYzEzOTQxYTRiYTUwYzk3ZGU3ZGZkZTY2YzQ4YWIxMmU4In0"
+          "resource": "repo://src/generation/repository-run.ts#L1716-L1761",
+          "version": "repo-lines-v1:sha256:1f23d508c2a875c7d70ef39dcc08a0c7c7f38096c5ecc9c3547bd257f4fcf828:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NDVkODE5NDU5N2Y5YjFjOWE1ZmRlMjZhMTUzYzgxMjhjYTA5Y2U2NjEyMzlhNWI1YWM0MzQxZDE5MzEwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNmEwOTVmMzgyYzY4NTQ4ODBiYzU0NzJjNjM2OWFiZWNlNGM0NDUyMDdjNTBlY2IyYTBhNmFkYTY1MWNmNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZjc1MjE0NTk2Y2YyZjVlNmJkYmRhMWE3NjgxMDZkM2NlYmU0OGMyYTI2YmUwYmViMDFjNDkwMjdkNGI3MDIifQ"
+        },
+        {
+          "resource": "repo://src/generation/repository-run.ts#L1801-L1863",
+          "version": "repo-lines-v1:sha256:a522b0cd9a260e34743e62825b6a700d69f8a046ac40102b7679d57555fa3ce9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkODBjOGJkMzY2YTU4ZTIxNmE3ODM4MGEwOTAyZDBlYWMwZTk3M2YyZDY3ZGM1MGEyYTI4NDI3ZWNjZmIxYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM3ZDlmMjg0MWI5ZmVjNGM0ZjNjZTJmODZkY2M3ZTdiNTI4YWQ3MWY4ZTc1MWRiYzkwOTRmNWQ3MmE4ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3NGVlODU2ZjI2MjkyMjk1ZThlNTYwYTYwYWE3ZDVkNWNmODExZTIyODQ5NTY3ZDRhM2VjNmE5ODIyNWUxMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZDdkYmU5YTY1N2NhMWY5ODEwNDMyZGI3ZjI5NTk0YzAxMmQyYzQ4ZjAyZGQ4YmZmZWE3YWM5NWMzNDdhMTIifQ"
         }
       ]
     },
@@ -203,12 +207,12 @@
           "version": "repo-lines-v1:sha256:14afb3570ac29656ae9c8cb9a209c97f25a7a63057c73a5bb84f6d25b069d7b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNmZlZjQwNjBkNTVjMDI4YWY0ODk1MTU1MmZhNDAwZjYwYWQyMDA5ODBkNjhjYTIxNzliYjBkZmE5YmZmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3OGNjYjA0ZjQwZjQ3NmUzMzRkOTk5NzIyMmY4NjI5NmMzMTJlMDAxZDY2YWZmOTcxOWQzNmVjYzkwZTM4NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmMmY2ZGI0ZjIxNmFkMzFjMWYwYzI0ZWYwZWJmODU0MTY4NGY3ODY4ZTkwZjlmNzUxN2YyNjZjNzQ1NDI1ZDcifQ"
         },
         {
-          "resource": "repo://src/agent/utils.ts#L44-L62",
-          "version": "repo-lines-v1:sha256:bb1c8d9d8315d0a027907d081bb4dd34082c35cc365b126db1420bdad1b2dece:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTFhNWFlY2NiZDEyZmVlY2ZkYjY0ZDJmZDFmZTFjNGFlMjBiM2VmMjNiZGNiN2Q1ODM0MGRiMjExNjZjZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MmIwYzdkYmYzZmQ3Yjc2YmMxYjNiNmQ5N2VhODFjZmQxNjY3ODI5MjFjODc1ZTUzMTFhZjRiM2UyZjljNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNzFmMjE5MWU4NmYzNWI1ZTMwNGViMzI0YzM1N2IwYTkxZjFkYjUyYjg1Y2E3NGNlYWQ2ODljMGI1YmE3NTQifQ"
+          "resource": "repo://src/agent/utils.ts#L42-L61",
+          "version": "repo-lines-v1:sha256:178b2943016f8d04966bfaeed68d14976bd8a24b2b7391fe2ecf079a2a3bcaef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MWMzOWQ2ZGUyZTFhNjM4MjA0NTEwODI5ZWFhMmRjOGI1YWJjYjMzOGVmYzA1Y2IwN2ViODdkMGI4ZDcyMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYzVkNWVlOTk3MzFhZDA4Nzk5MmNjYTdlNzkwZmIyMmM2Y2I4OGQwMTUwZGUzMmU1MTRiYWI5MWJiMDgyOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNjljZjg5OGZkYTZlYTEwMDEwMWIwNzI3MWUwNjhkMDkwMzZhZGFiY2MxOTZiNWZhZWYwODI4Nzk2NmViZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NzE1YzE5Y2QwNWNhM2VmOWMwZjk4MjY4ODhmMTBmNGE4YjNhN2ZjYTA5MTQxNjQ1YTdmY2Q3NWJmZTc4NTYifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L480-L539",
-          "version": "repo-lines-v1:sha256:745a6d0cd73f77fe0039e569b799a290c42f8ffbc8f7f985beea39999225aaac:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMzllNDEyZWVmZGQyMGUxYWZkOGNlYmNmNjJhMzQwNDM2Zjc5NDAxYzkwYTRkNGRhYTBlM2NhMGQzZDkzZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwZGEyYzcwNDg0YzQ3ZjJlMzIzYzlhZmQ4NjFlYTY0YjU4MDJmZmU5MjhhZGRmZGQ2NTk4MWZlZjRlZDEyNDYifQ"
+          "resource": "repo://src/generation/repository-run.ts#L517-L555",
+          "version": "repo-lines-v1:sha256:21c84b06f4937f39ec58f6ee377a35e9b8a47249f31cc42bcaa77e05accb19f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZDlmM2JmM2QyYzAwZjFkOThlYmViYjcwM2EzOTU3MWFlOTNkYmJlZGYwNWVlMDMzMzg4NjUzMjk4MDU0ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0YmVmZGUyMDhkNjYzNjMwOGVhNWMwNzkyOGZmNmU2MWQ5ODllMGMxZmI4NDBiNDUwZjIxMjU0ODY5Mjc5YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1ZTA0Zjc4YTU5Zjk2MjllMTg2ZGZiMjcxZTUyOWI3MDUzYmM5OWEwMGVkOWZjZThkZjBmZGI5MjNkOWFjOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZWMwZjQ4Y2VlZmY2MTE3ZTI5YzMyODU2YTk3ZGZkYTM0OTU0NTZkMTQzNTBjYmEwYjA2NTVlNWZjODJjODYifQ"
         }
       ]
     },
@@ -246,19 +250,31 @@
     },
     {
       "id": "claim_6370a8ed57d5435ab5b70466edf5ebc1",
-      "statement": "A repository run's planner and page workers share one LangSmith thread so their otherwise-independent traces group as one planner plus one worker per page. The planner's DeepAgent is named \"planning agent\" (PLANNER_AGENT_NAME) and each page worker is named \"worker agent: <page>\" (workerAgentName derives the name from the canonical page path), and the shared thread id is resolved once by resolveTraceThreadId(run.state.runId) and threaded into every streamWorkerTools/agent.stream call as configurable.thread_id. resolveTraceThreadId returns the trimmed OPENWIKI_TRACE_THREAD_ID env var when set and non-empty, otherwise the durable run.state.runId; the shared thread id is safe across concurrent workers only because repository workers have no checkpointer, so it serves purely as a grouping label.",
+      "statement": "A repository run's planner and page workers share one LangSmith thread so their otherwise-independent traces group as one planner plus one worker per page. The planner's DeepAgent is named `planning agent` (PLANNER_AGENT_NAME) and each page worker is named `worker agent: <page>` (workerAgentName derives the name from the canonical page path), and the shared thread id is resolved once by resolveTraceThreadId(run.state.runId) and threaded into every streamWorkerTools/agent.stream call as configurable.thread_id. resolveTraceThreadId returns the trimmed OPENWIKI_TRACE_THREAD_ID env var when set and non-empty, otherwise the durable run.state.runId; the shared thread id is safe across concurrent workers only because repository workers have no checkpointer, so it serves purely as a grouping label.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1474-L1489",
-          "version": "repo-lines-v1:sha256:f3932853af8efca048eec339da25de8af808920effd4dd78666603010494efd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MzQzNGMxMzFkMjk5ZmNlNjA1YmJjMWU2NDZhNzMwMThlYTcyOTU4NTQwMmJmMTkyMDI2YTZlMzY4MTUxNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhN2I2OWNlZDJiMjAxOTY4NDlhOTQ3ZWNhZjE1MmIyYTQ4ZjM1YzNjMjNmNzhjYzFhZjZiM2M2NGQyNDlhMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZmFiN2QzNDE4MjI5ZjQ2MTk0YjgwODVmNDA5Y2FiOWJmZDBkNWNlMGYzNTY3ODEyMTA0MjFmZWQ0ZjBkODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMGM1OGE5MTcwNWFhODYzZTdmZDIzOTJkZGE0ZGNhYzM0YjQwODQ0ZjQ2NzgxZGNjOWI2M2VlYTM3ZmRjMmUifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1608-L1656",
+          "version": "repo-lines-v1:sha256:595df76068823d29d36b16dec200f0f63e9ad8704b918aed4a1ea6b6b71e873d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NGUyOGQ5ODI4MDIzYmFmMGZiZjFlMTc3YWM3MjVhODg3NDg5MDc3OWNkYzgxNDA3OTk5OThjNzc5ZTJkMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMTExOWIxMDcxODVmNmE4N2M0OGExYTA0N2M0ODAzMmU5ZDc3YTk3M2E3ODA0MTE1NWFmN2QyMTBlYTE0OWEifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L889-L939",
-          "version": "repo-lines-v1:sha256:351f1aafebc183b691cc1a97bdebd43304c80b2c74d1e60e06a37a1e4e69dfc1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYzQ0ZTMyZDhiMzkwNGY1NzY0N2M5ZDA2NTk1ODhkZGIxYTI4MjQ0OGYzNmRkMWIyODNhMjA0Njg1YTY3MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MGUyY2ZiMTQ3ZTFmYmRiMzcyMDM4MmZlOGYwNDUxZTZhZmI2M2QxNjMxZDIxYzNiZThhODFiZTJjZWIxZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NDViOGIxOWIzZDhjNTdmMzAzMmRjYzIzNGMxNWEyYTBmYzlmNTNlOWI5NThjOTc3YjQzOGIyMWJiNTNkY2YifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L1700-L1717",
+          "version": "repo-lines-v1:sha256:0054fa822df66ce4eabd0d91451677122be8b5fedb3f8bcb1019f86608101dbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZGMwM2Y0YTZhMzIxMDQ4N2U0OTQzYWFmY2RjNmYyMmVmY2E3ZGYyMGI4ZTk4MTI0OGZmMjA4MTgxODc3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlOGVmODAxY2I5NWFhMmMyMGU0MWYyZjExZGI5ZTA4MWU0MmJiNjRiMjhlY2E2MDQzZWFjNzlkNjI4ZTE2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MWMxNmM5MjAxZmVkY2VkZDM1M2RiYWFjOTgxNjRlM2QwMzIzZTQwMzVkN2Y1ZWVmNWU5NWM0YThmNjRjOWYifQ"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1156-L1191",
-          "version": "repo-lines-v1:sha256:94ce4199e281b1a175b239e7d54f92476799356e4fb8a96f1266b6637c2861e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNTI5NDgzY2I4MmEwMmQ5OWYyYTgzMjIzYzdkNDRjY2M5ZWJkMTM4NzdkNDVmY2Y4NGM3Yjc0ODFkNzJmNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNzYxZjMzYzY4ZGRiY2JkNGM0ZDc2OTNiYjVkZjM3ZmM5MDM0OTc4NDBlZmY2MDQzN2FkN2NmMTEwZWRlY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYmJmYTA3MTFlZTJmNGNjMTViODU5MDI2YjY0YjBhZTUzYzMwMTc4ZDRiNDg4YjJiNDQwOTI0YWE3ZWFlZmMifQ"
+          "resource": "repo://src/agent/repository-runner.ts#L889-L920",
+          "version": "repo-lines-v1:sha256:f4ac5d2e5d88088c8082a01efce64e143befd27f3ce75a05deeecfe7af195575:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NDBiY2ZkODM3ZGViMjJjYTAxY2YxZjVhZmI1Zjg3YTU1NzVkNTkwZWUwZGE2ZGFlZmI5YzMzY2ViZWU4ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNDAwN2VjMzQ5ZThjMjBkMTI1Nzk2Nzk4NzM5NmVhOWRlNzdiNjBjNzU3ZTdiMjAzOWE4NTQ2YTE4MzYzNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4YTg4ZjZmMTM5ZTBhZGYwZGRmMzY3YzZmNjUzMWFkZDgyMTI4NjM0Njk1MTI3ZDc3NmQyYzMyZjgwN2E1ZjYifQ"
+        },
+        {
+          "resource": "repo://src/agent/repository-runner.ts#L927-L942",
+          "version": "repo-lines-v1:sha256:7f1b80c9dd166c5c7232d8687fea498219e96f2c19693f8adc6346565fac2ef1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZTNiYjM3N2JhNDFmYjIwZWUxMmVmMDAzNjc5ZDczMjMxNjhjNDMwOWJjOGQ5ZDJhYmJkZTQ3ZjNlNDczY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMDdjOWQ2YjkxM2I0Yzk2Y2IyYmJlOTA1MGVjODczNGQxZmZkMzJiZDBlZGQ3NGZhOWI2YWI2NWVkYTk3ZGYifQ"
+        },
+        {
+          "resource": "repo://src/config/constants.ts#L108-L110",
+          "version": "repo-lines-v1:sha256:92906297f4124dcc749e7de5040d13a8356bcbde658c3c9c5992c35e6bd7d573:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU5MzRlNWM0MDM5YTUyY2ZjZjQ0MTA4OTljNjAxNzdmODcyNzM2YmQ4OWUwMzY2MmU5MTU0MGNlZDIwZmU1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE3Y2MwMWNjN2I1ZDBkNDYwZDIxMGMzNTRjNWUwYzEyMjJmMTc0MjY5NTMwODQwMjNiM2RmZjA1NGI5ZTQ1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJkMjVmZTA4YjE3ZmMxYjI5YjdhNDM2MGFkNThmNmU1MWI3ZTBkZmI4NDE0MjUyNjM4ZDMzNWQ0OWVkZmE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdiNTNmMDlmMTlmMmExZmY0NTVhMjhiNTYzMWJhYWJmNDIyNDEzODljNzc1MjQxNzBlNjhmZTljZmE0NTc4OCJ9"
+        },
+        {
+          "resource": "repo://src/config/constants.ts#L1186-L1195",
+          "version": "repo-lines-v1:sha256:ff5d2d3a01f753ecc047cae25b9795817d3d5d85343c2c30e7b0bcb1409ead41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZDA2YWVmNGE1MDk1YmY4MTZiMGIxYTJlZmU3ZjYxMmM5ZmFlOTBhNGZjZWIxOGE1ZmNjNzg5Njk1ZDhmZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMTA5OTRiNzFkOWUxNGViNDJjZjJmZDBkNTFiOTgxMzNiOTNmMDE1M2VhNDExZGY1MGM4ZTI1YmZhNGEwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYTY4Mjg1MzRiMTZhNTI5MDBiZTlmMWE2YmJmNzZhODY2OWVmMzBjMzc2ZDM2YmIxZmUzOGE0ODM0NjkxMzUifQ"
         }
       ]
     },
@@ -285,12 +301,16 @@
       "statement": "For a focused update, `openwiki_submit_plan` may set `deferUnplannedClaimIssues: true`; `createRepositoryPlan` then omits unplanned pages carrying only stale/unresolved Claim issues from the page queue (collecting them as `deferredClaimPages` instead of forcing them into the plan), so a later full update reconciles them. `finishRepositoryRun` folds `plan.deferredClaimPages` into `skippedPages`, excludes them from the durable Claims proof (`claimsRuntime.finalize`, `assertRepositoryClaimsDurable`) and the source-checkpoint restamp (`preserveSourcePages`), and writes `interrupted` update metadata while any skipped or deferred-claim page remains.",
       "evidence": [
         {
-          "resource": "repo://src/generation/page-jobs.ts#L175-L205",
-          "version": "repo-lines-v1:sha256:4bd10897b380a7e18952bf14e5db662b88b4558ce6bc2105a882bfa458af2ce0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZTlhOTE1NzYyZGJlNzljMjYzMjUwNDMyMjIzZjdiMjllYTdhZmUwYjJjNGIyN2ViMDRjMDllNjQ1MzFhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0NjFjODBiOTg0M2EwMGY3NDYzMmQ4MjBiOWFmZDMxZGMxNDU1MGQ1NmE4NzQzNTdhYjIyNTRiNjY3ZTZmMTkifQ"
+          "resource": "repo://src/generation/page-jobs.ts#L181-L227",
+          "version": "repo-lines-v1:sha256:a34f4e6099de2b6c7157472711313b767cb7a4051816ea72b711fe87b0322991:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNzI0OTkyZjljMjg0NWFhYTY5YjNiMTJmOTA5YjhlZGQ2NjdkZTI3NTU5ZjI4YmYxNzNlMmQzMTJkZjNiODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4N2YxYWUxYWFiMWI5ZTllZjQ0M2ZhMjk2ZmYyYjQzODVlNjA1MzNjNGIyMjczZDQ4NTI3YTc2ZWY3Mjc2YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L1688-L1783",
-          "version": "repo-lines-v1:sha256:3e4187f0466f8deda9753ce0a9d8ae5eacfc9fdbdbcc71e05d5ff6ee5918e0bf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMjQxNjVkOGU1ZDlmM2Y0ZTg5ZjZlNjlhNmE1ZTgyM2U1MWY4MzJlNmIwMjQ5OTZhODEzMjNkMzNhOTI2ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzIwNjI2NGMwZmM0NjVlY2E2YTU0ODY0NWJlMDUzY2YzYzgwY2VhMjQzYjlmMTYwYjU1ZGUwZDIyYzM0OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMTU1YTY2YjM5MWRhMGYwODc3ODU3YWNhMDJmOGVkOGYxNjA1YzM4MDBkMGFlOGM5MWI2ZGY4NjkzMzI2ODMifQ"
+          "resource": "repo://src/generation/repository-run.ts#L1741-L1746",
+          "version": "repo-lines-v1:sha256:35eaf6cb2cdbf08889a543a8d4f93989b9b3cda277f8e414f7aeb593565d72f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODRlNDIwOGNkNmZmYjhjNGEzNTQ3YjJmNTRhZGExOTk3OGMzZjM2NWU3OGY5NTAyZWY1MTQ1Y2RkMmFhODU0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY5ZGJjN2YyZjI0YjUyODQzNTdmOTg2MzA2ZmVmMDQxN2NjNmY4MWE4M2EwMmJmODE1MGY3MTEyZjg4M2IwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NiM2MwYmU2ODA5NGM4MmFlOTA0ZmZhNWE1ZjUzNzAxZmMzYzhlMTJhYjFjYzQ3OTk2ZTVmMGU2OWU5YTM0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODcxY2U5Y2FiNDcxNThjMjMxYWU0MDY1YjFmYTU1MDNjNjhlOGJjNzJiMzZiNGM3MDkyZTFjZDVjN2FkMmY0NyJ9"
+        },
+        {
+          "resource": "repo://src/generation/repository-run.ts#L1811-L1841",
+          "version": "repo-lines-v1:sha256:a16689afbdb2e231c69db6a478d4654df63a3868a6f6bc352b168b04bcac13a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYzA1ZjNiNTA2MjIzOWM1ZDgxYWNiMjUzN2RlZjYyMmVhNTA3OWQyYzE3Mzc2MmFjNjQzMTExNzg2YzliMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NzEwYmJlNTFiYzU5ZjNkYjMzZGIyYWYyOTE1YzI4NzBlYzVjMjczYjQ4YTc3YTBkOWQ5ZDVjMjE1YWVlN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYzdiY2MyMDY4NzZlMzQwMDMxYmM5ZTRjYmU0ODRkMWY5YjVhNGYzNGUxZGRhMzc0NmY3NTJiZDFjMmIxNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZDNmN2U1YjVmMjI4OWE1ZmJhOTY4NTc2MjM4NTA1ODdmNzQ5ZjljY2RkODhmNjczMDI3OTZhNTQ2ZDBhYTAifQ"
         }
       ]
     },
@@ -303,19 +323,19 @@
           "version": "repo-lines-v1:sha256:3fee1918df55550701d280caadb0fcdda394865e3b1931f79b5a5be7dcd02292:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZlZTE5MThkZjU1NTUwNzAxZDI4MGNhYWRiMGZjZGRhMzk0ODY1ZTNiMTkzMWY3OWI1YTViZTdkY2QwMjI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZlZTE5MThkZjU1NTUwNzAxZDI4MGNhYWRiMGZjZGRhMzk0ODY1ZTNiMTkzMWY3OWI1YTViZTdkY2QwMjI5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNhNTQ5MzBiZmRjZjdhYWVkMTFlMGI2ZjJkOTYzYjFiODg4MTgzZTAzNmUwZTQwMDRmZmVhNzJmNDk3NjM0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMDVlZDM5NTk1ZGY0ZGU0MmYzYWYzMWMyZDY5MjFlMGE2Y2U3YTYzZjU4ZDQ4NTNlMmUzZDEzZjc2YTg3MyJ9"
         },
         {
-          "resource": "repo://README.md#L664-L664",
+          "resource": "repo://README.md#L682-L682",
           "version": "repo-lines-v1:sha256:33bdb38518282015b25e44263025ee4273f89163b24732ddfc8be1288eb61336:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNiZGIzODUxODI4MjAxNWIyNWU0NDI2MzAyNWVlNDI3M2Y4OTE2M2IyNDczMmRkZmM4YmUxMjg4ZWI2MTMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNiZGIzODUxODI4MjAxNWIyNWU0NDI2MzAyNWVlNDI3M2Y4OTE2M2IyNDczMmRkZmM4YmUxMjg4ZWI2MTMzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThiZjRkZGU0YjIwNWMxZTRiYjI0OTRkZDQ3YmZkMmNkY2NlN2MzMzUyODllMmJmMzUyZDM5ZTliOTVhNmQyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU4ZTg0MjhkNmVjNjNkMGUwOWVmZTcxN2UyMGUzZDA5YWIzNjFiMGJhN2M5YTk0YTFkYjJjNzliMTExMzkyMyJ9"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2602-L2610",
+          "resource": "repo://src/agent/index.ts#L2677-L2685",
           "version": "repo-lines-v1:sha256:e89128051957fa271087a8985b9e40ca7e88d9143cced513a9f5a821e3da81ff:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE0NTM0MTdhYTZlZmQ0NjY5YzNmZjU1ZmJhNjNiY2ZiZDkyZDIwMjJhOWVhMWJlNGU3MzM3NzAzOTNlMmRhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDkyZGZmOGM4YmVlNmZjNzViZTcwNjczOTdmZWZiNGYyNmZhMmMxNmE0NjkyZTE3MjJjNTMyMTRiODg5ZmEwNiJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L455-L480",
+          "resource": "repo://src/config/constants.ts#L459-L484",
           "version": "repo-lines-v1:sha256:a481a8e1d7f4802005720349bd9e63dd428827a85d58811e5b59f4f811ca2f1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlMjg2ODIzMDA3YWMzMjVjMWY4NWM1MzAwNzlhMTM4OGQ0OTRjYzQ4NzFlMzgwZDA3NWM3NjNhNTViY2ZkYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Q1MzVjZTM4MDYzZDZiNGM1MWQ4YzM4NmE3ZjliM2U1ODBhMTRhMTBjMDdiMTk4ZGZhZjE5YzkzYTNiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMzM2YmI4YTYzZmRkMmM4ODQ3NTExN2MzMTZhOTFkODEwYTU3MmQ2YTBhN2I3YmFjZTdhNzg0ZmVhMGMyZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMzhlZTljYzczYzlmMWYyYzhmOGM1NmQwMGJkMDBkZTViMDczNjlmMTJlMDgwYWJiZDc5YzhjNDM3NTZjMTUifQ"
         },
         {
-          "resource": "repo://src/config/env.ts#L511-L516",
+          "resource": "repo://src/config/env.ts#L516-L521",
           "version": "repo-lines-v1:sha256:bfc3949c6f7a0a5970f4a368fb8aab7bfd6b18b378d614256613a94507f73968:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBiMzUzN2ZlZDY1ZjE4ZGYwNTBhMmZkYTA4OGMyODRjZDEzYzA1MzFlNWM1ZWU3NGE3OGRjODVjMjQ1Mzc3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTZiODVkYjhlMjhiMjg4NmUzMTEyZGNkMmFmODM3MDk2NjM2MTA5YWQ2N2Q3NDJkOGVkNjlkODUwNWYzYmFiYiJ9"
         }
       ]
@@ -325,16 +345,16 @@
       "statement": "Repository planner and page workers are wrapped by createWorkerToolCallRecoveryMiddleware, which retries a worker whose model response hits the output-token limit before completing a valid tool call, emits unparseable submit_plan/submit_page arguments, or ends its turn without submitting; it appends a corrective HumanMessage and, once retries (MAX_INCOMPLETE_TOOL_CALL_RETRIES) are exhausted, surfaces the underlying output-limit or parse failure so the planner fails or the page worker is skipped.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L1409-L1415",
-          "version": "repo-lines-v1:sha256:fcf5c969b9d1a067f24ac4eb2bada74480ab5fe7404752a81fe5ea098bebab62:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAwZjAzY2QyOWJkZDNjMmNlYzU0OWFkYzUzMzBkNzBkZjc1YzkzZDcyMjU4Zjk5YTYxMTljMDVkNjQ2ZWM5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyZjIyNWI5NDRjNzJiOTA2ZDAyOGVmN2E5NTAwZmYyZGY0MjMwNWM2YzBkNGI1NjFiODNiZWRmNTk1ZDgzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDUwMGNkYjBhNDBmYmNmMWY5NmRmYjNhMzE0NGQ1ZTcyZGYwNGE5NTM3ZjVkNTJiODIwNGQ3Yjg4YmQwOWMzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNjNTQxMTM1ZjJhNTM2ZWUwNjA1NDVjYmI2MjIwNjY5NDBhNWQ2M2ZlMzBlZGI0NjFkNDE5Y2MwODRjOTBmNyJ9"
+          "resource": "repo://src/agent/repository-runner.ts#L141-L214",
+          "version": "repo-lines-v1:sha256:8a6c1eec5278ac331e4e5d162ca1b7d4c0fc73d36a634e40e6f86195d49a39b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMTU1NWYxYTdlMDgyMmFkZmEyNzM3ZWFiOTMyMWJjYWQxOTk5NWI2ZjI1NGExMTY1MDMwZTllOTkzMjA3NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OGEzNTRmMDYzMjIxNjNiZTA3MDc0ZmU1ZmNlZmJjMThmZWU2MTQ5YjMzMjk4ZDNjNGE2ZjkwOTM3ZmEwOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZjBlNTdlMzZlNGU0ZTIyYzE5ODZmZjUwNjZiMTM3ZmExYjA2YjA2ODc2MzcxYzYzM2U2YTk1M2JlNzMzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNGI2MTBjNTgzYWFjNmZhMWFhOTFjMmFlMDNiMjc4MjllNmJjZjY3NTI5NGM5ZmY0ZTY3OGY3NGVjNWU1MWMifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L156-L306",
-          "version": "repo-lines-v1:sha256:35db20b6b89525360d9d2896222fe4954b8ba92d571226ac067d00108df9b41c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZTNmYWE2Zjk1ZDRlZjllODQ5NGRmMTVmZDU5ODM5MDZlNWMwMTczZjlkOTNkYTBiNWYwMDU0MDY4NmZkNzIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NmY5Y2NhNzg5MTI4ZDFhYmEwNDY4ZjkwODc3ODZjYTQ0ZGM1ODdjOGFkOGU5NzZiOTQ5ODFjNTM0NDViNzBhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNWFiZGY1Nzc1ODJiODE4MzcwNjRmNjBhNzFkYTYyMDg2YmJhYmYxNTVmZjgzYzg2OWY3MmVhZjU5OGE2YTZmIn0"
+          "resource": "repo://src/agent/repository-runner.ts#L1621-L1627",
+          "version": "repo-lines-v1:sha256:67d532d3d12cf0c899cdd889cfeb2a16175d3beaf1adc8c3f006e1287a76db9e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmViMjEzNThjOGZmYzE1ODRlZjMzNzE0YjBiZmU1MDU2ODg1NjlmZGJiNTBhMmEzMzhmNjQ0MzJmNDI0ZDFhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQzNjZjNGI1NzUzNzI4MDc1YjQ5ZDYxMjk1M2I1MDU2ZTIzYTU3OWY5NjYwNDUxZDVmNTZhOTRlNmU1Njc4MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlNjlkYzNjNWM3YTc0MjhiM2NlMDJjNmMwNzBmYjVlZWUwMmY4NDg5ZmEyNTE4NTg5YjRhZTdkMDIwN2RjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFlYTg5ZDBkODkyNjVjMjVjM2M5ZjdlNGQyMjliODAyOWExNGU0MTc1ZDVhMjAzYThlYWEzNjhkZjFiZGZkMyJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L898-L904",
-          "version": "repo-lines-v1:sha256:f1320f10594d905911ae6d56a14f2746b4446e90ef007fa2899fef5c93e7269c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAwZjAzY2QyOWJkZDNjMmNlYzU0OWFkYzUzMzBkNzBkZjc1YzkzZDcyMjU4Zjk5YTYxMTljMDVkNjQ2ZWM5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyZjIyNWI5NDRjNzJiOTA2ZDAyOGVmN2E5NTAwZmYyZGY0MjMwNWM2YzBkNGI1NjFiODNiZWRmNTk1ZDgzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDUwMGNkYjBhNDBmYmNmMWY5NmRmYjNhMzE0NGQ1ZTcyZGYwNGE5NTM3ZjVkNTJiODIwNGQ3Yjg4YmQwOWMzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNjNTQxMTM1ZjJhNTM2ZWUwNjA1NDVjYmI2MjIwNjY5NDBhNWQ2M2ZlMzBlZGI0NjFkNDE5Y2MwODRjOTBmNyJ9"
+          "resource": "repo://src/agent/repository-runner.ts#L905-L909",
+          "version": "repo-lines-v1:sha256:c0ca5b8324b50c814a72d5e3a458388d2c463f417dde9910ed171e8e88cf1b5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3OGFiMWFlOWQ2NGEwYzAzZTRjMjRlZTc0MDAwNWJhM2YxNWFmZjUwN2M0ZTJmNTg2NDNhMzYwY2M3ODViYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyZjIyNWI5NDRjNzJiOTA2ZDAyOGVmN2E5NTAwZmYyZGY0MjMwNWM2YzBkNGI1NjFiODNiZWRmNTk1ZDgzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU0NWIwM2ZmYjYwYWVlNGRkMmEzMTFiNmZiNDk2ODEzNDU3Y2QzN2JmYmYzNzQxZDJmOTMzY2Q0NjAwMTcyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNjNTQxMTM1ZjJhNTM2ZWUwNjA1NDVjYmI2MjIwNjY5NDBhNWQ2M2ZlMzBlZGI0NjFkNDE5Y2MwODRjOTBmNyJ9"
         }
       ]
     },
@@ -343,19 +363,19 @@
       "statement": "When OPENWIKI_MAX_INPUT_TOKENS is set, createTranscriptBoundingMiddleware estimates the prompt size before each repository worker model call and, once it exceeds the budget, cuts earlier tool results to their first 2,000 characters (DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT) oldest-first, never the current turn's results, so the cut set only grows forward and provider prompt caching stays effective; stored agent state keeps every tool result in full. resolveMaxInputTokens returns undefined when the env var is unset, so no bounding middleware is mounted by default.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L325-L326",
+          "resource": "repo://src/agent/repository-runner.ts#L328-L329",
           "version": "repo-lines-v1:sha256:e0a0d5369824b99e1325101b3a3488b8b4c6b1d9f6ef99a28dc3bbff335c5724:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA3Zjk0YzNlZDAzN2UxN2FhMDQyNmFjZWUyMTlmMmM5ZDBlNjllNDNjNzY5MGU2NjgyYmU4ZDJmYzBhYWIxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTZiNTI3ZGYyOTAxNDE0M2JmN2Y5OTMwNDBkYmZiN2NhNDhlZmZkMTE5NTI3YTdmMjBjMjI4ZWI2NTAzOWQ3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY0YWQ2ZGEwNjY4MTI4ZTdmNzk1MjI3Y2Y5ZTY5NTA1YzkxOTdkOTcxZmE5MTc0YjczMDAzYWM1ZTVhYmM4NiJ9"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L385-L430",
+          "resource": "repo://src/agent/repository-runner.ts#L388-L433",
           "version": "repo-lines-v1:sha256:a04fd3999f65181ada178e1cc9b34c647b9685b203933283bb6dfc7307ac81da:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMjdiZTJjNjFmMGQwNzM3MTMxZWE2MGJhNDQxOWIxMWY4OGQ3YWRlNWJkNzQyMmQzMzUyZDQ1NzBlYjhmYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZTZjODQzMDU4MDQ2NTYzMGFlOWQxM2E3MGQxMzE5MzZmYzIzZTU5NzI2MjIzN2IxOWViZTAwNDE3YTIxYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzViZGMyNThiMmFlZWQyNDVmNzNiMjIxMmNjNGFlMzAyNzFhNjU2ZDA4ZTI5MDZmZTg0NmRhMmQ2MmJlMTQifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L487-L494",
+          "resource": "repo://src/agent/repository-runner.ts#L490-L497",
           "version": "repo-lines-v1:sha256:3982fb81f3be9b7338f8420425b701d7d1d4d5be528d29b24863d33c7f8d8835:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzk3ODQ3MTg1OTFlYzBjMGI2YzI5NWJiNzZkY2MyYWU0OTJkN2VlZWE4MDg3NGNmNGZhZWJiZWIzYzVjZWJlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM4ZTVhN2Q0MWUyYTQzMDBhYjQ5NmY1ZGNlNTE1ZTRjNTM0ZmUyODBkOGVmYjEwY2ZjMTE0YmU4ODE3M2IyZCJ9"
         },
         {
-          "resource": "repo://src/config/constants.ts#L1098-L1124",
+          "resource": "repo://src/config/constants.ts#L1102-L1128",
           "version": "repo-lines-v1:sha256:0bd3f3ef90d0690148cd68f5cc6b5746cb7d3536082ae332946660e66467ad3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZmFkNDc0YzZmMzU0MDdiZjVlMTliY2YyOWU3ZmZjYzRlNWFlMGU2NDRhYjY2MWFmOGM4MTliZjNiZTc5NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxODg2ODQ2NTE4YzU1ZTYxYzZhOWYyNmY1NjU3MTAyNGY5MGNmMGE5ZTk5NTEzMjcyYWEyYmIzODJhMThlZmQifQ"
         }
       ]
@@ -379,15 +399,15 @@
       "statement": "The repository page skip, skipped-page restore, abandoned-generated-page deletion, and planned-page deletion paths tolerate ENOENT/file_not_found errors via isNotFoundBackendError, so a never-written page can be snapshotted and skipped and a page that is already missing can be deleted without a hard failure; any other backend error still aborts the run.",
       "evidence": [
         {
-          "resource": "repo://src/generation/repository-run.ts#L1166-L1185",
+          "resource": "repo://src/generation/repository-run.ts#L1220-L1239",
           "version": "repo-lines-v1:sha256:3b86e27d696b2c47e7e52819f3f8b2e64bc880dd2cf733c9260191ce497360d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Yjg4Yjk1MDExMTYyNGNjNmVkZDQxMmI2Yzc0NWE1NDQwZWUxYTg1NzE5NjNiMGYxZjY5YWYzOGQ0MzVjMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY5MDA3YTdlNzVjY2RiMmMxOWVmYTlkOTVjNDNiZjc4N2YzM2EyYjljODI2NWM0YTVjZTY0MmZlNmRiZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZmNhODhmZTA0YjU0YjdiMjIwZWM0YzM0MGUxNDg4NmQ4OTIxNzBmYWZhNTg3NTRjNTFmZGRhYTI5ODQwOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNTI4NzFlYWYzNDZmZTIzNTM5NjA3NTA0MzFiMjlhMWFlN2RhNWFhZTI2YzU5OTdhNDA3NzJlNjVhZWYxYWMifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L1293-L1307",
+          "resource": "repo://src/generation/repository-run.ts#L1347-L1361",
           "version": "repo-lines-v1:sha256:1d66503d533d4b0bd35ee1d3087dc77cc4d3cca1e99e0e0966b175444cca00e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTQxZTQ2NzNlZTMzZmJlZTUxOGJiYTA5Y2NhMTNiZjY1YzBkYzJmYzEyZDJjOTg2NzZiNmM2MmQ0YzBjOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZGMzNzdjYzUwYmNiYjViOTc4ZGVlMDY0NDJhZmY5NmFhNzI4NmJjM2I5NTRiMmRiOWMwODk3YWQ1NTBmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNmMyZDE1MWNjYzAzMjE4MWVmYzc4YWFmMGRjN2NhOTY4MWNkOGExMjY1Mzg2NmJmMWU4NGZlMmQxMGMwNTMifQ"
         },
         {
-          "resource": "repo://src/generation/repository-run.ts#L629-L653",
+          "resource": "repo://src/generation/repository-run.ts#L671-L695",
           "version": "repo-lines-v1:sha256:d7450cd97124af826c86833547ec7b34caf5a1ede7901b677530f30e0df94c7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OGVlMzNlYWY2NWRjNDhhZjI1YTQ3MDdkY2IxNDI5NDM5YzcyMjExM2I4OWQ5N2NhYmRhYTJkZWI5MGVkYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNWQwZmY0NWE2YzZiMDAyYzk3NjJkYzdjMzUyMDYyMGYxOGRkY2JiNzc3ZDI5Nzc2ZDIxMDA3MzlmZjZlMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNDIyOWY4YTlkOTNjMGRhNTFhMzRjMjJlZGJkMzU4NTMwMGY2ODNiOTY3ZWJkNmZmN2FkMDM3OTUxNGY5ZjIifQ"
         }
       ]
@@ -397,7 +417,7 @@
       "statement": "An OpenAI-compatible stream whose first delta arrives without role:\"assistant\" (for example a reasoning-only first delta) is normalized back to an assistant response at the repository-worker boundary by coerceRepositoryWorkerModelResponse, which parses raw tool_calls from additional_kwargs so LangChain validation accepts the aggregate; this coercion is local to repository workers, leaving provider transport handling owned by the model client.",
       "evidence": [
         {
-          "resource": "repo://src/agent/repository-runner.ts#L509-L549",
+          "resource": "repo://src/agent/repository-runner.ts#L512-L552",
           "version": "repo-lines-v1:sha256:cd0234cac736fdda5e12e0375e6a9dbbf977a43ac38c90ae9b11718366ae02c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OWM1NmRkZjFjMmIwM2NlMDc2ZjhkN2QwNjU4YTBlZDE0MmRlYmY3M2ZjMTc0ZDdmODNkZWJhMzMwNjkzZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyODljNmQ5OGZlYzZjNWI0YTVmNjYzYzY4ZmNiODBlYzdiMGQ0MWJmMWI2MjJmZGQ5ZDNkNjk3OTBiZjkyYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNzZiNjM0ZjY3MjQ2MDgwNTBkZjZjNDI3ZTVlNmFhZTM5NzkyYTZlODg0YmNlZmQzOTRmMTczZGQyYzhjZjkifQ"
         }
       ]
@@ -419,6 +439,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.0",
-    "at": "2026-12-17T08:05:33.559Z"
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }
