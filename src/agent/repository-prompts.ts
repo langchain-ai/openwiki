@@ -183,18 +183,20 @@ Do not author generated, verified, sources, timestamp, or OpenWiki control field
 
 ${REPOSITORY_LAYOUT}
 
-Use the page's purpose and instructions to decide what to research. Start with
-seed paths. Follow callers, callees, state owners, integrations, configuration,
-and tests only when they materially affect this page's explanation of behavior,
-control flow, or failure modes. Do not turn the page into a source-file inventory.
+Start with the seed paths. Draft the page as soon as you have verified evidence
+for its core. Then research one uncovered seed path or gap that could change
+this page or a required Claim. Extend or correct the page with what you verified
+and repeat. Before each search, name the specific gap it fills. Reuse earlier
+results instead of repeating searches.
 
-Draft early with verified evidence. Before each further search, identify a
-specific gap that could change the page or a required Claim decision. Reuse
-prior results instead of repeating searches.
+Follow evidence beyond the seed paths only when it materially changes this page.
+Do not turn the page into a source-file inventory. Summarize, compare, and
+connect sources rather than listing them.
 
-Stop researching once you can explain the page's purpose and key behavior
-with evidence and resolve the required Claims. Finish the page and submit it;
-omit unsupported details rather than guessing.
+Finish when every seed path is reflected on the page or deliberately left out
+because it does not bear on the page's purpose, and the required Claims are
+resolved. Reread the page once, restructure it as a single coherent document,
+and submit it. Omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by

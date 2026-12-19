@@ -56,6 +56,7 @@ import {
 } from "./agent-backend.js";
 import {
   MUTATION_PATH_METADATA_KEY,
+  normalizeVirtualPath,
   OpenWikiLocalShellBackend,
 } from "./docs-only-backend.js";
 import { OpenWikiIgnore } from "./openwiki-ignore.js";
@@ -1317,7 +1318,9 @@ class PageModelCallBudget extends BaseCallbackHandler {
     this.remaining -= 1;
   }
 
-  pageMiddleware(submitted: () => boolean) {
+  pageMiddleware(submitted: () => boolean, seedPaths: readonly string[]) {
+    const readPaths = new Set<string>();
+    let checkedCoverage = false;
     const limit = this.remaining;
     const researchLimit = Math.min(12, Math.ceil(limit / 2));
     let wrotePage = false;
@@ -1359,6 +1362,32 @@ class PageModelCallBudget extends BaseCallbackHandler {
             `${name} is unavailable. Use verified evidence to finish the assigned page and call submit_page.`,
           );
         }
+        if (
+          name === "submit_page" &&
+          !checkedCoverage &&
+          !allowed &&
+          this.remaining > 10
+        ) {
+          checkedCoverage = true;
+          const reads = [...readPaths];
+          const unread = seedPaths.filter((path) => {
+            const seed = normalizeVirtualPath(path).replace(/\/$/u, "");
+            return !reads.some(
+              (read) => read === seed || read.startsWith(`${seed}/`),
+            );
+          });
+          if (unread.length) {
+            return createSubmissionRejection(
+              "submit_page",
+              new RepositoryRunError(
+                "invalid_input",
+                `Unread seed paths: ${JSON.stringify(unread)}`,
+              ),
+              "Cover these seed paths or state why they are irrelevant to this page, then call submit_page again.",
+              request.toolCall.id,
+            );
+          }
+        }
         if (RESEARCH_TOOLS.some((tool) => tool === name) && isRecord(args)) {
           const key = name + JSON.stringify(args, Object.keys(args).sort());
           if (research.length < researchLimit) {
@@ -1381,6 +1410,8 @@ class PageModelCallBudget extends BaseCallbackHandler {
               !(name === "ls" && result.text.startsWith("Error listing files:"))
             ) {
               current.set(key, result);
+              if (name === "read_file" && typeof args.file_path === "string")
+                readPaths.add(normalizeVirtualPath(args.file_path));
             }
             return result;
           } finally {
@@ -1410,13 +1441,12 @@ class PageModelCallBudget extends BaseCallbackHandler {
         if (this.remaining <= 5) {
           reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
         } else if (repeating || research.length >= researchLimit) {
-          const reason = repeating
-            ? "You are repeating the same search or read. Reuse the results."
-            : "You have been researching without writing the page.";
-          reminder = `${reason} Draft or refine the assigned page now using verified evidence. If ready, call submit_page now.`;
-          if (!availableTools)
+          if (repeating)
+            reminder =
+              "You are repeating the same search or read. Reuse the results.";
+          if (research.length >= researchLimit && !availableTools)
             reminder +=
-              " Only look up specific gaps that affect this page or its required Claims.";
+              " Write what you have verified into the page now, then continue with the next uncovered seed path or gap. Submit only when the seed paths are covered or deliberately excluded.";
           resetResearch();
         }
         if (availableTools === DRAFT_PAGE_TOOLS) {
@@ -1597,7 +1627,7 @@ async function runPageWorkerAttempt(
         (response) => !submitted && !response.text.trim(),
       ),
       ...transcriptBoundingMiddleware(maxInputTokens),
-      budget.pageMiddleware(() => submitted),
+      budget.pageMiddleware(() => submitted, job.seedPaths),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
