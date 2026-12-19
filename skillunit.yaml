@@ -1,0 +1,3 @@
+skill: .
+proof:
+  run: "npx vitest run test/integrations/skillunit.skill.test.ts"
