@@ -325,6 +325,26 @@ describe("reconcilePageClaims", () => {
     expect(session.inspectClaims(PAGE)).toEqual(before);
   });
 
+  test.each(["with", "without"])(
+    "confirms an unchanged whole-file Claim resubmitted %s its id",
+    async (mode) => {
+      const session = createSession(existing);
+      const before = session.inspectClaims(PAGE);
+
+      await reconcilePageClaims(session, PAGE, {
+        claims: [
+          {
+            ...(mode === "with" ? { id: "claim_keep" } : {}),
+            statement: "The feature exists.",
+            evidence: [{ resource: "repo://feature.ts" }],
+          },
+        ],
+      });
+
+      expect(session.inspectClaims(PAGE)).toEqual(before);
+    },
+  );
+
   test("requires ranges even when a revision only changes the statement", async () => {
     const session = createSession(existing);
     const revision = {

@@ -484,9 +484,6 @@ export async function reconcilePageClaims(
       );
     }
     proposedFingerprints.add(fingerprint);
-    for (const { resource } of proposed.evidence) {
-      proposedResources.add(resource);
-    }
 
     if (proposed.id) {
       const current = targetExisting(proposed.id, "update");
@@ -494,6 +491,9 @@ export async function reconcilePageClaims(
       if (sameClaim(current, proposed)) {
         operations.push({ op: "confirm", id: current.id });
       } else {
+        for (const { resource } of proposed.evidence) {
+          proposedResources.add(resource);
+        }
         const statementChanged = current.statement !== proposed.statement;
         const evidenceChanged = !sameEvidence(
           current.evidence,
@@ -516,6 +516,9 @@ export async function reconcilePageClaims(
       const current = targetExisting(exactExisting.id, "confirm");
       operations.push({ op: "confirm", id: current.id });
     } else {
+      for (const { resource } of proposed.evidence) {
+        proposedResources.add(resource);
+      }
       operations.push({
         op: "add",
         statement: proposed.statement,
