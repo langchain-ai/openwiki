@@ -82,6 +82,9 @@ for the single page OpenWiki assigns you.
    - populate `relatedPages` with useful conceptual and workflow neighbors so
      readers can navigate across system boundaries;
    - for init, include `/openwiki/quickstart.md`;
+   - when `lockedPagePaths` is present, use only those paths for pages and
+     `relatedPages`. Regenerate every listed page on init; update may select
+     a subset. Do not delete or rename locked pages;
    - for update, never delete `/openwiki/quickstart.md`; if the update adds,
      deletes, moves, or materially regroups wiki pages, include quickstart so its
      task-routing map is refreshed;
@@ -116,9 +119,12 @@ for the single page OpenWiki assigns you.
    `openwiki_finish`.
 8. Report success only after `openwiki_finish` returns `complete`.
 
-If any lifecycle call reports that repository source drift invalidated the
-plan, call `openwiki_begin` again, submit a replacement plan, and resume the
-same page loop. Never reuse the invalidated plan.
+If `openwiki_begin` resumes an interrupted run after repository source drift, it
+clears the prior plan and returns `phase: "planning"` so you must submit a fresh
+replacement plan rather than reusing the old one. If `openwiki_finish` returns
+`{ status: "complete", sourceChanged: true }`, the wiki was finalized without
+advancing its checkpoint (leaving `.last-update.json` marked `interrupted`);
+tell the user a follow-up `update` run is needed to reconcile the drift.
 
 ## Page quality contract
 

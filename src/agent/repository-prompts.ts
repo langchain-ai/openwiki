@@ -45,6 +45,12 @@ ${formatIssues(view.claimIssues)}`
     ? `\nUser and connector planning context:\n${planningContext}\n`
     : "";
 
+  const layout = view.lockedPagePaths
+    ? `The existing layout is locked. Use only these paths for pages and relatedPages:
+${JSON.stringify(view.lockedPagePaths)}
+Init must regenerate every listed page. Update may select a subset. Do not add, move, rename, or delete pages.`
+    : "Reuse existing paths for existing topics. Do not reorganize pages merely to change naming or grouping.";
+
   const scopedUpdateContext =
     view.mode === "update" && planningContext?.trim()
       ? `
@@ -97,6 +103,7 @@ Init MUST include /openwiki/quickstart.md. Update MUST NOT delete quickstart. If
 an update adds, deletes, moves, or materially regroups documentation pages,
 include /openwiki/quickstart.md in the plan so its task-routing map is refreshed.
 An update with no required page edits and no deletions may submit pages: [].
+${layout}
 
 For every page provide a concise purpose and useful seedPaths. seedPaths are
 starting points, not research boundaries. Copy only relevant global constraints
@@ -160,6 +167,11 @@ hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
 /openwiki/concepts/model-providers.md as
 [Model Providers](../concepts/model-providers.md).
 
+For a repository file, count directories, not the page filename. From the
+same page, climb two levels (architecture → openwiki → repository root),
+then link to /src/agent/repository-runner.ts as
+[Repository runner](../../src/agent/repository-runner.ts).
+
 The page MUST begin with valid OKF concept frontmatter:
 ---
 type: <short descriptive concept type>
@@ -171,12 +183,18 @@ Do not author generated, verified, sources, timestamp, or OpenWiki control field
 
 ${REPOSITORY_LAYOUT}
 
-Research deeply enough to explain the important responsibilities, entrypoints,
-mechanisms/control flow, relationships, state/lifecycle, invariants/failures,
-extension points, configuration/operations, and focused tests that actually
-matter for this topic. Follow evidence beyond seed paths through callers,
-callees, state owners, integration boundaries, and representative tests when
-required. Do not turn the page into a source-file inventory.
+Use the page's purpose and instructions to decide what to research. Start with
+seed paths. Follow callers, callees, state owners, integrations, configuration,
+and tests only when they materially affect this page's explanation of behavior,
+control flow, or failure modes. Do not turn the page into a source-file inventory.
+
+Draft early with verified evidence. Before each further search, identify a
+specific gap that could change the page or a required Claim decision. Reuse
+prior results instead of repeating searches.
+
+Stop researching once you can explain the page's purpose and key behavior
+with evidence and resolve the required Claims. Finish the page and submit it;
+omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by

@@ -1,7 +1,7 @@
 ---
 type: architecture-map
 title: Source Map
-description: Maps the OpenWiki /src directory to its owned subsystems, giving each one a responsibility and its principal entry files, and identifies the largest, most central files that anchor agent execution, the parallel page-worker pool, configuration, and repository generation.
+description: Maps the OpenWiki /src directory to its owned subsystems, giving each one a responsibility and its principal entry files, and identifies the largest, most central files that anchor agent execution, the parallel page-worker pool, configuration, OKF v0.3 frontmatter validation, and repository generation.
 tags: [source-map, architecture, subsystems, entrypoints, src-layout]
 sources:
   - id: openwiki-source-c45a528335f5cf7306567dc9
@@ -22,6 +22,8 @@ sources:
     resource: repo://evals/ledger/tsconfig.json
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
   - id: openwiki-source-f8b008ed89162a0e204fc02d
     resource: repo://src/agent/bob.ts
   - id: openwiki-source-049f71d42424ecd8987d5e9f
@@ -104,6 +106,10 @@ sources:
     resource: repo://src/mermaid/validate.ts
   - id: openwiki-source-54432f9303757678a104d85f
     resource: repo://src/okf/frontmatter.ts
+  - id: openwiki-source-5835357b69a5869be210533b
+    resource: repo://src/okf/index-sync.ts
+  - id: openwiki-source-4a038504622ac182ad669f20
+    resource: repo://src/okf/version.ts
   - id: openwiki-source-04a008dbe4969919f7141a55
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-2f1e489d53c52a0582582659
@@ -126,10 +132,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+  - by: openwiki/0.10.0
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Source Map
@@ -293,7 +299,13 @@ as MCP tools one operation at a time). `src/agent/types.ts` owns the
 `completedCount`, and `inFlightPages` for the concurrent pool). `src/agent/utils.ts`
 (run-context construction, content/source snapshots, and update-metadata
 persistence shared by the generation lifecycle), `src/agent/docs-only-backend.ts`
-(the sandboxed shell/filesystem backend), the OKF and translation middleware
+(the sandboxed shell/filesystem backend), `src/agent/agent-backend.ts`
+(`createAgentBackend` mounts the wiki backend plus fixed virtual mounts for
+conversation history and bundled skills behind an `OpenWikiCompositeBackend`
+that validates `glob`/`grep` file filters before they reach any mounted backend
+— `globPatternError` rejects parenthesized and over-nested brace patterns and
+`glob` catches the recursive-matcher overflow, returning a bounded retry
+instruction instead of crashing the worker), the OKF and translation middleware
 (`okf-middleware.ts`, `translation-middleware.ts`), the prompt builders
 (`prompt.ts`, `repository-prompts.ts`), read-boundary enforcement
 (`openwiki-ignore.ts`), wiki post-processing (`wiki-finalizer.ts`,
@@ -331,15 +343,15 @@ mounts the middleware whenever a translation plan exists.
 `repository-runner.ts` owns the native runner's full responsibility set.
 `runNativeRepositoryGeneration` drives the loop — begin the durable run
 (`beginRepositoryRun`), run the bounded planner (`runPlanningAgent`,
-L450–L541), then run every pending page with fresh shell-free workers
-(`runPendingPageAgents` L633–L665 / `runWorkerLoop` L711+) — emitting
+L831–L926), then run every pending page with fresh shell-free workers
+(`runPendingPageAgents` L1019 / `runWorkerLoop` L1112) — emitting
 `repository_progress` events at each stage (`noop`, `planning`, `generating`,
 `finalizing`); the `generating` event from `emitGeneratingProgress` reports the
 focused page's position plus, when more than one worker is configured, the
-`completedCount` and the `inFlightPages` list. `runPageAgent` (L884–L920)
+`completedCount` and the `inFlightPages` list. `runPageAgent` (L1461–L1512)
 captures a `RepositoryPageSnapshot` via `captureRepositoryPageSnapshot` before
 any model work, then runs up to `PAGE_WORKER_ATTEMPT_LIMIT` (2) attempts via
-`runPageWorkerAttempt` (L935–L1045); a worker that exits without submitting is
+`runPageWorkerAttempt` (L1515+); a worker that exits without submitting is
 reset to the pre-run snapshot with `restoreRepositoryPage` before the retry, and
 if it still fails it calls `skipRepositoryPage` to restore the page and mark it
 `skipped`, collecting the snapshots and passing them to `finishRepositoryRun`
@@ -349,18 +361,41 @@ retrying. Each worker attempt is given an `inspect_claims` tool (backing
 `inspectRepositoryPageClaims`) and a `submit_page` tool (backing the sparse
 `submitRepositoryPage`). The planner and every page worker are grouped into one
 LangSmith thread: `resolveTraceThreadId` (from `config/constants.ts`) supplies
-the shared `configurable.thread_id` passed to `streamWorkerTools` (L1069–L1102);
-`PLANNER_AGENT_NAME` (L546) names the planner trace and `workerAgentName(page)`
-(L554) names each page-worker trace, so a run's thread reads as one planner and
-one worker per page. `parseWorkerToolEvent` (L1107–L1145) normalizes DeepAgents
+the shared `configurable.thread_id` passed to `streamWorkerTools` (L1667);
+`PLANNER_AGENT_NAME` (L930) names the planner trace and `workerAgentName(page)`
+(L938) names each page-worker trace, so a run's thread reads as one planner and
+one worker per page. `parseWorkerToolEvent` (L1707) normalizes DeepAgents
 `tools`-stream chunks into bounded tool lifecycle events (dropping worker
-narration and any tool outside `WORKER_TOOL_NAMES`). `NO_DELEGATION_MIDDLEWARE`
-strips the general-purpose `task` tool that DeepAgents 1.12 adds even with
-empty subagents, so the non-delegating repository workers keep a bounded tool
-surface; the `coerceRepositoryWorkerModelResponse` helper normalizes
-OpenAI-compatible streaming aggregates that arrive as generic chat messages
-(coercing them back to `AIMessage`/`AIMessageChunk` with parsed tool calls)
-before LangChain validates the `wrapModelCall` response.
+narration and any tool outside `WORKER_TOOL_NAMES`).
+
+The planner and page-worker middleware stacks each compose three OpenWiki
+middlewares. `createWorkerToolCallRecoveryMiddleware` (L161) recovers a worker
+turn that would otherwise exit silently before its completion tool succeeds:
+LangGraph's default router treats an empty `tool_calls` array as a finished
+turn, so the middleware inspects each model response for a turn that ended in
+plain text before the completion tool was accepted (checked for the planner via
+a `hasCompleted` callback), a response that stopped at the output-token limit,
+or a response carrying only unparseable (invalid) tool calls, and retries in
+place up to `MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise
+correction prompt (never echoing truncated arguments). `createTranscriptBoundingMiddleware`
+(L476) fits a worker's transcript within an estimated prompt budget before it
+reaches the provider — `boundTranscriptMessages` (L431) estimates the prompt
+size in characters and, when it exceeds the budget, cuts earlier tool results
+in batched passes: it replays the transcript request by request, and once an
+estimate exceeds the budget it cuts `ToolMessage` results oldest first until
+the transcript fits half the budget (the `CUT_TARGET_BUDGET_SHARE` target),
+leaving results after the latest assistant message (the current turn)
+untouched; the cut set only extends forward, which keeps provider prompt
+caching effective, and stored agent state keeps every tool result in full.
+The middleware is mounted only when a `maxInputTokens` budget is configured
+(`transcriptBoundingMiddleware`, L494), so a worker keeps every earlier tool
+result by default. `NO_DELEGATION_MIDDLEWARE` strips the general-purpose `task`
+tool that DeepAgents 1.12 adds even with empty subagents, so the non-delegating
+repository workers keep a bounded tool surface; inside its `wrapModelCall`,
+`coerceRepositoryWorkerModelResponse` (L516) normalizes OpenAI-compatible
+streaming aggregates that arrived without `role: "assistant"` (for example
+reasoning-only first deltas) back to `AIMessage`/`AIMessageChunk` with parsed
+tool calls before LangChain validates the `wrapModelCall` response.
 
 `runPendingPageAgents` runs an in-process page-worker pool rather than a single
 sequential worker. The pool size is the resolved `OPENWIKI_PAGE_CONCURRENCY`
@@ -424,7 +459,9 @@ let a failed page worker be rolled back to its pre-work state and marked
 between worker retries) restores both the page markdown and its Claims sidecar,
 while `restoreRepositoryPageMarkdown` tolerates a not-found page when the
 snapshot held no markdown, so deleting a newly added page counts as a clean
-restore; `finishRepositoryRun` requires a snapshot for every skipped job
+restore — `isNotFoundBackendError` recognizes both the `file_not_found`
+backend status and the filesystem `ENOENT` pattern so a missing file during
+snapshot/restore is treated as a clean absence rather than a hard failure; `finishRepositoryRun` requires a snapshot for every skipped job
 (matching `jobId` and `path`) and re-applies those snapshots before finalizing,
 folding `deferredClaimPages` into its `skippedPages` set so the strict
 whole-run finalize excludes both skipped and deferred stale-claim pages.
@@ -451,17 +488,28 @@ standard across every surface.
 ### okf — Open Knowledge Format frontmatter, indexing, and verification
 
 Owns OKF concept-page structure. `src/okf/frontmatter.ts` is the principal
-entry: it validates OKF frontmatter (`validateOkfFrontmatter`), including the
-OKF v0.2 trust families — `generated`, `verified`, `sources`, `status`, and
-`stale_after` — via `validateTrustFamilies`. It reads and writes individual
-fields while preserving unrelated front-matter lines byte-for-byte
-(`parseFrontmatterFields`, `readFrontmatterField`, `setFrontmatterField`), and
-stamps producer-owned control fields (`setGeneratedEvent`, `setOkfSources`,
-`setOkfVerified`). It also deterministically repairs persisted pages
-(`repairOkfFrontmatter`, `repairPersistedFile`), which the repository lifecycle
-calls before accepting a page. `index-sync.ts` and `index-labels.ts` keep index
-pages and concept-type labels in sync; `claims-verification.ts` synchronizes
-and rolls back claim verification; `generated-provenance.ts` and
+entry: it validates OKF frontmatter (`validateOkfFrontmatter`) against the OKF
+v0.3 grammar, including the trust families — `generated`, `verified`,
+`sources`, `status`, and `stale_after` — via `validateTrustFamilies`, and the
+v0.3 timestamp grammar (`isOkfTimestamp` accepts only an RFC 3339 datetime
+with an explicit UTC offset or a `YYYY-MM-DD` date, validated with real
+calendar components so a regex-shaped but impossible value is rejected). It
+reads and writes individual fields while preserving unrelated front-matter
+lines byte-for-byte (`parseFrontmatterFields`, `readFrontmatterField`,
+`setFrontmatterField`), and stamps producer-owned control fields
+(`setGeneratedEvent`, `setOkfSources`, `setOkfVerified`). It also
+deterministically repairs persisted pages (`repairOkfFrontmatter`,
+`repairPersistedFile`, re-exported as `normalizeConceptContent`), which the
+repository lifecycle calls before accepting a page: repair removes invalid
+optional scalars and conformant-only trust/list entries, derives a fallback
+`type`/`title` only when missing, and never rewrites a proven-conformant
+assertion. `index-sync.ts` and `index-labels.ts` keep index pages and
+concept-type labels in sync — `renderRootFrontmatter` in `index-sync.ts`
+preserves the bundle-root `index.md` front matter on regeneration, declaring
+`okf_version` (`OKF_VERSION` from `version.ts`, currently `0.3`) by
+line-editing only the `okf_version` line and keeping every other key/value
+(`title`, `description`, `license`, extensions) as written; `claims-verification.ts`
+synchronizes and rolls back claim verification; `generated-provenance.ts` and
 `claim-sources.ts` handle provenance metadata.
 
 ### connectors — external read-only knowledge sources
@@ -563,7 +611,9 @@ provider credential (including the `mistral` provider from a set
 `MISTRAL_API_KEY_ENV_KEY`); and
 also owns the output-token resolution helpers
 (`resolveConfiguredMaxOutputTokens`, `resolveBedrockMaxTokens`,
-`BEDROCK_DEFAULT_MAX_TOKENS`) plus `resolveOpenAiCompatibleReasoningEffortSupported`,
+`BEDROCK_DEFAULT_MAX_TOKENS`, and `resolveMaxInputTokens` reading
+`OPENWIKI_MAX_INPUT_TOKENS` — the prompt-budget ceiling the native runner's
+transcript-bounding middleware consults to bound a worker transcript) plus `resolveOpenAiCompatibleReasoningEffortSupported`,
 `resolveOpenAiCompatibleStreamMessages`, and `providerUsesResponsesApi`, which
 gate reasoning effort, stream mode, and the responses API transport for
 `openai-compatible` providers; `resolveOpenAICompatibleAuthMode`,
@@ -725,10 +775,25 @@ user or a log), `language.ts` (language resolution), `windows-acl.ts`, and
 
 ### mermaid — diagram validation for generated pages
 
-Owns Mermaid handling in generated wikis: `fences.ts` extracts fences,
-`validate.ts` parses/validates them (degrading invalid diagrams), `wiki.ts`
-applies the policy to pages, and `dom-shim.ts` provides the headless render
-environment.
+Owns Mermaid handling in generated wikis. `fences.ts` extracts fences,
+`validate.ts` validates them and degrades the invalid ones, `wiki.ts` applies
+the policy to pages, and `dom-shim.ts` provides the headless render
+environment. `validate.ts` prefers an **authoritative** parse: `loadMermaid`
+lazily imports the real `mermaid` parser after `ensureDomGlobals` installs DOM
+globals (falling back to `undefined` when the optional `mermaid`/`jsdom` peers
+are absent), and `findInvalidMermaidFences` runs `mermaid.parse` on every
+fence. When the authoritative parser is not installed it degrades to a
+conservative **heuristic** check (`heuristicError`) that only flags
+near-certain breakages (a reserved `end` node id, a semicolon or unescaped
+angle bracket inside a label) so a valid diagram is never degraded.
+`degradeInvalidMermaidFences` rewrites each failing fence to a `` ```text ``
+fence preceded by a well-formed HTML-comment repair note (`openwiki: mermaid
+parse failed … restore the mermaid fence`) so a later run can find and repair
+it inline. `sanitizeMermaidError` makes a parser error safe to embed in that
+comment: it runs the error through `sanitizeDiagnosticText`, keeps the
+meaningful location/`Expecting … got …` lines, and collapses every run of two
+or more hyphens to one (`/-{2,}/gu`) so the note never terminates an HTML
+comment early.
 
 ### evals — longitudinal documentation evaluation
 

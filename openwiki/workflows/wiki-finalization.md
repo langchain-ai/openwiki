@@ -18,14 +18,16 @@ sources:
     resource: repo://src/generation/run-state.ts
   - id: openwiki-source-9bac7069736f3ea19ed36748
     resource: repo://src/okf/claim-sources.ts
+  - id: openwiki-source-54432f9303757678a104d85f
+    resource: repo://src/okf/frontmatter.ts
   - id: openwiki-source-bed0edb2a7279f0e40a56c2f
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.10.0
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -78,7 +80,7 @@ sequenceDiagram
     participant Prov as finalizeGeneratedProvenance
     Caller->>Caller: validate skipped jobs match snapshots
     Caller->>Caller: skippedPages = skipped job paths ∪ deferredClaimPages
-    Caller->>Caller: hasRepositorySourceChanged before finish
+    Caller->>Caller: createRepositorySourceSnapshot before finish
     Caller->>Caller: build producerActorsByPage from manifest
     Caller->>Caller: apply deletions and reconcile deleted claims
     Caller->>Caller: wrap index_sync to capture frontmatter report
@@ -92,7 +94,7 @@ sequenceDiagram
     Caller->>Caller: finalize Claims with excludedPages=skippedPages
     Caller->>Caller: assertRepositoryClaimsDurable (excludes skippedPages)
     Caller->>Caller: replaceRepositoryPageManifest (regenerated / preserveSource / preserve skippedPages)
-    Caller->>Caller: hasRepositorySourceChanged again
+    Caller->>Caller: createRepositorySourceSnapshot again (unless already drifted)
     Caller->>Caller: write interrupted or complete metadata
     Caller->>Caller: remove .run.json last
     Caller->>Caller: emit frontmatter report advisory
@@ -124,9 +126,25 @@ prior OKF `sources` projection), while a personal-mode run may omit it.
 rebuilds its `index.md` from the directory's entries. Each file link uses the
 page's front-matter `title` (falling back to the basename) and `description`;
 subdirectory links point at the child directory. Links are sorted by href and an
-index is only rewritten when its rendered content actually changed. Only the
-bundle-root index carries the `okf_version: "0.2"` marker. `index.md`, `log.md`,
-and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+index is only rewritten when its rendered content actually changed. `index.md`,
+`log.md`, and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+
+Only the bundle-root `index.md` carries the OKF marker. Per SPEC §8.1 a
+regenerating producer must keep the existing root front matter rather than
+discard it, so `renderRootFrontmatter` does not write a fresh block when a
+parseable one already exists. Its first choice is a *line edit* — it runs the
+block through `setFrontmatterField("okf_version", OKF_VERSION)`, which replaces
+or appends only that one `okf_version` line and preserves every other key,
+value, and line byte-for-byte (the same line-preserving helper the translation
+middleware uses for `openwiki_translation_pending`). Bundle metadata such as
+`title`, `description`, `license`, and producer extension keys therefore
+survives a regenerating run. When a layout defeats the line edit (a quoted key,
+an alias, a flow-style or indented root), it falls back to re-serializing the
+parsed mapping with every key and value preserved but its layout, anchors, and
+YAML comments not. A missing or unparseable block is replaced with a fresh one
+holding just `okf_version: "0.3"` (the current `OKF_VERSION`). Subdirectory
+indexes carry no front matter at all. See [OKF Output](../concepts/okf-output.md)
+for the validator/repairer internals this builds on.
 
 `synchronizeWikiIndexes` also returns a `WikiFrontmatterReport` — two
 report-only signal lists that *do not* affect the OKF repair it feeds. It
@@ -263,8 +281,9 @@ At finish, the sequence is:
    verification rather than being re-proved against bytes this run did not
    regenerate.
 3. **Record the pre-finish source state and build per-page producers.**
-   `hasRepositorySourceChanged` recomputes the model-visible repository source
-   fingerprint and compares it against the planned fingerprint, capturing
+   `createRepositorySourceSnapshot` recomputes the model-visible repository source
+   fingerprint; `finishRepositoryRun` compares it against the planned
+   `run.state.sourceFingerprint` and captures the boolean
    `sourceChangedBeforeFinish` before any finalization runs. This is a *recording*
    check, not a gate: it never throws. `finishRepositoryRun` then reads the page
    manifest and builds `producerActorsByPage`, mapping each page completed in this
@@ -273,10 +292,18 @@ At finish, the sequence is:
 4. **Apply deletions and reconcile deleted Claims.** Abandoned generated pages
    and the plan's explicit `deletePages` are removed, and
    `reconcileDeletedClaimPages` records deletions for any sidecar whose Markdown
-   page no longer exists. All three deletion paths tolerate a not-found backend
-   error via `isNotFoundBackendError` (which matches both the `"file_not_found"`
-   code and the human-readable `"not found"` string), so deleting a page that no
-   longer exists on disk does not abort finalization.
+   page no longer exists. The two backend-deletion helpers
+   (`applyAbandonedGeneratedPageDeletions` and `applyPlannedDeletions`) tolerate
+   a not-found backend error via `isNotFoundBackendError`, so deleting a page
+   that no longer exists on disk does not abort finalization.
+   `reconcileDeletedClaimPages` performs no backend delete itself — it only
+   records Claim-session deletions for orphaned sidecars — so it needs no
+   not-found tolerance. `isNotFoundBackendError` matches the standard
+   `"file_not_found"` code, the human-readable `"not found"` string, and
+   filesystem-backend ENOENT messages (via the anchored `ENOENT_ERROR_PATTERN`,
+   which matches `ENOENT:` only at the start of the message or right after a
+   `'<path>':` prefix, so a page whose name contains "enoent" never matches);
+   the ENOENT arm covers a missing file _or_ a missing parent directory.
 5. **Run `finalizeWikiArtifacts`** against the rehydrated pre-authoring
    baseline, the run timestamp, the producer actor, the per-page producer-actor
    map, and the session's per-page evidence resources. The repository run wraps
@@ -336,13 +363,17 @@ At finish, the sequence is:
    full review; every other page is restamped with the current run's source
    checkpoint. The net effect is that untouched pages keep their prior source
    coverage while every retained entry still matches the final durable bytes.
-10. **Recompute source drift after finalization.** `hasRepositorySourceChanged`
-    runs a second time; the final `sourceChanged` is
-    `sourceChangedBeforeFinish || <changed after finalization>`. Source drift
-    does **not** fail or re-plan the run — the run still completes, but records
-    `"interrupted"` metadata (below) and returns `{ status: "complete",
-    sourceChanged: true }` so the native runner can surface a message telling the
-    user to run `openwiki --update` to reconcile the drifted source.
+10. **Recompute source drift after finalization.** When
+    `sourceChangedBeforeFinish` was already true the run skips the second snapshot
+    entirely (its checkpoint would not be advanced anyway); otherwise
+    `createRepositorySourceSnapshot` runs a second time and the final
+    `sourceChanged` is `sourceChangedBeforeFinish || (<changed after finalization>)`,
+    where the second check compares the new snapshot's fingerprint against
+    `run.state.sourceFingerprint`. Source drift does **not** fail or re-plan the
+    run — the run still completes, but records `"interrupted"` metadata (below)
+    and returns `{ status: "complete", sourceChanged: true }` so the native
+    runner can surface a message telling the user to run `openwiki --update` to
+    reconcile the drifted source.
 11. **Write run metadata.** When any pages were skipped **or** the source
     drifted, `writeLastUpdateMetadata` records `"interrupted"` (no content
     snapshot, so the next update's no-op check will not skip a retry). Otherwise
@@ -358,12 +389,13 @@ At finish, the sequence is:
     source-changed notice. It is deliberately last and outside the durability
     gates because it changes nothing this run persisted.
 
-The **source fingerprint is checked twice** — before finalization and again
-after the durability proof — so a run cannot finalize against one source state
-while the model-visible source has since drifted without that drift being
-recorded. The run always completes; drift is reported through the return value
-and the `"interrupted"` checkpoint rather than by re-planning. Any earlier
-failure leaves the run state on disk, so `begin()` can reconstruct and retry.
+The **source fingerprint is checked up to twice** — before finalization, and
+again after the durability proof unless the pre-finish check already detected
+drift — so a run cannot finalize against one source state while the
+model-visible source has since drifted without that drift being recorded. The
+run always completes; drift is reported through the return value and the
+`"interrupted"` checkpoint rather than by re-planning. Any earlier failure
+leaves the run state on disk, so `begin()` can reconstruct and retry.
 
 ## Related
 

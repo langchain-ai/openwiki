@@ -56,6 +56,7 @@ export const OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY =
   "OPENWIKI_BEDROCK_MAX_TOKENS";
 export const BEDROCK_DEFAULT_MAX_TOKENS = 16000;
 export const OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_OUTPUT_TOKENS";
+export const OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_INPUT_TOKENS";
 export const BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY = "BEDROCK_AWS_ACCESS_KEY_ID";
 export const BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY =
   "BEDROCK_AWS_SECRET_ACCESS_KEY";
@@ -93,6 +94,9 @@ export const DEFAULT_PROVIDER_RETRY_ATTEMPTS = 3;
  * headroom than a single sequential worker.
  */
 export const PARALLEL_PROVIDER_RETRY_ATTEMPTS = 5;
+export const OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY =
+  "OPENWIKI_MAX_PAGE_MODEL_CALLS";
+export const DEFAULT_MAX_PAGE_MODEL_CALLS = 100;
 export const OPENWIKI_PAGE_CONCURRENCY_ENV_KEY = "OPENWIKI_PAGE_CONCURRENCY";
 export const DEFAULT_PAGE_CONCURRENCY = 1;
 /**
@@ -105,6 +109,7 @@ export const MAX_PAGE_CONCURRENCY = 8;
  * so CI can name it after the change that caused the run.
  */
 const OPENWIKI_TRACE_THREAD_ID_ENV_KEY = "OPENWIKI_TRACE_THREAD_ID";
+const OPENWIKI_PRESERVE_LAYOUT_ENV_KEY = "OPENWIKI_PRESERVE_LAYOUT";
 export const DEFAULT_ANTHROPIC_MAX_OUTPUT_TOKENS = 16_384;
 const TRUE_ENV_VALUE = "true";
 export const OPENWIKI_GOOGLE_ACCESS_TOKEN_ENV_KEY =
@@ -1170,6 +1175,34 @@ export function resolveMaxOutputTokens(
   return parsedMaxOutputTokens;
 }
 
+export function resolveMaxInputTokens(
+  env: NodeJS.ProcessEnv = process.env,
+): number | undefined {
+  const rawMaxInputTokens = env[OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY];
+
+  if (rawMaxInputTokens === undefined) {
+    return undefined;
+  }
+
+  const maxInputTokens = rawMaxInputTokens.trim();
+
+  if (!/^[1-9]\d*$/u.test(maxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  const parsedMaxInputTokens = Number(maxInputTokens);
+
+  if (!Number.isSafeInteger(parsedMaxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  return parsedMaxInputTokens;
+}
+
 /** Milliseconds to wait for the first or next Bedrock stream chunk. 0 disables the watchdog. */
 export function resolveStreamIdleTimeout(
   env: NodeJS.ProcessEnv = process.env,
@@ -1209,6 +1242,16 @@ export function resolveStreamIdleTimeoutForProvider(
   return provider === "bedrock" ? resolveStreamIdleTimeout(env) : undefined;
 }
 
+export function resolvePreserveLayout(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean | undefined {
+  const value = env[OPENWIKI_PRESERVE_LAYOUT_ENV_KEY]?.trim().toLowerCase();
+  if (!value) return undefined;
+  if (value === TRUE_ENV_VALUE) return true;
+  if (value === "false") return false;
+  throw new Error(`${OPENWIKI_PRESERVE_LAYOUT_ENV_KEY} must be true or false.`);
+}
+
 /**
  * Resolves the LangSmith thread id shared by one repository run's planner and
  * page workers, so their separate traces group into one thread.
@@ -1223,6 +1266,20 @@ export function resolveTraceThreadId(
 ): string {
   const override = env[OPENWIKI_TRACE_THREAD_ID_ENV_KEY]?.trim();
   return override ? override : runId;
+}
+
+export function resolveMaxPageModelCalls(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const value = env[OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]?.trim();
+  if (value === undefined) return DEFAULT_MAX_PAGE_MODEL_CALLS;
+  const limit = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(limit)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+  return limit;
 }
 
 /**

@@ -1,9 +1,11 @@
 ---
 type: reference
 title: Model Providers and Credentials
-description: Reference for OpenWiki's supported model providers (API keys, ChatGPT OAuth, Vertex ADC, AWS SDK, external CLI, the IBM Bob Apikey adapter, Mistral, and Microsoft Entra ID for OpenAI-compatible gateways), their environment keys, base URLs, authentication methods, the reasoning-effort transports they support, and where credentials and OAuth tokens are persisted.
-tags: [model-providers, credentials, oauth, authentication, configuration, env, reasoning, entra-id, mistral]
+description: Reference for OpenWiki's supported model providers (API keys, ChatGPT OAuth, Vertex ADC, AWS SDK, external CLI, the IBM Bob Apikey adapter, Mistral, and Microsoft Entra ID for OpenAI-compatible gateways), their environment keys, base URLs, authentication methods, the reasoning-effort transports they support, OpenAI-compatible gateway behavior (roleless-stream recovery, fetch normalization, strict-tool-calling), and where credentials and OAuth tokens are persisted.
+tags: [model-providers, credentials, oauth, authentication, configuration, env, reasoning, entra-id, mistral, openai-compatible, streaming]
 sources:
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-f8b008ed89162a0e204fc02d
     resource: repo://src/agent/bob.ts
   - id: openwiki-source-049f71d42424ecd8987d5e9f
@@ -12,6 +14,8 @@ sources:
     resource: repo://src/agent/index.ts
   - id: openwiki-source-91bd3ea533c00a8366f8d420
     resource: repo://src/agent/openai-chatgpt-oauth.ts
+  - id: openwiki-source-6cb3236b8c1412a26d832fcf
+    resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-06902db4574f065a9a6ad95d
     resource: repo://src/agent/vertex-surface.ts
   - id: openwiki-source-8a4d154074ac83bc638a4d89
@@ -32,12 +36,18 @@ sources:
     resource: repo://test/agent/bob.test.ts
   - id: openwiki-source-21fe6d4741a8225393c37599
     resource: repo://test/agent/create-model.test.ts
+  - id: openwiki-source-b9187531311f2102b36a4bda
+    resource: repo://test/agent/openai-compatible-tool-strictness.test.ts
   - id: openwiki-source-5fc87e9739dab52c4e447110
     resource: repo://test/config/constants.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+  - id: openwiki-source-86214f8b91d98b12f472105f
+    resource: repo://test/openai-compatible-responses.test.ts
+  - id: openwiki-source-e7994f2fa6622122cd24d360
+    resource: repo://test/openai-compatible-streaming.test.ts
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+  - by: openwiki/0.10.0
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Model Providers and Credentials
@@ -48,7 +58,12 @@ source of truth for every provider's display label, model options, environment
 keys, base URL, and authentication method. The agent's model factory
 (`createModel` in `src/agent/index.ts`) consumes that registry to build the
 right LangChain chat model, and all persisted credentials live in a single
-`0600` file at `~/.openwiki/.env`.
+`0600` file at `~/.openwiki/.env`. The LangChain runtime itself is pinned to
+exact versions in `package.json` (`@langchain/core`, `@langchain/openai`,
+`@langchain/anthropic`, `@langchain/aws`, `@langchain/google`,
+`@langchain/openrouter`, `langchain`), so a model-class override like
+`OpenAICompatibleCompletions` rests on a known base-class shape rather than a
+floating peer range.
 
 ## Provider registry and selection
 
@@ -57,11 +72,17 @@ how that provider is configured and authenticated. Helper accessors
 (`getProviderConfig`, `getProviderApiKeyEnvKey`, `getProviderAuthMethod`,
 `getProviderBaseUrlEnvKey`, `resolveProviderBaseUrl`, `resolveProviderRegion`,
 `resolveProviderLocation`, and friends) read from this registry rather than
-hardcoding provider knowledge elsewhere. Two transport-selecting accessors
-take a model ID in addition to the provider: `providerUsesResponsesApi`
-(`true` for `openai`, the `gpt-5` pattern for `copilot`, and a configurable
-flag for `openai-compatible`) and `providerUsesStreaming` (forced on for
-`copilot` and `bob`, configurable for `openai-compatible`).
+hardcoding provider knowledge elsewhere. Two transport-selecting accessors take a model ID in addition to the provider:
+`providerUsesResponsesApi` (`true` for `openai`, the `gpt-5` pattern for
+`copilot`, and the `OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API` flag for
+`openai-compatible`) and `providerUsesStreaming` (forced on for `copilot` and
+`bob`, the `OPENWIKI_OPENAI_COMPATIBLE_STREAMING` flag for `openai-compatible`,
+off for every other provider). The two flags are independent axes:
+`OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API` selects the wire transport
+(Responses API vs chat completions), while `OPENWIKI_OPENAI_COMPATIBLE_STREAMING`
+selects whether the HTTP request itself is sent as SSE. A third,
+`OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES`, controls the LangGraph stream
+mode the run uses to surface events (see [OpenAI-compatible gateway handling](#openai-compatible-gateway-handling)).
 
 The active provider is resolved by `resolveConfiguredProvider`: it prefers the
 explicit `OPENWIKI_PROVIDER` value (normalized case-insensitively by
@@ -189,6 +210,106 @@ becomes the `createEntraTokenProvider(baseURL, resolveOpenAICompatibleEntraScope
 callback instead of `getProviderApiKey(provider)`. Because this runs in the
 synchronous model constructor, the first actual token fetch happens lazily on the
 first request.
+
+### OpenAI-compatible gateway handling
+
+The `openai-compatible` provider points at arbitrary third-party endpoints, so
+`createModel` layers several compatibility fixes on top of the shared `ChatOpenAI`
+construction. None of these affect providers that share the branch (`openai`,
+`fireworks`, `nvidia`, `mistral`); each is gated on
+`provider === "openai-compatible"`.
+
+**Wire transport and Responses API.** `providerUsesResponsesApi("openai-compatible", modelId, env)`
+delegates to `resolveOpenAiCompatibleUseResponsesApi`, which is `true` only when
+`OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API=true`. With the flag unset (the
+default), the provider stays on the chat-completions transport, and `createModel`
+sets `useResponsesApi: false` and wires a custom fetch through
+`createOpenAiCompatibleFetch`. When the flag is set, the provider uses the
+Responses API transport and no fetch normalization runs.
+
+**Request normalization (chat completions).** On the chat-completions transport,
+`createOpenAiCompatibleFetch` intercepts every outgoing POST whose URL ends in
+`/chat/completions` and rewrites the body through
+`normalizeOpenAiCompatibleChatCompletionsBody`. It normalizes message content
+that LangChain nested as a doubly-wrapped array of text blocks
+(`content: [[{type:"text", text}, ...]]`) back to the single-array shape the
+OpenAI chat-completions schema expects (`content: [{type:"text", text}, ...]`),
+returning `null` (and leaving the request untouched) when the body is not a
+recognized chat-completions request or holds no content to fix. This keeps
+OpenWiki's tool-schema calls from being rejected by strict gateways that validate
+the `messages[].content` shape.
+
+**Strict tool calling.** `createModel` sets `supportsStrictToolCalling: false`
+for the `openai-compatible` provider. OpenWiki's completion tools (`submit_page`,
+`submit_plan`) declare optional fields (the Claim `id`), and gateways may treat
+omitted strict mode differently from the OpenAI default. The flag preserves the
+non-strict semantics so optional fields survive serialization; an explicit
+`strict: true` passed to `bindTools` still overrides it. The OpenAI provider is
+left at its SDK default (the property is undefined).
+
+**Roleless stream recovery.** Some OpenAI-compatible gateways (z.ai GLM) emit a
+reasoning-only first SSE delta that carries no `role: "assistant"`, so LangChain
+aggregates the stream into a `ChatMessageChunk` / `ChatMessage` (generic role)
+instead of an `AIMessage`. The agent loop's `wrapModelCall` validator rejects that
+with `expected AIMessage or Command, got object`, silently ending the run. Two
+fixes keep the streamed text and tool calls:
+
+- `OpenAICompatibleCompletions` (a `ChatOpenAICompletions` subclass installed as
+  the `completions` client only on the chat-completions transport, i.e. when
+  `provider === "openai-compatible"` and not using the Responses API) overrides
+  three methods. `_convertCompletionsDeltaToBaseMessageChunk` coerces an
+  undefined `defaultRole` to `"assistant"`, so roleless deltas stay in the
+  assistant stream during aggregation. `getNumTokens` estimates streamed usage
+  locally — `Math.ceil(text.length / 4)` via `extractContentText` — instead of
+  fetching tokenizer data, so offline or non-standard gateways that do not
+  return a `usage` block still produce a token estimate for LangGraph's
+  accounting. `_generate` retries an interrupted streaming call: when the
+  underlying fetch throws a `TypeError` whose message is `"terminated"` and whose
+  cause is `undefined` or carries one of `UND_ERR_BODY_TIMEOUT`,
+  `UND_ERR_SOCKET`, or `ECONNRESET` (`isInterruptedStream`), it restarts the
+  aggregated call (callers of `stream()` may already have consumed deltas, so
+  only aggregated `.invoke()`/`.stream()` entry points retry) with exponential
+  backoff capped at 8 s, up to `maxRetries` attempts; an abort signal or any
+  other error propagates unchanged, and exhausted retries throw
+  `OpenAI-compatible response stream interrupted after N attempts. Check the
+  gateway connection and idle timeout.`
+- `coerceRepositoryWorkerModelResponse` (`src/agent/repository-runner.ts`) is the
+  repository-worker boundary safety net. Inside the `NO_DELEGATION_MIDDLEWARE`
+  `wrapModelCall` hook it inspects the aggregated response: if it is already an
+  `AIMessage` it passes through, but a generic `ChatMessageChunk` / `ChatMessage`
+  whose `role` is `undefined` or `"assistant"` (`isGenericAssistantModelResponse`)
+  is rebuilt as an `AIMessageChunk` / `AIMessage`, parsing the raw
+  `additional_kwargs.tool_calls` via `collapseToolCallChunks` (stream chunks) or
+  `parseRawOpenAiToolCalls` (final messages) so tool calls survive the coercion.
+
+**Stream mode.** Separately from the HTTP transport, `resolveOpenAiCompatibleStreamMessages`
+controls how LangGraph surfaces a run in the TUI. The `openai-compatible` provider
+defaults to the safe `"updates"` stream mode rather than `"messages"`, because
+`"messages"` routes `.invoke()` through `_streamResponseChunks` chunk aggregation
+where roleless deltas break. `OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES=true`
+opts back into `"messages"` mode for endpoints known to emit a `role:"assistant"`
+first delta (restoring live token streaming in the TUI).
+
+```mermaid
+flowchart TD
+    Comp["openai-compatible model call"] --> Resp{"useResponsesApi?"}
+    Resp -->|true via flag| RespApi["ChatOpenAI Responses API transport"]
+    Resp -->|false default| Chat["ChatOpenAI chat completions"]
+    Chat --> Fetch["createOpenAiCompatibleFetch normalizes content shape"]
+    Chat --> Strict["supportsStrictToolCalling false"]
+    Chat --> Compl["OpenAICompatibleCompletions: roleless delta to assistant, local usage estimate, stream retry"]
+    Fetch --> Stream{"streaming opt-in?"}
+    Stream -->|OPENWIKI_OPENAI_COMPATIBLE_STREAMING true| Sse["streaming true SSE request"]
+    Stream -->|unset| Def["LangChain default transport"]
+    Sse --> Worker
+    Def --> Worker
+    RespApi --> Worker
+    Worker["repository worker wrapModelCall"] --> Coerce["coerceRepositoryWorkerModelResponse"]
+    Coerce -->|AIMessage| Pass["pass through"]
+    Coerce -->|ChatMessage role undefined or assistant| Rebuild["rebuild AIMessage plus raw tool_calls"]
+```
+
+Diagram: OpenAI-compatible gateway compatibility layers and the roleless-stream recovery path.
 
 ### IBM Bob (`bob`)
 
@@ -446,8 +567,9 @@ flowchart TD
     Avail -->|available or unknown| Concur["resolvePageConcurrency"]
     Concur --> Retry["resolveProviderRetryAttempts pageConcurrency-aware"]
     Retry --> Max["resolveConfiguredMaxOutputTokens"]
-    Max --> Idle["resolveStreamIdleTimeoutForProvider (bedrock only)"]
-    Idle --> Build["createModel maxRetries, maxTokens, streamIdleTimeout"]
+    Max --> Input["resolveMaxInputTokens"]
+    Input --> Idle["resolveStreamIdleTimeoutForProvider (bedrock only)"]
+    Idle --> Build["createModel maxRetries, maxTokens, streamIdleTimeout; maxInputTokens to transcript bounding"]
 ```
 
 Diagram: The ordered `resolveRunConfig` pipeline and the settings it feeds into `createModel`.
@@ -455,21 +577,26 @@ Diagram: The ordered `resolveRunConfig` pipeline and the settings it feeds into 
 The steps run in a fixed order:
 
 1. `resolveConfiguredProvider` selects the provider (explicit `OPENWIKI_PROVIDER`
-   or inferred from present API keys).
-2. For `copilot`, `resolveExternalCliCredential` injects the `gh` CLI token into
+   or inferred from present API keys) and `onProviderResolved` publishes it.
+2. `resolveProviderBaseUrl` reads the base URL for debug logging.
+3. For `copilot`, `resolveExternalCliCredential` injects the `gh` CLI token into
    `COPILOT_API_KEY` for the process, then `validateExternalCliCredential`
    checks it when present.
-3. `ensureProviderCredentials` calls `getMissingProviderEnvKey` and, if it
+4. `ensureProviderCredentials` calls `getMissingProviderEnvKey` and, if it
    returns a key, throws with the provider label plus `getProviderCredentialHint`
-   (the ADC / AWS-SDK / `gh auth login` guidance). It then runs
-   `ensureProviderBaseUrl` (required for `openai-compatible`, validated against
+   (the ADC / AWS-SDK / `gh auth login` guidance).
+5. `ensureProviderBaseUrl` (required for `openai-compatible`, validated against
    `getProviderBaseUrlWarnings`), `ensureProviderSecretKey` (the paired AWS
    secret), and `ensureProviderRegion` (`bedrock` only).
-4. For `openai-chatgpt`, `ensureFreshChatGptTokens` runs here so `createModel`
+6. For `openai-chatgpt`, `ensureFreshChatGptTokens` runs here so `createModel`
    stays synchronous.
-5. `resolveModelId` resolves the model (fixed model, `OPENWIKI_MODEL_ID`, or the
+7. `resolveModelId` resolves the model (fixed model, `OPENWIKI_MODEL_ID`, or the
    provider's first option) and `warnOnProviderModelMismatch` emits a non-fatal
    warning when the ID plainly belongs to another provider.
+8. `getSelectedModelAvailability`, then the run-level settings
+   (`resolvePageConcurrency`, `resolveProviderRetryAttempts`,
+   `resolveConfiguredMaxOutputTokens`, `resolveMaxInputTokens`,
+   `resolveStreamIdleTimeoutForProvider`).
 
 ### Model availability check
 
@@ -488,10 +615,11 @@ body, or thrown fetch is `unknown`.
 path proceeds, so a catalogue lookup failure can never block a run that would
 otherwise succeed.
 
-### Retry attempts, max output tokens, stream idle timeout, and page concurrency
+### Retry attempts, max output tokens, stream idle timeout, input-token budget, and page concurrency
 
-After model resolution, `resolveRunConfig` resolves the four run-level settings
-that `createModel` threads into the chat-model constructor:
+After model resolution, `resolveRunConfig` resolves the run-level settings that
+`createModel` threads into the chat-model constructor (and one it threads into the
+repository runner):
 
 - **Page concurrency** — `resolvePageConcurrency` returns an integer from 1 to
   `MAX_PAGE_CONCURRENCY` (8), defaulting to `DEFAULT_PAGE_CONCURRENCY` (1). It
@@ -512,6 +640,12 @@ that `createModel` threads into the chat-model constructor:
   not truncate long pages. `createModel` maps the result to each SDK's field
   (`maxTokens` for OpenAI/Bedrock/OpenRouter, `maxOutputTokens` for Google,
   `maxTokens` for Anthropic via `resolveAnthropicMaxOutputTokens`).
+- **Max input tokens** — `resolveMaxInputTokens` reads
+  `OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY`'s sibling `OPENWIKI_MAX_INPUT_TOKENS`
+  (positive integer, `undefined` when unset). Unlike the output cap it is not
+  passed to `createModel`; it bounds the repository runner's transcript
+  (`createTranscriptBoundingMiddleware`) so a long conversation context does not
+  overrun the model's input window. `createModel` never reads it.
 - **Stream idle timeout** — `resolveStreamIdleTimeoutForProvider` is only
   non-`undefined` for `bedrock`; `createModel` spreads it as
   `streamIdleTimeout` on `ChatBedrockConverse`, a watchdog for the first/next
@@ -562,12 +696,24 @@ the request transport always agree.
 All managed settings and credentials are read from and written to
 `~/.openwiki/.env`. `MANAGED_ENV_KEYS` in `src/config/env.ts` is the single
 ordered list of every variable OpenWiki reads or persists — including the
-Mistral `MISTRAL_API_KEY` / `MISTRAL_BASE_URL` pair, the
-`openai-compatible` Entra mode keys `OPENAI_COMPATIBLE_AUTH` and
-`OPENAI_COMPATIBLE_ENTRA_SCOPE`, plus the reasoning/streaming keys — and the
-credential diagnostics list (`CREDENTIAL_DIAGNOSTIC_ENV_KEYS`) and the agent's
-debug key dump (`DEBUG_ENV_KEYS`) are derived from it so they cannot drift as new
-keys are added.
+Mistral `MISTRAL_API_KEY` / `MISTRAL_BASE_URL` pair, the Bob
+`BOB_API_KEY` / `BOB_BASE_URL` keys, the OpenRouter `OPENROUTER_BASE_URL`
+override, the `openai-compatible` Entra mode keys `OPENAI_COMPATIBLE_AUTH` and
+`OPENAI_COMPATIBLE_ENTRA_SCOPE`, and the openai-compatible
+reasoning/streaming keys `OPENAI_COMPATIBLE_STREAMING_ENV_KEY`
+(`OPENWIKI_OPENAI_COMPATIBLE_STREAMING`),
+`OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY`
+(`OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES`),
+`OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY`
+(`OPENWIKI_OPENAI_COMPATIBLE_USE_RESPONSES_API`), and
+`OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY`
+(`OPENWIKI_OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED`) — and the credential
+diagnostics list (`CREDENTIAL_DIAGNOSTIC_ENV_KEYS`) and the agent's debug key
+dump (`DEBUG_ENV_KEYS`) are derived from it so they cannot drift as new keys are
+added. The boolean openai-compatible knobs are treated as non-secret in the
+diagnostics panel and validated with `getBooleanWarnings` (only `true`/`false`
+are accepted); base-URL overrides are validated per provider through
+`getProviderBaseUrlWarnings`.
 
 `loadOpenWikiEnv` reads the file into `process.env`, but only for keys not
 already set — a shell export wins over the saved value. It also snapshots the

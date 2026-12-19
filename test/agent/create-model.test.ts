@@ -324,6 +324,48 @@ describe("createModel Anthropic output-token limit", () => {
 });
 
 describe("createModel OpenAI-compatible transport selection", () => {
+  test.each([undefined, null, "assistant", "user"])(
+    "only treats assistant or roleless non-streaming tool calls as executable (role: %s)",
+    async (role) => {
+      vi.stubEnv("OPENAI_COMPATIBLE_API_KEY", "test-compatible-key");
+      vi.stubEnv("OPENAI_COMPATIBLE_BASE_URL", "https://gateway.example/v1");
+      vi.stubEnv(OPENAI_COMPATIBLE_USE_RESPONSES_API_KEY, "false");
+      vi.stubEnv(OPENAI_COMPATIBLE_STREAMING_KEY, "false");
+      const call = {
+        id: "call_page",
+        type: "function",
+        function: { name: "submit_page", arguments: '{"claims":[]}' },
+      };
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(
+        Response.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          model: "local-model",
+          choices: [
+            {
+              index: 0,
+              message: { role, content: null, tool_calls: [call] },
+              finish_reason: "tool_calls",
+            },
+          ],
+        }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        const model = createModel("openai-compatible", "local-model", 0);
+        const result = await model.invoke("Submit the page.");
+        expect(result.tool_calls).toMatchObject(
+          role === "user"
+            ? []
+            : [{ id: "call_page", name: "submit_page", args: { claims: [] } }],
+        );
+      } finally {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
   test("normalizes redundant OpenAI-compatible content array wrappers before Chat Completions", async () => {
     const savedApiKey = process.env.OPENAI_COMPATIBLE_API_KEY;
     const savedBaseUrl = process.env.OPENAI_COMPATIBLE_BASE_URL;

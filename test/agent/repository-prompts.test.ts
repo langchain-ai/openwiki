@@ -86,6 +86,18 @@ function pageJob(
 }
 
 describe("repository worker prompts", () => {
+  test("lists the original paths even after init cleared the wiki", () => {
+    const lockedPagePaths = [
+      "/openwiki/guide/auth.md",
+      "/openwiki/quickstart.md",
+    ];
+    const prompt = createRepositoryPlannerPrompt(
+      planningView({ mode: "init", lockedPagePaths }),
+    );
+    expect(prompt).toContain(JSON.stringify(lockedPagePaths));
+    expect(prompt).toContain("Init must regenerate every listed page");
+  });
+
   test("preserves actual user and connector planning context", () => {
     const prompt = createRepositoryPlannerPrompt(
       planningView(),
@@ -235,6 +247,12 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain(
       "[Model Providers](../concepts/model-providers.md)",
     );
+    expect(prompt).toContain("/openwiki/architecture/agent-runtime.md");
+    expect(prompt).toContain("count directories, not the page filename");
+    expect(prompt).toContain("architecture → openwiki → repository root");
+    expect(prompt).toContain(
+      "[Repository runner](../../src/agent/repository-runner.ts)",
+    );
     expect(prompt).toContain("only the sparse Claim decisions");
     expect(prompt).toContain("inspect_claims");
     expect(prompt).toContain("retained automatically");
@@ -249,6 +267,11 @@ describe("repository worker prompts", () => {
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );
     expect(prompt).toContain("callers,");
+    expect(prompt).toMatch(/only when they materially affect\s+this page/u);
+    expect(prompt).toMatch(
+      /Stop researching once you can explain the page's purpose/u,
+    );
+    expect(prompt).toMatch(/draft early with verified evidence/iu);
     expect(prompt).toContain(
       "Do not turn the page into a source-file inventory",
     );

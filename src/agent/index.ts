@@ -7,7 +7,11 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatBedrockConverse } from "@langchain/aws";
 import { ChatGoogle } from "@langchain/google/node";
 import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
-import { ChatOpenAI } from "@langchain/openai";
+import {
+  ChatOpenAI,
+  ChatOpenAICompletions,
+  type ChatOpenAIFields,
+} from "@langchain/openai";
 import { ChatOpenRouter } from "@langchain/openrouter";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { Event as ProtocolEvent } from "@langchain/protocol";
@@ -117,6 +121,8 @@ import {
   OPENROUTER_BASE_URL,
   OPENROUTER_BASE_URL_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY,
   OPENWIKI_PROVIDER_ENV_KEY,
@@ -132,6 +138,7 @@ import {
   providerUsesStreaming,
   resolveConfiguredMaxOutputTokens,
   resolveConfiguredProvider,
+  resolveMaxInputTokens,
   resolveOpenAiCompatibleHeaders,
   resolveOpenAiCompatibleStreamMessages,
   resolveOpenAICompatibleEntraScope,
@@ -224,6 +231,7 @@ export async function runOpenWikiAgent(
             modelId: config.modelId,
             model,
             pageConcurrency: config.pageConcurrency,
+            maxInputTokens: config.maxInputTokens,
             onEvent: options.onEvent,
           }),
         { errorClass: "agent_error" },
@@ -307,6 +315,7 @@ async function resolveRunConfig(
   providerRetryAttempts: number;
   pageConcurrency: number;
   maxOutputTokens: number | undefined;
+  maxInputTokens: number | undefined;
   streamIdleTimeout: number | undefined;
 }> {
   try {
@@ -375,6 +384,8 @@ async function resolveRunConfig(
       options,
       `model.maxOutputTokens=${maxOutputTokens ?? "provider-default"}`,
     );
+    const maxInputTokens = resolveMaxInputTokens();
+    emitDebug(options, `model.maxInputTokens=${maxInputTokens ?? "default"}`);
     const streamIdleTimeout = resolveStreamIdleTimeoutForProvider(provider);
     emitDebug(
       options,
@@ -387,6 +398,7 @@ async function resolveRunConfig(
       providerRetryAttempts,
       pageConcurrency,
       maxOutputTokens,
+      maxInputTokens,
       streamIdleTimeout,
     };
   } catch (error) {
@@ -1122,6 +1134,95 @@ function warnOnProviderModelMismatch(
   process.stderr.write(`${message}\n`);
 }
 
+/** Adapt OpenAI-compatible Chat Completions before LangChain converts replies. */
+class OpenAICompatibleCompletions extends ChatOpenAICompletions {
+  /** Estimate streamed usage locally instead of fetching tokenizer data. */
+  override getNumTokens(
+    content: Parameters<ChatOpenAICompletions["getNumTokens"]>[0],
+  ): Promise<number> {
+    const text = extractContentText(content, new Set());
+    return Promise.resolve(Math.ceil(text.length / 4));
+  }
+
+  protected override _convertCompletionsMessageToBaseMessage(
+    ...[message, rawResponse]: Parameters<
+      ChatOpenAICompletions["_convertCompletionsMessageToBaseMessage"]
+    >
+  ) {
+    const needsAssistantRole =
+      (message.role === undefined || message.role === null) &&
+      Array.isArray(message.tool_calls) &&
+      message.tool_calls.length > 0;
+    return super._convertCompletionsMessageToBaseMessage(
+      needsAssistantRole ? { ...message, role: "assistant" } : message,
+      rawResponse,
+    );
+  }
+
+  protected override _convertCompletionsDeltaToBaseMessageChunk(
+    ...[delta, rawResponse, defaultRole]: Parameters<
+      ChatOpenAICompletions["_convertCompletionsDeltaToBaseMessageChunk"]
+    >
+  ) {
+    return super._convertCompletionsDeltaToBaseMessageChunk(
+      delta,
+      rawResponse,
+      defaultRole ?? "assistant",
+    );
+  }
+
+  private readonly streamRetries: number;
+
+  constructor(fields: ChatOpenAIFields) {
+    super(fields);
+    this.streamRetries = fields.maxRetries ?? 0;
+  }
+
+  /** Restart only aggregated calls: callers of stream() may already have consumed deltas. */
+  override async _generate(
+    ...[messages, options, runManager]: Parameters<
+      ChatOpenAICompletions["_generate"]
+    >
+  ) {
+    if (!this.streaming) return super._generate(messages, options, runManager);
+
+    const retries = options.maxRetries ?? this.streamRetries;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await super._generate(
+          messages,
+          attempt === 0 ? options : { ...options, maxRetries: 0 },
+          runManager,
+        );
+      } catch (error) {
+        if (options.signal?.aborted || !isInterruptedStream(error)) throw error;
+        if (attempt >= retries) {
+          throw new Error(
+            `OpenAI-compatible response stream interrupted after ${attempt + 1} ${attempt === 0 ? "attempt" : "attempts"}. Check the gateway connection and idle timeout.`,
+            { cause: error },
+          );
+        }
+        await scheduler.wait(Math.min(1000 * 2 ** attempt, 8000), {
+          signal: options.signal,
+        });
+      }
+    }
+  }
+}
+
+function isInterruptedStream(error: unknown): boolean {
+  if (!(error instanceof TypeError) || error.message !== "terminated")
+    return false;
+  const cause = error.cause;
+  return (
+    cause === undefined ||
+    (isRecord(cause) &&
+      (cause.code === "UND_ERR_BODY_TIMEOUT" ||
+        cause.code === "UND_ERR_SOCKET" ||
+        cause.code === "ECONNRESET"))
+  );
+}
+
 export function createModel(
   provider: OpenWikiProvider,
   modelId: string,
@@ -1339,7 +1440,7 @@ export function createModel(
     });
   }
 
-  return new ChatOpenAI({
+  const fields: ChatOpenAIFields = {
     apiKey: providerUsesEntraId(provider)
       ? createEntraTokenProvider(baseURL, resolveOpenAICompatibleEntraScope())
       : getProviderApiKey(provider),
@@ -1360,6 +1461,12 @@ export function createModel(
     // the key, because LangChain turns it into `disableStreaming`.
     ...(providerUsesStreaming(provider) ? { streaming: true } : {}),
     ...retryOptions,
+  };
+  return new ChatOpenAI({
+    ...fields,
+    ...(provider === "openai-compatible" && !chatOpenAiUsesResponsesApi
+      ? { completions: new OpenAICompatibleCompletions(fields) }
+      : {}),
   });
 }
 
@@ -2838,6 +2945,8 @@ export function formatEnvironmentDebugValue(
     key === OPENWIKI_MODEL_ID_ENV_KEY ||
     key === OPENWIKI_PROVIDER_ENV_KEY ||
     key === OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY ||
+    key === OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY ||
+    key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY ||
     key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY ||
     key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY ||

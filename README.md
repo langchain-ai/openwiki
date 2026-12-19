@@ -29,7 +29,7 @@ For repository wikis, OpenWiki tracks facts back to source evidence so updates c
 - **Parallel page workers:** native CLI runs can now document multiple pages concurrently while saving progress page by page and adapting to provider rate limits. [Configure concurrency →](#parallel-page-workers)
 - **Resumable updates and grounded Claims:** completed pages survive interruptions, and versioned source evidence identifies facts that need attention. [Explore the architecture →](#how-it-works)
 
-Portable [OKF v0.2 output](#open-knowledge-format-okf-v02) and [publishable visualizers](#explore-your-wiki) are also available.
+Portable [OKF v0.3 output](#open-knowledge-format-okf-v03) and [publishable visualizers](#explore-your-wiki) are also available.
 
 ## Quick start
 
@@ -261,6 +261,10 @@ openwiki --update
 <details>
 <summary><b>Reinitializing a wiki and resuming interrupted runs</b></summary>
 
+After a successful generation, OpenWiki keeps the existing page paths when the source files, `openwiki/INSTRUCTIONS.md`, and planning request are unchanged. Committing the wiki alone does not change the layout. Init regenerates every page at its existing path; update can edit a subset in place.
+
+Set `OPENWIKI_PRESERVE_LAYOUT=true` in the shell to keep the existing paths even when source files change or the wiki predates this check. Set it to `false` to allow a new layout. The setting applies when starting a run, not when resuming it. A first init without any existing pages still plans a new layout.
+
 Running `openwiki --init` again replaces the existing generated repository wiki and Claims with a brand-new generation while preserving the user-authored `openwiki/INSTRUCTIONS.md` brief. On a persistent checkout, OpenWiki records in-progress repository generation in `openwiki/.run.json`, so rerunning the same command after an interruption resumes the durable page queue. Ephemeral CI runners start fresh after failure unless their workspace is preserved. A setup failure before the new run state is durable restores the previous wiki.
 
 </details>
@@ -289,9 +293,23 @@ Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to 
 <details>
 <summary><b>Worker ordering, rate limits, and retries</b></summary>
 
+Each native page worker gets **100 model calls per attempt** by default. Set `OPENWIKI_MAX_PAGE_MODEL_CALLS` to a positive integer to change that limit.
+
+OpenWiki asks workers to draft from verified evidence and follow dependencies only when they affect the assigned page. It skips duplicate `ls`, `glob`, `grep`, and `read_file` calls while the lookup is running or its full result is still in the prompt. Workers can retry a lookup if it failed or if the prompt no longer contains the full result. Different read ranges count as distinct requests. A successful page write or edit allows fresh lookups.
+
+OpenWiki sends a drafting reminder after three identical requests or 12 research requests (half the configured limit if smaller, rounded up). A reminder resets these counts but doesn't unblock duplicate requests.
+
+If a worker spends half its budget without successfully writing or editing the page, OpenWiki disables `ls`, `glob`, and `grep` for the rest of the attempt. The worker can still use `read_file` for targeted verification until it spends three quarters of its budget. From then on, only `write_file`, `edit_file`, `inspect_claims`, and `submit_page` are available. Workers that draft before the cutoff keep their research tools.
+
+With five or fewer model calls left, OpenWiki prompts the worker to stop searching, finish the page, and call `submit_page`. If the worker runs out of calls without submitting, OpenWiki restores the page and retries once with a fresh budget. If both attempts fail, the next update can pick up the skipped page.
+
+The limit counts model calls for tool-call recovery and conversation summaries, but not individual tool executions or a provider's internal retries. It doesn't apply to the planner or coding-agent integrations. `OPENWIKI_MAX_INPUT_TOKENS` controls prompt size separately.
+
 Each worker owns exactly one page, and completed pages remain durable resume units. The quickstart page is written last so it can link to the pages it routes to. A worker that fails on a provider rate limit lowers the run's concurrency by one for the rest of the run; the page it was writing is restored and picked up by the next update.
 
 LangChain handles transient provider errors. Retry attempts default to `3`, or `5` when `OPENWIKI_PAGE_CONCURRENCY` is above `1`. Override with `OPENWIKI_PROVIDER_RETRY_ATTEMPTS=3` (a positive integer).
+
+When a forced OpenAI-compatible Chat Completions stream drops mid-response, workers use the same retry setting to request a fresh response. This can incur additional provider charges. OpenWiki discards the partial response without replaying earlier tools.
 
 With LangSmith tracing on, the planner and each page worker are separate traces, grouped into one LangSmith thread per run. The thread id is the run's id, which a resumed run keeps; set `OPENWIKI_TRACE_THREAD_ID` to choose it yourself, for example from CI so a run's thread can be found from the commit that triggered it.
 
@@ -367,9 +385,9 @@ Page completion is a durability boundary. OpenWiki persists the reconciled Claim
 
 Grounded Claims currently apply to repository code wikis and repository evidence. Connector-derived facts, including LangSmith-only observations, are not claimed.
 
-### Open Knowledge Format (OKF v0.2)
+### Open Knowledge Format (OKF v0.3)
 
-OpenWiki emits [Google Open Knowledge Format (OKF) v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) bundles in both modes, so your wiki is portable to any OKF-aware tool.
+OpenWiki emits [Open Knowledge Format (OKF) v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) bundles in both modes, so your wiki is portable to any OKF-aware tool.
 
 <details>
 <summary><b>Front matter, provenance, and verification metadata</b></summary>
@@ -378,9 +396,9 @@ OpenWiki emits [Google Open Knowledge Format (OKF) v0.2](https://github.com/Goog
 - New and freshly initialized pages receive `generated: {by, at}`. During updates, any body change, including whitespace, advances the stamp; an unchanged body retains its prior event, and front-matter-only changes do not advance it. The producer is stamped as `openwiki/<version>` (or the coding-agent host), making provenance explicit. The legacy v0.1 `timestamp` field is still tolerated on existing pages.
 - Repository pages project their grounded Claims evidence into `sources`; OpenWiki reconciles its deterministically identified entries while preserving independently authored sources.
 - Repository pages receive `verified: {by: openwiki/<version>, at: ...}` only after a successful page submission reconciles a non-empty complete Claims set, passes the final evidence recheck, and persists the Claims sidecar. Clean preflight alone never creates or advances verification; human and other process events are preserved.
-- The optional v0.2 provenance, trust, and lifecycle families (`sources`, `verified`, `status`, `stale_after`) are validated when present.
+- The optional v0.3 provenance, trust, and lifecycle families (`sources`, `verified`, `status`, `stale_after`) are validated when present. Timestamps may be an RFC 3339 datetime with an explicit UTC offset or a `YYYY-MM-DD` date, and a single `tags` value or `sources` entry is normalized to a one-item list. Any `status` value outside `draft`, `stable`, and `deprecated` is kept and treated as not current by search.
 - Standard Markdown links between concept documents express their relationships.
-- `index.md` and `log.md` are reserved documents rather than concepts. The root index declares `okf_version: "0.2"`.
+- `index.md` and `log.md` are reserved documents rather than concepts. The root index declares `okf_version: "0.3"`, and bundle metadata you add to its front matter (such as `title`, `description`, and `license`) is preserved when the index is regenerated, provided the block parses as YAML.
 - Producer-defined extension fields are preserved across updates and migrations.
 
 </details>
@@ -643,7 +661,7 @@ the default chain. If it is not set, OpenWiki uses `DefaultAzureCredential`.
 OPENWIKI_OPENAI_COMPATIBLE_STREAMING=true
 ```
 
-It stays off by default because this provider points at arbitrary third-party endpoints, where SSE is not guaranteed to survive proxies and load balancers. Enabling it also makes the client report estimated rather than server-reported token counts.
+It stays off by default because this provider points at arbitrary third-party endpoints, where SSE is not guaranteed to survive proxies and load balancers. For streaming Chat Completions, the client estimates usage locally (roughly four characters per token) without downloading a tokenizer.
 
 **Reasoning-capable gateways.** OpenAI-compatible endpoints are user-supplied, so OpenWiki does not assume that an arbitrary model supports reasoning controls. If your gateway accepts OpenAI-style reasoning effort, opt in explicitly before setting `OPENWIKI_REASONING_EFFORT`:
 
@@ -692,6 +710,8 @@ OPENWIKI_MAX_OUTPUT_TOKENS=16384
 ```
 
 OpenWiki maps this setting to the selected provider's request shape. Custom models otherwise retain their provider or SDK default, since their supported output windows are not known to OpenWiki.
+
+**Input-token budget.** On `code --init` and `code --update`, each planner and page worker resends every file it has read on every model turn. Set `OPENWIKI_MAX_INPUT_TOKENS` to a positive integer, for example `OPENWIKI_MAX_INPUT_TOKENS=60000`, to cap the estimated size of that transcript. Nothing changes while a worker's transcript fits the budget. Once it doesn't, tool results from earlier turns are cut to their first 2,000 characters, oldest first, until it fits half the budget, and the current turn's results always stay complete. Each round of cuts makes a provider's prompt cache miss once, and the room it leaves keeps those rounds rare. A worker that needs a cut file again has to read it again, so leave the variable unset to keep full transcripts.
 
 **OpenRouter output-token cap.** By default no `max_tokens` is sent, so OpenRouter's credit pre-check budgets for the model's full advertised output ceiling — on a low credit balance every request can fail with a 402 error. Existing installations can keep an OpenRouter-specific cap with:
 

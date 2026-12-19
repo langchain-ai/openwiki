@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import path from "node:path";
 import { OpenWikiLocalShellBackend } from "../agent/docs-only-backend.js";
 import { OpenWikiIgnore } from "../agent/openwiki-ignore.js";
 import type { OpenWikiRunEvent, RunContext } from "../agent/types.js";
@@ -36,6 +37,7 @@ import type {
   InspectedClaim,
   PageClaims,
 } from "../claims/brains/code/types.js";
+import { resolvePreserveLayout } from "../config/constants.js";
 import { ensureCodeModeRepoSetup } from "../ingestion/code-mode.js";
 import {
   parseFrontmatterFields,
@@ -246,6 +248,8 @@ export interface ActiveBeginView {
    */
   wikiGoal?: string;
 
+  lockedPagePaths?: string[];
+
   /**
    * Repository paths changed since the previous successful Git HEAD.
    */
@@ -389,6 +393,21 @@ export function getRepositoryRunSourceCheckpoint(
   };
 }
 
+function layoutFingerprint(
+  content: string,
+  state: Pick<RepositoryRunState, "wikiGoal" | "planningContext">,
+): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        content,
+        state.wikiGoal ?? "",
+        state.planningContext?.trim() ?? "",
+      ]),
+    )
+    .digest("hex");
+}
+
 /**
  * Starts a fresh durable run or reconstructs an interrupted run.
  *
@@ -434,6 +453,13 @@ export async function beginRepositoryRun(
       getPrimaryLanguageSubtag(context.lastUpdate?.language);
   const ignore = await OpenWikiIgnore.load(input.root);
 
+  const preserveLayout = resolvePreserveLayout();
+  const claimsStore = new ClaimsStore(input.root);
+  const previousPages =
+    input.mode === "init" &&
+    (preserveLayout ?? context.lastUpdate?.layoutFingerprint)
+      ? await claimsStore.discoverPages()
+      : undefined;
   const replacement =
     input.mode === "init"
       ? await beginRepositoryWikiReplacement(input.root)
@@ -455,7 +481,6 @@ export async function beginRepositoryRun(
       throw new Error("Repository Claims runtime was not prepared.");
     }
 
-    const claimsStore = new ClaimsStore(input.root);
     const initialPages = await claimsStore.discoverPages();
     const source = await createRepositorySourceSnapshot(input.root, ignore);
     if (
@@ -524,6 +549,8 @@ export async function beginRepositoryRun(
               "repository",
               "complete",
               preflight.language,
+              undefined,
+              context.lastUpdate?.layoutFingerprint,
             );
             return {
               view: {
@@ -576,6 +603,21 @@ export async function beginRepositoryRun(
       preparedWiki: serializePreparedWikiState(preparedWiki),
     };
 
+    const unchanged =
+      context.lastUpdate?.status === "complete" &&
+      context.lastUpdate.layoutFingerprint ===
+        layoutFingerprint(source.contentFingerprint, state);
+    if (preserveLayout ?? unchanged) {
+      const paths = (previousPages ?? initialPages).filter(
+        (page) => !path.posix.basename(page).startsWith("_"),
+      );
+      if (paths.length > 0) {
+        if (!paths.includes("/openwiki/quickstart.md"))
+          paths.push("/openwiki/quickstart.md");
+        state.pageLayout = { paths, forced: preserveLayout === true };
+      }
+    }
+
     // This is the durability point. For init, the existing replacement backup
     // remains recoverable until both state and interrupted metadata are durable.
     await writeRepositoryRunState(input.root, state);
@@ -626,14 +668,27 @@ export async function beginRepositoryRun(
 }
 
 /**
- * True when a backend result error indicates a file does not exist.
- *
- * Matches both the standard `"file_not_found"` error code used by some backends
- * and the human-readable `"Error: File '...' not found"` string returned by
- * DeepAgents' filesystem backends (see #765).
+ * Matches Node's `ENOENT` code where a filesystem backend places it: at the
+ * start of the message or right after the backend's own `'<path>':` prefix.
+ * Anchoring it there keeps a page whose name contains "enoent" from matching.
  */
-function isNotFoundBackendError(error: string): boolean {
-  return error === "file_not_found" || error.includes("not found");
+const ENOENT_ERROR_PATTERN = /(?:^|:\s)ENOENT:/u;
+
+/**
+ * True when a backend result error indicates a file or directory does not exist.
+ *
+ * Matches:
+ * - Standard `"file_not_found"` error code used by some backends
+ * - Human-readable `"Error: File '...' not found"` string (see #765)
+ * - Filesystem backend ENOENT messages when a file or its parent directory is missing:
+ *   e.g. `"Error deleting '...': ENOENT: no such file or directory, lstat '...'"` (see #871)
+ */
+export function isNotFoundBackendError(error: string): boolean {
+  return (
+    error === "file_not_found" ||
+    error.includes("not found") ||
+    ENOENT_ERROR_PATTERN.test(error)
+  );
 }
 
 /**
@@ -711,6 +766,14 @@ async function resumeRepositoryRun(
   // signal that new planning context may replace the prior context.
   if (!nextState.plan && input.planningContext) {
     nextState.planningContext = input.planningContext;
+  }
+  if (
+    nextState.pageLayout &&
+    !nextState.pageLayout.forced &&
+    nextState.previousLastUpdate?.layoutFingerprint !==
+      layoutFingerprint(currentSource.contentFingerprint, nextState)
+  ) {
+    delete nextState.pageLayout;
   }
   if (JSON.stringify(nextState) !== JSON.stringify(state)) {
     await writeRepositoryRunState(input.root, nextState);
@@ -869,6 +932,9 @@ async function toActiveBeginView(
     phase: run.state.phase,
     resumed,
     lastUpdate: run.state.previousLastUpdate,
+    ...(run.state.pageLayout
+      ? { lockedPagePaths: run.state.pageLayout.paths }
+      : {}),
     ...(run.state.wikiGoal ? { wikiGoal: run.state.wikiGoal } : {}),
     changedPaths,
     pageUpdateWindows,
@@ -1008,6 +1074,7 @@ export async function submitRepositoryPlan(
     input,
     run.claimsRuntime.issues,
     run.state.requiredRewritePages,
+    run.state.pageLayout?.paths,
   );
   const nextState: RepositoryRunState = {
     ...run.state,
@@ -1677,7 +1744,12 @@ export async function finishRepositoryRun(
     ...skippedJobs.map(({ path }) => path),
     ...(plan.deferredClaimPages ?? []),
   ]);
-  const sourceChangedBeforeFinish = await hasRepositorySourceChanged(run);
+  const sourceBeforeFinish = await createRepositorySourceSnapshot(
+    run.root,
+    run.ignore,
+  );
+  const sourceChangedBeforeFinish =
+    sourceBeforeFinish.fingerprint !== run.state.sourceFingerprint;
   const producerActorsByPage = new Map<string, string>();
   for (const [page, entry] of Object.entries(
     (await readRepositoryPageManifest(run.root)).pages,
@@ -1754,8 +1826,11 @@ export async function finishRepositoryRun(
     skippedPages,
     preserveSourcePages,
   );
+  const finalSource = sourceChangedBeforeFinish
+    ? undefined
+    : await createRepositorySourceSnapshot(run.root, run.ignore);
   const sourceChanged =
-    sourceChangedBeforeFinish || (await hasRepositorySourceChanged(run));
+    finalSource?.fingerprint !== run.state.sourceFingerprint;
   if (skippedPages.size > 0 || sourceChanged) {
     await writeLastUpdateMetadata(
       run.state.mode,
@@ -1775,6 +1850,7 @@ export async function finishRepositoryRun(
       run.state.beforeContentSnapshot,
       "complete",
       run.state.language,
+      layoutFingerprint(finalSource.contentFingerprint, run.state),
     );
   }
 
@@ -1815,19 +1891,6 @@ function emitFrontmatterReportEvent(
   if (lines.length === 0) return;
 
   onEvent({ type: "text", source: "main", text: `${lines.join("\n")}\n` });
-}
-
-/**
- * Checks whether model-visible repository source changed after planning.
- *
- * @param run - Active run carrying the source fingerprint used by its plan.
- * @returns Whether the current repository differs from the planned source.
- */
-async function hasRepositorySourceChanged(
-  run: ActiveRepositoryRun,
-): Promise<boolean> {
-  const current = await createRepositorySourceSnapshot(run.root, run.ignore);
-  return current.fingerprint !== run.state.sourceFingerprint;
 }
 
 /**
