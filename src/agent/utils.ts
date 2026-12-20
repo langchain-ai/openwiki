@@ -206,6 +206,7 @@ export async function writeLastUpdateMetadata(
   status: UpdateRunStatus = "complete",
   language?: string,
   gitHeadOverride?: string | null,
+  layoutFingerprint?: string,
 ): Promise<void> {
   const metadataFile = getMetadataFilePath(cwd, outputMode);
   const gitHead =
@@ -220,6 +221,7 @@ export async function writeLastUpdateMetadata(
     gitHead,
     model: modelId,
     status,
+    ...(layoutFingerprint ? { layoutFingerprint } : {}),
     ...(language ? { language } : {}),
   };
 
@@ -242,6 +244,7 @@ export async function persistRunMetadataIfChanged(
   snapshotBefore: OpenWikiContentSnapshot | null,
   status: UpdateRunStatus = "complete",
   language?: string,
+  layoutFingerprint?: string,
 ): Promise<boolean> {
   if (command === "chat" || snapshotBefore === null) {
     return false;
@@ -254,6 +257,8 @@ export async function persistRunMetadataIfChanged(
     outputMode,
     status,
     language,
+    undefined,
+    layoutFingerprint,
   );
 
   return true;
@@ -297,6 +302,9 @@ export interface RepositorySourceSnapshot {
    * Versioned hash of every model-visible source input.
    */
   fingerprint: string;
+
+  /** Source content independent of Git HEAD and staging, for layout reuse. */
+  contentFingerprint: string;
 
   /**
    * Git commit observed by the fingerprint operation.
@@ -375,9 +383,14 @@ export async function createRepositorySourceSnapshot(
     updateFingerprintField(hash, "status-code", entry.code);
     updateFingerprintField(hash, "status-path", entry.path);
   }
+  const content = createHash("sha256");
+  const addField = (label: string, value: string | Buffer) => {
+    updateFingerprintField(hash, label, value);
+    updateFingerprintField(content, label, value);
+  };
   for (const sourcePath of visiblePaths) {
     await updateFingerprintSourceEntry(
-      hash,
+      addField,
       cwd,
       sourcePath,
       trackedPaths.has(sourcePath),
@@ -387,6 +400,7 @@ export async function createRepositorySourceSnapshot(
   const fingerprint = `sha256:${hash.digest("hex")}`;
   return {
     fingerprint,
+    contentFingerprint: content.digest("hex"),
     ...(head.startsWith("unborn:") ? {} : { gitHead: head }),
   };
 }
@@ -522,7 +536,7 @@ async function fingerprintEntryExists(filePath: string): Promise<boolean> {
  * Adds one source entry's path, kind, mode, and raw content to the hash.
  */
 async function updateFingerprintSourceEntry(
-  hash: ReturnType<typeof createHash>,
+  addField: (label: string, value: string | Buffer) => void,
   cwd: string,
   sourcePath: string,
   tracked: boolean,
@@ -535,14 +549,14 @@ async function updateFingerprintSourceEntry(
     );
   }
 
-  updateFingerprintField(hash, "path", sourcePath);
+  addField("path", sourcePath);
 
   let stats: BigIntStats;
   try {
     stats = await lstat(absolutePath, { bigint: true });
   } catch (error) {
     if (tracked && isFileNotFoundError(error)) {
-      updateFingerprintField(hash, "kind", "tracked-missing");
+      addField("kind", "tracked-missing");
       return;
     }
     throw new Error(`Unable to inspect source path ${sourcePath}.`, {
@@ -556,31 +570,23 @@ async function updateFingerprintSourceEntry(
       sourcePath,
       stats,
     );
-    updateFingerprintField(hash, "executable", file.executable ? "yes" : "no");
-    updateFingerprintField(hash, "kind", "file");
-    updateFingerprintField(hash, "bytes", file.bytes);
+    addField("executable", file.executable ? "yes" : "no");
+    addField("kind", "file");
+    addField("bytes", file.bytes);
     return;
   }
 
-  updateFingerprintField(
-    hash,
-    "executable",
-    (stats.mode & 0o111n) !== 0n ? "yes" : "no",
-  );
+  addField("executable", (stats.mode & 0o111n) !== 0n ? "yes" : "no");
   if (stats.isSymbolicLink()) {
-    updateFingerprintField(hash, "kind", "symlink");
-    updateFingerprintField(
-      hash,
-      "target",
-      await readlink(absolutePath, { encoding: "buffer" }),
-    );
+    addField("kind", "symlink");
+    addField("target", await readlink(absolutePath, { encoding: "buffer" }));
     return;
   }
   if (stats.isDirectory()) {
     // A tracked gitlink is represented by its repository path, HEAD/index
     // status, and directory kind. Normal untracked directories are expanded by
     // git ls-files --others into their contained files.
-    updateFingerprintField(hash, "kind", "directory");
+    addField("kind", "directory");
     return;
   }
   throw new Error(`Unsupported source entry type at ${sourcePath}.`);
@@ -720,6 +726,9 @@ async function readLastUpdate(
             ? parsedMetadata.gitHead
             : undefined,
         model: parsedMetadata.model,
+        ...(typeof parsedMetadata.layoutFingerprint === "string"
+          ? { layoutFingerprint: parsedMetadata.layoutFingerprint }
+          : {}),
         // Metadata written before the status field existed is treated as
         // complete so upgrades do not force a spurious re-run.
         status:

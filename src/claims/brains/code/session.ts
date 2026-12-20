@@ -232,6 +232,11 @@ export class ClaimSession {
     return state.claims.map((claim) => toInspectedClaim(claim, state.issues));
   }
 
+  /** Checks a proposed resource without mutating any Claims. */
+  async evidenceResolves(resource: string): Promise<boolean> {
+    return (await this.resolver.resolve(resource)) !== null;
+  }
+
   /**
    * Reports whether any current page owns a Claim identifier.
    *

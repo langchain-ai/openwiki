@@ -5,12 +5,12 @@ import {
   readFile,
   readdir,
   realpath,
-  rename,
   rm,
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { renameAtomicFile } from "../../../platform/atomic-rename.js";
 import {
   ClaimsPageMissingError,
   ClaimsPersistenceError,
@@ -316,7 +316,7 @@ export class ClaimsStore {
         `${JSON.stringify(validated, null, 2)}\n`,
         "utf8",
       );
-      await rename(temporary, physicalSidecar);
+      await renameAtomicFile(temporary, physicalSidecar);
     } catch (error) {
       await rm(temporary, { force: true }).catch(() => undefined);
       throw new ClaimsPersistenceError(

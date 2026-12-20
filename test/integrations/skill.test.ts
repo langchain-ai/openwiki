@@ -111,8 +111,10 @@ describe("canonical OpenWiki host skill", () => {
     expect(required).toContain("`git rev-parse --show-toplevel`");
     expect(required).toContain("`git -C <path> rev-parse --show-toplevel`");
     expect(required).toContain('`status: "noop"`');
-    expect(skill).toContain("source drift invalidated the\nplan");
-    expect(skill).toContain("Never reuse the invalidated plan.");
+    expect(skill).toContain(
+      "resumes an interrupted run after repository source drift",
+    );
+    expect(skill).toContain("sourceChanged: true");
   });
 
   test("requires grounded exploration and a navigable taxonomy", async () => {
@@ -140,6 +142,10 @@ describe("canonical OpenWiki host skill", () => {
       "final page body and reconciled Claim set consistent",
     );
     expect(skill).toContain("must retain or establish at least one material");
+    expect(skill).toContain(
+      "New and revised Claims must cite the supporting lines",
+    );
+    expect(skill).toContain("repo://src/auth.ts#L20-L48");
     expect(skill).toContain("Every resource\nMUST begin with repo://");
     expect(skill).toContain("never submit a bare\npath such as src/auth.ts");
     expect(skill).toContain("Never directly edit openwiki/.claims");

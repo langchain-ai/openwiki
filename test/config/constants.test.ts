@@ -53,6 +53,7 @@ import {
   resolveProviderLocation,
   resolveProviderRegion,
   resolvePageConcurrency,
+  resolveMaxPageModelCalls,
   resolveTraceThreadId,
   resolveProviderRetryAttempts,
   resolveStreamIdleTimeout,
@@ -330,6 +331,26 @@ describe("resolveTraceThreadId", () => {
       resolveTraceThreadId("run-1", { OPENWIKI_TRACE_THREAD_ID: "   " }),
     ).toBe("run-1");
   });
+});
+
+describe("resolveMaxPageModelCalls", () => {
+  test("defaults to 100 calls and accepts a positive override", () => {
+    expect(resolveMaxPageModelCalls({})).toBe(100);
+    expect(
+      resolveMaxPageModelCalls({ OPENWIKI_MAX_PAGE_MODEL_CALLS: " 20 " }),
+    ).toBe(20);
+  });
+
+  test.each(["", "0", "-1", "2.5", "10abc", "9007199254740992"])(
+    "rejects %j",
+    (value) => {
+      expect(() =>
+        resolveMaxPageModelCalls({ OPENWIKI_MAX_PAGE_MODEL_CALLS: value }),
+      ).toThrow(
+        "Invalid OPENWIKI_MAX_PAGE_MODEL_CALLS. Expected a positive integer.",
+      );
+    },
+  );
 });
 
 describe("resolvePageConcurrency", () => {

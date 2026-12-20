@@ -45,6 +45,12 @@ ${formatIssues(view.claimIssues)}`
     ? `\nUser and connector planning context:\n${planningContext}\n`
     : "";
 
+  const layout = view.lockedPagePaths
+    ? `The existing layout is locked. Use only these paths for pages and relatedPages:
+${JSON.stringify(view.lockedPagePaths)}
+Init must regenerate every listed page. Update may select a subset. Do not add, move, rename, or delete pages.`
+    : "Reuse existing paths for existing topics. Do not reorganize pages merely to change naming or grouping.";
+
   const scopedUpdateContext =
     view.mode === "update" && planningContext?.trim()
       ? `
@@ -97,6 +103,7 @@ Init MUST include /openwiki/quickstart.md. Update MUST NOT delete quickstart. If
 an update adds, deletes, moves, or materially regroups documentation pages,
 include /openwiki/quickstart.md in the plan so its task-routing map is refreshed.
 An update with no required page edits and no deletions may submit pages: [].
+${layout}
 
 For every page provide a concise purpose and useful seedPaths. seedPaths are
 starting points, not research boundaries. Copy only relevant global constraints
@@ -153,12 +160,11 @@ Page-specific global instructions:\n${formatList(job.instructions)}
 
 ${job.mode === "update" ? "Read the current page first. Preserve accurate unaffected content; change only what current repository evidence requires.\n" : ""}
 Write wiki prose and human-readable frontmatter values in ${language}. Keep code identifiers, file paths, commands, URLs, API names, and code blocks unchanged when translation would reduce technical accuracy.
-For Markdown links to wiki pages or repository files, use hrefs relative to this
-page's directory. Paths such as /openwiki/quickstart.md are virtual filesystem
-tool paths, not Markdown link destinations; never write root-absolute internal
-hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
-/openwiki/concepts/model-providers.md as
-[Model Providers](../concepts/model-providers.md).
+Link to wiki pages and repository files by their repository-root path, exactly
+as your file tools show them, for example [Model Providers](/openwiki/concepts/model-providers.md)
+or [Repository runner](/src/agent/repository-runner.ts). Add #heading-anchor or
+#L10-L20 when useful. OpenWiki converts these links to paths relative to this
+page during finalization. Do not compute ../ paths yourself.
 
 The page MUST begin with valid OKF concept frontmatter:
 ---
@@ -171,12 +177,20 @@ Do not author generated, verified, sources, timestamp, or OpenWiki control field
 
 ${REPOSITORY_LAYOUT}
 
-Research deeply enough to explain the important responsibilities, entrypoints,
-mechanisms/control flow, relationships, state/lifecycle, invariants/failures,
-extension points, configuration/operations, and focused tests that actually
-matter for this topic. Follow evidence beyond seed paths through callers,
-callees, state owners, integration boundaries, and representative tests when
-required. Do not turn the page into a source-file inventory.
+Start with the seed paths. Draft the page as soon as you have verified evidence
+for its core. Then research one uncovered seed path or gap that could change
+this page or a required Claim. Extend or correct the page with what you verified
+and repeat. Before each search, name the specific gap it fills. Reuse earlier
+results instead of repeating searches.
+
+Follow evidence beyond the seed paths only when it materially changes this page.
+Do not turn the page into a source-file inventory. Summarize, compare, and
+connect sources rather than listing them.
+
+Finish when every seed path is reflected on the page or deliberately left out
+because it does not bear on the page's purpose, and the required Claims are
+resolved. Reread the page once, restructure it as a single coherent document,
+and submit it. Omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by
@@ -185,8 +199,8 @@ claims for revised or new propositions, and retractedClaimIds for removed
 propositions. OpenWiki automatically retains the other current Claims. Call
 inspect_claims before intentionally revising or removing otherwise-current page
 content when you need its Claim ids; ordinary focused updates should not call it.
-Every evidence resource MUST be a canonical repository URI such as
-repo://src/agent/index.ts or repo://src/agent/index.ts#L40-L82; a bare path such
+For new or revised Claims, cite each file with a supporting line range, e.g.
+repo://src/agent/index.ts#L40-L82; a bare path such
 as src/agent/index.ts is invalid. If submission validation fails, read the tool
 error, correct the page or Claim payload, and retry; the worker completes after
 one successful submission.

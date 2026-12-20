@@ -95,6 +95,9 @@ export const DEFAULT_PROVIDER_RETRY_ATTEMPTS = 3;
  * headroom than a single sequential worker.
  */
 export const PARALLEL_PROVIDER_RETRY_ATTEMPTS = 5;
+export const OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY =
+  "OPENWIKI_MAX_PAGE_MODEL_CALLS";
+export const DEFAULT_MAX_PAGE_MODEL_CALLS = 100;
 export const OPENWIKI_PAGE_CONCURRENCY_ENV_KEY = "OPENWIKI_PAGE_CONCURRENCY";
 export const DEFAULT_PAGE_CONCURRENCY = 1;
 /**
@@ -107,6 +110,7 @@ export const MAX_PAGE_CONCURRENCY = 8;
  * so CI can name it after the change that caused the run.
  */
 const OPENWIKI_TRACE_THREAD_ID_ENV_KEY = "OPENWIKI_TRACE_THREAD_ID";
+const OPENWIKI_PRESERVE_LAYOUT_ENV_KEY = "OPENWIKI_PRESERVE_LAYOUT";
 export const DEFAULT_ANTHROPIC_MAX_OUTPUT_TOKENS = 16_384;
 const TRUE_ENV_VALUE = "true";
 export const OPENWIKI_GOOGLE_ACCESS_TOKEN_ENV_KEY =
@@ -1166,6 +1170,16 @@ export function resolveStreamIdleTimeoutForProvider(
   return provider === "bedrock" ? resolveStreamIdleTimeout(env) : undefined;
 }
 
+export function resolvePreserveLayout(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean | undefined {
+  const value = env[OPENWIKI_PRESERVE_LAYOUT_ENV_KEY]?.trim().toLowerCase();
+  if (!value) return undefined;
+  if (value === TRUE_ENV_VALUE) return true;
+  if (value === "false") return false;
+  throw new Error(`${OPENWIKI_PRESERVE_LAYOUT_ENV_KEY} must be true or false.`);
+}
+
 /**
  * Resolves the client timeout in milliseconds for API requests.
  *
@@ -1218,6 +1232,20 @@ export function resolveTraceThreadId(
 ): string {
   const override = env[OPENWIKI_TRACE_THREAD_ID_ENV_KEY]?.trim();
   return override ? override : runId;
+}
+
+export function resolveMaxPageModelCalls(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const value = env[OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]?.trim();
+  if (value === undefined) return DEFAULT_MAX_PAGE_MODEL_CALLS;
+  const limit = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(limit)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+  return limit;
 }
 
 /**

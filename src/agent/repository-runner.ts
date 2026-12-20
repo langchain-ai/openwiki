@@ -1,4 +1,6 @@
 import { scheduler } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
+import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import {
   AIMessage,
@@ -24,7 +26,9 @@ import { createMiddleware, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
 import {
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   resolveMaxInputTokens,
+  resolveMaxPageModelCalls,
   resolveTraceThreadId,
 } from "../config/constants.js";
 import { RepositoryRunError } from "../generation/errors.js";
@@ -50,7 +54,11 @@ import {
   AGENT_FILESYSTEM_PERMISSIONS,
   createAgentBackend,
 } from "./agent-backend.js";
-import { OpenWikiLocalShellBackend } from "./docs-only-backend.js";
+import {
+  MUTATION_PATH_METADATA_KEY,
+  normalizeVirtualPath,
+  OpenWikiLocalShellBackend,
+} from "./docs-only-backend.js";
 import { OpenWikiIgnore } from "./openwiki-ignore.js";
 import {
   createRepositoryPagePrompt,
@@ -95,9 +103,9 @@ const ClaimReconciliationSchema = z
   })
   .strict();
 
-const PLANNER_FILESYSTEM_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
+const RESEARCH_TOOLS = ["read_file", "ls", "glob", "grep"] as const;
 const PAGE_FILESYSTEM_TOOLS = [
-  ...PLANNER_FILESYSTEM_TOOLS,
+  ...RESEARCH_TOOLS,
   "write_file",
   "edit_file",
 ] as const;
@@ -134,7 +142,7 @@ const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
 const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
 
 type IncompleteWorkerResponse = {
-  /** The turn ended in plain text before the worker's completion tool succeeded. */
+  /** The turn ended without a required submission. */
   endedWithoutCompletion: boolean;
   hitOutputLimit: boolean;
   invalidToolCalls: InvalidToolCall[];
@@ -149,13 +157,11 @@ type IncompleteWorkerResponse = {
  * responses are already coerced to `AIMessage` before inspection.
  *
  * @param completionTool - The worker's completion tool.
- * @param hasCompleted - When given, a plain-text turn that ends before this
- *   returns true is also retried. A worker that stops after its completion
- *   tool succeeded passes through.
+ * @param needsReminder - Whether a turn without tool calls needs a submission reminder.
  */
 function createWorkerToolCallRecoveryMiddleware(
   completionTool: "submit_plan" | "submit_page",
-  hasCompleted?: () => boolean,
+  needsReminder: (response: AIMessage) => boolean,
 ) {
   return createMiddleware({
     name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
@@ -181,7 +187,7 @@ function createWorkerToolCallRecoveryMiddleware(
 
         const failure = classifyIncompleteWorkerResponse(
           response,
-          hasCompleted,
+          needsReminder,
         );
         if (!failure) {
           return response;
@@ -207,7 +213,7 @@ function createWorkerToolCallRecoveryMiddleware(
 
 function classifyIncompleteWorkerResponse(
   response: AIMessage,
-  hasCompleted?: () => boolean,
+  needsReminder: (response: AIMessage) => boolean,
 ): IncompleteWorkerResponse | null {
   const hitOutputLimit = stoppedAtOutputTokenLimit(response.response_metadata);
   const invalidToolCalls = response.invalid_tool_calls ?? [];
@@ -218,10 +224,7 @@ function classifyIncompleteWorkerResponse(
   }
 
   const endedWithoutCompletion =
-    !hitOutputLimit &&
-    invalidToolCalls.length === 0 &&
-    hasCompleted !== undefined &&
-    !hasCompleted();
+    !hitOutputLimit && invalidToolCalls.length === 0 && needsReminder(response);
   if (
     !hitOutputLimit &&
     invalidToolCalls.length === 0 &&
@@ -327,6 +330,12 @@ export const DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT = 2_000;
 /** Rough characters per token, used to estimate prompt size without a tokenizer. */
 const ESTIMATED_CHARS_PER_TOKEN = 4;
 
+/**
+ * Share of the budget a transcript is cut down to once it exceeds the budget.
+ * The room this leaves lets several turns pass before the next cut.
+ */
+const CUT_TARGET_BUDGET_SHARE = 0.5;
+
 export interface TranscriptBoundingOptions {
   /** Estimated prompt budget, in tokens. */
   maxInputTokens: number;
@@ -406,12 +415,15 @@ function cutHistoricalToolResult(
  * results from earlier turns, oldest first.
  *
  * Nothing changes while the estimate fits. Once it doesn't, earlier tool
- * results are cut one at a time, from the start of the transcript, until it
- * fits or none are left. Tool results after the latest assistant message
- * belong to the current turn and are never cut. A worker transcript only grows
- * between model calls, so the cut set only extends forward and the prompt
- * prefix sent on earlier turns stays the same, which keeps provider prompt
- * caching effective.
+ * results are cut from the start of the transcript until it fits half the
+ * budget or none are left. Tool results after the latest assistant message
+ * belong to the current turn and are never cut.
+ *
+ * A cut changes the prompt from that message on, so a provider's prompt cache
+ * misses there once. Cutting past the budget keeps those turns rare. Which
+ * results are cut is decided by replaying the transcript request by request,
+ * so it depends only on the messages and a turn without a new cut resends the
+ * previous prompt unchanged.
  *
  * @param messages - Transcript about to be sent to the model.
  * @param options - Prompt budget and the system prompt that counts toward it.
@@ -422,33 +434,38 @@ export function boundTranscriptMessages(
   options: TranscriptBoundingOptions,
 ): BaseMessage[] {
   const budgetChars = options.maxInputTokens * ESTIMATED_CHARS_PER_TOKEN;
+  const targetChars = budgetChars * CUT_TARGET_BUDGET_SHARE;
+  const bounded = [...messages];
   let estimatedChars = options.systemPrompt?.length ?? 0;
-  for (const message of messages) {
+  let nextCutIndex = 0;
+  let latestAiIndex = -1;
+
+  const cutIfOverBudget = () => {
+    if (estimatedChars <= budgetChars) return;
+    for (
+      ;
+      nextCutIndex < latestAiIndex && estimatedChars > targetChars;
+      nextCutIndex += 1
+    ) {
+      const message = bounded[nextCutIndex];
+      if (!ToolMessage.isInstance(message)) continue;
+      const cut = cutHistoricalToolResult(message);
+      if (!cut) continue;
+      estimatedChars -=
+        estimatedMessageChars(message) - estimatedMessageChars(cut);
+      bounded[nextCutIndex] = cut;
+    }
+  };
+
+  for (const [index, message] of messages.entries()) {
+    if (AIMessage.isInstance(message)) {
+      // The request this message answered held everything before it.
+      cutIfOverBudget();
+      latestAiIndex = index;
+    }
     estimatedChars += estimatedMessageChars(message);
   }
-  if (estimatedChars <= budgetChars) return [...messages];
-
-  let latestAiIndex = -1;
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (AIMessage.isInstance(messages[index])) {
-      latestAiIndex = index;
-      break;
-    }
-  }
-  const bounded = [...messages];
-  for (
-    let index = 0;
-    index < latestAiIndex && estimatedChars > budgetChars;
-    index += 1
-  ) {
-    const message = bounded[index];
-    if (!ToolMessage.isInstance(message)) continue;
-    const cut = cutHistoricalToolResult(message);
-    if (!cut) continue;
-    estimatedChars -=
-      estimatedMessageChars(message) - estimatedMessageChars(cut);
-    bounded[index] = cut;
-  }
+  cutIfOverBudget();
   return bounded;
 }
 
@@ -724,6 +741,7 @@ export interface NativeRepositoryGenerationResult {
 export async function runNativeRepositoryGeneration(
   options: NativeRepositoryGenerationOptions,
 ): Promise<NativeRepositoryGenerationResult> {
+  const maxPageModelCalls = resolveMaxPageModelCalls();
   const begun = await beginNativeRepositoryRun(options);
   if (!("run" in begun)) {
     options.onEvent?.({ type: "repository_progress", stage: "noop" });
@@ -754,6 +772,7 @@ export async function runNativeRepositoryGeneration(
     view,
     options.pageConcurrency ?? 1,
     options.workerStartStaggerMs ?? DEFAULT_WORKER_START_STAGGER_MS,
+    maxPageModelCalls,
     options.maxInputTokens,
   );
   options.onEvent?.({
@@ -883,10 +902,10 @@ async function runPlanningAgent(
       createFilesystemMiddleware({
         backend,
         permissions: AGENT_FILESYSTEM_PERMISSIONS,
-        tools: PLANNER_FILESYSTEM_TOOLS,
+        tools: RESEARCH_TOOLS,
       }),
       submissionLimit("submit_plan"),
-      createWorkerToolCallRecoveryMiddleware("submit_plan", () => submitted),
+      createWorkerToolCallRecoveryMiddleware("submit_plan", () => !submitted),
       ...transcriptBoundingMiddleware(maxInputTokens),
       NO_DELEGATION_MIDDLEWARE,
     ],
@@ -938,6 +957,8 @@ type PageAgentOutcome =
  * complete jobs, and a resumed run rebuilds ownership from scratch.
  */
 interface PageWorkerPool {
+  readonly maxPageModelCalls: number;
+
   /**
    * Whether the run was configured with more than one worker.
    */
@@ -1003,10 +1024,12 @@ async function runPendingPageAgents(
   view: ActiveBeginView,
   pageConcurrency: number,
   workerStartStaggerMs: number,
+  maxPageModelCalls: number,
   maxInputTokens?: number,
 ): Promise<RepositoryPageSnapshot[]> {
   const size = Math.max(1, Math.floor(pageConcurrency));
   const pool: PageWorkerPool = {
+    maxPageModelCalls,
     concurrent: size > 1,
     claimed: new Set(),
     acquiring: Promise.resolve(),
@@ -1118,6 +1141,7 @@ async function runWorkerLoop(
         run,
         next.job,
         model,
+        pool.maxPageModelCalls,
         onEvent,
         maxInputTokens,
       );
@@ -1254,6 +1278,203 @@ export function isRateLimitError(error: unknown): boolean {
   return false;
 }
 
+const FINISH_PAGE_TOOLS = new Set([
+  "write_file",
+  "edit_file",
+  "inspect_claims",
+  "submit_page",
+]);
+const DRAFT_PAGE_TOOLS = new Set([...FINISH_PAGE_TOOLS, "read_file"]);
+
+function rejectPageLookup(
+  { name, id }: ToolCall,
+  content: string,
+): ToolMessage {
+  if (!id)
+    throw new Error(`${name} rejection requires an active tool call id.`);
+  return new ToolMessage({ name, tool_call_id: id, status: "error", content });
+}
+
+/** Count model starts, including in-turn recovery and DeepAgents' own summarization calls. */
+class PageModelCallBudget extends BaseCallbackHandler {
+  name = "OpenWikiPageModelCallBudget";
+  exhausted = false;
+
+  constructor(private remaining: number) {
+    super({ raiseError: true, ignoreChain: true, ignoreAgent: true });
+  }
+
+  private checkAvailable(): void {
+    if (this.remaining <= 0) {
+      this.exhausted = true;
+      throw new Error(
+        `Page worker exhausted ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}.`,
+      );
+    }
+  }
+
+  handleChatModelStart(): void {
+    this.checkAvailable();
+    this.remaining -= 1;
+  }
+
+  pageMiddleware(submitted: () => boolean, seedPaths: readonly string[]) {
+    const readPaths = new Set<string>();
+    let checkedCoverage = false;
+    const limit = this.remaining;
+    const researchLimit = Math.min(12, Math.ceil(limit / 2));
+    let wrotePage = false;
+    let allowed: ReadonlySet<string> | undefined;
+    let lookups = new Map<string, ToolMessage | undefined>();
+    const research: string[] = [];
+    let repeating = false;
+
+    function forgetMissingResults(messages: readonly BaseMessage[]) {
+      if (!lookups.size) return;
+      const visible = new Map<string, ToolMessage["content"]>();
+      for (const message of messages) {
+        if (ToolMessage.isInstance(message)) {
+          visible.set(message.tool_call_id, message.content);
+        }
+      }
+      for (const [key, result] of lookups) {
+        if (
+          result &&
+          !isDeepStrictEqual(visible.get(result.tool_call_id), result.content)
+        ) {
+          lookups.delete(key);
+        }
+      }
+    }
+
+    function resetResearch() {
+      research.length = 0;
+      repeating = false;
+    }
+
+    return createMiddleware({
+      name: "OpenWikiPageCallBudget",
+      wrapToolCall: async (request, handler) => {
+        const { name, args } = request.toolCall;
+        if (allowed && !allowed.has(name)) {
+          return rejectPageLookup(
+            request.toolCall,
+            `${name} is unavailable. Use verified evidence to finish the assigned page and call submit_page.`,
+          );
+        }
+        if (
+          name === "submit_page" &&
+          !checkedCoverage &&
+          !allowed &&
+          this.remaining > 10
+        ) {
+          checkedCoverage = true;
+          const reads = [...readPaths];
+          const unread = seedPaths.filter((path) => {
+            const seed = normalizeVirtualPath(path).replace(/\/$/u, "");
+            return !reads.some(
+              (read) => read === seed || read.startsWith(`${seed}/`),
+            );
+          });
+          if (unread.length) {
+            return createSubmissionRejection(
+              "submit_page",
+              new RepositoryRunError(
+                "invalid_input",
+                `Unread seed paths: ${JSON.stringify(unread)}`,
+              ),
+              "Cover these seed paths or state why they are irrelevant to this page, then call submit_page again.",
+              request.toolCall.id,
+            );
+          }
+        }
+        if (RESEARCH_TOOLS.some((tool) => tool === name) && isRecord(args)) {
+          const key = name + JSON.stringify(args, Object.keys(args).sort());
+          if (research.length < researchLimit) {
+            research.push(key);
+            repeating ||= research.filter((prior) => prior === key).length >= 3;
+          }
+          const current = lookups;
+          if (current.has(key)) {
+            return rejectPageLookup(
+              request.toolCall,
+              `Duplicate ${name} skipped. Reuse the earlier result, or narrow the lookup to a specific missing detail.`,
+            );
+          }
+          current.set(key, undefined);
+          try {
+            const result = await handler(request);
+            if (
+              ToolMessage.isInstance(result) &&
+              result.status !== "error" &&
+              !(name === "ls" && result.text.startsWith("Error listing files:"))
+            ) {
+              current.set(key, result);
+              if (name === "read_file" && typeof args.file_path === "string")
+                readPaths.add(normalizeVirtualPath(args.file_path));
+            }
+            return result;
+          } finally {
+            if (!current.get(key)) current.delete(key);
+          }
+        }
+        const result = await handler(request);
+        if (
+          ToolMessage.isInstance(result) &&
+          result.metadata?.[MUTATION_PATH_METADATA_KEY]
+        ) {
+          wrotePage = true;
+          lookups = new Map();
+          resetResearch();
+        }
+        return result;
+      },
+      wrapModelCall: async (request, handler) => {
+        this.checkAvailable();
+        if (submitted()) return handler(request);
+        forgetMissingResults(request.messages ?? []);
+        if (!wrotePage && this.remaining <= limit / 2)
+          allowed = DRAFT_PAGE_TOOLS;
+        if (allowed && this.remaining <= limit / 4) allowed = FINISH_PAGE_TOOLS;
+        const availableTools = allowed;
+        let reminder = "";
+        if (this.remaining <= 5) {
+          reminder = `You have ${this.remaining} model call${this.remaining === 1 ? "" : "s"} left, including this one. Stop searching. Use only verified evidence to finish writing the assigned page now, then call submit_page. If the page is ready, call submit_page immediately.`;
+        } else if (repeating || research.length >= researchLimit) {
+          if (repeating)
+            reminder =
+              "You are repeating the same search or read. Reuse the results.";
+          if (research.length >= researchLimit && !availableTools)
+            reminder +=
+              " Write what you have verified into the page now, then continue with the next uncovered seed path or gap. Submit only when the seed paths are covered or deliberately excluded.";
+          resetResearch();
+        }
+        if (availableTools === DRAFT_PAGE_TOOLS) {
+          reminder +=
+            " Broad searches are disabled. Use read_file only to verify a specific gap. Write from verified evidence and call submit_page.";
+        } else if (availableTools === FINISH_PAGE_TOOLS) {
+          reminder +=
+            " Searches and reads are disabled. Finish the page with verified evidence, inspect Claims if needed, and call submit_page. Omit unsupported details.";
+        }
+        if (!reminder) return handler(request);
+        return handler({
+          ...request,
+          tools: availableTools
+            ? request.tools?.filter(
+                ({ name }) =>
+                  typeof name === "string" && availableTools.has(name),
+              )
+            : request.tools,
+          messages: [
+            ...(request.messages ?? []),
+            new HumanMessage(reminder.trim()),
+          ],
+        });
+      },
+    });
+  }
+}
+
 /** Worker attempts per pending page before it is given up on. */
 const PAGE_WORKER_ATTEMPT_LIMIT = 2;
 
@@ -1271,6 +1492,7 @@ async function runPageAgent(
   run: ActiveRepositoryRun,
   job: PendingPageJob,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1283,6 +1505,7 @@ async function runPageAgent(
       job,
       snapshot,
       model,
+      maxPageModelCalls,
       onEvent,
       maxInputTokens,
     );
@@ -1324,6 +1547,7 @@ async function runPageWorkerAttempt(
   job: PendingPageJob,
   snapshot: RepositoryPageSnapshot,
   model: BaseChatModel,
+  maxPageModelCalls: number,
   onEvent?: (event: OpenWikiRunEvent) => void,
   maxInputTokens?: number,
 ): Promise<PageAgentOutcome> {
@@ -1341,6 +1565,7 @@ async function runPageWorkerAttempt(
 
   let submitted = false;
   let fatalSubmissionFailure = false;
+  const budget = new PageModelCallBudget(maxPageModelCalls);
   const inspectClaimsTool = new DynamicStructuredTool({
     name: "inspect_claims",
     description:
@@ -1352,7 +1577,7 @@ async function runPageWorkerAttempt(
   const submitPageTool = new DynamicStructuredTool({
     name: "submit_page",
     description:
-      "Complete the assigned page after writing it. Submit only sparse Claim decisions: confirmedClaimIds for rechecked issue Claims kept unchanged, claims for revisions/additions, and retractedClaimIds for removals. Other current Claims are retained automatically. Evidence must use repo://<repository-relative-path>, optionally with #Lx-Ly.",
+      "Complete the assigned page after writing it. Submit only sparse Claim decisions: confirmedClaimIds for rechecked issue Claims kept unchanged, claims for revisions/additions, and retractedClaimIds for removals. Other current Claims are retained automatically. Every new or revised Claim must cite supporting lines for each file using repo://<repository-relative-path>#Lx-Ly.",
     schema: ClaimReconciliationSchema,
     func: async (reconciliation, _runManager, config) => {
       if (submitted) {
@@ -1397,8 +1622,12 @@ async function runPageWorkerAttempt(
         tools: PAGE_FILESYSTEM_TOOLS,
       }),
       submissionLimit("submit_page"),
-      createWorkerToolCallRecoveryMiddleware("submit_page"),
+      createWorkerToolCallRecoveryMiddleware(
+        "submit_page",
+        (response) => !submitted && !response.text.trim(),
+      ),
       ...transcriptBoundingMiddleware(maxInputTokens),
+      budget.pageMiddleware(() => submitted, job.seedPaths),
       NO_DELEGATION_MIDDLEWARE,
     ],
     skills: ["/skills/"],
@@ -1423,12 +1652,20 @@ async function runPageWorkerAttempt(
       resolveTraceThreadId(run.state.runId),
       onEvent,
       job.path,
+      budget,
     );
   } catch (error) {
     if (submitted) return { status: "submitted" };
     // A fatal submission failure is not retried: the store itself is refusing,
     // so a second attempt would fail the same way and the run should stop.
     if (fatalSubmissionFailure) throw error;
+    if (budget.exhausted) {
+      onEvent?.({
+        type: "text",
+        source: "main",
+        text: `${job.path} reached its per-attempt model call limit (${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}=${maxPageModelCalls}) without submitting.\n`,
+      });
+    }
     return { status: "skipped", snapshot, error };
   }
 
@@ -1463,6 +1700,7 @@ async function streamWorkerTools(
   traceThreadId: string,
   onEvent?: (event: OpenWikiRunEvent) => void,
   page?: string,
+  budget?: PageModelCallBudget,
 ): Promise<void> {
   // LangGraph copies `configurable.thread_id` into every run's metadata, which
   // is what LangSmith groups a thread by. Safe to share across concurrent
@@ -1471,6 +1709,7 @@ async function streamWorkerTools(
     { messages },
     {
       streamMode: ["tools"],
+      ...(budget ? { callbacks: [budget] } : {}),
       subgraphs: true,
       configurable: { thread_id: traceThreadId },
     },

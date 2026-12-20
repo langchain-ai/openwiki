@@ -207,7 +207,8 @@ describe("OpenWiki MCP adapter", () => {
         "stale or unresolved marker as a requirement to recheck",
       );
       expect(instructions).toContain("Never report\nsuccess before finish");
-      expect(instructions).toContain("source\ndrift invalidated the plan");
+      expect(instructions).toContain("resumes after source\ndrift");
+      expect(instructions).toContain("sourceChanged: true");
       expect(instructions).not.toContain("openwiki_resolve_claims");
     } finally {
       await close(fixture);
@@ -375,7 +376,7 @@ describe("OpenWiki MCP lifecycle smoke test", () => {
           claims: [
             {
               statement: "The repository is introduced by its README.",
-              evidence: [{ resource: "repo://README.md" }],
+              evidence: [{ resource: "repo://README.md#L1-L1" }],
             },
           ],
         },

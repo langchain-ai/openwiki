@@ -10,6 +10,10 @@ import type {
   InspectedClaim,
 } from "../claims/brains/code/types.js";
 import type { ClaimOperation } from "../claims/core/types.js";
+import {
+  parseRepositoryEvidenceResource,
+  REPOSITORY_EVIDENCE_PREFIX,
+} from "../claims/evidence/repository/resource.js";
 import { RepositoryRunError } from "./errors.js";
 import type {
   PageJob,
@@ -128,6 +132,7 @@ export function createRepositoryPlan(
   proposed: ProposedRepositoryPlan,
   claimIssues: readonly GroundingIssue[],
   requiredRewritePages: readonly string[] = [],
+  lockedPagePaths?: readonly string[],
 ): RepositoryRunPlan {
   const pages = proposed.pages.map(normalizePlanPage);
   const deletePages = uniqueSorted(
@@ -186,6 +191,24 @@ export function createRepositoryPlan(
       "invalid_input",
       "Init cannot defer Claim issues.",
     );
+  }
+
+  if (lockedPagePaths) {
+    const allowed = new Set(lockedPagePaths);
+    const outside = [
+      ...pagePaths,
+      ...pages.flatMap((page) => page.relatedPages),
+    ].filter((page) => !allowed.has(page));
+    const missing =
+      mode === "init"
+        ? lockedPagePaths.filter((page) => !pagePaths.has(page))
+        : [];
+    if (deletePages.length || outside.length || missing.length) {
+      throw new RepositoryRunError(
+        "invalid_input",
+        `Preserve the existing page layout. Remove deletions: ${JSON.stringify(deletePages)}. Remove unexpected paths: ${JSON.stringify(outside)}. Include missing pages: ${JSON.stringify(missing)}.`,
+      );
+    }
   }
 
   // Quickstart is the synthesis/navigation page; generate it after domain pages.
@@ -424,6 +447,7 @@ export async function reconcilePageClaims(
   const existingById = new Map(existing.map((claim) => [claim.id, claim]));
   const targetedExistingIds = new Set<string>();
   const proposedFingerprints = new Set<string>();
+  const proposedResources = new Set<string>();
   const operations: ClaimOperation[] = [];
 
   const targetExisting = (rawId: string, decision: string): InspectedClaim => {
@@ -467,6 +491,9 @@ export async function reconcilePageClaims(
       if (sameClaim(current, proposed)) {
         operations.push({ op: "confirm", id: current.id });
       } else {
+        for (const { resource } of proposed.evidence) {
+          proposedResources.add(resource);
+        }
         const statementChanged = current.statement !== proposed.statement;
         const evidenceChanged = !sameEvidence(
           current.evidence,
@@ -489,6 +516,9 @@ export async function reconcilePageClaims(
       const current = targetExisting(exactExisting.id, "confirm");
       operations.push({ op: "confirm", id: current.id });
     } else {
+      for (const { resource } of proposed.evidence) {
+        proposedResources.add(resource);
+      }
       operations.push({
         op: "add",
         statement: proposed.statement,
@@ -527,6 +557,23 @@ export async function reconcilePageClaims(
     throw new RepositoryRunError(
       "invalid_input",
       `Completed factual page ${page} must retain or establish at least one material Claim.`,
+    );
+  }
+
+  const wholeFiles: string[] = [];
+  for (const resource of proposedResources) {
+    if (
+      resource.startsWith(REPOSITORY_EVIDENCE_PREFIX) &&
+      !parseRepositoryEvidenceResource(resource).range &&
+      (await session.evidenceResolves(resource))
+    ) {
+      wholeFiles.push(resource);
+    }
+  }
+  if (wholeFiles.length > 0) {
+    throw new RepositoryRunError(
+      "invalid_input",
+      `Evidence must cite the lines that support the Claim, e.g. repo://src/agent/index.ts#L12-L18. Whole-file evidence: ${wholeFiles.sort(compareCodeUnits).join(", ")}`,
     );
   }
 
