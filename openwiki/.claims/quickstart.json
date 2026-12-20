@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:76b4789474e6acd81bb3a9b4ab623619d4059f045849c46a44eba91c61c1ea3a",
+  "pageVersion": "sha256:417f8e6598a47f177094338404104e53530020a00686d560ac3d83a02ad7dfca",
   "claims": [
     {
       "id": "claim_5836585e22d244e79875961ea0a09258",
-      "statement": "OpenWiki is a Node.js (>=22.22.0) CLI published as the `openwiki` npm package (v0.10.0) whose binary resolves to `dist/cli/cli.js`, described as a CLI that uses a DeepAgents documentation agent to generate and maintain an OpenWiki for a codebase, and whose runtime is driven by one of fifteen model providers (including the Mistral provider alongside the other API-key providers).",
+      "statement": "OpenWiki is a Node.js (>=22.22.0) CLI published as the `openwiki` npm package (v0.10.1) whose binary resolves to `dist/cli/cli.js`, described as a CLI that uses a DeepAgents documentation agent to generate and maintain an OpenWiki for a codebase, and whose runtime is driven by one of fifteen model providers (including the Mistral provider alongside the other API-key providers).",
       "evidence": [
         {
           "resource": "repo://package.json#L1-L9",
-          "version": "repo-lines-v1:sha256:97a6bef996366a9a4f891810546f3cb02566dbfce6d628cfc04d124771ad53d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzMyMjJlOTNkN2E1OTk2MGEwNGFkMmQwNGUyMDQ3ZDNkMzgyZTkwYmRjYjFiMjgzN2Q4ODcwOWZlMzA2Y2I2MyJ9"
+          "version": "repo-lines-v1:sha256:552ad4fb5e317a77258d2fe1fa5d9d66ddf5d7eddc74081575f1ffd3255e848f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzMyMjJlOTNkN2E1OTk2MGEwNGFkMmQwNGUyMDQ3ZDNkMzgyZTkwYmRjYjFiMjgzN2Q4ODcwOWZlMzA2Y2I2MyJ9"
         },
         {
           "resource": "repo://package.json#L10-L12",
@@ -319,7 +319,7 @@
       "statement": "The quickstart task-routing map routes hosted-provider base-URL configuration — including the OpenRouter OPENROUTER_BASE_URL override that retargets OpenRouter at a regional endpoint such as https://us.openrouter.ai/api/v1 while --debug request capture follows the overridden URL and the default endpoint is unchanged — to both the Model Providers and Credentials page and the Configuration and Environment page, which now document that override alongside each provider's key.",
       "evidence": [
         {
-          "resource": "repo://CHANGELOG.md#L9-L9",
+          "resource": "repo://CHANGELOG.md#L39-L39",
           "version": "repo-lines-v1:sha256:3fee1918df55550701d280caadb0fcdda394865e3b1931f79b5a5be7dcd02292:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZlZTE5MThkZjU1NTUwNzAxZDI4MGNhYWRiMGZjZGRhMzk0ODY1ZTNiMTkzMWY3OWI1YTViZTdkY2QwMjI5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZlZTE5MThkZjU1NTUwNzAxZDI4MGNhYWRiMGZjZGRhMzk0ODY1ZTNiMTkzMWY3OWI1YTViZTdkY2QwMjI5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNhNTQ5MzBiZmRjZjdhYWVkMTFlMGI2ZjJkOTYzYjFiODg4MTgzZTAzNmUwZTQwMDRmZmVhNzJmNDk3NjM0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMDVlZDM5NTk1ZGY0ZGU0MmYzYWYzMWMyZDY5MjFlMGE2Y2U3YTYzZjU4ZDQ4NTNlMmUzZDEzZjc2YTg3MyJ9"
         },
         {
@@ -438,7 +438,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.0",
-    "at": "2026-12-19T08:04:23.900Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T08:04:43.886Z"
   }
 }

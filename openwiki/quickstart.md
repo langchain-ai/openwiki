@@ -54,10 +54,10 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-619574be5673e1bc96e66fd0
     resource: repo://test/gitlab-example-security.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-17T08:05:33.559Z" }
+generated: { by: "openwiki/0.10.1", at: "2026-12-20T08:04:43.886Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T08:04:43.886Z
 ---
 
 # OpenWiki Quickstart
@@ -73,7 +73,7 @@ matches your task. Read this first, then follow the links below.
 
 ## What OpenWiki is
 
-OpenWiki is published as the `openwiki` npm package (v0.10.0), a Node.js
+OpenWiki is published as the `openwiki` npm package (v0.10.1), a Node.js
 (>=22.22.0) CLI whose binary resolves to `dist/cli/cli.js`. Its purpose, per the
 package manifest, is "a CLI that uses a DeepAgents documentation agent to
 generate and maintain an OpenWiki for a codebase." The runtime is a DeepAgents
@@ -177,7 +177,7 @@ the canonical wiki pages; each one links into the deeper source map.
 
 | I want to…                                                                                                          | Read                                                        |
 | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Get the top-level picture of how the CLI, agent, modes, resumable generation, Claims, finalization, connectors, and the visualizer fit together | [Architecture Overview](./architecture/overview.md) |
+| Get the top-level picture of how the CLI, agent, the two mode/driver axes, durable page-job lifecycle, parallel page workers and worker resilience (model-call budget with seed-coverage gating, transcript bounding, tool-call recovery, roleless stream normalization), Claims, deterministic OKF finalization with page-relative link normalization, ENOENT-tolerant restore/skip/delete, connectors, and the visualizer fit together | [Architecture Overview](./architecture/overview.md) |
 | Understand the agent runtime: model provider resolution, the DeepAgents graph, the sandboxed docs-only filesystem backend (with parenthesized glob/grep pattern rejection and conversation-history offload), middleware, worker tool-call recovery, transcript bounding, roleless stream-delta normalization, stream parsing, and the native repository runner's planner and page workers | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) |
 | Find which subsystem lives where under `/src`                                                                       | [Source Map](./architecture/source-map.md)          |
 
