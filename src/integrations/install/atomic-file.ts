@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { renameAtomicFile } from "../../platform/atomic-rename.js";
 
 /**
  * Atomically replaces one UTF-8 text file while preserving existing mode bits.
@@ -30,7 +31,7 @@ export async function writeTextAtomic(
 
   try {
     await writeFile(temporary, content, { encoding: "utf8", mode });
-    await rename(temporary, filePath);
+    await renameAtomicFile(temporary, filePath);
   } catch (error) {
     await rm(temporary, { force: true }).catch(() => undefined);
     throw error;

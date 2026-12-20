@@ -60,10 +60,10 @@ sources:
     resource: repo://src/integrations/pi/openwiki.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Coding-Agent Integrations (IBM Bob/Codex/Claude/OpenCode/Cursor/Kiro/Oh My Pi/Antigravity/Copilot)
@@ -194,9 +194,13 @@ In order, the six lifecycle tools are: `openwiki_begin`,
   `retractedClaimIds` for removals — and retains every other current Claim
   automatically. At least one material, repository-grounded Claim must remain
   after reconciliation; structural `index.md` pages are generated
-  deterministically and never become jobs. If validation rejects the page or
-  payload, the worker corrects it and retries; completion requires one
-  successful submission.
+  deterministically and never become jobs. Every new or revised Claim must cite
+  supporting lines for each file using `repo://<repository-relative-path>#Lx-Ly`
+  (a bare path is not enough), and the final page body and reconciled Claim set
+  must agree — both requirements are stated in the tool's own description so
+  they reach the host model through the transport, not only the shared skill.
+  If validation rejects the page or payload, the worker corrects it and
+  retries; completion requires one successful submission.
 - **`openwiki_finish`** — Finalizes the run only after every job is complete:
   deletion, validation, indexing, provenance, Claims finalization, and metadata
   persistence, then clears process-local state.
