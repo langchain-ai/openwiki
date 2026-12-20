@@ -1,5 +1,7 @@
 import type { BackendProtocolV2, FileInfo } from "deepagents";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { stringify } from "yaml";
 import type { OpenWikiOutputMode } from "../agent/types.js";
 import {
   ENGLISH_CONCEPT_TYPE,
@@ -10,7 +12,10 @@ import {
   normalizeConceptContent,
   parseFrontmatterFields,
   OPENWIKI_GENERATED_FIELD,
+  setFrontmatterField,
+  splitFrontmatter,
 } from "./frontmatter.js";
+import { OKF_VERSION } from "./version.js";
 
 const INDEX_FILE = "index.md";
 const LOG_FILE = "log.md";
@@ -76,14 +81,22 @@ export interface WikiFrontmatterReport {
 
 /**
  * Synchronizes the index for every directory in the configured wiki.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param outputMode - Current wiki target.
+ * @param labels - Localized index labels.
+ * @param conceptType - Fallback type for repaired concept metadata.
+ * @param repositoryWikiRoot - Canonical root used in repository mode.
+ * @returns Frontmatter quality report from the synchronized concepts.
  */
 export async function synchronizeWikiIndexes(
   backend: BackendProtocolV2,
   outputMode: OpenWikiOutputMode,
   labels: IndexLabels = ENGLISH_INDEX_LABELS,
   conceptType: string = ENGLISH_CONCEPT_TYPE,
+  repositoryWikiRoot = "/openwiki",
 ): Promise<WikiFrontmatterReport> {
-  const root = outputMode === "local-wiki" ? "/" : "/openwiki";
+  const root = outputMode === "local-wiki" ? "/" : repositoryWikiRoot;
   const report: WikiFrontmatterReport = {
     generatedPages: [],
     missingDescriptionPages: [],
@@ -109,13 +122,23 @@ export async function synchronizeWikiIndexes(
  * legacy or externally edited pages are migrated to a minimal OKF block (tagged
  * `openwiki_generated`) up front, letting the agent read clean metadata and
  * enrich flagged pages in the same run.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param outputMode - Current wiki target.
+ * @param conceptType - Fallback type for repaired concept metadata.
+ * @param repositoryWikiRoot - Canonical root used in repository mode.
  */
 export async function migrateWikiToOkf(
   backend: BackendProtocolV2,
   outputMode: OpenWikiOutputMode,
   conceptType: string = ENGLISH_CONCEPT_TYPE,
+  repositoryWikiRoot = "/openwiki",
 ): Promise<void> {
-  for (const filePath of await listWikiConceptPaths(backend, outputMode)) {
+  for (const filePath of await listWikiConceptPaths(
+    backend,
+    outputMode,
+    repositoryWikiRoot,
+  )) {
     await normalizeConceptFile(backend, filePath, conceptType);
   }
 }
@@ -124,14 +147,16 @@ export async function migrateWikiToOkf(
  * Lists the non-structural Markdown concepts currently present in the wiki.
  *
  * @param backend - Filesystem abstraction rooted at the active wiki target.
- * @param outputMode - Whether the wiki lives at `/` or `/openwiki`.
+ * @param outputMode - Whether the wiki uses local or repository layout.
+ * @param repositoryWikiRoot - Canonical root used in repository mode.
  * @returns Stable, sorted virtual paths for every concept page.
  */
 export async function listWikiConceptPaths(
   backend: BackendProtocolV2,
   outputMode: OpenWikiOutputMode,
+  repositoryWikiRoot = "/openwiki",
 ): Promise<string[]> {
-  const root = outputMode === "local-wiki" ? "/" : "/openwiki";
+  const root = outputMode === "local-wiki" ? "/" : repositoryWikiRoot;
   const directories = await collectDirectories(backend, root, true);
   return directories
     .flatMap((directory) =>
@@ -249,17 +274,17 @@ async function synchronizeDirectory(
   }
 
   const indexPath = path.posix.join(directory.path, INDEX_FILE);
-  const content = renderIndex(
-    files,
-    directories,
-    directory.path === root,
-    labels,
-  );
   const existing = directory.entries.some(
     (entry) => !entry.is_dir && entryName(entry) === INDEX_FILE,
   )
     ? await readText(backend, indexPath)
     : null;
+  const content = renderIndex(
+    files,
+    directories,
+    directory.path === root ? renderRootFrontmatter(existing) : "",
+    labels,
+  );
   if (existing === content) return;
 
   const result = existing
@@ -271,12 +296,13 @@ async function synchronizeDirectory(
 }
 
 /**
- * Renders a complete deterministic index document.
+ * Renders a complete deterministic index document. Only the bundle-root index
+ * receives a front-matter block; subdirectory indexes have none (SPEC §8).
  */
 function renderIndex(
   files: Link[],
   directories: Link[],
-  isRoot: boolean,
+  frontmatter: string,
   labels: IndexLabels,
 ): string {
   const sections = [
@@ -285,8 +311,44 @@ function renderIndex(
   ]
     .filter(Boolean)
     .join("\n\n");
-  const version = isRoot ? '---\nokf_version: "0.2"\n---\n\n' : "";
-  return `${version}${sections || `# ${labels.files}`}\n`;
+  return `${frontmatter}${sections || `# ${labels.files}`}\n`;
+}
+
+/**
+ * Renders the bundle-root index front matter, declaring {@link OKF_VERSION}.
+ *
+ * SPEC §8.1 requires a regenerating producer to keep the existing root front
+ * matter, so bundle metadata such as `title`, `description`, `license`, and
+ * extension keys always survives. The first choice is a line edit that
+ * replaces or appends only the `okf_version` line, keeping every other key,
+ * value, and line as written (it normalizes that one line, including any
+ * trailing comment or blank lines after it). When a layout defeats the line
+ * edit, such as a quoted key, an alias, or a flow-style or indented root, the
+ * parsed mapping is re-serialized with every key and value preserved; its
+ * layout, anchors, and YAML comments are not. A missing or unparseable block is
+ * replaced with a fresh one.
+ *
+ * @param existing - Current root `index.md` text, or null when absent.
+ * @returns Complete front-matter block followed by a blank line.
+ */
+function renderRootFrontmatter(existing: string | null): string {
+  const fresh = `---\nokf_version: ${JSON.stringify(OKF_VERSION)}\n---\n\n`;
+  if (existing === null) return fresh;
+  const { block } = splitFrontmatter(existing);
+  const fields = parseFrontmatterFields(existing);
+  if (block === undefined || fields === undefined) return fresh;
+
+  const expected = { ...fields, okf_version: OKF_VERSION };
+  const declares = (candidate: string): boolean =>
+    isDeepStrictEqual(parseFrontmatterFields(candidate), expected);
+
+  const kept = `---\n${block}\n---\n`;
+  const edited = setFrontmatterField(kept, "okf_version", OKF_VERSION);
+  if (declares(edited)) return `${edited}\n`;
+
+  const reserialized = `---\n${stringify(expected, { lineWidth: 0 }).trimEnd()}\n---\n`;
+  // Unreachable in practice; never trade the user's block for a broken one.
+  return `${declares(reserialized) ? reserialized : kept}\n`;
 }
 
 /**

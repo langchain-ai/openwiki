@@ -192,7 +192,8 @@ describe("createRepositorySourceFingerprint", () => {
       await OpenWikiIgnore.load(repositoryRoot),
     );
 
-    expect(snapshot).toEqual({
+    expect(snapshot.contentFingerprint).toMatch(/^[a-f0-9]{64}$/u);
+    expect(snapshot).toMatchObject({
       fingerprint: await fingerprint(),
       gitHead: await git(["rev-parse", "HEAD"]),
     });

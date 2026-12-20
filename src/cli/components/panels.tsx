@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Text } from "ink";
 import type { OpenWikiCommand } from "../../agent/types.js";
 import { openWikiLocalWikiDisplayPath } from "../../config/openwiki-home.js";
@@ -64,6 +63,7 @@ interface DryRunViewProps {
   modelId: string | null;
   shouldStart: boolean;
   userMessage: string | null;
+  wikiDirectory: string | null;
 }
 
 /**
@@ -75,6 +75,7 @@ export function DryRunView({
   modelId,
   shouldStart,
   userMessage,
+  wikiDirectory,
 }: DryRunViewProps) {
   return (
     <Box flexDirection="column">
@@ -86,6 +87,13 @@ export function DryRunView({
           value={`openwiki ${command}`}
         />
         <StatusLine tone="muted" label="Mode" value={command} />
+        {wikiDirectory ? (
+          <StatusLine
+            tone="muted"
+            label="Wiki directory"
+            value={wikiDirectory}
+          />
+        ) : null}
         <StatusLine
           tone="muted"
           label="Credentials"

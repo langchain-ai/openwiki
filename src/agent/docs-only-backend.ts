@@ -6,6 +6,7 @@ import {
   type EditResult,
   type ExecuteResponse,
   type FileDownloadResponse,
+  type FileInfo,
   type FileUploadResponse,
   type GlobResult,
   type GrepResult,
@@ -15,7 +16,10 @@ import {
   type ReadResult,
   type WriteResult,
 } from "deepagents";
-import { OPEN_WIKI_DIR } from "../config/constants.js";
+import {
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  RepositoryWikiPaths,
+} from "../repository-wiki/paths.js";
 import { OPENWIKI_IGNORE_FILE, OpenWikiIgnore } from "./openwiki-ignore.js";
 import type { OpenWikiOutputMode } from "./types.js";
 
@@ -29,7 +33,8 @@ export const MUTATION_PATH_METADATA_KEY = "openwikiMutationPath";
  */
 type OpenWikiBackendOptions = LocalShellBackendOptions & {
   /**
-   * Confine writes to the `openwiki/` docs tree; always enforced in repository mode.
+   * Confine writes to the configured repository wiki tree; always enforced in
+   * repository mode.
    *
    * @default true in repository mode
    */
@@ -49,6 +54,13 @@ type OpenWikiBackendOptions = LocalShellBackendOptions & {
    * @default "repository"
    */
   outputMode?: OpenWikiOutputMode;
+
+  /**
+   * Actual repository wiki path policy used for confinement and Claims hiding.
+   *
+   * @default the implicit `openwiki/` policy
+   */
+  wikiPaths?: RepositoryWikiPaths;
 
   /**
    * Exact generated pages this backend may mutate in repository docs-only mode.
@@ -129,6 +141,45 @@ function isWorktreeGitScandirError(error: unknown): boolean {
   );
 }
 
+const MAX_GLOB_RETRIES = 64;
+
+/** Split one comma group without expanding the rest of the glob. */
+function* globAlternatives(pattern: string): Generator<string> {
+  let depth = 0;
+  let start = 0;
+  let inClass = false;
+  const commas: number[] = [];
+  for (let i = 0; i < pattern.length; i++) {
+    const char = pattern[i];
+    if (char === "\\") {
+      i++;
+      continue;
+    }
+    if (char === "[") inClass = true;
+    if (char === "]") inClass = false;
+    if (inClass) continue;
+
+    if (char === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (char === "," && depth === 1) {
+      commas.push(i);
+    } else if (char === "}" && depth > 0) {
+      depth--;
+      if (depth === 0 && commas.length) {
+        const prefix = pattern.slice(0, start);
+        const suffix = pattern.slice(i + 1);
+        commas.push(i);
+        for (const end of commas) {
+          yield prefix + pattern.slice(start + 1, end) + suffix;
+          start = end;
+        }
+        return;
+      }
+    }
+  }
+}
+
 /**
  * Determines whether a shell command explicitly references repository Claims state.
  *
@@ -136,14 +187,15 @@ function isWorktreeGitScandirError(error: unknown): boolean {
  * not a general-purpose shell parser.
  *
  * @param command - Shell command requested by the model.
+ * @param wikiPaths - Actual repository wiki path policy.
  * @returns Whether the command names the OpenWiki Claims directory.
  */
-function referencesClaimsState(command: string): boolean {
+function referencesClaimsState(
+  command: string,
+  wikiPaths: RepositoryWikiPaths,
+): boolean {
   const normalized = command.replaceAll("\\", "/").toLowerCase();
-
-  return /(?:^|[/\s'"`=;|&()])openwiki\/\.claims(?:\/|[\s'"`=;|&()]|$)/u.test(
-    normalized,
-  );
+  return normalized.includes(`${wikiPaths.directory.toLowerCase()}/.claims`);
 }
 
 /**
@@ -206,7 +258,7 @@ async function withPathOperation<T>(
  *    denied with an error; discovery tools (`ls`/`glob`/`grep`) silently drop
  *    ignored entries; and uploads/downloads reject ignored paths.
  * 3. Docs-only confinement (`docsOnly`): in repository mode, writes are limited
- *    to the `openwiki/` tree via {@link isOpenWikiDocsPath}.
+ *    to the configured wiki tree via {@link isOpenWikiDocsPath}.
  * 4. Claims ownership: repository `.claims` sidecars are hidden from generic
  *    tools and may only be accessed by OpenWiki's direct persistence layer.
  * 5. Personal mode: shell execution is always denied, including delegated calls.
@@ -220,7 +272,7 @@ async function withPathOperation<T>(
  */
 export class OpenWikiLocalShellBackend extends LocalShellBackend {
   /**
-   * Whether writes are confined to the `openwiki/` docs tree (repository mode).
+   * Whether writes are confined to the configured wiki tree (repository mode).
    */
   private readonly docsOnly: boolean;
 
@@ -235,16 +287,27 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   private readonly outputMode: OpenWikiOutputMode;
 
   /**
+   * Actual repository wiki path policy for confinement and reserved state.
+   */
+  private readonly wikiPaths: RepositoryWikiPaths;
+
+  /**
    * Canonical generated pages this worker may mutate, when explicitly scoped.
    */
   private readonly writableWikiPages?: ReadonlySet<string>;
 
+  /**
+   * Creates a local backend with repository wiki confinement when requested.
+   */
   constructor(options: OpenWikiBackendOptions) {
     super(options);
     this.openWikiIgnore = options.openWikiIgnore ?? new OpenWikiIgnore([]);
     this.outputMode = options.outputMode ?? "repository";
     this.docsOnly =
       this.outputMode === "repository" || options.docsOnly === true;
+    this.wikiPaths =
+      options.wikiPaths ??
+      new RepositoryWikiPaths(DEFAULT_REPOSITORY_WIKI_DIRECTORY);
     this.writableWikiPages = options.writableWikiPages
       ? new Set(options.writableWikiPages.map(normalizeVirtualPath))
       : undefined;
@@ -436,6 +499,42 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     pattern: string,
     searchPath?: string,
   ): Promise<GlobResult> {
+    const patterns = new Set([pattern]);
+    const files = new Map<string, FileInfo>();
+    let truncated = false;
+    for (const candidate of patterns) {
+      const match = await this.globOnce(candidate, searchPath);
+      if (!match) {
+        for (const alternative of globAlternatives(candidate)) {
+          patterns.add(alternative);
+          if (
+            patterns.size > MAX_GLOB_RETRIES + 1 ||
+            !alternative ||
+            /^\/?!/u.test(alternative)
+          ) {
+            return {
+              error:
+                "Could not isolate glob alternatives. Retry with separate searches.",
+            };
+          }
+        }
+        continue;
+      }
+      if (candidate === pattern || match.error) return match;
+      for (const file of match.files ?? []) files.set(file.path, file);
+      truncated ||= match.truncated === true;
+    }
+    return {
+      files: [...files.values()].sort((a, b) => a.path.localeCompare(b.path)),
+      ...(truncated && { truncated }),
+    };
+  }
+
+  /** Only a non-directory prefix needs another attempt with separate alternatives. */
+  private async globOnce(
+    pattern: string,
+    searchPath?: string,
+  ): Promise<GlobResult | undefined> {
     if (isBroadRootGlob(pattern, searchPath)) {
       return {
         error:
@@ -470,6 +569,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
         };
       }
 
+      if ((error as NodeJS.ErrnoException)?.code === "ENOTDIR") {
+        return undefined;
+      }
+
       throw error;
     }
 
@@ -485,7 +588,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
 
   /**
    * Upload files, returning `permission_denied` for any path that is excluded by
-   * `.openwikiignore` or (in docs-only mode) falls outside the `openwiki/` tree,
+   * `.openwikiignore` or (in docs-only mode) falls outside the configured wiki tree,
    * while still uploading the allowed ones. As a write path, this enforces the
    * same docs-only confinement as {@link write}/{@link edit}. Results are
    * returned in the original input order.
@@ -574,7 +677,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       };
     }
 
-    if (this.outputMode === "repository" && referencesClaimsState(command)) {
+    if (
+      this.outputMode === "repository" &&
+      referencesClaimsState(command, this.wikiPaths)
+    ) {
       return {
         exitCode: 1,
         output:
@@ -597,15 +703,15 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
   /**
    * Return a refusal message when a write escapes the docs tree in docs-only
    * mode, or `null` if the write is allowed. Always allows in `local-wiki` mode
-   * or when the path is under `openwiki/`.
+   * or when the path is under the configured repository wiki root.
    */
   private getDocsOnlyWriteError(filePath: string): string | null {
     if (!this.docsOnly || this.outputMode === "local-wiki") {
       return null;
     }
 
-    if (!isOpenWikiDocsPath(filePath)) {
-      return `OpenWiki repository runs may only write under /${OPEN_WIKI_DIR}/. Refused path: ${filePath}`;
+    if (!isOpenWikiDocsPath(filePath, this.wikiPaths)) {
+      return `OpenWiki repository runs may only write under ${this.wikiPaths.canonicalRoot}/. Refused path: ${filePath}`;
     }
 
     if (
@@ -640,7 +746,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       return null;
     }
 
-    const refusal = `OpenWiki repository runs may only write under /${OPEN_WIKI_DIR}/. Refused path: ${filePath}`;
+    const refusal = `OpenWiki repository runs may only write under ${this.wikiPaths.canonicalRoot}/. Refused path: ${filePath}`;
     const virtualPath = normalizeVirtualPath(filePath);
     let realRoot: string;
     let realHostPath: string;
@@ -664,7 +770,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     }
     const realVirtualPath = `/${relative.split(path.sep).join("/")}`;
     if (
-      !isOpenWikiDocsPath(realVirtualPath) ||
+      !isOpenWikiDocsPath(realVirtualPath, this.wikiPaths) ||
       hasGitMetadataComponent(realVirtualPath) ||
       hasGitMetadataComponent(virtualPath)
     ) {
@@ -720,7 +826,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
    * @returns Whether the repository Claims boundary applies.
    */
   private isClaimsPath(filePath: string): boolean {
-    return this.outputMode === "repository" && isClaimsStatePath(filePath);
+    return (
+      this.outputMode === "repository" &&
+      isClaimsStatePath(filePath, this.wikiPaths)
+    );
   }
 
   /**
@@ -785,18 +894,22 @@ function markMutation<Result extends WriteResult | EditResult | DeleteResult>(
  * Determines whether a virtual path resolves inside OpenWiki-owned Claims state.
  *
  * @param filePath - Candidate virtual repository path.
+ * @param wikiPaths - Actual repository wiki path policy.
  * @returns Whether the normalized path is the Claims directory or its descendant.
  */
-export function isClaimsStatePath(filePath: string): boolean {
+export function isClaimsStatePath(
+  filePath: string,
+  wikiPaths: RepositoryWikiPaths = new RepositoryWikiPaths(
+    DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  ),
+): boolean {
   const normalized = foldPathCase(
     path.posix.normalize(filePath.replaceAll("\\", "/")),
   );
   const absolute = normalized.startsWith("/") ? normalized : `/${normalized}`;
 
-  return (
-    absolute === "/openwiki/.claims" ||
-    absolute.startsWith("/openwiki/.claims/")
-  );
+  const claimsRoot = `${foldPathCase(wikiPaths.canonicalRoot)}/.claims`;
+  return absolute === claimsRoot || absolute.startsWith(`${claimsRoot}/`);
 }
 
 /**
@@ -870,22 +983,23 @@ async function resolveHostRealPath(hostPath: string): Promise<string> {
 }
 
 /**
- * Whether a path resolves to somewhere inside the `openwiki/` docs tree.
+ * Whether a path resolves inside one configured repository wiki tree.
  *
  * The path is canonicalized (backslashes, leading slashes, and `.`/`..`
  * segments collapsed) before the prefix check so a path such as
- * `/openwiki/../AGENTS.md` cannot escape the confinement.
+ * traversal cannot escape the configured repository wiki confinement.
+ *
+ * @param filePath - Candidate model-facing virtual path.
+ * @param wikiPaths - Actual repository wiki path policy.
+ * @returns Whether the original path stays below the configured wiki root.
  */
-export function isOpenWikiDocsPath(filePath: string): boolean {
-  const slashed = filePath.trim().replace(/\\/gu, "/");
-  // Collapse `..`/`.` segments before the prefix check so a path like
-  // "/openwiki/../AGENTS.md" cannot escape the openwiki/ confinement.
-  const normalized = path.posix.normalize(`/${slashed.replace(/^\/+/u, "")}`);
-  const virtualPath = normalized.replace(/^\/+/u, "");
-
-  return (
-    virtualPath === OPEN_WIKI_DIR || virtualPath.startsWith(`${OPEN_WIKI_DIR}/`)
-  );
+export function isOpenWikiDocsPath(
+  filePath: string,
+  wikiPaths: RepositoryWikiPaths = new RepositoryWikiPaths(
+    DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  ),
+): boolean {
+  return wikiPaths.contains(filePath);
 }
 
 /**
@@ -894,7 +1008,7 @@ export function isOpenWikiDocsPath(filePath: string): boolean {
  * @param filePath - Relative, absolute, or backslash-separated virtual path.
  * @returns Canonical absolute POSIX virtual path.
  */
-function normalizeVirtualPath(filePath: string): string {
+export function normalizeVirtualPath(filePath: string): string {
   const slashed = filePath.trim().replaceAll("\\", "/");
   return path.posix.normalize(`/${slashed.replace(/^\/+/, "")}`);
 }
