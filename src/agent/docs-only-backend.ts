@@ -5,6 +5,7 @@ import {
   type EditResult,
   type ExecuteResponse,
   type FileDownloadResponse,
+  type FileInfo,
   type FileUploadResponse,
   type GlobResult,
   type GrepResult,
@@ -137,6 +138,45 @@ function isWorktreeGitScandirError(error: unknown): boolean {
     typeof candidate.path === "string" &&
     /(?:^|[\\/])\.git$/u.test(candidate.path)
   );
+}
+
+const MAX_GLOB_RETRIES = 64;
+
+/** Split one comma group without expanding the rest of the glob. */
+function* globAlternatives(pattern: string): Generator<string> {
+  let depth = 0;
+  let start = 0;
+  let inClass = false;
+  const commas: number[] = [];
+  for (let i = 0; i < pattern.length; i++) {
+    const char = pattern[i];
+    if (char === "\\") {
+      i++;
+      continue;
+    }
+    if (char === "[") inClass = true;
+    if (char === "]") inClass = false;
+    if (inClass) continue;
+
+    if (char === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (char === "," && depth === 1) {
+      commas.push(i);
+    } else if (char === "}" && depth > 0) {
+      depth--;
+      if (depth === 0 && commas.length) {
+        const prefix = pattern.slice(0, start);
+        const suffix = pattern.slice(i + 1);
+        commas.push(i);
+        for (const end of commas) {
+          yield prefix + pattern.slice(start + 1, end) + suffix;
+          start = end;
+        }
+        return;
+      }
+    }
+  }
 }
 
 /**
@@ -441,6 +481,42 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     pattern: string,
     searchPath?: string,
   ): Promise<GlobResult> {
+    const patterns = new Set([pattern]);
+    const files = new Map<string, FileInfo>();
+    let truncated = false;
+    for (const candidate of patterns) {
+      const match = await this.globOnce(candidate, searchPath);
+      if (!match) {
+        for (const alternative of globAlternatives(candidate)) {
+          patterns.add(alternative);
+          if (
+            patterns.size > MAX_GLOB_RETRIES + 1 ||
+            !alternative ||
+            /^\/?!/u.test(alternative)
+          ) {
+            return {
+              error:
+                "Could not isolate glob alternatives. Retry with separate searches.",
+            };
+          }
+        }
+        continue;
+      }
+      if (candidate === pattern || match.error) return match;
+      for (const file of match.files ?? []) files.set(file.path, file);
+      truncated ||= match.truncated === true;
+    }
+    return {
+      files: [...files.values()].sort((a, b) => a.path.localeCompare(b.path)),
+      ...(truncated && { truncated }),
+    };
+  }
+
+  /** Only a non-directory prefix needs another attempt with separate alternatives. */
+  private async globOnce(
+    pattern: string,
+    searchPath?: string,
+  ): Promise<GlobResult | undefined> {
     if (isBroadRootGlob(pattern, searchPath)) {
       return {
         error:
@@ -473,6 +549,10 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
           error:
             "Glob could not traverse this Git worktree safely. Use ls at the repository root, then search a specific source directory.",
         };
+      }
+
+      if ((error as NodeJS.ErrnoException)?.code === "ENOTDIR") {
+        return undefined;
       }
 
       throw error;
@@ -772,7 +852,7 @@ export function isOpenWikiDocsPath(
  * @param filePath - Relative, absolute, or backslash-separated virtual path.
  * @returns Canonical absolute POSIX virtual path.
  */
-function normalizeVirtualPath(filePath: string): string {
+export function normalizeVirtualPath(filePath: string): string {
   const slashed = filePath.trim().replaceAll("\\", "/");
   return path.posix.normalize(`/${slashed.replace(/^\/+/, "")}`);
 }

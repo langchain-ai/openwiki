@@ -148,7 +148,7 @@ export async function handleFatal(
         active.language,
       ] as const;
       if (active.wikiPaths) {
-        await persistRunMetadataIfChanged(...args, active.wikiPaths);
+        await persistRunMetadataIfChanged(...args, undefined, active.wikiPaths);
       } else {
         await persistRunMetadataIfChanged(...args);
       }

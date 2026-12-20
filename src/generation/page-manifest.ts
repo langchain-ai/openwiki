@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { normalizeWikiPagePath } from "../claims/brains/code/paths.js";
 import { ClaimsStore } from "../claims/brains/code/store.js";
+import { renameAtomicFile } from "../platform/atomic-rename.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
 import {
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
@@ -211,7 +212,7 @@ export async function writeRepositoryPageManifest(
       encoding: "utf8",
       flag: "wx",
     });
-    await rename(temporary, file);
+    await renameAtomicFile(temporary, file);
   } finally {
     await rm(temporary, { force: true }).catch(() => undefined);
   }

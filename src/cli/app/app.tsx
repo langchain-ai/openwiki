@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, useApp, useInput } from "ink";
 import { scheduler } from "node:timers/promises";
 import { createOpenWikiThreadId, runOpenWikiAgent } from "../../agent/index.js";

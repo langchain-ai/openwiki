@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Text } from "ink";
 import type { OpenWikiCommand } from "../../agent/types.js";
 import { openWikiLocalWikiDisplayPath } from "../../config/openwiki-home.js";

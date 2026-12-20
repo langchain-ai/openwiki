@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: Repository Generation Lifecycle
-description: How OpenWiki drives resumable repository wiki generation through the six durable operations begin, submit_plan, next_page, inspect_page_claims, submit_page, and finish, backed by an ordered PageJob queue in openwiki/.run.json with source-fingerprint invalidation, sparse Claim reconciliation, skipped-page handling, and optional parallel page workers.
+description: How OpenWiki drives resumable repository wiki generation through the six durable operations begin, submit_plan, next_page, inspect_page_claims, submit_page, and finish, backed by an ordered PageJob queue in openwiki/.run.json with source-fingerprint invalidation, sparse Claim reconciliation, skipped-page handling, worker tool-call recovery, transcript bounding, and optional parallel page workers.
 tags:
   [
     repository-generation,
@@ -12,14 +12,14 @@ tags:
     source-fingerprint,
     claims,
     parallel-workers,
+    worker-recovery,
+    transcript-bounding,
   ]
 sources:
   - id: openwiki-source-8b316b2a9d744597bffd9c56
     resource: repo://src/agent/repository-prompts.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
     resource: repo://src/agent/repository-runner.ts
-  - id: openwiki-source-5d1891104d4c886504a5cc7d
-    resource: repo://src/agent/types.ts
   - id: openwiki-source-69abc6f0f641147820a274bc
     resource: repo://src/agent/utils.ts
   - id: openwiki-source-9697823032111d36e2d4caa9
@@ -34,6 +34,10 @@ sources:
     resource: repo://src/generation/repository-run.ts
   - id: openwiki-source-080c4525024a9b689e361cbb
     resource: repo://src/generation/run-state.ts
+  - id: openwiki-source-ada7fcb0bef11e183302d637
+    resource: repo://src/integrations/core/begin-view.ts
+  - id: openwiki-source-410e7efbe6dee8c4d43e9b4d
+    resource: repo://src/integrations/core/protocol.ts
   - id: openwiki-source-58835b77ce38a0dd1fed8d09
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-5835357b69a5869be210533b
@@ -42,12 +46,14 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-ec5a58d1a89689ead79b8150
     resource: repo://test/agent/repository-runner.test.ts
+  - id: openwiki-source-dc16b63edff640369faec755
+    resource: repo://test/agent/repository-worker-recovery.test.ts
   - id: openwiki-source-77febf5d49f26cc2405db8dd
     resource: repo://test/generation/repository-run.test.ts
-generated: { by: "openwiki/0.7.2", at: "2026-10-13T08:15:00.712Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-13T08:15:00.712Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Repository Generation Lifecycle
@@ -140,18 +146,30 @@ and must include `/openwiki/quickstart.md`, and `/openwiki/quickstart.md` can
 never be deleted. Each page becomes a `PageJob` with a fresh UUID `id` and
 `status: "pending"`.
 
-For update runs, the plan is augmented with jobs the planner omitted:
-`addRequiredClaimIssueJobs` inserts reconciliation jobs for pages with unresolved
-grounding issues, and `addRequiredRewriteJobs` inserts rewrite jobs for pages that
-must change language. The queue is then deterministically sorted by code-unit
-path order, with `/openwiki/quickstart.md` placed last so the navigation page is
-generated after the domain pages it routes to.
+For update runs, the plan is augmented with jobs the planner omitted.
+`addRequiredRewriteJobs` always inserts rewrite jobs for pages that must change
+language. Claim-issue reconciliation is conditional on the planner's
+`deferUnplannedClaimIssues` flag (an update-only option; `init` rejects it):
+
+- When `deferUnplannedClaimIssues` is false (the default),
+  `addRequiredClaimIssueJobs` inserts a reconciliation job for every page with
+  unresolved grounding issues that the planner neither generated nor deleted.
+- When `deferUnplannedClaimIssues` is true, those unplanned Claim-issue jobs are
+  _not_ added to the queue. Instead `createRepositoryPlan` records the affected
+  page paths in `deferredClaimPages` — the issue pages filtered to those neither
+  generated nor deleted — so a focused update can leave stale-Claim pages for a
+  later full update rather than forcing the planner to enumerate them.
+
+`deferredClaimPages` is an optional string array persisted on the plan and
+schema-validated in the run-state checkpoint. The queue is then deterministically
+sorted by code-unit path order, with `/openwiki/quickstart.md` placed last so the
+navigation page is generated after the domain pages it routes to.
 
 The installed plan is the run's persisted ordered queue: jobs are consumed in
 order, and completion is tracked per job. A duplicated `submit_plan` is tolerated
 only if it describes the same semantic plan (compared while ignoring generated
-job IDs and progress); a different plan against an already-installed queue is
-rejected with `invalid_state`.
+job IDs and progress, but _including_ `deferredClaimPages`); a different plan
+against an already-installed queue is rejected with `invalid_state`.
 
 ## Page completion is the durability boundary
 
@@ -175,7 +193,9 @@ then deterministically repairs its front matter via `repairPersistedFile` (using
 the run's resolved concept-type label) and rejects with `invalid_input` if the
 repair cannot produce valid front matter. It then reconciles the page's sparse
 Claim decisions into the process-local Claims session via `reconcilePageClaims`,
-finalizes (persists) that Claim state, proves durability via
+finalizes (persists) that Claim state while excluding other pending pages owned
+by concurrent workers _and_ `deferredClaimPages` (so a concurrent or deferred
+page's transient bytes are never stamped), proves durability via
 `assertPageClaimsDurable`, records the page completion in the manifest, and only
 then writes a new checkpoint marking the job `complete`. Persisting the page's
 Claims _before_ marking the job complete is what makes each page a self-contained
@@ -340,13 +360,21 @@ Rollback and planned deletion tolerate a "not found" backend error so a missing
 page never aborts the run. `restoreRepositoryPageMarkdown` deletes the page when
 the snapshot Markdown is `null`; if the backend reports that the file is already
 absent, that error is swallowed rather than thrown. `isNotFoundBackendError`
-recognizes both the canonical `"file_not_found"` error code and the
-human-readable `"Error: File '...' not found"` string that DeepAgents filesystem
-backends return (issue #765), so rolling back a worker that never wrote its page
-succeeds. The same tolerance applies to `applyAbandonedGeneratedPageDeletions`
-(pages left over by a superseded plan) and `applyPlannedDeletions` (explicit
-deletions in the plan): a not-found error during either deletion is ignored,
-while any other backend error rejects with `invalid_state`.
+recognizes the canonical `"file_not_found"` error code, the human-readable
+`"Error: File '...' not found"` string that DeepAgents filesystem backends return
+(issue #765), and the Node `ENOENT` code that filesystem backends surface when a
+file or its parent directory is missing (issue #871) — for example
+`"Error deleting '...': ENOENT: no such file or directory, lstat '...'"`. The
+`ENOENT_ERROR_PATTERN` is anchored to the start of the message or right after a
+`'<path>':` prefix so a page whose name contains "enoent" never matches. With
+this, rolling back a worker that never wrote its page — or whose parent
+directory was never created — succeeds. The same tolerance applies to
+`applyAbandonedGeneratedPageDeletions` (pages left over by a superseded plan)
+and `applyPlannedDeletions` (explicit deletions in the plan): a not-found error
+during either deletion is ignored, while any other backend error rejects with
+`invalid_state`. `captureRepositoryPageSnapshot` is likewise tolerant: a read
+error that is a not-found or file-not-found error is swallowed (the snapshot
+records `markdown: null`) rather than failing the snapshot.
 
 ### finish with skipped pages
 
@@ -360,10 +388,15 @@ must match and every snapshot's path must match its job's path — and rejects w
 After deleting abandoned pages, applying planned deletions, reconciling sidecars,
 and finalizing wiki artifacts, finish restores each skipped page's Markdown from
 its snapshot, so the finalized wiki reflects the pre-worker page rather than
-partial worker output. It then finalizes Claims while excluding the skipped page
-set and runs the whole-repository durability proof excluding those pages, so a
-skipped page is never required to have durable Claims. If at least one page was
-skipped or source changed during the finish window, finish writes `interrupted`
+partial worker output. It then finalizes Claims while excluding the `skippedPages`
+set — the union of formally skipped job paths and `deferredClaimPages` — and runs
+the whole-repository durability proof excluding that same set, so a skipped or
+deferred-claim page is never required to have durable Claims. Deferred-claim pages
+are also excluded from producer-actor restamping: because `skippedPages` feeds
+both the Claims-finalization exclusion and the `preserveSourcePages` computation,
+a deferred page retains its prior source checkpoint and prior coverage rather
+than being restamped with this run's baseline. If at least one page was skipped
+or source changed during the finish window, finish writes `interrupted`
 metadata instead of `complete` metadata, and then removes `openwiki/.run.json`
 last as usual. The run therefore completes deterministically, but the persisted
 `interrupted` status tells a later `begin` that work remains.
@@ -379,8 +412,11 @@ into three sets:
 
 - **Regenerated pages** (`producerActorsByPage` keys) are restamped with this run's
   source checkpoint — they earned new coverage by completing a job.
-- **Skipped pages** are restored from their snapshots and, like other excluded
-  pages, are not required to carry durable Claims; they keep their prior coverage.
+- **Skipped and deferred-claim pages** are excluded from the
+  `producerActorsByPage`/regenerated set via `skippedPages`; skipped pages are
+  restored from their snapshots and deferred-claim pages keep their prior
+  content, so like other excluded pages neither is required to carry durable
+  Claims and both keep their prior coverage.
 - **Untouched pages** — pages outside this run's plan, or already durable from an
   earlier run — keep their prior source checkpoint via `preserveSourcePages`, so a
   disjoint run that touched an unrelated page never advances a neighbor's baseline.
@@ -481,15 +517,16 @@ checks the source fingerprint before and after finalization to close the
 check/use race. It then deletes pages abandoned by a superseded plan (never
 touching `initialPages`), applies the plan's explicit deletions, reconciles
 Claims sidecars for deleted pages, finalizes wiki artifacts (indexes and
-provenance), restores any skipped pages, finalizes Claims (excluding skipped
-pages), and proves the whole repository has no orphaned or partially durable
-Claims via `assertRepositoryClaimsDurable` (also excluding skipped pages).
+provenance), restores any skipped pages, finalizes Claims (excluding the
+`skippedPages` union of skipped job paths and `deferredClaimPages`), and proves
+the whole repository has no orphaned or partially durable Claims via
+`assertRepositoryClaimsDurable` (excluding that same union).
 During the deterministic index-sync pass finish also captures a
 `WikiFrontmatterReport` — which pages still carry code-derived
 `openwiki_generated: true` front matter and which indexed pages have no usable
 `description`. It then rebuilds the page manifest so that only pages this run
 actually regenerated are restamped with this run's source checkpoint, while
-skipped and untouched pages retain their prior checkpoint via
+skipped, deferred-claim, and untouched pages retain their prior checkpoint via
 `preserveSourcePages` (a deterministic-finalization rewrite still refreshes
 `pageVersion`). It then persists completion metadata — `interrupted` when any
 page was skipped or source changed during the finish window, otherwise
@@ -525,13 +562,55 @@ as the OpenWiki MCP tools, including `openwiki_inspect_page_claims`. It holds on
 active `ActiveRepositoryRun`, requires the caller's `runId` to match before every
 operation, serializes operations with a single-operation guard, and maps
 lifecycle `RepositoryRunError` codes onto stable host-integration errors.
-Because both drivers call `beginRepositoryRun`, `submitRepositoryPlan`,
-`nextRepositoryPage`, `inspectRepositoryPageClaims`, `submitRepositoryPage`, and
-`finishRepositoryRun`, they share the exact same ordering, durability boundary,
-and source-fingerprint invalidation semantics. The host adapter does not, however,
+`submitPlan` passes the host's `pages`, `deletePages`, and the update-only
+`deferUnplannedClaimIssues` flag straight through to `submitRepositoryPlan`, so a
+host-driven update may defer unplanned Claim-issue pages exactly as the native
+runner does. Because both drivers call `beginRepositoryRun`,
+`submitRepositoryPlan`, `nextRepositoryPage`, `inspectRepositoryPageClaims`,
+`submitRepositoryPage`, and `finishRepositoryRun`, they share the exact same
+ordering, durability boundary, and source-fingerprint invalidation semantics. The host adapter does not, however,
 participate in skipped-page handling: it calls `finishRepositoryRun` without
 `skippedPageSnapshots`, so a skipped job in a host-driven run makes finish report
 the missing-snapshot `invalid_state` unless the host supplies snapshots itself.
+
+### Host begin view capping
+
+A host transport (MCP) cannot stream arbitrarily large begin views to a model the
+way the in-process native runner can. The adapter therefore routes every active
+begin view through `toHostActiveBeginView` (in
+`src/integrations/core/begin-view.ts`) before returning it. Capping keeps totals
+exact while bounding only the lists a model must read:
+
+- `changedPaths` is capped to `HOST_BEGIN_PATH_LIMIT` (200), split evenly across
+  update windows (`Math.floor(200 / pageUpdateWindows.length)` per window). The
+  view still carries the exact `changedPathCount` and a per-window
+  `changedPathCount`, plus `changedPathsTruncated` flags (top-level and per
+  window) that are true when the corresponding list was trimmed.
+- `claimIssues` is capped to `HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), while the exact
+  `claimIssueCount`, `claimIssuesTruncated`, and `claimIssuePages` (every page
+  with a Claims issue, including pages whose issues were omitted) are preserved.
+
+The host loses no required work from the trimming: omitted changed paths come
+from its own Git, and each page's Claims come back from `openwiki_next_page`.
+Planning and page jobs read the run's own durable state, not the capped view, so
+the cap affects only what the model sees.
+
+### The `tools()` block and tool descriptions
+
+`HostSessionManager.tools()` returns the read-only retrieval tools followed by
+the six generation lifecycle tools, each with a model-facing description and a
+strict Zod input schema. The `openwiki_begin` description records the begin-view
+capping contract: it states that long lists are capped with exact
+`changedPathCount` and `claimIssueCount` totals, and gives the recovery commands
+for a truncated `changedPathsTruncated` flag — `git diff --name-only
+<baseGitHead>..HEAD` (not on a fullReview window), `git diff --name-only HEAD`,
+and `git ls-files --others --exclude-standard`, excluding `openwiki/` and
+`.openwikiignore` paths. It names `claimIssuePages` as every page with a Claims
+issue, and notes that an unrecognized `language` fails the call with
+`invalid_input` instead of starting a run. The other five tool descriptions
+(`openwiki_submit_plan`, `openwiki_next_page`, `openwiki_inspect_page_claims`,
+`openwiki_submit_page`, `openwiki_finish`) describe their operation contracts and
+are unchanged across the capping work.
 
 ## Parallel page workers
 
@@ -643,10 +722,13 @@ sequenceDiagram
         Worker ->> Agent: captureRepositoryPageSnapshot then runPageAgent
         loop up to PAGE_WORKER_ATTEMPT_LIMIT
             Agent ->> Agent: runPageWorkerAttempt fresh worker
+            Agent ->> Agent: boundTranscriptMessages then recovery middleware
             Agent ->> Agent: streamWorkerTools threads resolveTraceThreadId
             alt submit_page succeeds
                 Agent ->> Core: submitRepositoryPage
                 Core -->> Agent: complete
+            else truncated or malformed tool call
+                Agent ->> Agent: recovery retries up to 2 times in place
             else non-fatal error or clean exit without submit
                 Agent ->> Agent: restoreRepositoryPage to snapshot if retry remains
             else fatal error
@@ -664,8 +746,11 @@ sequenceDiagram
 
 One pass of `runPendingPageAgents` with a concurrent worker pool. Job
 acquisition is serialized; model work runs in parallel; skip and submit mutate
-shared state under the `withRunMutation` lock. `runPageAgent` retries a skipped
-attempt once after restoring the page to its snapshot; only an exhausted retry
+shared state under the `withRunMutation` lock. Each model call first bounds the
+transcript to the `OPENWIKI_MAX_INPUT_TOKENS` budget and then runs the
+tool-call recovery middleware before the agent router can treat an empty turn
+as finished. `runPageAgent` retries a skipped attempt once after restoring the
+page to its snapshot; only an exhausted retry
 loop calls `skipRepositoryPage`. `streamWorkerTools` threads
 `configurable.thread_id` (the run's `resolveTraceThreadId`) into every worker's
 `agent.stream` call so the planner and all page workers group into one LangSmith
@@ -727,10 +812,153 @@ manifests, major directories, entrypoints, and public surfaces — then trace
 representative end-to-end flows and inspect focused tests before submitting the
 smallest complete information architecture. Update-specific context appends the
 committed per-page update windows and Claims requiring attention, so the planner
-can decide which pages actually need work. The page-worker prompt
-(`createRepositoryPagePrompt`) bounds each worker to exactly its assigned page,
-injects the sparse-Claim reconciliation guidance, and requires
-`submit_page` with canonical `repo://` evidence resources.
+can decide which pages actually need work.
+
+### Scoped update mandate and locked layout
+
+For an update run, the prompt carries a **locked layout** directive whenever
+the begin view supplies `lockedPagePaths`. When present, the existing layout is
+locked: the planner may use only those paths for `pages` and `relatedPages`,
+must regenerate every listed page on `init`, may select a subset on `update`,
+and must not add, move, rename, or delete pages. When `lockedPagePaths` is
+absent, the planner may reuse existing paths for existing topics but is told
+not to reorganize pages merely to change naming or grouping. This keeps a
+structure-preserving update from drifting into an unsolicited re-architecture.
+
+A **scoped update mandate** is injected when the run is an update and the
+user/connector planning context is non-empty. It treats a narrow request — one
+that names files or OpenWiki pages, says to document only specific files, or
+otherwise limits the documentation scope — as a hard constraint. The planner
+must preserve unrelated page framing/theme and the existing information
+architecture, schedule only directly requested pages/files and genuinely
+affected cross-references or navigation, and must not refresh
+`/openwiki/quickstart.md` merely because a scoped update touches other pages
+(it is included only when the user explicitly requests it or when the page map,
+navigation, or task-routing links actually change). A narrow request is
+therefore never a license for a broad wiki refresh.
+
+The page-worker prompt (`createRepositoryPagePrompt`) bounds each worker to
+exactly its assigned page, injects the sparse-Claim reconciliation guidance, and
+requires `submit_page` with canonical `repo://` evidence resources.
+
+### Worker tool-call recovery
+
+Both the planner and each page worker are wrapped in
+`createWorkerToolCallRecoveryMiddleware`, which retries a model turn in place
+before LangGraph's default router treats an empty `tool_calls` array as a
+finished turn and exits silently. Three turn-ending failures trigger a retry,
+bounded by `MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2):
+
+- **Output-token limit** — the response stopped at the output limit
+  (`stoppedAtOutputTokenLimit` recognizes provider stop reasons such as
+  `max_tokens`/`length` and the OpenAI `incomplete_details.reason ===
+  "max_output_tokens"`). The retry prompt tells the worker to keep reasoning
+  brief and make a more concise tool call so it fits within the limit; for the
+  planner it suggests a shorter plan, for a page worker smaller edits or a
+  more concise payload.
+- **Unparseable tool calls only** — the response carried only
+  `invalid_tool_calls` with no valid `tool_calls`. The retry prompt names the
+  offending tool(s) and error(s) (capped to three, truncated to 160 chars each,
+  never echoing truncated args) and asks for a single valid JSON tool call.
+- **Plain-text turn before completion (planner only)** — the planner's
+  middleware is constructed with a `hasCompleted` callback (`() => submitted`).
+  When the turn ends in plain text with no invalid calls and the plan has not
+  been accepted, the retry prompt reminds it that work is only recorded once
+  `submit_plan` succeeds. A page worker is not given this callback, so a plain
+  text turn without invalid calls passes through as a normal finish.
+
+A turn that has valid `tool_calls`, or a plain-text turn after the completion
+tool succeeded, passes through unchanged. When retries are exhausted the
+middleware throws an error naming the underlying failure — for an output-limit
+exhaustion it suggests raising `OPENWIKI_MAX_OUTPUT_TOKENS`. That error
+propagates as a worker failure: from the planner it aborts the run (planning
+without a plan throws), and from a page worker it surfaces through
+`runPageWorkerAttempt` as a skipped (or, for a fatal submission failure,
+rethrown) outcome. The test suite in
+`test/agent/repository-worker-recovery.test.ts` verifies the happy path — a
+truncated `submit_plan` then a valid one, then a malformed `submit_page` then
+a valid one, completes the run in seven model calls — and the exhaustion path,
+where three consecutive invalid `submit_plan` calls throw
+`"Repository planning worker produced invalid tool calls without a valid tool
+call (...)"`.
+
+### Transcript bounding
+
+When `OPENWIKI_MAX_INPUT_TOKENS` is set (resolved by `resolveMaxInputTokens`
+from the `OPENWIKI_MAX_INPUT_TOKENS` env var, which must be a positive integer),
+both the planner and page workers mount `createTranscriptBoundingMiddleware`.
+Before each model call it runs `boundTranscriptMessages`, which estimates the
+prompt size at roughly four characters per token (plus the system prompt) and,
+when the estimate exceeds the budget, cuts earlier tool results to their first
+`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2 000) characters, oldest first.
+Cutting is batched rather than tight: it continues until the estimate fits half
+the budget (`CUT_TARGET_BUDGET_SHARE` = 0.5, so `targetChars = budgetChars *
+0.5`), not the full budget. The room this leaves lets several turns pass before
+the next cut is needed, so prompt-cache hits are not invalidated on every turn.
+Tool results after the latest assistant message belong to the current turn and
+are never cut. Because a worker transcript only grows between model calls, the
+cut set only extends forward: a message cut on one turn is cut identically on
+every later turn, so the prompt prefix sent on earlier turns stays the same and
+provider prompt caching stays effective. The full results are retained in
+stored agent state; only the prompt sent to the provider is bounded. When the
+budget is unset no middleware is mounted, so the transcript is unbounded.
+
+### Research-stall steering
+
+Each page worker mounts a `PageModelCallBudget` (`pageMiddleware`) that counts
+model calls and steers a worker that is spinning rather than finishing. It
+combines three guards that tighten as the budget runs out:
+
+- **Duplicate lookup skipping** — every research tool call (`read_file`, `ls`,
+  `glob`, `grep`) is keyed by name plus sorted args and remembered in a
+  per-attempt `lookups` map. A repeat of the exact same call is rejected with a
+  `ToolMessage` telling the worker to reuse the earlier result or narrow the
+  lookup; the underlying backend is never called again. The map is rebuilt when
+  a page write/edit succeeds (the result set may have changed), and trimmed
+  results dropped from the transcript are forgotten so a genuinely re-issued
+  read is allowed again. A failed or error-status lookup is retried once before
+  it is suppressed, and an `ls` that reports a directory error as text is
+  treated as a retryable failure rather than a cached result.
+- **Research limit** — the middleware records each distinct research call and
+  flags the worker as `repeating` once it sees the same key three times. It
+  also defines a `researchLimit` of `Math.min(12, Math.ceil(limit / 2))`
+  distinct lookups. When the worker hits that limit or is repeating, it is
+  reminded to write what it has verified into the page now and continue with the
+  next uncovered seed path or gap, submitting only when the seed paths are
+  covered or deliberately excluded. A successful page write or edit resets the
+  research history, so a worker that drafts then verifies again gets a fresh
+  research window.
+- **Progressive tool restriction** — if a worker reaches the halfway point of
+  its call budget without having written the page, its tool set narrows to
+  `DRAFT_PAGE_TOOLS` (`write_file`, `edit_file`, `inspect_claims`,
+  `submit_page`, plus `read_file`); at a quarter of the budget remaining it
+  narrows again to `FINISH_PAGE_TOOLS` (the same set without `read_file`).
+  Restricted research tools are rejected with a message telling the worker to
+  use `read_file` only for a specific gap, write from verified evidence, and
+  call `submit_page`. In the last five calls a stronger reminder tells the
+  worker to stop searching and finish immediately. Tool restriction is a soft
+  nudge, not a hard gate: a worker that drafts early keeps discovery tools
+  available, and a successful write resets the window.
+
+These guards keep a page worker from burning its entire model-call budget on
+repeated searches and nudge it toward drafting from already-verified evidence.
+
+### Seed-coverage gate
+
+Before a worker can submit, the same `pageMiddleware` enforces a seed-coverage
+gate (issue #1266): the first `submit_page` attempt — when tools are still
+unrestricted and more than ten calls remain — is rejected with `invalid_input`
+if any of the page's `seedPaths` have not been read. A seed path counts as
+covered when a `read_file` returned the exact path _or_ a descendant directory
+read covered it: the check normalizes the seed path (stripping a trailing `/`),
+then treats a seed as read when a recorded read equals it or starts with
+`${seed}/`. So reading `/docs/guide/` covers the seed `docs/guide/`, and an
+ancestor-directory read covers its descendants, but a partial prefix or a
+sibling file does not. The rejection names the unread seeds and asks the worker
+to cover them or state why they are irrelevant, then submit again. The gate
+fires only once per attempt (it sets a `checkedCoverage` flag), so a worker is
+not re-blocked after correcting the issue, and reads accumulated across writes
+are counted so a seed read before drafting still satisfies a later submission.
 
 ### Shared LangSmith trace thread
 

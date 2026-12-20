@@ -10,6 +10,8 @@ export const COPILOT_API_KEY_ENV_KEY = "COPILOT_API_KEY";
 export const COPILOT_BASE_URL_ENV_KEY = "COPILOT_BASE_URL";
 export const FIREWORKS_API_KEY_ENV_KEY = "FIREWORKS_API_KEY";
 export const FIREWORKS_BASE_URL_ENV_KEY = "FIREWORKS_BASE_URL";
+export const MISTRAL_API_KEY_ENV_KEY = "MISTRAL_API_KEY";
+export const MISTRAL_BASE_URL_ENV_KEY = "MISTRAL_BASE_URL";
 export const NEBIUS_API_KEY_ENV_KEY = "NEBIUS_API_KEY";
 export const NVIDIA_API_KEY_ENV_KEY = "NVIDIA_API_KEY";
 export const NVIDIA_BASE_URL_ENV_KEY = "NVIDIA_BASE_URL";
@@ -44,6 +46,7 @@ export const OPENAI_CHATGPT_PLAN_ENV_KEY = "OPENAI_CHATGPT_PLAN";
 export const ANTHROPIC_API_KEY_ENV_KEY = "ANTHROPIC_API_KEY";
 export const ANTHROPIC_BASE_URL_ENV_KEY = "ANTHROPIC_BASE_URL";
 export const OPENROUTER_API_KEY_ENV_KEY = "OPENROUTER_API_KEY";
+export const OPENROUTER_BASE_URL_ENV_KEY = "OPENROUTER_BASE_URL";
 export const OPENWIKI_OPENROUTER_PROVIDER_ONLY_ENV_KEY =
   "OPENWIKI_OPENROUTER_PROVIDER_ONLY";
 export const OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY =
@@ -52,6 +55,7 @@ export const OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY =
   "OPENWIKI_BEDROCK_MAX_TOKENS";
 export const BEDROCK_DEFAULT_MAX_TOKENS = 16000;
 export const OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_OUTPUT_TOKENS";
+export const OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY = "OPENWIKI_MAX_INPUT_TOKENS";
 export const BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY = "BEDROCK_AWS_ACCESS_KEY_ID";
 export const BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY =
   "BEDROCK_AWS_SECRET_ACCESS_KEY";
@@ -89,6 +93,9 @@ export const DEFAULT_PROVIDER_RETRY_ATTEMPTS = 3;
  * headroom than a single sequential worker.
  */
 export const PARALLEL_PROVIDER_RETRY_ATTEMPTS = 5;
+export const OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY =
+  "OPENWIKI_MAX_PAGE_MODEL_CALLS";
+export const DEFAULT_MAX_PAGE_MODEL_CALLS = 100;
 export const OPENWIKI_PAGE_CONCURRENCY_ENV_KEY = "OPENWIKI_PAGE_CONCURRENCY";
 export const DEFAULT_PAGE_CONCURRENCY = 1;
 /**
@@ -101,6 +108,7 @@ export const MAX_PAGE_CONCURRENCY = 8;
  * so CI can name it after the change that caused the run.
  */
 const OPENWIKI_TRACE_THREAD_ID_ENV_KEY = "OPENWIKI_TRACE_THREAD_ID";
+const OPENWIKI_PRESERVE_LAYOUT_ENV_KEY = "OPENWIKI_PRESERVE_LAYOUT";
 export const DEFAULT_ANTHROPIC_MAX_OUTPUT_TOKENS = 16_384;
 const TRUE_ENV_VALUE = "true";
 export const OPENWIKI_GOOGLE_ACCESS_TOKEN_ENV_KEY =
@@ -143,6 +151,7 @@ export type OpenWikiProvider =
   | "fireworks"
   | "gemini"
   | "gemini-enterprise"
+  | "mistral"
   | "nebius"
   | "nvidia"
   | "openai"
@@ -287,6 +296,7 @@ export const SELECTABLE_OPENWIKI_PROVIDERS = [
   "baseten",
   "nebius",
   "nvidia",
+  "mistral",
 ] as const satisfies readonly SelectableOpenWikiProvider[];
 
 export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
@@ -356,6 +366,22 @@ export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
         id: "accounts/fireworks/models/kimi-k2p7-code",
         label: "Kimi K2.7 Code",
       },
+    ],
+  },
+  mistral: {
+    apiKeyEnvKey: MISTRAL_API_KEY_ENV_KEY,
+    baseURL: "https://api.mistral.ai/v1",
+    baseUrlEnvKey: MISTRAL_BASE_URL_ENV_KEY,
+    label: "Mistral",
+    // Mistral serves chat completions with tool calling on an OpenAI-compatible
+    // surface, so it shares the ChatOpenAI branch with Fireworks and NVIDIA.
+    // IDs are the active releases from docs.mistral.ai/models (Medium 3.5 and
+    // Large 3 were deprecated on 2026-10-31); Mistral also exposes rolling
+    // "*-latest" aliases that can be pasted directly as custom model IDs.
+    modelOptions: [
+      { id: "mistral-small-2603", label: "Mistral Small 4" },
+      { id: "mistral-large-4", label: "Mistral Large 4" },
+      { id: "codestral-2508", label: "Codestral" },
     ],
   },
   nebius: {
@@ -445,6 +471,7 @@ export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
   openrouter: {
     apiKeyEnvKey: OPENROUTER_API_KEY_ENV_KEY,
     baseURL: OPENROUTER_BASE_URL,
+    baseUrlEnvKey: OPENROUTER_BASE_URL_ENV_KEY,
     label: "OpenRouter",
     modelOptions: [
       { id: "z-ai/glm-5.2", label: "GLM 5.2" },
@@ -991,16 +1018,18 @@ export function resolveConfiguredProvider(
                   ? "nebius"
                   : env[NVIDIA_API_KEY_ENV_KEY]
                     ? "nvidia"
-                    : hasNonEmptyEnvValue(
-                          env,
-                          BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY,
-                        ) ||
-                        hasNonEmptyEnvValue(
-                          env,
-                          BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY,
-                        )
-                      ? "bedrock"
-                      : DEFAULT_PROVIDER)
+                    : env[MISTRAL_API_KEY_ENV_KEY]
+                      ? "mistral"
+                      : hasNonEmptyEnvValue(
+                            env,
+                            BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY,
+                          ) ||
+                          hasNonEmptyEnvValue(
+                            env,
+                            BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY,
+                          )
+                        ? "bedrock"
+                        : DEFAULT_PROVIDER)
   );
 }
 
@@ -1072,6 +1101,34 @@ export function resolveMaxOutputTokens(
   return parsedMaxOutputTokens;
 }
 
+export function resolveMaxInputTokens(
+  env: NodeJS.ProcessEnv = process.env,
+): number | undefined {
+  const rawMaxInputTokens = env[OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY];
+
+  if (rawMaxInputTokens === undefined) {
+    return undefined;
+  }
+
+  const maxInputTokens = rawMaxInputTokens.trim();
+
+  if (!/^[1-9]\d*$/u.test(maxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  const parsedMaxInputTokens = Number(maxInputTokens);
+
+  if (!Number.isSafeInteger(parsedMaxInputTokens)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+
+  return parsedMaxInputTokens;
+}
+
 /** Milliseconds to wait for the first or next Bedrock stream chunk. 0 disables the watchdog. */
 export function resolveStreamIdleTimeout(
   env: NodeJS.ProcessEnv = process.env,
@@ -1111,6 +1168,16 @@ export function resolveStreamIdleTimeoutForProvider(
   return provider === "bedrock" ? resolveStreamIdleTimeout(env) : undefined;
 }
 
+export function resolvePreserveLayout(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean | undefined {
+  const value = env[OPENWIKI_PRESERVE_LAYOUT_ENV_KEY]?.trim().toLowerCase();
+  if (!value) return undefined;
+  if (value === TRUE_ENV_VALUE) return true;
+  if (value === "false") return false;
+  throw new Error(`${OPENWIKI_PRESERVE_LAYOUT_ENV_KEY} must be true or false.`);
+}
+
 /**
  * Resolves the LangSmith thread id shared by one repository run's planner and
  * page workers, so their separate traces group into one thread.
@@ -1125,6 +1192,20 @@ export function resolveTraceThreadId(
 ): string {
   const override = env[OPENWIKI_TRACE_THREAD_ID_ENV_KEY]?.trim();
   return override ? override : runId;
+}
+
+export function resolveMaxPageModelCalls(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  const value = env[OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]?.trim();
+  if (value === undefined) return DEFAULT_MAX_PAGE_MODEL_CALLS;
+  const limit = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(limit)) {
+    throw new Error(
+      `Invalid ${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}. Expected a positive integer.`,
+    );
+  }
+  return limit;
 }
 
 /**

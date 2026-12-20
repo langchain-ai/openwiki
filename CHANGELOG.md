@@ -1,5 +1,125 @@
 # openwiki
 
+## 0.10.1
+
+### Patch Changes
+
+- [#1254](https://github.com/langchain-ai/openwiki/pull/1254) [`411ab27`](https://github.com/langchain-ai/openwiki/commit/411ab27c197be1220b36165044949a539ab2fb40) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Skip duplicate searches and reads by native page workers. If a worker spends half its budget without writing, disable broad searches and then restrict the final quarter to writing, editing, inspecting Claims, and submitting the page. Limit each attempt to 100 model calls by default, configurable with `OPENWIKI_MAX_PAGE_MODEL_CALLS`.
+
+- [#1253](https://github.com/langchain-ai/openwiki/pull/1253) [`8ab2093`](https://github.com/langchain-ai/openwiki/commit/8ab20937f502524d44fe6aeac6052b6b3caad66d) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Skip glob searches beneath files such as `Makefile/**/*.ts` without losing matches from other directories in the same brace pattern.
+
+- [#1249](https://github.com/langchain-ai/openwiki/pull/1249) [`956cb06`](https://github.com/langchain-ai/openwiki/commit/956cb069fef44af159a71273451b94df1abb4a27) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Estimate token usage locally for streamed OpenAI-compatible Chat Completions so offline gateways no longer stall on tokenizer downloads.
+
+- [#1266](https://github.com/langchain-ai/openwiki/pull/1266) [`a0420e1`](https://github.com/langchain-ai/openwiki/commit/a0420e17b23a3306671f55ccc1f3284b46b93dd0) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Ask repository page workers to draft early, then research and revise until they have covered or deliberately excluded each seed source. Workers reread the page for coherence before submitting. If any seed paths remain unread, the worker gets one reminder on submission when tools are unrestricted and more than 10 model calls remain. This can increase model calls, transcript length, and cost per page. Budget defaults are unchanged.
+
+- [#1262](https://github.com/langchain-ai/openwiki/pull/1262) [`ad3425d`](https://github.com/langchain-ai/openwiki/commit/ad3425d68cd79bda66f5a279ce8a246b1acb847f) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Preserve tool calls when an OpenAI-compatible gateway omits the assistant role or returns it as `null` in non-streaming Chat Completions. Repository workers can now submit plans and pages without forcing streaming on these gateways.
+
+- [#1250](https://github.com/langchain-ai/openwiki/pull/1250) [`28df464`](https://github.com/langchain-ai/openwiki/commit/28df46481bb4d9fa6f4bb938d207213f091cf5ec) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry empty page-worker replies up to twice in the same turn before restarting the page, preserving earlier research and edits.
+
+- [#1267](https://github.com/langchain-ai/openwiki/pull/1267) [`731bb8a`](https://github.com/langchain-ai/openwiki/commit/731bb8a3c87de0afb28c2fef46fefded94d7e2f2) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Page workers link by repository-root path and OpenWiki converts those links to page-relative links during finalization, so links resolve at any folder depth.
+
+- [#1268](https://github.com/langchain-ai/openwiki/pull/1268) [`ac2b30d`](https://github.com/langchain-ai/openwiki/commit/ac2b30d3f450315b77ea8ff341a2201c29874518) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Require line ranges for repository evidence on new and revised Claims. Page submissions report all whole-file citations together so workers can correct them in one retry. Existing Claims can still be retained or confirmed unchanged.
+
+- [#1251](https://github.com/langchain-ai/openwiki/pull/1251) [`9899168`](https://github.com/langchain-ai/openwiki/commit/98991680ce790c50381b0e563f81e6cd66ab1449) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry interrupted OpenAI-compatible Chat Completions streams in repository workers and report a connection or idle timeout error if retries run out.
+
+- [#1260](https://github.com/langchain-ai/openwiki/pull/1260) [`b6e7dbe`](https://github.com/langchain-ai/openwiki/commit/b6e7dbee6acbbe7384882142b5929ceb3b2ba8e0) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Retry atomic file renames on Windows when a brief file lock causes `EPERM` or `EBUSY`, so generation can finish without skipping a page or interrupting the run.
+
+- [#1256](https://github.com/langchain-ai/openwiki/pull/1256) [`d0ace09`](https://github.com/langchain-ai/openwiki/commit/d0ace098457f4e902ac521776b11669c95a5b3c5) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Keep existing wiki page paths across repeat runs with unchanged inputs. Set `OPENWIKI_PRESERVE_LAYOUT=true` to keep paths even as the repository changes.
+
+- [#1255](https://github.com/langchain-ai/openwiki/pull/1255) [`e6037d9`](https://github.com/langchain-ai/openwiki/commit/e6037d9c06c9f8fed65a07d7bb0abeaf4f011369) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Pin the LangChain stack and ship a shrinkwrap so fresh npm installs of the same OpenWiki release use the same runtime dependencies.
+
+- [#1265](https://github.com/langchain-ai/openwiki/pull/1265) [`7a64bff`](https://github.com/langchain-ai/openwiki/commit/7a64bff12a60ecfc789f4fe95604645d2941122a) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Flag relative links that climb above the repository or local wiki root, even when a matching file exists at the root.
+
+## 0.10.0
+
+### Minor Changes
+
+- [#1206](https://github.com/langchain-ai/openwiki/pull/1206) [`601eebf`](https://github.com/langchain-ai/openwiki/commit/601eebf4ae8b47f5084e34793c21c35dfe5ae3c8) Thanks [@JHSeo-git](https://github.com/JHSeo-git)! - Adopt Open Knowledge Format (OKF) v0.3. The bundle-root `index.md` now declares `okf_version: "0.3"` and keeps the keys and values of any existing root front matter, such as `title`, `description`, `license`, and extension keys, when indexes are regenerated. Front-matter repair now keeps date-only (`YYYY-MM-DD`) timestamps, RFC 3339 date-times with a lowercase `t` or `z` or a leap second, and any `status` value outside `draft`, `stable`, and `deprecated`, and normalizes a single `tags` value or `sources` entry to a one-item list. Search treats any `status` value outside `draft`, `stable`, and `deprecated` as not current and excludes it like `deprecated`.
+
+- [#1122](https://github.com/langchain-ai/openwiki/pull/1122) [`7807d84`](https://github.com/langchain-ai/openwiki/commit/7807d841b034add58afb9f42f76f4159b0e9b0ee) Thanks [@ewellinger](https://github.com/ewellinger)! - The `openrouter` provider honours an `OPENROUTER_BASE_URL` override, so it can target a regional endpoint such as `https://us.openrouter.ai/api/v1`. `--debug` OpenRouter request capture follows the overridden URL. The default endpoint is unchanged.
+
+### Patch Changes
+
+- [#1246](https://github.com/langchain-ai/openwiki/pull/1246) [`e48b73a`](https://github.com/langchain-ai/openwiki/commit/e48b73a7faaf753a6a0c23a5f8396fb35a031c99) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Cut an over-budget worker transcript down to half of `OPENWIKI_MAX_INPUT_TOKENS` in one round, so the following turns resend the same prompt and reuse the provider's prompt cache instead of missing it on nearly every turn.
+
+- [#1110](https://github.com/langchain-ai/openwiki/pull/1110) [`0854a19`](https://github.com/langchain-ai/openwiki/commit/0854a190d20e1cdef060505090b090575daa9c9d) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Add `OPENWIKI_MAX_INPUT_TOKENS`, an estimated prompt budget for repository planner and page workers on update and init. When a worker's transcript exceeds it, tool results from earlier turns are cut to their first 2,000 characters, oldest first, until it fits half the budget, so later turns can reuse the provider's prompt cache.
+
+- [#1244](https://github.com/langchain-ai/openwiki/pull/1244) [`9e21740`](https://github.com/langchain-ai/openwiki/commit/9e21740a121e1b65824fb45db46053abedd7c36c) Thanks [@kvnloo](https://github.com/kvnloo)! - Keep the repair comment on a degraded Mermaid diagram well-formed when the parser error contains three or more consecutive hyphens, such as `--->`.
+
+- [#1241](https://github.com/langchain-ai/openwiki/pull/1241) [`4c3c111`](https://github.com/langchain-ai/openwiki/commit/4c3c111b7b6046da119df6ad546f0dc9e69dd44f) Thanks [@colifran](https://github.com/colifran)! - Remind the planning worker to call submit_plan when it ends its turn in plain text before a plan was accepted, and suggest raising OPENWIKI_MAX_OUTPUT_TOKENS when a worker keeps stopping at the output-token limit.
+
+- [#600](https://github.com/langchain-ai/openwiki/pull/600) [`2e3293b`](https://github.com/langchain-ai/openwiki/commit/2e3293b983982bf4ef6282e5731bf08f9ea7c4fe) Thanks [@jkennedyvz](https://github.com/jkennedyvz)! - Use an ephemeral credential helper in the GitLab CI example so push credentials cannot persist in remote URLs or appear under shell tracing.
+
+- [#1239](https://github.com/langchain-ai/openwiki/pull/1239) [`072941f`](https://github.com/langchain-ai/openwiki/commit/072941f1e0f2e507aa9df793dcb07a63af9a99c3) Thanks [@eugeneliu-86](https://github.com/eugeneliu-86)! - Fix OpenAI-compatible streams that start without an assistant role so agent runs retain streamed text and tool calls.
+
+- [#1097](https://github.com/langchain-ai/openwiki/pull/1097) [`dcb803e`](https://github.com/langchain-ai/openwiki/commit/dcb803e9634e3d5d7361404aa4f7ee92a3e8e5ad) Thanks [@dependabot](https://github.com/apps/dependabot)! - Reject parenthesized glob patterns and grep file filters to prevent an unpatched picomatch denial of service. Use simple wildcards or separate searches instead; literal grep queries are unchanged.
+
+- [#1112](https://github.com/langchain-ai/openwiki/pull/1112) [`1a83099`](https://github.com/langchain-ai/openwiki/commit/1a8309991d41e189224492cd2e38f6f8ea2c4402) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Tolerate filesystem backend ENOENT and missing-directory errors when skipping never-written pages or cleaning up deleted pages.
+
+- [#1219](https://github.com/langchain-ai/openwiki/pull/1219) [`9d9067a`](https://github.com/langchain-ai/openwiki/commit/9d9067a1d861970370dbe5f1336c78c14d2e6701) Thanks [@Amzp](https://github.com/Amzp)! - Recover from truncated or malformed tool calls in repository planning and page workers instead of exiting silently before `submit_plan` or `submit_page`, and surface the underlying output-limit or parse failure when retries are exhausted.
+
+## 0.9.0
+
+### Minor Changes
+
+- [#1081](https://github.com/langchain-ai/openwiki/pull/1081) [`686fee5`](https://github.com/langchain-ai/openwiki/commit/686fee5d5b976fc1fa3557e31b08268d81c15a03) Thanks [@rstuhlmuller](https://github.com/rstuhlmuller)! - Allow MCP hosts to defer unrelated stale Claim pages during focused updates while preserving their evidence debt. Stop asserting that every repository has a scheduled update workflow.
+
+- [#1069](https://github.com/langchain-ai/openwiki/pull/1069) [`7bff3c6`](https://github.com/langchain-ai/openwiki/commit/7bff3c625836e81d8f7ba7f934c14640199d574b) Thanks [@p4norman](https://github.com/p4norman)! - `openwiki visualize` can open on a specific page: a `#page=<id>` URL fragment (for example `http://localhost:4300/#page=architecture/overview`) selects that page on first load. An unknown id opens the default entry page as before.
+
+## 0.8.0
+
+### Minor Changes
+
+- [#818](https://github.com/langchain-ai/openwiki/pull/818) [`778fec5`](https://github.com/langchain-ai/openwiki/commit/778fec580b93e9cba9af00e31a0beefc5955f7da) Thanks [@alebgl77](https://github.com/alebgl77)! - feat: add Mistral as a model provider (`MISTRAL_API_KEY`, optional `MISTRAL_BASE_URL`)
+
+- [#1103](https://github.com/langchain-ai/openwiki/pull/1103) [`959616e`](https://github.com/langchain-ai/openwiki/commit/959616e3e88e29094fec23903fe0a61d5f3183b4) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Show the update planner the recent commit messages after each page's baseline, as hints about where to look, so it can route a change by its intent and not only by the files it touched.
+
+### Patch Changes
+
+- [#1102](https://github.com/langchain-ai/openwiki/pull/1102) [`aa2eaec`](https://github.com/langchain-ai/openwiki/commit/aa2eaec86ae80829bf919200583b69f9231d9393) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Cap the changed paths and Claims issues in the `openwiki_begin` result, with exact totals and truncated flags, so an update with a lot of drift no longer sends MCP hosts well over 100k characters.
+
+- [#1105](https://github.com/langchain-ai/openwiki/pull/1105) [`7adf35c`](https://github.com/langchain-ai/openwiki/commit/7adf35cc80efaa61bd5b0c6609d9ba83df2b3be9) Thanks [@MohammedAlkindi](https://github.com/MohammedAlkindi)! - Check each page baseline once when fast-forwarding page coverage, so starting an update on a wiki with many pages launches far fewer Git processes.
+
+## 0.7.3
+
+### Patch Changes
+
+- [#1047](https://github.com/langchain-ai/openwiki/pull/1047) [`0c41be9`](https://github.com/langchain-ai/openwiki/commit/0c41be96948c6952f1606768eeb2451ca5bb3b0c) Thanks [@naveecode](https://github.com/naveecode)! - fix: stream Anthropic (direct and Vertex) requests so `OPENWIKI_MAX_OUTPUT_TOKENS` can go above ~21,333 tokens without the Anthropic SDK rejecting them as "Streaming is required for operations that may take longer than 10 minutes"
+
+- [#1075](https://github.com/langchain-ai/openwiki/pull/1075) [`e0627a6`](https://github.com/langchain-ai/openwiki/commit/e0627a6f8fdffdcaa1215ff91332cd5fcbaffb74) Thanks [@jrodeiro5](https://github.com/jrodeiro5)! - Stop a repository worker after five plan or page submissions instead of letting it resubmit a rejected payload until the recursion limit. A page worker that hits the cap is skipped and reconsidered on the next update.
+
+- [#1065](https://github.com/langchain-ai/openwiki/pull/1065) [`6b30dea`](https://github.com/langchain-ai/openwiki/commit/6b30dea8ba72573db3914bf3b48a976cc7efc305) Thanks [@jkennedyvz](https://github.com/jkennedyvz)! - Enforce the docs-only write boundary for repository chat, preventing source-file mutations while preserving targeted reads.
+
+- [#1044](https://github.com/langchain-ai/openwiki/pull/1044) [`d3b953e`](https://github.com/langchain-ai/openwiki/commit/d3b953e6ed14fcc90e2cc4eec2396bce7970f69b) Thanks [@naveecode](https://github.com/naveecode)! - fix: do not record git error text as `gitHead` in a repository with no commits
+
+- [#1079](https://github.com/langchain-ai/openwiki/pull/1079) [`e08af96`](https://github.com/langchain-ai/openwiki/commit/e08af964ec8f253a70113e3c6227f8b91e3d115a) Thanks [@xpeng5278-web](https://github.com/xpeng5278-web)! - Do not retry a connector fetch after the caller's AbortSignal cancels it.
+
+- [#1072](https://github.com/langchain-ai/openwiki/pull/1072) [`d4a4b26`](https://github.com/langchain-ai/openwiki/commit/d4a4b264cd7e6177f8957b81f6483c94a089d998) Thanks [@RaphaelFakhri](https://github.com/RaphaelFakhri)! - Keep combining marks in wiki search and read section anchors, so headings in scripts such as Devanagari or Thai, and headings with decomposed accents, get the same anchors as on GitHub.
+
+- [#1062](https://github.com/langchain-ai/openwiki/pull/1062) [`efb2f7e`](https://github.com/langchain-ai/openwiki/commit/efb2f7e4fa7c6d54083b2b335c22936ed167b83c) Thanks [@SU-AN-coder](https://github.com/SU-AN-coder)! - fix(pi): start the MCP bridge as Node or Bun under a compiled host
+
+- [#1054](https://github.com/langchain-ai/openwiki/pull/1054) [`653f671`](https://github.com/langchain-ai/openwiki/commit/653f67173a28944b94ead061113f29579b7c7764) Thanks [@anzal1](https://github.com/anzal1)! - fix: pin langsmith to ^0.9.0 so `npm install -g openwiki` no longer prints an ERESOLVE peer-dependency warning
+
+- [#1056](https://github.com/langchain-ai/openwiki/pull/1056) [`47cb6a6`](https://github.com/langchain-ai/openwiki/commit/47cb6a6103dd2cbae76282e2d1b601c48da1fe3e) Thanks [@MTG-Thomas](https://github.com/MTG-Thomas)! - Expose wiki search, section reads, and linked workspace discovery in Pi alongside the existing generation tools, honoring the configured OpenWiki directory.
+
+- [#1080](https://github.com/langchain-ai/openwiki/pull/1080) [`7d0691c`](https://github.com/langchain-ai/openwiki/commit/7d0691cacb49e7170e76f7cebf09ec5ac8df625e) Thanks [@Macedopy](https://github.com/Macedopy)! - fix: expose recorded page provenance in openwiki_read
+
+- [#1086](https://github.com/langchain-ai/openwiki/pull/1086) [`7bb583d`](https://github.com/langchain-ai/openwiki/commit/7bb583d664f2d1c2484fa44b9d591f6103ca8166) Thanks [@dependabot](https://github.com/apps/dependabot)! - Update runtime dependencies to address security vulnerabilities in DOMPurify, Azure authentication, request parsing, HTTP transport, and schema validation.
+
+- [#1045](https://github.com/langchain-ai/openwiki/pull/1045) [`9dc215f`](https://github.com/langchain-ai/openwiki/commit/9dc215fca6ec738ad257fe30271d424a4c3714fb) Thanks [@naveecode](https://github.com/naveecode)! - fix: keep a page's update checkpoint and require a full review when its baseline commit is missing (for example in a shallow clone)
+
+- [#990](https://github.com/langchain-ai/openwiki/pull/990) [`6c14bff`](https://github.com/langchain-ai/openwiki/commit/6c14bff27830034bfd70c15bde46825d7686ec60) Thanks [@dependabot](https://github.com/apps/dependabot)! - Use a React 19-compatible CLI renderer and keep browser graph types independent of the Node.js graph loader.
+
+- [#1063](https://github.com/langchain-ai/openwiki/pull/1063) [`5c39cbe`](https://github.com/langchain-ai/openwiki/commit/5c39cbe8b3294009d2c2ce97f9e53aaa314159f9) Thanks [@MTG-Thomas](https://github.com/MTG-Thomas)! - Avoid claiming that scheduled maintenance is active in generated agent guidance. Direct readers to the repository's configured maintenance process and completed runs, including when wiki updates are managed externally.
+
+- [#1052](https://github.com/langchain-ai/openwiki/pull/1052) [`216e602`](https://github.com/langchain-ai/openwiki/commit/216e6025b764fd7d0f3898db75324dd9c53c145f) Thanks [@rahul05ranjan](https://github.com/rahul05ranjan)! - Fix visualize rendering when frontmatter is terminated by end-of-file instead of a closing delimiter.
+
+- [#1070](https://github.com/langchain-ai/openwiki/pull/1070) [`a3a8584`](https://github.com/langchain-ai/openwiki/commit/a3a8584829266447e5355e3a35ea0275938419f2) Thanks [@jipeng6036-del](https://github.com/jipeng6036-del)! - Fix in-page links to pages with non-ASCII filenames in `openwiki visualize`, which opened a 404 instead of navigating in the reader.
+
+- [#1050](https://github.com/langchain-ai/openwiki/pull/1050) [`21c20af`](https://github.com/langchain-ai/openwiki/commit/21c20afa93df8cc909442cc5315f6d914afe8926) Thanks [@naveecode](https://github.com/naveecode)! - fix: parse CRLF front matter correctly in the visualizer and preserve an empty body when the closing delimiter is at EOF
+
+- [#1076](https://github.com/langchain-ai/openwiki/pull/1076) [`bd2956d`](https://github.com/langchain-ai/openwiki/commit/bd2956d89cb0319f1dbf517c0df774f0f8fc5536) Thanks [@jrodeiro5](https://github.com/jrodeiro5)! - Tell repository workers that source files are at the filesystem root and the wiki is under `/openwiki/`, and that plan page paths are Markdown files.
+
 ## 0.7.2
 
 ### Patch Changes

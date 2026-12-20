@@ -1,8 +1,11 @@
 ---
 type: concept
 title: Open Knowledge Format Output
-description: How OpenWiki produces OKF-compliant pages — validated YAML frontmatter, code-owned generation provenance, synchronized directory indexes, and Mermaid diagrams that are validated and degraded before they reach a renderer.
+description: How OpenWiki produces OKF v0.3-compliant pages — validated YAML frontmatter, code-owned generation provenance, synchronized directory indexes, and Mermaid diagrams that are validated and degraded before they reach a renderer.
 tags: [okf, frontmatter, provenance, index, mermaid, wiki-finalization]
+verified:
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 sources:
   - id: openwiki-source-adcadc660c1888613ec50f9a
     resource: repo://src/agent/wiki-finalizer.ts
@@ -22,10 +25,9 @@ sources:
     resource: repo://src/okf/index-labels.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
-verified:
-  - by: openwiki/0.7.1
-    at: 2026-10-07T08:10:39.081Z
+  - id: openwiki-source-4a038504622ac182ad669f20
+    resource: repo://src/okf/version.ts
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 ---
 
 # Open Knowledge Format Output
@@ -40,8 +42,9 @@ persisted wiki is conformant regardless of what the agent wrote.
 
 These passes run in a fixed order inside the wiki finalizer: a pre-run
 preparation phase migrates existing pages to OKF and snapshots provenance, and a
-post-authoring phase validates Mermaid, synchronizes indexes, validates internal
-links, synchronizes claim sources, and finalizes generated provenance. See
+post-authoring phase validates Mermaid, synchronizes indexes, normalizes
+repository wiki links, validates internal links, synchronizes claim sources, and
+finalizes generated provenance. See
 [wiki finalization](../workflows/wiki-finalization.md) for the surrounding
 lifecycle and [architecture overview](../architecture/overview.md) for where OKF
 output sits in the system.
@@ -52,38 +55,61 @@ flowchart LR
     B --> C["agent authors pages"]
     C --> D["validate Mermaid fences"]
     D --> E["synchronize indexes"]
-    E --> F["validate internal links"]
-    F --> G["synchronize claim sources"]
-    G --> H["finalize generated provenance"]
+    E --> F["normalize repository links"]
+    F --> G["validate internal links"]
+    G --> H["synchronize claim sources"]
+    H --> I["finalize generated provenance"]
 ```
 
 Preparation migrates pages and snapshots provenance; finalization then runs
-Mermaid validation, index sync, link validation, claim-source sync, and
-provenance finalization in that fixed order.
+Mermaid validation, index sync, repository link normalization (repository output
+only), link validation, claim-source sync, and provenance finalization in that
+fixed order.
 
 ## Frontmatter fields and validation
 
 `validateOkfFrontmatter` parses the leading `---` block and reports structured
-issues rather than throwing. The one required field is `type`; when it is absent
-the validation fails with a `missing_type` issue. Optional string fields
-(`type`, `title`, `description`, `resource`, and the tolerated legacy
-`timestamp`) must be non-empty strings when present, and `tags`, when present,
-must be a YAML list of non-empty strings.
+issues (each with a stable code, optional line, and message) rather than
+throwing, so callers get machine-readable validation results. The one required
+field is `type`; when it is absent the validation fails with a `missing_type`
+issue. Optional string fields (`type`, `title`, `description`, `resource`, and
+the tolerated legacy `timestamp`) must be non-empty strings when present, and
+`tags`, when present, must be a YAML list of non-empty strings.
 
-Beyond the core fields, the validator checks the OKF v0.2 provenance, trust, and
-lifecycle families when they appear: `generated` must be an actor event (`{by,
-at}` with a non-empty `by` and an optional ISO 8601 `at` carrying an explicit UTC
-offset); `verified` may be a single such event or a list of them; `sources` must
-be a list of mappings each with a non-empty `resource`; `status` must be one of
-`draft`, `stable`, or `deprecated`; and `stale_after` must be an ISO 8601
-datetime with an explicit offset. Timestamps are validated against real calendar
-components, not just a regex shape, and require an explicit offset so freshness
-comparisons never depend on a consumer's local timezone. Unknown producer-defined
-keys inside these families are tolerated so extensions survive round trips.
+Beyond the core fields, the validator checks the OKF v0.3 provenance, trust, and
+lifecycle families when they appear (SPEC §5): `generated` must be an actor
+event — a mapping with a non-empty string `by` and an optional `at` timestamp;
+`verified` may be a single such event or a list of them, each tolerating an
+absent `at` (§11.2 rule 3 lets consumers ignore an at-less event, which is no
+reason for repair to delete it); `sources` must be a list of mappings each with a
+non-empty `resource`; `status` must not be null, blank, or an empty list (an
+absent `status` means `stable`), while any value outside `draft`/`stable` —
+including an unrecognized one — is kept rather than rejected, because readers
+treat it as not-current through `isCurrentOkfStatus`; and `stale_after` must be
+an OKF timestamp (an RFC 3339 datetime with an explicit offset, or a
+`YYYY-MM-DD` date). Unknown producer-defined keys inside these entries are
+tolerated so extensions (such as `superseded_by` on a deprecated page, or an
+`x-acme-ticket` inside a `verified` event) survive round trips.
+
+Timestamps are validated against real calendar components, not just a regex
+shape, and the date-time form requires an explicit offset so freshness
+comparisons never depend on a consumer's local timezone. The grammar accepts
+the RFC 3339 `date-time` form — case-insensitive `T`/`Z`, optional fractional
+seconds, a trailing `Z` or numeric offset, and leap second `60` — plus the
+date-only `YYYY-MM-DD` form meaning the start of that day in UTC. This widened
+grammar applies to `stale_after`, `generated.at`, and `verified[].at`.
+
+`isCurrentOkfStatus` reports whether a concept's `status` leaves it current
+(§5.4): `undefined`, an absent-equivalent value (null, blank, or empty list), or
+the strings `draft`/`stable` are current; `deprecated` and any unrecognized
+value are not current. `isAbsentEquivalent` defines exactly the values repair
+removes from `status`, so repair never changes what `isCurrentOkfStatus`
+reports — a page hidden from current-knowledge filters stays hidden, and a
+visible page stays visible, across a repair.
 
 Authors own `type`, `title`, `description`, and `tags`. OpenWiki owns the
-provenance/trust fields (`generated`, `verified`, `sources`) and control markers,
-and writes them deterministically — pages should not hand-author them.
+provenance/trust fields (`generated`, `verified`, `sources`) and control
+markers, and writes them deterministically — pages should not hand-author them.
 
 ## Repairing non-conformant pages
 
@@ -95,32 +121,35 @@ unchanged. When the YAML mapping is parseable but a recognized field is invalid,
 the repair is surgical — only the offending recognized field is rewritten or
 removed through the line-preserving setters, so every unrelated line (including
 producer extension fields such as `openwiki_translation_pending`) survives
-byte-for-byte. A missing `type` receives the localized fallback and stamps
-`openwiki_generated: true` (via `OPENWIKI_GENERATED_FIELD`) so the agent knows
-the metadata was code-derived; an invalid `title` is re-derived from the first
-H1 or filename; invalid optional scalars are removed; non-conformant `verified`
-and `sources` entries are filtered to the conformant subset and re-rendered;
-and unprovable trust assertions (`generated`, `status`, `stale_after`) are
-removed rather than rewritten into a false assertion.
+byte-for-byte. A missing or invalid `type` receives the localized fallback and
+stamps `openwiki_generated: true` (via `OPENWIKI_GENERATED_FIELD`) so the agent
+knows the metadata was code-derived; an invalid `title` is re-derived from the
+first H1 or filename; invalid optional scalars are removed; a scalar `tags`
+value is read as a single tag (never split at commas) and non-string entries are
+filtered; non-conformant `verified` and `sources` entries are filtered to the
+conformant subset and re-rendered; an absent-equivalent `status` is removed;
+and an unprovable `stale_after` is removed rather than rewritten into a false
+assertion.
+
+Because repair only widens — it removes or rewrites exactly what the validator
+rejects and never touches what the validator accepts — valid producer
+extensions and valid provenance survive. A page that already declares a usable
+`type` is never rewritten even when optional fields contain junk; the index
+generator simply ignores unusable optional values.
 
 Only when the YAML mapping itself is unparseable, or the surgical repair still
 cannot produce a valid block, does `repairOkfFrontmatter` fall back to
 `rebuildMinimalConcept`: the entire frontmatter is discarded and replaced with
 the smallest truthful valid block — just `type`, `title`, and
 `openwiki_generated: true`, emitted by `renderFrontmatter` — prepended to the
-original body. In this fallback path producer extensions and prior provenance
-are lost, which is why it is reserved for genuinely unusable YAML. `renderFrontmatter`
-emits the `openwiki_generated: true` marker through `OPENWIKI_GENERATED_FIELD`
-so the flag is named consistently with the surgical path.
+original body. In this fallback path producer extensions are lost, which is why
+it is reserved for genuinely unusable YAML. `renderFrontmatter` emits the
+`openwiki_generated: true` marker through `OPENWIKI_GENERATED_FIELD` so the flag
+is named consistently with the surgical path.
 
 `deriveMinimalFrontmatter` supplies only `type` (defaulting to a localized
 "Reference") and a `title` taken from the first H1 or the filename; it
 deliberately omits `description`, since a code-guessed one is usually poor.
-
-Because a page that already declares a usable `type` is never rewritten, an
-author's custom `type` and producer-defined fields are preserved even when
-optional fields like `title` contain junk; the index generator simply ignores
-unusable optional values.
 
 ## Editing frontmatter without destroying it
 
@@ -130,10 +159,12 @@ drop producer extensions. `setFrontmatterField` sets or replaces one scalar fiel
 (JSON-quoting the value so colons stay safe) while preserving every other line;
 `setGeneratedEvent` writes the `generated` mapping as a single-line flow mapping;
 `setOkfSources` and `setOkfVerified` replace an entire structured field, rendering
-only that field through YAML and removing it when given an empty list; and
-`removeFrontmatterField` drops a field (and the whole block if it becomes empty).
-This byte-preserving discipline is what lets deterministic producers stamp
-code-owned metadata without normalizing author-written frontmatter.
+only that field through YAML and removing it when given an empty list;
+`removeFrontmatterField` drops a field (and the whole block if it becomes empty);
+and `setFrontmatterValue` renders one structured YAML field (used internally by
+repair for `tags` and the `openwiki_generated` marker). This byte-preserving
+discipline is what lets deterministic producers stamp code-owned metadata without
+normalizing author-written frontmatter.
 
 Each of those writers funnels through `replaceFrontmatterFieldBlock`, which
 locates the target top-level field and its full span of continuation lines, then
@@ -159,8 +190,9 @@ stamp (`{by: producerActor, at: now}`, and any legacy `timestamp` field is
 removed); an unchanged body has its prior stamp restored, so an agent rewrite
 that removed or altered the event cannot spuriously advance it, and a page that
 was previously unstamped stays unstamped. The finalizer refuses to run with an
-empty producer actor. The snapshot is serialized in a deterministic sorted order
-so it survives a process restart between the two phases.
+empty producer actor (or an empty page-specific override). The snapshot is
+serialized in a deterministic sorted order so it survives a process restart
+between the two phases.
 
 ```mermaid
 sequenceDiagram
@@ -192,8 +224,16 @@ differs from what already exists, so unchanged indexes produce no diff noise.
 
 Index synchronization also normalizes each concept file it visits (via the same
 `normalizeConceptFile`/`normalizeConceptContent` path) so it can read clean
-metadata. The root directory's index additionally carries an `okf_version:
-"0.2"` frontmatter marker; nested indexes have no frontmatter.
+metadata. Only the root directory's index carries an `okf_version: "0.3"`
+frontmatter marker (the value of `OKF_VERSION`); nested directory indexes have no
+frontmatter. `renderRootFrontmatter` preserves existing root index front matter
+per SPEC §8.1: a regenerating producer keeps every other key, value, and line as
+written. Its first choice is a line edit that replaces or appends only the
+`okf_version` line through `setFrontmatterField`; when a layout defeats the line
+edit (a quoted key, alias, flow-style or indented root) it falls back to
+re-serializing the parsed mapping with every key and value preserved (its layout,
+anchors, and comments are not). A missing or unparseable block is replaced with a
+fresh one declaring only `okf_version`.
 
 `synchronizeWikiIndexes` is the post-authoring counterpart of the pre-run
 `migrateWikiToOkf`. `migrateWikiToOkf` normalizes every concept page's
@@ -227,9 +267,9 @@ Diagrams embedded in generated pages pass through a validation pipeline before
 the wiki is finalized, so a broken diagram never reaches a renderer.
 
 `extractMermaidFences` scans a Markdown document line-by-line and returns every
-fenced `mermaid block, recording line indices, indentation, and the backtick
+fenced `mermaid` block, recording line indices, indentation, and the backtick
 marker so fences round-trip on rewrite. It tracks generic fences too, so a
-`mermaid example nested inside a longer ````markdown fence is ignored rather
+`mermaid` example nested inside a longer `markdown` fence is ignored rather
 than mistaken for a real diagram.
 
 `findInvalidMermaidFences` parses each extracted fence. When the optional
@@ -265,15 +305,16 @@ flowchart TD
 Fence extraction feeds parser or heuristic validation, and only invalid fences are degraded.
 
 When a fence is invalid, `degradeInvalidMermaidFences` rewrites the document
-bottom-up (so earlier line indices stay valid), replacing each broken `mermaid
-fence with a plain `text fence carrying the original body, preceded by an HTML
+bottom-up (so earlier line indices stay valid), replacing each broken `mermaid`
+fence with a plain `text` fence carrying the original body, preceded by an HTML
 comment beginning `openwiki: mermaid parse failed` that embeds the parser error.
 The comment lets a later update run find the degraded diagram inline and repair
 it. A document whose every fence parses is returned unchanged. Parser errors are
 made safe for the comment by `sanitizeMermaidError`, which redacts secrets via
 `sanitizeDiagnosticText`, flattens the message to one line while keeping the
-useful `Expecting ... got ...` diagnosis, collapses the comment-terminating `--`
-sequence, and length-caps the result.
+useful `Expecting ... got ...` diagnosis and dropping caret-underline noise,
+collapses every run of two or more hyphens to one (so `--` never terminates the
+comment), and length-caps the result.
 
 `validateWikiMermaid` drives this across the whole generated wiki. It walks the
 wiki through the backend virtual filesystem (rooted at `/` for `local-wiki`

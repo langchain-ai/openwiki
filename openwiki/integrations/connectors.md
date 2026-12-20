@@ -42,6 +42,10 @@ sources:
     resource: repo://src/connectors/tools.ts
   - id: openwiki-source-d66b21ba71e9866a0b433226
     resource: repo://src/connectors/types.ts
+  - id: openwiki-source-c6189f89b3f67d0cbf87739f
+    resource: repo://src/ingestion/ingestion.ts
+  - id: openwiki-source-14d4f389b56575bb7afd1310
+    resource: repo://src/setup/onboarding.ts
   - id: openwiki-source-3644b45ff9c47926aa74026e
     resource: repo://test/connectors/mcp-client.test.ts
   - id: openwiki-source-a0cec66bd3bed0c13c668ff0
@@ -50,10 +54,10 @@ sources:
     resource: repo://test/ingest-all-connectors.test.ts
   - id: openwiki-source-dbb4558a2e1f7159813c79c5
     resource: repo://test/x-connector-stream-isolation.test.ts
-generated: { by: "openwiki/0.7.2", at: "2026-10-13T08:15:00.712Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-13T08:15:00.712Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Source Connectors
@@ -275,9 +279,12 @@ version:
    adding a new `ConnectorId`. Add a dedicated built-in connector only when you
    need provider-specific auth, scoping, or deterministic API pulls MCP cannot
    express.
-2. Add the id to `src/connectors/types.ts` and `src/connectors/registry.ts`, and
-   implement `src/connectors/sources/<connector>.ts` exposing a
-   `ConnectorRuntime`.
+2. Register the connector across the codebase: add the id to
+   `src/connectors/types.ts` and `src/connectors/registry.ts`, add a case to
+   `createConnectorSynthesisGuidance()` in `src/ingestion/ingestion.ts`, extend
+   the `connectorId` schema enums in `src/connectors/tools.ts`, and (for personal
+   connectors) `isKnownConnectorId()` in `src/setup/onboarding.ts`. Implement
+   `src/connectors/sources/<connector>.ts` exposing a `ConnectorRuntime`.
 3. Write raw dumps under `raw/<run-id>/`, state in `state.json`, config in
    `config.json`; keep secrets in `~/.openwiki/.env` and reference them only by
    env var name.

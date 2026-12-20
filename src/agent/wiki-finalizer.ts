@@ -24,7 +24,10 @@ import {
 } from "../repository-wiki/paths.js";
 import { OPENWIKI_PRODUCER_ACTOR } from "../version.js";
 import type { OpenWikiOutputMode } from "./types.js";
-import { validateWikiInternalLinks } from "./wiki-link-validator.js";
+import {
+  normalizeRepositoryWikiLinks,
+  validateWikiInternalLinks,
+} from "./wiki-link-validator.js";
 
 /**
  * Unchanged repository wiki policy used by compatibility callers.
@@ -44,6 +47,7 @@ export type WikiPreparationOperation = "migrate" | "provenance_snapshot";
 export type WikiFinalizerOperation =
   | "mermaid"
   | "index_sync"
+  | "link_normalization"
   | "link_validation"
   | "claims_sources"
   | "generated_provenance";
@@ -292,6 +296,11 @@ export async function finalizeWikiArtifacts({
       wikiPaths.canonicalRoot,
     ),
   );
+  if (outputMode === "repository") {
+    await runOperation("link_normalization", () =>
+      normalizeRepositoryWikiLinks(backend, wikiPaths),
+    );
+  }
   await runOperation("link_validation", () =>
     validateWikiInternalLinks(backend, outputMode, wikiPaths),
   );

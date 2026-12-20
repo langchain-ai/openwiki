@@ -11,6 +11,10 @@ import type {
 } from "../claims/brains/code/types.js";
 import type { ClaimOperation } from "../claims/core/types.js";
 import {
+  parseRepositoryEvidenceResource,
+  REPOSITORY_EVIDENCE_PREFIX,
+} from "../claims/evidence/repository/resource.js";
+import {
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
   RepositoryWikiPaths,
 } from "../repository-wiki/paths.js";
@@ -125,6 +129,9 @@ export interface ProposedRepositoryPlan {
    * Existing generated pages explicitly selected for deletion.
    */
   deletePages?: string[];
+
+  /** Leave unrelated stale Claim pages for a later full update. */
+  deferUnplannedClaimIssues?: boolean;
 }
 
 /**
@@ -134,6 +141,7 @@ export interface ProposedRepositoryPlan {
  * @param proposed - Complete proposed page and deletion set.
  * @param claimIssues - Stable preflight issues that require page work.
  * @param requiredRewritePages - Existing pages requiring language rewrites.
+ * @param lockedPagePaths - When set, the only page paths the plan may use.
  * @param wikiPaths - Canonical physical repository wiki path policy.
  * @returns Complete normalized plan ready for durable persistence.
  * @throws RepositoryRunError when paths, deletion intent, or init shape is invalid.
@@ -143,6 +151,7 @@ export function createRepositoryPlan(
   proposed: ProposedRepositoryPlan,
   claimIssues: readonly GroundingIssue[],
   requiredRewritePages: readonly string[] = [],
+  lockedPagePaths?: readonly string[],
   wikiPaths: RepositoryWikiPaths = DEFAULT_PAGE_JOB_WIKI_PATHS,
 ): RepositoryRunPlan {
   const pages = proposed.pages.map((page) =>
@@ -197,13 +206,15 @@ export function createRepositoryPlan(
 
   if (mode === "update") {
     const deleted = new Set(deletePages);
-    addRequiredClaimIssueJobs(
-      pages,
-      pagePaths,
-      deleted,
-      claimIssues,
-      wikiPaths,
-    );
+    if (!proposed.deferUnplannedClaimIssues) {
+      addRequiredClaimIssueJobs(
+        pages,
+        pagePaths,
+        deleted,
+        claimIssues,
+        wikiPaths,
+      );
+    }
     addRequiredRewriteJobs(
       pages,
       pagePaths,
@@ -211,6 +222,29 @@ export function createRepositoryPlan(
       requiredRewritePages,
       wikiPaths,
     );
+  } else if (proposed.deferUnplannedClaimIssues) {
+    throw new RepositoryRunError(
+      "invalid_input",
+      "Init cannot defer Claim issues.",
+    );
+  }
+
+  if (lockedPagePaths) {
+    const allowed = new Set(lockedPagePaths);
+    const outside = [
+      ...pagePaths,
+      ...pages.flatMap((page) => page.relatedPages),
+    ].filter((page) => !allowed.has(page));
+    const missing =
+      mode === "init"
+        ? lockedPagePaths.filter((page) => !pagePaths.has(page))
+        : [];
+    if (deletePages.length || outside.length || missing.length) {
+      throw new RepositoryRunError(
+        "invalid_input",
+        `Preserve the existing page layout. Remove deletions: ${JSON.stringify(deletePages)}. Remove unexpected paths: ${JSON.stringify(outside)}. Include missing pages: ${JSON.stringify(missing)}.`,
+      );
+    }
   }
 
   // Quickstart is the synthesis/navigation page; generate it after domain pages.
@@ -221,7 +255,14 @@ export function createRepositoryPlan(
     return compareCodeUnits(left.path, right.path);
   });
 
-  return { pages, deletePages };
+  const deferredClaimPages = proposed.deferUnplannedClaimIssues
+    ? uniqueSorted(
+        claimIssues.map((issue) =>
+          normalizeWikiPagePath(issue.page, wikiPaths),
+        ),
+      ).filter((page) => !pagePaths.has(page) && !deletePages.includes(page))
+    : [];
+  return { pages, deletePages, deferredClaimPages };
 }
 
 /**
@@ -460,6 +501,7 @@ export async function reconcilePageClaims(
   const existingById = new Map(existing.map((claim) => [claim.id, claim]));
   const targetedExistingIds = new Set<string>();
   const proposedFingerprints = new Set<string>();
+  const proposedResources = new Set<string>();
   const operations: ClaimOperation[] = [];
 
   const targetExisting = (rawId: string, decision: string): InspectedClaim => {
@@ -503,6 +545,9 @@ export async function reconcilePageClaims(
       if (sameClaim(current, proposed)) {
         operations.push({ op: "confirm", id: current.id });
       } else {
+        for (const { resource } of proposed.evidence) {
+          proposedResources.add(resource);
+        }
         const statementChanged = current.statement !== proposed.statement;
         const evidenceChanged = !sameEvidence(
           current.evidence,
@@ -525,6 +570,9 @@ export async function reconcilePageClaims(
       const current = targetExisting(exactExisting.id, "confirm");
       operations.push({ op: "confirm", id: current.id });
     } else {
+      for (const { resource } of proposed.evidence) {
+        proposedResources.add(resource);
+      }
       operations.push({
         op: "add",
         statement: proposed.statement,
@@ -563,6 +611,23 @@ export async function reconcilePageClaims(
     throw new RepositoryRunError(
       "invalid_input",
       `Completed factual page ${page} must retain or establish at least one material Claim.`,
+    );
+  }
+
+  const wholeFiles: string[] = [];
+  for (const resource of proposedResources) {
+    if (
+      resource.startsWith(REPOSITORY_EVIDENCE_PREFIX) &&
+      !parseRepositoryEvidenceResource(resource).range &&
+      (await session.evidenceResolves(resource))
+    ) {
+      wholeFiles.push(resource);
+    }
+  }
+  if (wholeFiles.length > 0) {
+    throw new RepositoryRunError(
+      "invalid_input",
+      `Evidence must cite the lines that support the Claim, e.g. repo://src/agent/index.ts#L12-L18. Whole-file evidence: ${wholeFiles.sort(compareCodeUnits).join(", ")}`,
     );
   }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Text, useInput, useStdout } from "ink";
 import type { OpenWikiCommand } from "../../agent/types.js";
 import type { CredentialDiagnostic } from "../../config/env.js";
@@ -477,7 +477,7 @@ function ExplorationMap({
 
 function useTerminalRows(): number {
   const { stdout } = useStdout();
-  const terminalStdout = stdout;
+  const terminalStdout = stdout as NodeJS.WriteStream;
   const [terminalRows, setTerminalRows] = useState(
     terminalStdout.rows ?? DEFAULT_TERMINAL_ROWS,
   );

@@ -26,6 +26,7 @@ import {
   OPENAI_API_KEY_ENV_KEY,
   OPENROUTER_API_KEY_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_PROVIDER_ENV_KEY,
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
@@ -75,6 +76,7 @@ const KEYS_UNDER_TEST = [
   OPENROUTER_API_KEY_ENV_KEY,
   OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_PROVIDER_ENV_KEY,
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
@@ -452,6 +454,19 @@ describe("getCredentialDiagnostics", () => {
     ).toBe('"api://gateway/.default"');
   });
 
+  test("shows the page model call limit and flags invalid values", async () => {
+    await env.saveOpenWikiEnv({ [OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]: "0" });
+    const diagnostics = await env.getCredentialDiagnostics();
+    expect(
+      diagnostics.find(
+        (entry) => entry.key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
+      ),
+    ).toMatchObject({
+      preview: '"0"',
+      warnings: ["invalid page model call limit"],
+    });
+  });
+
   test("includes the provider and each credential key in display order", async () => {
     const diagnostics = await env.getCredentialDiagnostics();
     const keys = diagnostics.map((entry) => entry.key);
@@ -641,6 +656,18 @@ describe("getCredentialDiagnostics", () => {
 
     const diagnostics = await env.getCredentialDiagnostics();
     const entry = diagnostics.find((item) => item.key === BOB_BASE_URL_ENV_KEY);
+
+    expect(entry?.preview).toBe('"not-a-url"');
+    expect(entry?.warnings).toContain("invalid base URL");
+  });
+
+  test("validates the OpenRouter base URL as a non-secret setting", async () => {
+    await env.saveOpenWikiEnv({ OPENROUTER_BASE_URL: "not-a-url" });
+
+    const diagnostics = await env.getCredentialDiagnostics();
+    const entry = diagnostics.find(
+      (item) => item.key === "OPENROUTER_BASE_URL",
+    );
 
     expect(entry?.preview).toBe('"not-a-url"');
     expect(entry?.warnings).toContain("invalid base URL");

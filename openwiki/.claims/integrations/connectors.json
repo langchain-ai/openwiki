@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d4a289b0667bdab4f7d9d818d09d02d52eb42e2277f2cd43cbab5daf10d676fb",
+  "pageVersion": "sha256:ad0cc7f2147d733aa872b829bc752242e7c9c932d98bcad27266e04a4fdbc46e",
   "claims": [
     {
       "id": "claim_877c98c88bd841fdb1bcd9de28cb0448",
@@ -95,7 +95,7 @@
       "statement": "createOpenWikiConnectorTools returns an empty tool array for repository (code) output mode, so codebase-documentation runs are never handed connector ingestion tools; the connector tools are wired into the agent from this factory.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L500-L500",
+          "resource": "repo://src/agent/index.ts#L518-L518",
           "version": "repo-lines-v1:sha256:7b5743d70b3818e4683d8c4a49f98fba193f8f0c964753a5a2635c123cfa65bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1NzQzZDcwYjM4MThlNDY4M2Q4YzRhNDlmOThmYmExOTNmOGYwYzk2NDc1M2E1YTI2MzVjMTIzY2ZhNjViYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1NzQzZDcwYjM4MThlNDY4M2Q4YzRhNDlmOThmYmExOTNmOGYwYzk2NDc1M2E1YTI2MzVjMTIzY2ZhNjViYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgyMzA5ODFkNzcyYWI2NmIxNzYyMzQ1OTk0NTYxNGFmNjQwMGIwOTg0ODJlNTZmYWViMTA2NTBjZWM3MmMyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQwZTJlZGRiOTE5ZDllM2RkMTczOTVhNDlhZWI0NDdlMTMwNWQzZTdjNzQ2ODU2NTk1MjM5NTgzMmM1NTU0MCJ9"
         },
         {
@@ -297,7 +297,7 @@
       "statement": "The Gmail connector (id google) is a direct-api backend that fetches recent Gmail messages via the Gmail API and requires OAuth access and refresh token env vars (OPENWIKI_GMAIL_ACCESS_TOKEN and OPENWIKI_GMAIL_REFRESH_TOKEN).",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L113-L116",
+          "resource": "repo://src/config/constants.ts#L121-L124",
           "version": "repo-lines-v1:sha256:0a9d4477f02a8bc15eaa60a09f233796ea4612fbcfbd6a6b0406583a941745fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U4MWVkOTJlYjcxMjMzNmE4ZTQ4ZGI3NDRmMTJhMDJlNzYxODA0NTM0NTRhMDExMzY2OTlhZWQ2YTIwZTI0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzMyMDUxY2Q5YTYwYWEyMGQ1Y2NiMjUzNDY2OTY4OTIzZWNlMDY4NGNkMjk5ZmExZWNkOWVlNmJiMGI4YmRiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTJkMmY0M2U3NTg1ZDFhYWVkODA2MTgzOWMwNTY1M2NiZmRhYjNjZTA4ZGFlODBhMTQzZTc5MWI1NTFkYmJmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdjMWVhYTBlMTJmM2MxZDY1YzQ0YWE5ZTAxN2RiYWNiOWJjNTFlODVmYTBmZDhlNWZiNmQzN2U0NDk2MWM3ZiJ9"
         },
         {
@@ -311,7 +311,7 @@
       "statement": "The Slack connector is a direct-api backend requiring OPENWIKI_SLACK_USER_TOKEN that fetches conversations, recent messages, and assistant search context across recent_messages, my_messages_search, and assistant_search streams.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L128-L128",
+          "resource": "repo://src/config/constants.ts#L136-L136",
           "version": "repo-lines-v1:sha256:9268117cdcd0089e156017748106e873de5acbac2ba77eab658d0e0c0a0a9c47:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI2ODExN2NkY2QwMDg5ZTE1NjAxNzc0ODEwNmU4NzNkZTVhY2JhYzJiYTc3ZWFiNjU4ZDBlMGMwYTBhOWM0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI2ODExN2NkY2QwMDg5ZTE1NjAxNzc0ODEwNmU4NzNkZTVhY2JhYzJiYTc3ZWFiNjU4ZDBlMGMwYTBhOWM0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NmOGJkZTI1ZGUzOTFlYWMyNDgzNjkxMTE0YzI4Y2E2OGRlN2Y1MmRhZDFjYmU4Y2NiNjNjMjRjZDExNmQ1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI0OWM5YWRmNzNkY2NmNzIxYzk0MzY0OGJlODA4MGE0OTJlM2YyOTFlZTEzOGNkZDBlMGRkNDZiMDYzZmM2MCJ9"
         },
         {
@@ -325,7 +325,7 @@
       "statement": "The X/Twitter connector is a direct-api backend requiring OPENWIKI_X_ACCESS_TOKEN that fetches home timeline, user posts, mentions, list posts, and bookmarks via X API v2 with OAuth user context.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L129-L129",
+          "resource": "repo://src/config/constants.ts#L137-L137",
           "version": "repo-lines-v1:sha256:73f075e9b53c2c2942aef3484f98ad290ef7ece8d226caf83aa1a5d4d8c5a4db:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNmMDc1ZTliNTNjMmMyOTQyYWVmMzQ4NGY5OGFkMjkwZWY3ZWNlOGQyMjZjYWY4M2FhMWE1ZDRkOGM1YTRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNmMDc1ZTliNTNjMmMyOTQyYWVmMzQ4NGY5OGFkMjkwZWY3ZWNlOGQyMjZjYWY4M2FhMWE1ZDRkOGM1YTRkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg4MWYzM2MyODFhMDIxYzdmYWZkZWU2MDdhZjdmYmIwNjRlYWM3YzlmNzY4ZWY2ZGIxYzAwYmEwM2QxZDNmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWUyMTFmNDU4NmM5NzFkZmMzNThhMzgyMTkxZDNlOGE4ZWQyYjc5Y2RlMWVlNDc5ODY2NTlmMGNlMmEzOGFlYiJ9"
         },
         {
@@ -339,7 +339,7 @@
       "statement": "The web-search connector is a direct-api backend requiring TAVILY_API_KEY that runs Tavily searches via the LangChain Tavily integration; it is enabled by default but produces nothing without configured queries.",
       "evidence": [
         {
-          "resource": "repo://src/config/constants.ts#L133-L133",
+          "resource": "repo://src/config/constants.ts#L141-L141",
           "version": "repo-lines-v1:sha256:75dde753071292423834078688d4caa67cc9839f5ef429fb866fbad180d24961:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkZGU3NTMwNzEyOTI0MjM4MzQwNzg2ODhkNGNhYTY3Y2M5ODM5ZjVlZjQyOWZiODY2ZmJhZDE4MGQyNDk2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVkZGU3NTMwNzEyOTI0MjM4MzQwNzg2ODhkNGNhYTY3Y2M5ODM5ZjVlZjQyOWZiODY2ZmJhZDE4MGQyNDk2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWUyMTFmNDU4NmM5NzFkZmMzNThhMzgyMTkxZDNlOGE4ZWQyYjc5Y2RlMWVlNDc5ODY2NTlmMGNlMmEzOGFlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE4NjUzM2M4NjdhNTE5YzU4Nzk5OWM3ODNiM2E1ZDhmODRlMTQzZWVjM2Q0ODdkNGM2MzhkODg1NDk0N2Q5YSJ9"
         },
         {
@@ -391,22 +391,34 @@
       "statement": "All direct-API connectors and the HTTP MCP client fetch through fetchWithResilience, which adds a per-attempt timeout and bounded exponential backoff with full jitter on 429/5xx and network errors (honoring Retry-After within a cap) while returning 401/403 and other 4xx unchanged so callers can refresh tokens instead of retrying.",
       "evidence": [
         {
-          "resource": "repo://src/connectors/http.ts#L1-L52",
-          "version": "repo-lines-v1:sha256:fdcfa611f52bef297786ddbe2d5cb49326dd97f348c91f1cd422fea9e882ff28:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ODM5Zjk2MmI1MmZhMDAyZTEzMDU0MmJjMjQ5ZDZhNTYwZThlYzVmZjQ3Mjk0ODkwZjY1ZDNlOTRhOTk1NWMifQ"
+          "resource": "repo://src/connectors/http.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:8a2a89b626a2fcbda3bde9aca04745719c7de6d0f08e1d5e93a42afcae902e88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNzAzYmQyODdkY2VhNDExODFlMjE5MTI3YmZlNTBjYmU0YmNiY2RlYzI2NTI5ODQyNzY5MDlkYTVmOTllY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YWU1ZDdiZTJhMzk2Y2U5MWNlZTYyNzlmMGQ1Y2U3Njk0MTdiZmZkZDc4YmVhNGUyMWI4YTc0MTNhNzMxMGMifQ"
         },
         {
-          "resource": "repo://src/connectors/http.ts#L95-L145",
-          "version": "repo-lines-v1:sha256:7c68756851eb1b754549dc4f725c08a2767c3c5b06b559505178233a5e782117:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNDI2ZWQ5MmM2ZmMyOWYzZWYwZjliMGI2MzUwNDc0MDNmMTI0YTQ3MDFhNjIwZGFiNWVmMGYxZDUxNTM3ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzYjZiNDQyNDQyNjE5OWJlOTVlNmIxNGRjM2IxM2M0MTAwZDViZjJhYjEzYTVlYzkyOTUyOWYyNjE5YTE0OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/connectors/http.ts#L144-L200",
+          "version": "repo-lines-v1:sha256:7c597561c2f6905335e94b11458808495af279f3bfc0e29710c8f3d1506b86ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNDI2ZWQ5MmM2ZmMyOWYzZWYwZjliMGI2MzUwNDc0MDNmMTI0YTQ3MDFhNjIwZGFiNWVmMGYxZDUxNTM3ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzYjZiNDQyNDQyNjE5OWJlOTVlNmIxNGRjM2IxM2M0MTAwZDViZjJhYjEzYTVlYzkyOTUyOWYyNjE5YTE0OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_1934699036684b68a5b420f4f71b4763",
-      "statement": "Adding a connector requires registering its id in types.ts and registry.ts and implementing a ConnectorRuntime under src/connectors/sources/, but the documented preference is to reuse custom-mcp for any read-only MCP server and add a bespoke connector only for provider-specific auth, scoping, or deterministic pulls MCP cannot express.",
+      "statement": "Adding a connector requires registering it across the codebase — the id in src/connectors/types.ts and src/connectors/registry.ts, a case in createConnectorSynthesisGuidance() in src/ingestion/ingestion.ts, the connectorId schema enums in src/connectors/tools.ts, and (for personal connectors) isKnownConnectorId() in src/setup/onboarding.ts — plus implementing a ConnectorRuntime under src/connectors/sources/<connector>.ts; the documented preference is to reuse custom-mcp for any read-only MCP server and add a bespoke connector only for provider-specific auth, scoping, or deterministic pulls MCP cannot express.",
       "evidence": [
         {
-          "resource": "repo://skills/write-connector/SKILL.md#L10-L28",
-          "version": "repo-lines-v1:sha256:fee5d1b04227766a498aa0a7fa2c708e149adf8eb20da6eec3286551d0aca964:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYzRlYzcwNmJlM2JmZTIxMTNkZWQ0MmFiZGVjNWI3MjhjMTcyOTIzNGUzMjM0YjFlMjM3NDlkMjlkMjdlNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxOGZiMzEzOWQzYWYyZjQzN2Q4ZDRmZDlmOGJhZTg4MWY0NDRhNjdkNGMxNGI2ZTcyMzZhNDAxN2Y0OWUyYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMWEyMWI4MjllZTBiMGY3MTI2ZmUzZTEzNjdlNjBmN2JhMWUwNmRjOTBiYzNmZGQ4MDUyMGE1YTJhNGNiZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMDhiNTM0NTcwOWJkZmQ0ZDlmNjM5OGQ4MjZiOGU2YTQ4NzExZmJiMzY2NzdjNTY5NzRmNzZhMmQ2MDNlZmIifQ"
+          "resource": "repo://skills/write-connector/SKILL.md#L10-L19",
+          "version": "repo-lines-v1:sha256:5108aa86f129755172c2996cae574fca25d1e17ab0968d8b1c95ff6fabdfec71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYzRlYzcwNmJlM2JmZTIxMTNkZWQ0MmFiZGVjNWI3MjhjMTcyOTIzNGUzMjM0YjFlMjM3NDlkMjlkMjdlNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMWEyMWI4MjllZTBiMGY3MTI2ZmUzZTEzNjdlNjBmN2JhMWUwNmRjOTBiYzNmZGQ4MDUyMGE1YTJhNGNiZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMmIyMDg4NmU3MGVjODYzOWZkNDI4OTlmMGQ5NzM1MjEzNjM1ODczZmFmNjZkOTcwYjA5Nzg3Y2IzMTQ3NDcifQ"
+        },
+        {
+          "resource": "repo://skills/write-connector/SKILL.md#L22-L29",
+          "version": "repo-lines-v1:sha256:a69c8322e4f872987b37502831e73e4ee19229e9d8aca399d1bcf15b23812bc0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjYWVjZmE3MzlkMmM1OTNlZjNkZTlhMWQ5OGE5ODE1OTM2YWJjOWUyNDdiYzg3ZjUzMGUxZWMxNWRhNzMzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJlZmZmMjhjNTYxNzRhOGVmNjZlYTAwNDk0NGI2ZmY2MTY4OTlmMWQ5NmExMjNjY2NlNzdhODc5NTZmMDE4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU4YTUyODllNTBhODVkZDE0MTUyMmIzMGQxZWYwNzA0MzM3YjFmODBlNzI3ZTJjZmY5N2E1YjI4YTEzMzFhNiJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/ingestion.ts#L426-L427",
+          "version": "repo-lines-v1:sha256:96fbc3d6d065657f4157c1de8cd546460974bebeda5a7f2933dbce8264bf81f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI2N2Q1ZjZmYzA3Mjk2MDNjNDQ5NmMyNjNmYTkwZmVjMTAwYWIwYjg1ODhkMmRkYjkxNzI3OTY1MzBlNTQwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM1ZTNiZmEyM2Q0N2Q4MTE5NWMxMjEwYjJkMWE0MGY0YTIyZTQwNjY1NzlhNzNmZjBjM2YyZmFhNmMyMTFmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFiYTU3MTk0ODk0MDVjZjc1ZGYyYTQ4OWNkMjMzZTg0YzM5NTE1MzhlNGE4Y2U3OWI2M2I4M2U3MzJiNTQ4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM0OGVjNzgxOGRkMjlhODUyODZhNzAwZjJkNTExNzRjYjQyNTkyYjMyMDlhNDVhYmJkZmY3MTk2MjgyMGZmYyJ9"
+        },
+        {
+          "resource": "repo://src/setup/onboarding.ts#L459-L459",
+          "version": "repo-lines-v1:sha256:853b64ec3ca14301d4fdf82c7a2b594a14099ee0aa0466dc7c1bc3e5e8202680:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIwNDBlMDk1YTk0ZTJhZGE3NGU0MjFmMzcxODc1MWE5MWE4MTBiZmQ2NmY0OGY0ZTkzOWM3Yjc0ODBlYjY3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmViZTdmNGQ2YzlkNDQ2YTA2YjVkMDU0MDljN2Y4MDA0ZmNkZmRlYTc2YzQ1NTU0ZTZmYzRhY2Y5ZjI4OTgxOCJ9"
         }
       ]
     },
@@ -415,8 +427,8 @@
       "statement": "Connector authoring rules require secrets to live in ~/.openwiki/.env referenced only by env var name (never read, logged, returned, or hardcoded), connector ids and raw paths to be validated, incremental sources to store cursors/hashes, and any wrapped MCP server to be treated as read-only.",
       "evidence": [
         {
-          "resource": "repo://skills/write-connector/SKILL.md#L30-L46",
-          "version": "repo-lines-v1:sha256:2f2a2924ef5497104228128459b49164745b899400832af508e7ffe50e8dee6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMDA0NTdiYzNjNThkZWFmNmNiMTk2NjQ0MDUzYWI0YTJjOTYzMDU1NjA3NzJiMzA1NjZhMWM4OTM1MDA2MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMTM4N2MzOWIyOTAwNDdlOTAzNmM5ODRmYjY3NjBlNWY1MTIyOWNjYWIwMGYwNTgyYmM3ZTg4NzlkMjRmOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmNjUyYzRjN2NjNTg5MTI5MDY2MjdmMWE0NmM4Yjk4MWY0NmFkYmMxNTAyNGI4YTdlZDlkODI1NWFkNWI2ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNzlhN2VkMTEwMjExN2UzN2MzMWNlZTZmNDk4YzBmODVmMGE3NDlkMTk4MzRkYmZkYzcyMjY2M2ZkM2YxN2EifQ"
+          "resource": "repo://skills/write-connector/SKILL.md#L30-L38",
+          "version": "repo-lines-v1:sha256:15094ecdfb45ca9a7e243bc263392724dc2419e0ee56a672563631338548c9e4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEwMDQ1N2JjM2M1OGRlYWY2Y2IxOTY2NDQwNTNhYjRhMmM5NjMwNTU2MDc3MmIzMDU2NmExYzg5MzUwMDYwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWExMDNmYmY4NzA3NWY1NTg4MmYxNGNkZGVjYmUyYjg1NmRiYWM1OTlhNDFmZjdjMjY3ZDc5MjIyM2Q3YjMxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2NTJjNGM3Y2M1ODkxMjkwNjYyN2YxYTQ2YzhiOTgxZjQ2YWRiYzE1MDI0YjhhN2VkOWQ4MjU1YWQ1YjZkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNlYWJiYTc0OGQ5M2ZlYWIwZTQxMzA4ZDE3NmZkZjk4ZjBiMzFlYTZlYmY2NjZhY2E2ZTIxMDYxMmRkYjgzZiJ9"
         }
       ]
     },
@@ -464,7 +476,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-10-13T08:15:00.712Z"
+    "by": "openwiki/0.10.0",
+    "at": "2026-12-19T08:04:23.900Z"
   }
 }

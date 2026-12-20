@@ -38,16 +38,18 @@ interface TestWiki {
 }
 
 /**
- * Creates an isolated repository-mode wiki backend.
+ * Creates an isolated wiki backend.
  *
  * @returns Temporary backend and its real filesystem root.
  */
-async function setupWiki(): Promise<TestWiki> {
+async function setupWiki(
+  outputMode: "repository" | "local-wiki" = "repository",
+): Promise<TestWiki> {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-finalizer-"));
   return {
     backend: new OpenWikiLocalShellBackend({
       docsOnly: true,
-      outputMode: "repository",
+      outputMode,
       rootDir,
       virtualMode: true,
     }),
@@ -139,9 +141,59 @@ describe("finalizeWikiArtifacts", () => {
     expect(operations).toEqual([
       "mermaid",
       "index_sync",
+      "link_normalization",
       "link_validation",
       "generated_provenance",
     ]);
+  });
+
+  test("normalizes old and newly authored links before stamping broken links", async () => {
+    const { backend, rootDir } = await setupWiki();
+    const options = { backend, outputMode: "repository" as const };
+    await backend.write(
+      "/openwiki/old.md",
+      "# Old\n\n[New](/openwiki/a/b/new.md)\n",
+    );
+    const prepared = await prepareWikiForAuthoring(options);
+    await backend.write(
+      "/openwiki/a/b/new.md",
+      "# New\n\n[Old](/openwiki/old.md#old)\n",
+    );
+
+    await finalizeWikiArtifacts({ ...options, prepared, at: RUN_TIMESTAMP });
+
+    const oldPage = await readFile(
+      path.join(rootDir, "openwiki/old.md"),
+      "utf8",
+    );
+    const newPage = await readFile(
+      path.join(rootDir, "openwiki/a/b/new.md"),
+      "utf8",
+    );
+    expect(oldPage).toContain("[New](a/b/new.md)");
+    expect(newPage).toContain("[Old](../../old.md#old)");
+    expect(oldPage + newPage).not.toContain("openwiki: broken internal link");
+  });
+
+  test("leaves local-wiki root paths alone", async () => {
+    const { backend, rootDir } = await setupWiki("local-wiki");
+    const options = { backend, outputMode: "local-wiki" as const };
+    const prepared = await prepareWikiForAuthoring(options);
+    await backend.write("/guide.md", "# Guide\n\n[Guide](/guide.md)\n");
+    const operations: WikiFinalizerOperation[] = [];
+    await finalizeWikiArtifacts({
+      ...options,
+      prepared,
+      at: RUN_TIMESTAMP,
+      runOperation: (operation, task) => {
+        operations.push(operation);
+        return task();
+      },
+    });
+    expect(operations).not.toContain("link_normalization");
+    await expect(
+      readFile(path.join(rootDir, "guide.md"), "utf8"),
+    ).resolves.toContain("[Guide](/guide.md)");
   });
 
   test("uses direct runners to repair and reconcile the authored wiki", async () => {

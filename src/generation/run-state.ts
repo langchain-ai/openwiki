@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { PersistedPreparedWikiState } from "../agent/wiki-finalizer.js";
 import type { UpdateMetadata } from "../agent/types.js";
 import { normalizeWikiPagePath } from "../claims/brains/code/paths.js";
+import { renameAtomicFile } from "../platform/atomic-rename.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
 import {
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
@@ -125,6 +126,9 @@ export interface RepositoryRunPlan {
    * Existing pages explicitly selected for deletion by an update.
    */
   deletePages: string[];
+
+  /** Stale Claim pages intentionally left for a later full update. */
+  deferredClaimPages?: string[];
 }
 
 /**
@@ -175,6 +179,8 @@ export interface RepositoryRunState {
    * Factual pages present before this run began semantic generation.
    */
   initialPages: string[];
+
+  pageLayout?: { paths: string[]; forced: boolean };
 
   /**
    * SHA-256 identity of the source input for the active plan.
@@ -240,6 +246,7 @@ const UpdateMetadataSchema = z
     model: z.string(),
     status: z.enum(["complete", "interrupted"]),
     language: z.string().optional(),
+    layoutFingerprint: z.string().optional(),
   })
   .strict();
 
@@ -297,6 +304,10 @@ const RepositoryRunStateSchema = z
     languageChanged: z.boolean(),
     requiredRewritePages: z.array(z.string().min(1)),
     initialPages: z.array(z.string().min(1)),
+    pageLayout: z
+      .object({ paths: z.array(z.string().min(1)).min(1), forced: z.boolean() })
+      .strict()
+      .optional(),
     sourceFingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/u),
     targetGitHead: z.string().min(1).optional(),
     planningContext: z.string().min(1).optional(),
@@ -315,6 +326,7 @@ const RepositoryRunStateSchema = z
       .object({
         pages: z.array(PageJobSchema),
         deletePages: z.array(z.string()),
+        deferredClaimPages: z.array(z.string()).optional(),
       })
       .strict()
       .optional(),
@@ -393,7 +405,7 @@ export async function writeRepositoryRunState(
       encoding: "utf8",
       flag: "wx",
     });
-    await rename(temporary, file);
+    await renameAtomicFile(temporary, file);
   } finally {
     await rm(temporary, { force: true }).catch(() => undefined);
   }

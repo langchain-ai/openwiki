@@ -1,14 +1,19 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { OpenWikiLocalShellBackend } from "../agent/docs-only-backend.js";
 import { OpenWikiIgnore } from "../agent/openwiki-ignore.js";
 import type { OpenWikiRunEvent, RunContext } from "../agent/types.js";
-import type { UpdateNoopStatus } from "../agent/utils.js";
+import type {
+  RepositoryCommitContext,
+  UpdateNoopStatus,
+} from "../agent/utils.js";
 import {
   createOpenWikiContentSnapshot,
   createRepositorySourceSnapshot,
   createRunContext,
   getRepositoryChangedPaths,
+  getRepositoryCommitContext,
+  isReadableGitCommit,
   getUpdateNoopStatus,
   persistRunMetadataIfChanged,
   writeLastUpdateMetadata,
@@ -32,6 +37,7 @@ import type {
   InspectedClaim,
   PageClaims,
 } from "../claims/brains/code/types.js";
+import { resolvePreserveLayout } from "../config/constants.js";
 import { ensureCodeModeRepoSetup } from "../ingestion/code-mode.js";
 import {
   parseFrontmatterFields,
@@ -188,6 +194,14 @@ export interface RepositoryPageUpdateWindow {
   changedPaths: string[];
 
   /**
+   * Newest commit messages after the baseline, as hints for the planner.
+   *
+   * Empty for full-review windows, while `.openwikiignore` is active, and when
+   * the history lookup fails.
+   */
+  commits: RepositoryCommitContext[];
+
+  /**
    * Whether the planner must review without a bounded historical baseline.
    */
   fullReview: boolean;
@@ -261,6 +275,8 @@ export interface ActiveBeginView {
    * Repository-level OpenWiki instructions supplied to planning.
    */
   wikiGoal?: string;
+
+  lockedPagePaths?: string[];
 
   /**
    * Repository paths changed since the previous successful Git HEAD.
@@ -410,6 +426,21 @@ export function getRepositoryRunSourceCheckpoint(
   };
 }
 
+function layoutFingerprint(
+  content: string,
+  state: Pick<RepositoryRunState, "wikiGoal" | "planningContext">,
+): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        content,
+        state.wikiGoal ?? "",
+        state.planningContext?.trim() ?? "",
+      ]),
+    )
+    .digest("hex");
+}
+
 /**
  * Starts a fresh durable run or reconstructs an interrupted run.
  *
@@ -460,6 +491,13 @@ export async function beginRepositoryRun(
       getPrimaryLanguageSubtag(context.lastUpdate?.language);
   const ignore = await OpenWikiIgnore.load(input.root);
 
+  const preserveLayout = resolvePreserveLayout();
+  const claimsStore = new ClaimsStore(input.root, wikiPaths);
+  const previousPages =
+    input.mode === "init" &&
+    (preserveLayout ?? context.lastUpdate?.layoutFingerprint)
+      ? await claimsStore.discoverPages()
+      : undefined;
   const replacement =
     input.mode === "init"
       ? await beginRepositoryWikiReplacement(input.root, location)
@@ -481,7 +519,6 @@ export async function beginRepositoryRun(
       throw new Error("Repository Claims runtime was not prepared.");
     }
 
-    const claimsStore = new ClaimsStore(input.root, wikiPaths);
     const initialPages = await claimsStore.discoverPages();
     const source = await createRepositorySourceSnapshot(
       input.root,
@@ -571,6 +608,7 @@ export async function beginRepositoryRun(
               "complete",
               preflight.language,
               undefined,
+              context.lastUpdate?.layoutFingerprint,
               wikiPaths,
             );
             return {
@@ -627,6 +665,21 @@ export async function beginRepositoryRun(
       preparedWiki: serializePreparedWikiState(preparedWiki),
     };
 
+    const unchanged =
+      context.lastUpdate?.status === "complete" &&
+      context.lastUpdate.layoutFingerprint ===
+        layoutFingerprint(source.contentFingerprint, state);
+    if (preserveLayout ?? unchanged) {
+      const paths = (previousPages ?? initialPages).filter(
+        (page) => !path.posix.basename(page).startsWith("_"),
+      );
+      if (paths.length > 0) {
+        if (!paths.includes(wikiPaths.quickstartPage))
+          paths.push(wikiPaths.quickstartPage);
+        state.pageLayout = { paths, forced: preserveLayout === true };
+      }
+    }
+
     // This is the durability point. For init, the existing replacement backup
     // remains recoverable until both state and interrupted metadata are durable.
     await writeRepositoryRunState(input.root, state, wikiPaths);
@@ -639,6 +692,7 @@ export async function beginRepositoryRun(
       "interrupted",
       language,
       context.lastUpdate?.gitHead ?? null,
+      undefined,
       wikiPaths,
     );
 
@@ -706,14 +760,27 @@ function resolveRunWikiLocation(
 }
 
 /**
- * True when a backend result error indicates a file does not exist.
- *
- * Matches both the standard `"file_not_found"` error code used by some backends
- * and the human-readable `"Error: File '...' not found"` string returned by
- * DeepAgents' filesystem backends (see #765).
+ * Matches Node's `ENOENT` code where a filesystem backend places it: at the
+ * start of the message or right after the backend's own `'<path>':` prefix.
+ * Anchoring it there keeps a page whose name contains "enoent" from matching.
  */
-function isNotFoundBackendError(error: string): boolean {
-  return error === "file_not_found" || error.includes("not found");
+const ENOENT_ERROR_PATTERN = /(?:^|:\s)ENOENT:/u;
+
+/**
+ * True when a backend result error indicates a file or directory does not exist.
+ *
+ * Matches:
+ * - Standard `"file_not_found"` error code used by some backends
+ * - Human-readable `"Error: File '...' not found"` string (see #765)
+ * - Filesystem backend ENOENT messages when a file or its parent directory is missing:
+ *   e.g. `"Error deleting '...': ENOENT: no such file or directory, lstat '...'"` (see #871)
+ */
+export function isNotFoundBackendError(error: string): boolean {
+  return (
+    error === "file_not_found" ||
+    error.includes("not found") ||
+    ENOENT_ERROR_PATTERN.test(error)
+  );
 }
 
 /**
@@ -797,6 +864,14 @@ async function resumeRepositoryRun(
   // signal that new planning context may replace the prior context.
   if (!nextState.plan && input.planningContext) {
     nextState.planningContext = input.planningContext;
+  }
+  if (
+    nextState.pageLayout &&
+    !nextState.pageLayout.forced &&
+    nextState.previousLastUpdate?.layoutFingerprint !==
+      layoutFingerprint(currentSource.contentFingerprint, nextState)
+  ) {
+    delete nextState.pageLayout;
   }
   if (JSON.stringify(nextState) !== JSON.stringify(state)) {
     await writeRepositoryRunState(input.root, nextState, wikiPaths);
@@ -967,6 +1042,9 @@ async function toActiveBeginView(
     phase: run.state.phase,
     resumed,
     lastUpdate: run.state.previousLastUpdate,
+    ...(run.state.pageLayout
+      ? { lockedPagePaths: run.state.pageLayout.paths }
+      : {}),
     ...(run.state.wikiGoal ? { wikiGoal: run.state.wikiGoal } : {}),
     changedPaths,
     pageUpdateWindows,
@@ -1003,6 +1081,8 @@ async function getRepositoryPageUpdateWindows(
   const windows: RepositoryPageUpdateWindow[] = [];
   const baselines = [...pagesByBaseline.keys()].sort(compareCodeUnits);
   for (const baseline of baselines) {
+    const fullReview =
+      baseline.length === 0 || !(await isReadableGitCommit(root, baseline));
     windows.push({
       ...(baseline ? { baseGitHead: baseline } : {}),
       pages: [...(pagesByBaseline.get(baseline) ?? [])].sort(compareCodeUnits),
@@ -1012,7 +1092,10 @@ async function getRepositoryPageUpdateWindows(
         baseline || undefined,
         wikiPaths,
       ),
-      fullReview: baseline.length === 0,
+      commits: fullReview
+        ? []
+        : await getRepositoryCommitContext(root, ignore, baseline, wikiPaths),
+      fullReview,
     });
   }
   return windows;
@@ -1037,17 +1120,29 @@ async function fastForwardUnchangedRepositoryPageCoverage(
   if (!source.gitHead) return;
 
   const manifest = await readRepositoryPageManifest(root, wikiPaths);
+  // Pages usually share a baseline, and every Git lookup starts a process.
+  const unchangedByBaseline = new Map<string, boolean>();
   for (const page of [...pages].sort(compareCodeUnits)) {
     const entry = manifest.pages[page];
     if (!entry?.gitHead || entry.gitHead === source.gitHead) continue;
 
-    const changedPaths = await getRepositoryChangedPaths(
-      root,
-      ignore,
-      entry.gitHead,
-      wikiPaths,
-    );
-    if (changedPaths.length > 0) continue;
+    let unchanged = unchangedByBaseline.get(entry.gitHead);
+    if (unchanged === undefined) {
+      // An unreadable baseline (shallow clone, rewritten history) hides which
+      // paths changed, so the page keeps its checkpoint and gets reviewed.
+      unchanged =
+        (await isReadableGitCommit(root, entry.gitHead)) &&
+        (
+          await getRepositoryChangedPaths(
+            root,
+            ignore,
+            entry.gitHead,
+            wikiPaths,
+          )
+        ).length === 0;
+      unchangedByBaseline.set(entry.gitHead, unchanged);
+    }
+    if (!unchanged) continue;
 
     await recordRepositoryPageCompletion(
       root,
@@ -1079,6 +1174,7 @@ export async function submitRepositoryPlan(
       input,
       run.claimsRuntime.issues,
       run.state.requiredRewritePages,
+      undefined,
       run.wikiPaths,
     );
     if (!samePlanIgnoringJobIds(run.state.plan, proposed)) {
@@ -1102,6 +1198,7 @@ export async function submitRepositoryPlan(
     input,
     run.claimsRuntime.issues,
     run.state.requiredRewritePages,
+    run.state.pageLayout?.paths,
     run.wikiPaths,
   );
   const nextState: RepositoryRunState = {
@@ -1137,6 +1234,7 @@ function samePlanIgnoringJobIds(
       }),
     ),
     deletePages: [...plan.deletePages],
+    deferredClaimPages: [...(plan.deferredClaimPages ?? [])],
   });
   return JSON.stringify(simplify(left)) === JSON.stringify(simplify(right));
 }
@@ -1352,6 +1450,7 @@ export async function skipRepositoryPage(
       "interrupted",
       run.state.language,
       run.state.baseGitHead ?? null,
+      undefined,
       run.wikiPaths,
     );
 
@@ -1508,11 +1607,12 @@ export async function submitRepositoryPage(
       // worker may be mid-edit on them, so projecting a verification stamp
       // into their front matter or rehashing their sidecar here would record
       // transient bytes. Their own submit (or finish) finalizes them.
-      const otherPendingPages = new Set(
-        latestPlan.pages
+      const otherPendingPages = new Set([
+        ...latestPlan.pages
           .filter(({ id, status }) => status === "pending" && id !== current.id)
           .map(({ path }) => path),
-      );
+        ...(latestPlan.deferredClaimPages ?? []),
+      ]);
       await run.claimsRuntime.finalize(run.state.startedAt, otherPendingPages);
       await assertPageClaimsDurable(run, current.path);
     } catch (error) {
@@ -1781,8 +1881,17 @@ export async function finishRepositoryRun(
       "Every skipped OpenWiki page job requires its original page snapshot before finish.",
     );
   }
-  const skippedPages = new Set(skippedJobs.map(({ path }) => path));
-  const sourceChangedBeforeFinish = await hasRepositorySourceChanged(run);
+  const skippedPages = new Set([
+    ...skippedJobs.map(({ path }) => path),
+    ...(plan.deferredClaimPages ?? []),
+  ]);
+  const sourceBeforeFinish = await createRepositorySourceSnapshot(
+    run.root,
+    run.ignore,
+    run.wikiPaths,
+  );
+  const sourceChangedBeforeFinish =
+    sourceBeforeFinish.fingerprint !== run.state.sourceFingerprint;
   const producerActorsByPage = new Map<string, string>();
   for (const [page, entry] of Object.entries(
     (await readRepositoryPageManifest(run.root, run.wikiPaths)).pages,
@@ -1823,7 +1932,11 @@ export async function finishRepositoryRun(
     at: run.state.startedAt,
     producerActor: run.state.actor.producerActor,
     producerActorsByPage,
-    claimSources: run.claimsRuntime.session.getEvidenceResourcesByPage(),
+    claimSources: new Map(
+      [...run.claimsRuntime.session.getEvidenceResourcesByPage()].filter(
+        ([page]) => !skippedPages.has(page),
+      ),
+    ),
     runOperation: captureFrontmatterReport,
     wikiPaths: run.wikiPaths,
   });
@@ -1857,8 +1970,11 @@ export async function finishRepositoryRun(
     preserveSourcePages,
     run.wikiPaths,
   );
+  const finalSource = sourceChangedBeforeFinish
+    ? undefined
+    : await createRepositorySourceSnapshot(run.root, run.ignore, run.wikiPaths);
   const sourceChanged =
-    sourceChangedBeforeFinish || (await hasRepositorySourceChanged(run));
+    finalSource?.fingerprint !== run.state.sourceFingerprint;
   if (skippedPages.size > 0 || sourceChanged) {
     await writeLastUpdateMetadata(
       run.state.mode,
@@ -1868,6 +1984,7 @@ export async function finishRepositoryRun(
       "interrupted",
       run.state.language,
       run.state.baseGitHead ?? null,
+      undefined,
       run.wikiPaths,
     );
   } else {
@@ -1879,6 +1996,7 @@ export async function finishRepositoryRun(
       run.state.beforeContentSnapshot,
       "complete",
       run.state.language,
+      layoutFingerprint(finalSource.contentFingerprint, run.state),
       run.wikiPaths,
     );
   }
@@ -1920,23 +2038,6 @@ function emitFrontmatterReportEvent(
   if (lines.length === 0) return;
 
   onEvent({ type: "text", source: "main", text: `${lines.join("\n")}\n` });
-}
-
-/**
- * Checks whether model-visible repository source changed after planning.
- *
- * @param run - Active run carrying the source fingerprint used by its plan.
- * @returns Whether the current repository differs from the planned source.
- */
-async function hasRepositorySourceChanged(
-  run: ActiveRepositoryRun,
-): Promise<boolean> {
-  const current = await createRepositorySourceSnapshot(
-    run.root,
-    run.ignore,
-    run.wikiPaths,
-  );
-  return current.fingerprint !== run.state.sourceFingerprint;
 }
 
 /**

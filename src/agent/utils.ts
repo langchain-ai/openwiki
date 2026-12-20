@@ -235,6 +235,7 @@ export function shouldCheckUpdateNoop(options: OpenWikiRunOptions): boolean {
  * @param status - Whether the run completed or was interrupted.
  * @param language - Optional persisted documentation language.
  * @param gitHeadOverride - Optional explicit repository checkpoint.
+ * @param layoutFingerprint - Optional fingerprint of the planned page layout.
  * @param wikiPaths - Actual repository wiki path policy.
  */
 export async function writeLastUpdateMetadata(
@@ -245,6 +246,7 @@ export async function writeLastUpdateMetadata(
   status: UpdateRunStatus = "complete",
   language?: string,
   gitHeadOverride?: string | null,
+  layoutFingerprint?: string,
   wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
 ): Promise<void> {
   const metadataFile = getMetadataFilePath(cwd, outputMode, wikiPaths);
@@ -260,6 +262,7 @@ export async function writeLastUpdateMetadata(
     gitHead,
     model: modelId,
     status,
+    ...(layoutFingerprint ? { layoutFingerprint } : {}),
     ...(language ? { language } : {}),
   };
 
@@ -281,6 +284,7 @@ export async function writeLastUpdateMetadata(
  * @param snapshotBefore - Content snapshot captured before the run.
  * @param status - Whether the run completed or was interrupted.
  * @param language - Optional persisted documentation language.
+ * @param layoutFingerprint - Optional fingerprint of the planned page layout.
  * @param wikiPaths - Actual repository wiki path policy.
  * @returns Whether metadata was written.
  */
@@ -292,6 +296,7 @@ export async function persistRunMetadataIfChanged(
   snapshotBefore: OpenWikiContentSnapshot | null,
   status: UpdateRunStatus = "complete",
   language?: string,
+  layoutFingerprint?: string,
   wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
 ): Promise<boolean> {
   if (command === "chat" || snapshotBefore === null) {
@@ -306,6 +311,7 @@ export async function persistRunMetadataIfChanged(
     status,
     language,
     undefined,
+    layoutFingerprint,
     wikiPaths,
   );
 
@@ -356,6 +362,9 @@ export interface RepositorySourceSnapshot {
    * Versioned hash of every model-visible source input.
    */
   fingerprint: string;
+
+  /** Source content independent of Git HEAD and staging, for layout reuse. */
+  contentFingerprint: string;
 
   /**
    * Git commit observed by the fingerprint operation.
@@ -438,9 +447,14 @@ export async function createRepositorySourceSnapshot(
     updateFingerprintField(hash, "status-code", entry.code);
     updateFingerprintField(hash, "status-path", entry.path);
   }
+  const content = createHash("sha256");
+  const addField = (label: string, value: string | Buffer) => {
+    updateFingerprintField(hash, label, value);
+    updateFingerprintField(content, label, value);
+  };
   for (const sourcePath of visiblePaths) {
     await updateFingerprintSourceEntry(
-      hash,
+      addField,
       cwd,
       sourcePath,
       trackedPaths.has(sourcePath),
@@ -450,6 +464,7 @@ export async function createRepositorySourceSnapshot(
   const fingerprint = `sha256:${hash.digest("hex")}`;
   return {
     fingerprint,
+    contentFingerprint: content.digest("hex"),
     ...(head.startsWith("unborn:") ? {} : { gitHead: head }),
   };
 }
@@ -590,7 +605,7 @@ async function fingerprintEntryExists(filePath: string): Promise<boolean> {
  * Adds one source entry's path, kind, mode, and raw content to the hash.
  */
 async function updateFingerprintSourceEntry(
-  hash: ReturnType<typeof createHash>,
+  addField: (label: string, value: string | Buffer) => void,
   cwd: string,
   sourcePath: string,
   tracked: boolean,
@@ -603,14 +618,14 @@ async function updateFingerprintSourceEntry(
     );
   }
 
-  updateFingerprintField(hash, "path", sourcePath);
+  addField("path", sourcePath);
 
   let stats: BigIntStats;
   try {
     stats = await lstat(absolutePath, { bigint: true });
   } catch (error) {
     if (tracked && isFileNotFoundError(error)) {
-      updateFingerprintField(hash, "kind", "tracked-missing");
+      addField("kind", "tracked-missing");
       return;
     }
     throw new Error(`Unable to inspect source path ${sourcePath}.`, {
@@ -624,31 +639,23 @@ async function updateFingerprintSourceEntry(
       sourcePath,
       stats,
     );
-    updateFingerprintField(hash, "executable", file.executable ? "yes" : "no");
-    updateFingerprintField(hash, "kind", "file");
-    updateFingerprintField(hash, "bytes", file.bytes);
+    addField("executable", file.executable ? "yes" : "no");
+    addField("kind", "file");
+    addField("bytes", file.bytes);
     return;
   }
 
-  updateFingerprintField(
-    hash,
-    "executable",
-    (stats.mode & 0o111n) !== 0n ? "yes" : "no",
-  );
+  addField("executable", (stats.mode & 0o111n) !== 0n ? "yes" : "no");
   if (stats.isSymbolicLink()) {
-    updateFingerprintField(hash, "kind", "symlink");
-    updateFingerprintField(
-      hash,
-      "target",
-      await readlink(absolutePath, { encoding: "buffer" }),
-    );
+    addField("kind", "symlink");
+    addField("target", await readlink(absolutePath, { encoding: "buffer" }));
     return;
   }
   if (stats.isDirectory()) {
     // A tracked gitlink is represented by its repository path, HEAD/index
     // status, and directory kind. Normal untracked directories are expanded by
     // git ls-files --others into their contained files.
-    updateFingerprintField(hash, "kind", "directory");
+    addField("kind", "directory");
     return;
   }
   throw new Error(`Unsupported source entry type at ${sourcePath}.`);
@@ -789,6 +796,9 @@ async function readLastUpdate(
             ? parsedMetadata.gitHead
             : undefined,
         model: parsedMetadata.model,
+        ...(typeof parsedMetadata.layoutFingerprint === "string"
+          ? { layoutFingerprint: parsedMetadata.layoutFingerprint }
+          : {}),
         // Metadata written before the status field existed is treated as
         // complete so upgrades do not force a spurious re-run.
         status:
@@ -924,10 +934,29 @@ async function readSnapshotFile(filePath: string): Promise<Buffer | null> {
   }
 }
 
-async function getGitHead(cwd: string): Promise<string | undefined> {
-  const head = await runGit(cwd, ["rev-parse", "HEAD"]);
+/**
+ * Matches a full SHA-1 (40) or SHA-256 (64) Git object id.
+ */
+const GIT_OBJECT_ID_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 
-  return head.length > 0 ? head : undefined;
+/**
+ * Returns the current commit id, or undefined when HEAD does not name a commit
+ * (for example a repository with no commits yet) or Git cannot be read.
+ */
+async function getGitHead(cwd: string): Promise<string | undefined> {
+  // `runGit` merges stderr into its result, so a failed lookup would surface
+  // git's error text as the "commit id". `--verify --quiet` prints nothing and
+  // exits non-zero when HEAD is unborn; the id check rejects anything else.
+  const [head] = await runGitLines(cwd, [
+    "rev-parse",
+    "--verify",
+    "--quiet",
+    "HEAD",
+  ]);
+
+  return head !== undefined && GIT_OBJECT_ID_PATTERN.test(head)
+    ? head
+    : undefined;
 }
 
 /**
@@ -990,6 +1019,36 @@ function isUpdateMetadataStatusLine(
 }
 
 /**
+ * Returns whether a recorded baseline names a commit this clone can read.
+ *
+ * A shallow clone or rewritten history can leave a page's recorded baseline
+ * missing, and a missing baseline makes its changed paths unknowable. Callers
+ * that make lifecycle decisions from changed paths must check this first,
+ * because `getRepositoryChangedPaths` treats unreadable history as "no paths".
+ *
+ * @param cwd - Repository root.
+ * @param gitHead - Recorded baseline commit id.
+ * @returns True only for a full commit id whose commit object is present.
+ */
+export async function isReadableGitCommit(
+  cwd: string,
+  gitHead: string,
+): Promise<boolean> {
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(gitHead)) return false;
+
+  try {
+    await execFileAsync(
+      "git",
+      ["--no-pager", "cat-file", "-e", `${gitHead}^{commit}`],
+      { cwd, maxBuffer: 1024 * 1024 },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Returns best-effort repository-relative paths for planner context.
  *
  * Unlike the source fingerprint, history lookup failures intentionally produce
@@ -1042,6 +1101,128 @@ export async function getRepositoryChangedPaths(
     .filter((candidate) => !isOpenWikiPath(candidate, wikiPaths))
     .filter((candidate) => !openWikiIgnore.ignores(candidate))
     .sort(compareFingerprintStrings);
+}
+
+/**
+ * One commit message offered to the update planner as a hint.
+ */
+export interface RepositoryCommitContext {
+  /**
+   * Full commit object name.
+   */
+  sha: string;
+
+  /**
+   * Single-line subject, truncated.
+   */
+  subject: string;
+
+  /**
+   * Message body, truncated; empty when the commit has none.
+   */
+  body: string;
+}
+
+const COMMIT_CONTEXT_MAX_COMMITS = 20;
+const COMMIT_CONTEXT_MAX_SUBJECT_CHARS = 200;
+const COMMIT_CONTEXT_MAX_BODY_CHARS = 400;
+const COMMIT_CONTEXT_MAX_TOTAL_CHARS = 6000;
+
+/**
+ * Returns the newest commit messages after a baseline for planner context.
+ *
+ * The list is empty without a baseline, while `.openwikiignore` is active
+ * (messages can describe ignored paths), or when the history lookup fails.
+ *
+ * @param cwd - Absolute repository root.
+ * @param openWikiIgnore - Active repository read boundary.
+ * @param baseGitHead - Readable baseline commit, if any.
+ * @param wikiPaths - Actual repository wiki path policy.
+ * @returns At most 20 commits, newest first, within a fixed character budget.
+ */
+export async function getRepositoryCommitContext(
+  cwd: string,
+  openWikiIgnore: OpenWikiIgnore,
+  baseGitHead?: string,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
+): Promise<RepositoryCommitContext[]> {
+  if (!baseGitHead || openWikiIgnore.isActive) return [];
+
+  let stdout: string;
+  try {
+    // -z ends each commit with NUL, which a commit message cannot contain, and
+    // %s is always one line, so the sha/subject/body split cannot be forged.
+    ({ stdout } = await execFileAsync(
+      "git",
+      [
+        "--no-pager",
+        "log",
+        "-z",
+        "--no-merges",
+        "--no-show-signature",
+        `--max-count=${COMMIT_CONTEXT_MAX_COMMITS}`,
+        "--format=%H%n%s%n%b",
+        `${baseGitHead}..HEAD`,
+        // Generated wiki commits are not source intent and would use up the cap.
+        "--",
+        ".",
+        `:(exclude)${wikiPaths.directory}`,
+      ],
+      { cwd, maxBuffer: 4 * 1024 * 1024 },
+    ));
+  } catch {
+    // Commit text is planner assistance, like changed paths.
+    return [];
+  }
+
+  const commits: RepositoryCommitContext[] = [];
+  let remaining = COMMIT_CONTEXT_MAX_TOTAL_CHARS;
+  for (const record of stdout.split("\0")) {
+    if (remaining <= 0) break;
+    const [sha = "", subject = "", ...bodyLines] = record.trim().split("\n");
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(sha.trim())) continue;
+    const cleanSubject = truncateCodePoints(
+      stripControlCharacters(subject).trim(),
+      Math.min(COMMIT_CONTEXT_MAX_SUBJECT_CHARS, remaining),
+    );
+    remaining -= cleanSubject.length;
+    const body = truncateCodePoints(
+      stripControlCharacters(bodyLines.join("\n"))
+        .replace(/\n{3,}/gu, "\n\n")
+        .trim(),
+      Math.min(COMMIT_CONTEXT_MAX_BODY_CHARS, Math.max(remaining, 0)),
+    );
+    remaining -= body.length;
+    commits.push({ sha: sha.trim(), subject: cleanSubject, body });
+  }
+  return commits;
+}
+
+/**
+ * Removes control characters from commit text, keeping tab and newline.
+ *
+ * @param value - Raw commit subject or body.
+ * @returns Text without the rest of C0, DEL and C1.
+ */
+function stripControlCharacters(value: string): string {
+  return (
+    value
+      .replace(/\r/gu, "")
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/gu, "")
+  );
+}
+
+/**
+ * Truncates text without splitting a surrogate pair.
+ *
+ * @param value - Text to shorten.
+ * @param limit - Most code points to keep.
+ * @returns The text, with an ellipsis when it was shortened.
+ */
+function truncateCodePoints(value: string, limit: number): string {
+  const points = Array.from(value);
+  return points.length <= limit ? value : `${points.slice(0, limit).join("")}…`;
 }
 
 /**

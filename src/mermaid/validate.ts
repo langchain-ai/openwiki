@@ -206,8 +206,8 @@ export async function degradeInvalidMermaidFences(
  * secret-redaction boundary. It is then flattened to one line, keeping the
  * meaningful lines (the location and the `Expecting ... got ...` diagnosis) and
  * dropping only the caret-underline noise, since that diagnosis is what lets a
- * later run actually repair the diagram. Finally `--` (which would terminate an
- * HTML comment) is collapsed and the result is length-capped.
+ * later run actually repair the diagram. Finally every run of two or more hyphens (`--` would terminate an
+ * HTML comment) is collapsed to one and the result is length-capped.
  *
  * Exported for unit testing; production callers reach it via
  * `findInvalidMermaidFences`.
@@ -222,7 +222,7 @@ export function sanitizeMermaidError(error: unknown): string {
     .join(" ")
     .replace(/\s+/gu, " ")
     .trim();
-  return meaningful.replaceAll("--", "-").slice(0, 400) || "unknown error";
+  return meaningful.replace(/-{2,}/gu, "-").slice(0, 400) || "unknown error";
 }
 
 /**

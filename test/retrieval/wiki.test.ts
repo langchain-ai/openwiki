@@ -681,6 +681,49 @@ describe("repository wiki retrieval", () => {
     ]);
   });
 
+  test("keeps combining marks in heading anchors like GitHub", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, "openwiki/architecture/translation.md"),
+      page({
+        title: "Translation",
+        description: "Translated page behavior.",
+        source: "src/translation.ts",
+        body: [
+          "## हिन्दी अनुवाद",
+          "",
+          "The Hindi token is SAFFRON_HINDI.",
+          "",
+          "## Café setup",
+          "",
+          "The decomposed accent token is SAFFRON_ACCENT.",
+        ].join("\n"),
+      }),
+      "utf8",
+    );
+
+    const references = [];
+    for (const query of ["SAFFRON_HINDI", "SAFFRON_ACCENT"]) {
+      const result = requireSearchResults(await searchWiki(root, { query }));
+      references.push(result.results[0]?.ref[0]);
+    }
+
+    // GitHub keeps Devanagari vowel signs and a decomposed acute accent in the anchor.
+    expect(references).toEqual([
+      "openwiki/architecture/translation.md#हिन्दी-अनुवाद",
+      "openwiki/architecture/translation.md#café-setup",
+    ]);
+
+    const read = await readWikiSections(root, {
+      page: "openwiki/architecture/translation.md",
+      sections: ["हिन्दी-अनुवाद", "café-setup"],
+    });
+    expect(read.sections.map(({ content }) => content)).toEqual([
+      "## हिन्दी अनुवाद\n\nThe Hindi token is SAFFRON_HINDI.",
+      "## Café setup\n\nThe decomposed accent token is SAFFRON_ACCENT.",
+    ]);
+  });
+
   test("linked search spans repositories and identifies results for exact reads", async () => {
     const workspace = await mkdtemp(
       path.join(os.tmpdir(), "openwiki-retrieval-"),
@@ -885,6 +928,59 @@ describe("repository wiki retrieval", () => {
         sections: ["hidden"],
       }),
     ).rejects.toThrow("non-structural Markdown path");
+  });
+
+  test("excludes pages whose status is not current but keeps drafts", async () => {
+    // OKF §5.4: a value outside the vocabulary is not stable, so it is excluded
+    // like `deprecated`; `draft` is still current knowledge.
+    const root = await createRoot();
+    for (const [name, status] of [
+      ["reviewed", "reviewed"],
+      ["draft", "draft"],
+    ]) {
+      await writeFile(
+        path.join(root, `openwiki/architecture/${name}.md`),
+        page({
+          title: name,
+          description: `${name} notes.`,
+          source: `src/${name}.ts`,
+          body: `## Notes\n\n${name}only`,
+        }).replace("type: guide", `type: guide\nstatus: ${status}`),
+        "utf8",
+      );
+    }
+
+    await expect(searchWiki(root, { query: "reviewedonly" })).resolves.toEqual({
+      results: [],
+    });
+    const drafts = requireSearchResults(
+      await searchWiki(root, { query: "draftonly" }),
+    );
+    expect(drafts.results.flatMap((result) => result.ref)).toEqual([
+      "openwiki/architecture/draft.md#notes",
+    ]);
+  });
+
+  test("searches a scalar tags value as one tag", async () => {
+    // OKF §11.2 rule 2: a scalar `tags` value is one tag.
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, "openwiki/architecture/service.md"),
+      page({
+        title: "Service",
+        description: "Service operation guide.",
+        source: "src/service.ts",
+        body: "## Logging\n\nLogs go to stdout.",
+      }).replace("type: guide", "type: guide\ntags: zanzibar"),
+      "utf8",
+    );
+
+    const response = requireSearchResults(
+      await searchWiki(root, { query: "zanzibar" }),
+    );
+    expect(response.results.flatMap((result) => result.ref)).toEqual([
+      "openwiki/architecture/service.md#logging",
+    ]);
   });
 
   test("read rejects structural pages and unknown sections", async () => {
