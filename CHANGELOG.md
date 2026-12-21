@@ -1,5 +1,11 @@
 # openwiki
 
+## 0.11.0
+
+### Minor Changes
+
+- [#994](https://github.com/langchain-ai/openwiki/pull/994) [`c4e4720`](https://github.com/langchain-ai/openwiki/commit/c4e4720a7e70ed3f4976efbd8cd1b68b89566559) Thanks [@colifran](https://github.com/colifran)! - feat: support configurable wiki directories
+
 ## 0.10.1
 
 ### Patch Changes

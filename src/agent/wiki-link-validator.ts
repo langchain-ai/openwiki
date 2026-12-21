@@ -1,6 +1,17 @@
 import type { BackendProtocolV2, FileInfo } from "deepagents";
 import path from "node:path";
+import {
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  RepositoryWikiPaths,
+} from "../repository-wiki/paths.js";
 import type { OpenWikiOutputMode } from "./types.js";
+
+/**
+ * Unchanged repository wiki policy used by compatibility callers.
+ */
+const DEFAULT_LINK_VALIDATOR_WIKI_PATHS = new RepositoryWikiPaths(
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+);
 
 /**
  * Reserved or control files that never carry agent-authored concept links.
@@ -94,11 +105,17 @@ export interface WikiLinkReport {
   stampedFiles: string[];
 }
 
-/** Converts repository-root Markdown destinations before validating the generated wiki. */
+/**
+ * Converts repository-root Markdown destinations before validating the generated wiki.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param wikiPaths - Actual repository wiki path policy.
+ */
 export async function normalizeRepositoryWikiLinks(
   backend: BackendProtocolV2,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_LINK_VALIDATOR_WIKI_PATHS,
 ): Promise<void> {
-  const pages = await collectMarkdownFiles(backend, "/openwiki", {
+  const pages = await collectMarkdownFiles(backend, wikiPaths.canonicalRoot, {
     includeIndexes: true,
   });
   for (const sourcePath of pages) {
@@ -143,12 +160,18 @@ function normalizePageLinks(sourcePath: string, content: string): string {
  * Each broken link is preceded by an HTML comment so a later update run can
  * find it inline and repair the href. Existing stamps are cleared first, so a
  * fixed link leaves no residual comment.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param outputMode - Current wiki target.
+ * @param wikiPaths - Actual repository wiki path policy.
+ * @returns Link validation counts and rewritten page paths.
  */
 export async function validateWikiInternalLinks(
   backend: BackendProtocolV2,
   outputMode: OpenWikiOutputMode,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_LINK_VALIDATOR_WIKI_PATHS,
 ): Promise<WikiLinkReport> {
-  const wikiRoot = outputMode === "local-wiki" ? "/" : "/openwiki";
+  const wikiRoot = outputMode === "local-wiki" ? "/" : wikiPaths.canonicalRoot;
   const report: WikiLinkReport = {
     filesScanned: 0,
     linksChecked: 0,
@@ -264,7 +287,7 @@ export function stampBrokenLinks(
  * wiki subtree: a wiki page may legitimately link out to a repo file (a design
  * doc, source file, etc.), but must not climb above the backend root.
  *
- * In `repository` mode, a root-absolute path (e.g. `/openwiki/foo.md`) is
+ * In `repository` mode, a root-absolute path below the configured wiki root is
  * flagged outright, before existence is even checked: it happens to resolve
  * against this validator's repo-rooted backend, but no real consumer reads it
  * that way. A coding agent reading the page relative to its own directory,
