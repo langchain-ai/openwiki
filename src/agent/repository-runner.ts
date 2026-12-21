@@ -363,16 +363,39 @@ function createHistoricalToolOmissionNotice(omittedChars: number): string {
  * Estimates the characters a message contributes to the prompt, including the
  * arguments of an assistant's tool calls, where `write_file` and `edit_file`
  * carry whole page bodies.
+ *
+ * Anthropic replies also keep each tool call, arguments included, as a
+ * `tool_use` content block, and the provider sends that block only once, so a
+ * tool call already counted in the content is not counted again.
  */
 function estimatedMessageChars(message: BaseMessage): number {
   const contentChars =
     typeof message.content === "string"
       ? message.content.length
       : JSON.stringify(message.content ?? "").length;
-  const toolCallChars = AIMessage.isInstance(message)
-    ? JSON.stringify(message.tool_calls ?? []).length
-    : 0;
-  return contentChars + toolCallChars;
+  if (!AIMessage.isInstance(message)) return contentChars;
+
+  const toolUseIds = toolUseBlockIds(message.content);
+  const uncountedToolCalls = (message.tool_calls ?? []).filter(
+    (call) => call.id === undefined || !toolUseIds.has(call.id),
+  );
+  return contentChars + JSON.stringify(uncountedToolCalls).length;
+}
+
+/** Collects the ids of `tool_use` blocks in an `AIMessage` content array. */
+function toolUseBlockIds(content: BaseMessage["content"]): Set<string> {
+  const ids = new Set<string>();
+  if (typeof content === "string") return ids;
+  for (const block of content as readonly unknown[]) {
+    if (
+      isRecord(block) &&
+      block.type === "tool_use" &&
+      typeof block.id === "string"
+    ) {
+      ids.add(block.id);
+    }
+  }
+  return ids;
 }
 
 function toolResultText(content: ToolMessage["content"]): string {
