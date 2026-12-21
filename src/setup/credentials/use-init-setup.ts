@@ -63,6 +63,8 @@ import {
   installConnectorSchedule,
   validateCronExpression,
 } from "../../scheduling/schedules.js";
+import { resolveRepositoryWikiLocation } from "../../repository-wiki/config.js";
+import { DEFAULT_REPOSITORY_WIKI_DIRECTORY } from "../../repository-wiki/paths.js";
 
 import {
   addSourceInstanceConfig,
@@ -152,6 +154,7 @@ export function useInitSetup({
   modelIdOverride = null,
   onComplete,
   onError,
+  requestedWikiDirectory = null,
   walkAllSteps = false,
 }: InitSetupProps): InitSetupViewProps {
   const { stdout } = useStdout();
@@ -214,7 +217,7 @@ export function useInitSetup({
   const [langsmithRegionSelectionIndex, setLangsmithRegionSelectionIndex] =
     useState(0);
   // True once the LangSmith workspaces were opened this run; guards the WYSIWYG
-  // write so an untouched setup never rewrites openwiki/.langsmith.json.
+  // write so an untouched setup never rewrites the wiki's .langsmith.json.
   const [langsmithSourcesTouched, setLangsmithSourcesTouched] = useState(false);
   // True once the user confirms a provider this session. Provider always holds a
   // default value, so a null-check cannot detect the in-session choice.
@@ -265,6 +268,9 @@ export function useInitSetup({
   const [codeRepoRoot, setCodeRepoRoot] = useState(() =>
     getDefaultCodeRepoRootPath(),
   );
+  const [codeWikiDirectory, setCodeWikiDirectory] = useState(
+    requestedWikiDirectory ?? DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  );
   // Dedicated buffer for the code-repo-path field, kept separate from the shared
   // `input` (which seedInputForStep prefills with credentials on other steps) so
   // a secret never shares the buffer that feeds the thread-id path hash.
@@ -304,6 +310,24 @@ export function useInitSetup({
   const inputDisplayWidth = getInputDisplayWidth(
     (stdout as NodeJS.WriteStream).columns,
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    resolveRepositoryWikiLocation(codeRepoRoot, requestedWikiDirectory)
+      .then((location) => {
+        if (!cancelled) setCodeWikiDirectory(location.directory);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCodeWikiDirectory(
+            requestedWikiDirectory ?? DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [codeRepoRoot, requestedWikiDirectory]);
 
   useEffect(() => {
     let cancelled = false;
@@ -540,6 +564,9 @@ export function useInitSetup({
     };
   }, [step, provider]);
 
+  /**
+   * Launches the selected provider's external CLI authentication flow.
+   */
   async function launchExternalCliLogin() {
     setExternalCliAuth({ kind: "logging-in" });
     setRawMode?.(false);
@@ -1161,6 +1188,9 @@ export function useInitSetup({
     }
   });
 
+  /**
+   * Routes keyboard input for the active menu-style wizard step.
+   */
   function handleMenuInput(key: PromptInputKey, move: () => void) {
     if (key.upArrow || key.downArrow) {
       setError(null);
@@ -1173,6 +1203,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Commits the active prompt value and advances the setup state machine.
+   */
   async function submit() {
     setError(null);
     setNotice(null);
@@ -2135,7 +2168,7 @@ export function useInitSetup({
     if (step === "final") {
       // Commit the LangSmith workspaces as the exact set (WYSIWYG add/edit/remove),
       // only when the sub-menu was opened — so an aborted or untouched setup never
-      // rewrites openwiki/.langsmith.json.
+      // rewrites the wiki's .langsmith.json.
       if (selectedMode === "code" && langsmithSourcesTouched) {
         try {
           // Freshly-entered keys go to ~/.openwiki/.env (never committed); an empty
@@ -2197,6 +2230,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Saves the selected connector's repository-facing ingestion goal.
+   */
   async function saveSelectedSourceDescription(description: string) {
     const connectorConfig =
       selectedSourceId === "web-search" || selectedSourceId === "hackernews"
@@ -2232,6 +2268,9 @@ export function useInitSetup({
     returnToSourceMenu();
   }
 
+  /**
+   * Advances setup after model selection.
+   */
   async function continueAfterModel(
     nextModelId: string,
     nextReasoningEffort: ReasoningEffortSelection,
@@ -2262,6 +2301,9 @@ export function useInitSetup({
     });
   }
 
+  /**
+   * Advances setup after provider credentials have been collected.
+   */
   async function continueAfterCredentials(options: CompleteSetupOptions) {
     await saveCredentialUpdates(options);
 
@@ -2319,6 +2361,9 @@ export function useInitSetup({
     await completeSetup(options);
   }
 
+  /**
+   * Hydrates repository-specific state after confirming a code checkout.
+   */
   function continueAfterCodeRepoConfirmed(repoRoot: string) {
     setCodeRepoRoot(repoRoot);
     // Preload committed LangSmith projects (once) so the source menu shows them
@@ -2348,6 +2393,9 @@ export function useInitSetup({
   // Continues past the code-mode source menu into the wiki brief. Walks wiki-goal
   // on --init even when set; otherwise only when unset. Seeds the existing goal so
   // Enter keeps it (idempotent).
+  /**
+   * Advances code setup after optional connector configuration.
+   */
   function advanceAfterCodeSources() {
     if (walkAllSteps || !onboardingConfig.wikiGoal) {
       setInput(
@@ -2361,6 +2409,9 @@ export function useInitSetup({
     setStep("final");
   }
 
+  /**
+   * Persists final credential changes and returns completion to the CLI.
+   */
   async function completeSetup(options: CompleteSetupOptions) {
     await saveCredentialUpdates(options);
 
@@ -2395,6 +2446,9 @@ export function useInitSetup({
     });
   }
 
+  /**
+   * Persists credential values collected during this setup run.
+   */
   async function saveCredentialUpdates(options: CompleteSetupOptions) {
     setIsSaving(true);
 
@@ -2430,6 +2484,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Runs the selected connector's authorization flow when required.
+   */
   async function authorizeSelectedSource() {
     setIsAuthRunning(true);
     setError(null);
@@ -2468,6 +2525,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Advances after validating one connector's credential inputs.
+   */
   function continueAfterSourceCredentialSetup(source: SourceSetupOption) {
     if (source.authProvider) {
       setStep("source-auth");
@@ -2543,6 +2603,9 @@ export function useInitSetup({
     setStep("source-langsmith-workspaces", { back: true });
   }
 
+  /**
+   * Resets transient source state and returns to source selection.
+   */
   function returnToSourceMenu() {
     setSourceSelectionIndex(activeSourceOptions.length);
     setSourceState({ secretValues: {} });
@@ -2557,6 +2620,9 @@ export function useInitSetup({
     setStep("source-menu", { back: true });
   }
 
+  /**
+   * Saves the local Git connector's selected repository.
+   */
   async function configureLocalGitRepo(
     repoPathInput = getDefaultLocalGitRepoPath(),
   ): Promise<Record<string, unknown>> {
@@ -2597,6 +2663,9 @@ export function useInitSetup({
     return connectorConfig;
   }
 
+  /**
+   * Validates and persists the selected ingestion schedule.
+   */
   async function saveModeSchedule(cronExpression: string) {
     setIsSaving(true);
 
@@ -2630,6 +2699,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Persists the optional global macOS wake and sleep window.
+   */
   async function saveGlobalMacPowerWindow() {
     setIsSaving(true);
 
@@ -2665,6 +2737,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Persists the complete current onboarding configuration.
+   */
   async function saveConfig(config: OpenWikiOnboardingConfig) {
     setIsSaving(true);
     try {
@@ -2677,6 +2752,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Persists mode-specific onboarding state and repository instructions.
+   */
   async function saveConfigForCurrentMode(config: OpenWikiOnboardingConfig) {
     if (!isCodeMode(config)) {
       await saveConfig(config);
@@ -2700,6 +2778,9 @@ export function useInitSetup({
     }
   }
 
+  /**
+   * Completes a manually confirmed browser-login flow.
+   */
   function submitManualLogin(pasted: string): void {
     const handle = loginHandleRef.current;
 
@@ -2746,6 +2827,7 @@ export function useInitSetup({
     loginUrl,
     codeRepoPathInput,
     codeRepoRoot,
+    codeWikiDirectory,
     externalCliAuth,
     codeRepoSelectionIndex,
     cronFieldSelectionIndex,
