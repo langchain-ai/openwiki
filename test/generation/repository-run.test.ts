@@ -1,6 +1,13 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -118,6 +125,7 @@ import {
   captureRepositoryPageSnapshot,
   finishRepositoryRun,
   inspectRepositoryPageClaims,
+  isNotFoundBackendError,
   nextRepositoryPage,
   restoreRepositoryPage,
   skipRepositoryPage,
@@ -134,7 +142,9 @@ import {
 import {
   readRepositoryRunState,
   repositoryRunStatePath,
+  writeRepositoryRunState,
 } from "../../src/generation/run-state.ts";
+import { RepositoryWikiPaths } from "../../src/repository-wiki/paths.ts";
 
 const execFileAsync = promisify(execFile);
 const ACTOR = {
@@ -305,11 +315,98 @@ async function completeCurrentPage(
     claims: [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ],
   });
 }
+
+test("shares one custom wiki path policy across durable run state", async () => {
+  const root = await createRepository();
+  const defaultRun = await beginForcedUpdate(root);
+  const wikiPaths = new RepositoryWikiPaths("docs");
+  const page = "/docs/quickstart.md";
+  const customState = JSON.parse(
+    JSON.stringify(defaultRun.state).replaceAll("/openwiki/", "/docs/"),
+  ) as typeof defaultRun.state;
+  await rm(repositoryRunStatePath(root));
+  await writeFile(
+    path.join(root, ".openwiki.json"),
+    '{"wikiDirectory":"docs"}\n',
+    "utf8",
+  );
+  await mkdir(path.join(root, "docs"), { recursive: true });
+  await writeFile(
+    path.join(root, "docs", "quickstart.md"),
+    validPage("Custom Quickstart"),
+    "utf8",
+  );
+  const store = new ClaimsStore(root, wikiPaths);
+  await store.writePage(page, {
+    schemaVersion: 1,
+    pageVersion: await store.hashPage(page),
+    claims: [],
+    verification: {
+      by: "openwiki/test",
+      at: "2026-08-23T12:00:00.000Z",
+    },
+  });
+  await writeRepositoryRunState(root, customState, wikiPaths);
+
+  const run = requireActiveRun(
+    await beginRepositoryRun({
+      root,
+      mode: "update",
+      force: true,
+      wikiLocation: {
+        directory: "docs",
+        root: path.join(root, "docs"),
+        source: "config",
+      },
+      actor: ACTOR,
+      now: () => new Date(STARTED_AT),
+    }),
+  );
+
+  expect(run.location).toMatchObject({
+    directory: "docs",
+    root: path.join(root, "docs"),
+    source: "config",
+  });
+  expect(run.wikiPaths.canonicalRoot).toBe("/docs");
+  expect(run.state.initialPages).toEqual([page]);
+  await expect(readRepositoryRunState(root, run.wikiPaths)).resolves.toEqual(
+    run.state,
+  );
+  await expect(readRepositoryRunState(root)).resolves.toBeNull();
+});
+
+test("rejects a symlinked custom wiki before repository-run I/O", async () => {
+  const root = await createRepository();
+  const external = await mkdtemp(
+    path.join(tmpdir(), "openwiki-repository-run-external-"),
+  );
+  temporaryDirectories.push(external);
+  await symlink(external, path.join(root, "docs"));
+
+  await expect(
+    beginRepositoryRun({
+      root,
+      mode: "update",
+      force: true,
+      wikiLocation: {
+        directory: "docs",
+        root: path.join(root, "docs"),
+        source: "config",
+      },
+      actor: ACTOR,
+      now: () => new Date(STARTED_AT),
+    }),
+  ).rejects.toThrow("symbolic link");
+  await expect(
+    readFile(path.join(external, ".run.json"), "utf8"),
+  ).rejects.toMatchObject({ code: "ENOENT" });
+});
 
 test("restores the exact pending Markdown and Claims snapshot", async () => {
   const root = await createRepository(["testing.md"]);
@@ -548,6 +645,77 @@ test("tolerates a human-readable not-found error from the backend when skipping 
   expect(run.state.plan?.pages[0]?.status).toBe("skipped");
 });
 
+test("isNotFoundBackendError matches error codes, prose, and ENOENT messages", () => {
+  expect(isNotFoundBackendError("file_not_found")).toBe(true);
+  expect(
+    isNotFoundBackendError("Error: File '/openwiki/page.md' not found"),
+  ).toBe(true);
+  expect(isNotFoundBackendError("Error: '/openwiki/page.md' not found")).toBe(
+    true,
+  );
+  expect(
+    isNotFoundBackendError(
+      "Error deleting '/openwiki/operations/environment-setup.md': ENOENT: no such file or directory, lstat '/Users/.../openwiki/operations'",
+    ),
+  ).toBe(true);
+  expect(isNotFoundBackendError("ENOENT: no such file or directory")).toBe(
+    true,
+  );
+  expect(isNotFoundBackendError("EACCES: permission denied")).toBe(false);
+  expect(isNotFoundBackendError("invalid_state")).toBe(false);
+});
+
+test("isNotFoundBackendError ignores a page path that merely contains the error code", () => {
+  expect(
+    isNotFoundBackendError(
+      "Error deleting '/openwiki/troubleshooting/enoent.md': EACCES: permission denied, unlink '/repo/openwiki/troubleshooting/enoent.md'",
+    ),
+  ).toBe(false);
+  expect(
+    isNotFoundBackendError(
+      "Error deleting '/openwiki/ENOENT.md': EACCES: permission denied, unlink '/repo/openwiki/ENOENT.md'",
+    ),
+  ).toBe(false);
+  expect(
+    isNotFoundBackendError(
+      "Error deleting '/openwiki/Not Found Errors.md': EACCES: permission denied, unlink '/repo/openwiki/Not Found Errors.md'",
+    ),
+  ).toBe(false);
+});
+
+test("tolerates an ENOENT missing-directory error from the backend when skipping a never-written page", async () => {
+  // Regression for #871: when a new page belongs to a directory not yet created on disk,
+  // DeepAgents filesystem backend delete() throws ENOENT during lstat traversal:
+  // `Error deleting '<path>': ENOENT: no such file or directory, lstat '<dir>'`.
+  // Rolling back a new page worker must not abort the whole run.
+  const root = await createRepository();
+  const page = "/openwiki/operations/never-written.md";
+  const run = await beginForcedUpdate(root);
+  await submitRepositoryPlan(run, {
+    pages: [
+      {
+        path: page,
+        title: "Never Written",
+        purpose:
+          "Document a page in a new subdirectory whose worker fails before writing anything.",
+      },
+    ],
+  });
+  const next = await nextRepositoryPage(run);
+  if (next.status !== "pending") throw new Error("Expected pending page.");
+
+  const snapshot = await captureRepositoryPageSnapshot(run, next.job.id);
+  expect(snapshot).toMatchObject({ path: page, markdown: null, claims: null });
+
+  const deleteSpy = vi.spyOn(run.backend, "delete").mockResolvedValue({
+    error: `Error deleting '${page}': ENOENT: no such file or directory, lstat '${path.join(root, "openwiki", "operations")}'`,
+  });
+
+  await expect(skipRepositoryPage(run, snapshot)).resolves.toBeUndefined();
+  expect(deleteSpy).toHaveBeenCalledWith(page);
+  expect(run.state.plan?.pages[0]?.status).toBe("skipped");
+});
+
 beforeEach(() => {
   failureHarness.manifestReplacements = 0;
   failureHarness.manifestWrites = 0;
@@ -559,12 +727,135 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await Promise.all(
     temporaryDirectories
       .splice(0)
       .map((directory) => rm(directory, { recursive: true, force: true })),
   );
+});
+
+describe("repository layout", () => {
+  const quickstart = {
+    path: "quickstart.md",
+    title: "Start",
+    purpose: "Navigate.",
+  };
+  const guide = {
+    path: "guide/auth.md",
+    title: "Auth",
+    purpose: "Explain auth.",
+  };
+  const moved = { ...guide, path: "auth.md" };
+  const paths = ["/openwiki/guide/auth.md", "/openwiki/quickstart.md"];
+
+  async function initWiki() {
+    const root = await createRepository();
+    const run = requireActiveRun(
+      await beginRepositoryRun({ root, mode: "init", actor: ACTOR }),
+    );
+    await submitRepositoryPlan(run, { pages: [quickstart, guide] });
+    await completeCurrentPage(run, "Auth");
+    await completeCurrentPage(run, "Start");
+    await finishRepositoryRun(run);
+    return root;
+  }
+
+  test("keeps prior paths through replacement and resume without retaining old content", async () => {
+    const root = await initWiki();
+    const input = { root, mode: "init" as const, actor: ACTOR };
+    const begun = await beginRepositoryRun(input);
+    expect(begun.view).toMatchObject({ lockedPagePaths: paths });
+    expect(requireActiveRun(begun).state.initialPages).toEqual([]);
+    const resumed = await beginRepositoryRun(input);
+    expect(resumed.view).toMatchObject({ lockedPagePaths: paths });
+    const run = requireActiveRun(resumed);
+    await expect(
+      submitRepositoryPlan(run, { pages: [quickstart] }),
+    ).rejects.toThrow("/openwiki/guide/auth.md");
+    await expect(
+      submitRepositoryPlan(run, { pages: [quickstart, moved] }),
+    ).rejects.toThrow("/openwiki/auth.md");
+    expect((await readRepositoryRunState(root))?.phase).toBe("planning");
+    await submitRepositoryPlan(run, { pages: [quickstart, guide] });
+    await completeCurrentPage(run, "Updated Auth");
+    await completeCurrentPage(run, "Start");
+    await finishRepositoryRun(run);
+    expect(await new ClaimsStore(root).discoverPages()).toEqual(paths);
+  });
+
+  test("keeps paths through a no-op and accepts in-place partial updates", async () => {
+    const root = await createRepository([guide.path]);
+    const baseline = await beginForcedUpdate(root);
+    await submitRepositoryPlan(baseline, { pages: [] });
+    await finishRepositoryRun(baseline);
+    await git(root, ["add", "openwiki"]);
+    await git(root, ["commit", "--quiet", "-m", "record wiki"]);
+    const noop = await beginRepositoryRun({
+      root,
+      mode: "update",
+      actor: ACTOR,
+    });
+    expect(noop.view.status).toBe("noop");
+    const run = await beginForcedUpdate(root);
+    await expect(
+      submitRepositoryPlan(run, { pages: [], deletePages: [guide.path] }),
+    ).rejects.toThrow("/openwiki/guide/auth.md");
+    await expect(submitRepositoryPlan(run, { pages: [moved] })).rejects.toThrow(
+      "/openwiki/auth.md",
+    );
+    await expect(
+      submitRepositoryPlan(run, {
+        pages: [{ ...guide, relatedPages: [moved.path] }],
+      }),
+    ).rejects.toThrow("/openwiki/auth.md");
+    await expect(
+      submitRepositoryPlan(run, { pages: [guide] }),
+    ).resolves.toMatchObject({ totalPages: 1 });
+  });
+
+  test("allows new paths after a source change while planning", async () => {
+    const root = await initWiki();
+    await beginForcedUpdate(root);
+    await writeFile(path.join(root, "new.ts"), "export const feature = true;");
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, { pages: [quickstart, moved] });
+  });
+
+  test("allows explicitly opting out of automatic reuse", async () => {
+    const root = await initWiki();
+    vi.stubEnv("OPENWIKI_PRESERVE_LAYOUT", "false");
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, {
+      pages: [quickstart, moved],
+      deletePages: [guide.path],
+    });
+  });
+
+  test("allows a new planning request to reorganize the wiki", async () => {
+    const root = await initWiki();
+    const run = await beginForcedUpdate(root, "Move auth to the top level.");
+    await submitRepositoryPlan(run, {
+      pages: [quickstart, moved],
+      deletePages: [guide.path],
+    });
+  });
+
+  test("can lock legacy paths even on changed source", async () => {
+    const root = await createRepository([guide.path]);
+    vi.stubEnv("OPENWIKI_PRESERVE_LAYOUT", "true");
+    const run = await beginForcedUpdate(root);
+    await expect(submitRepositoryPlan(run, { pages: [moved] })).rejects.toThrow(
+      "/openwiki/auth.md",
+    );
+    await writeFile(path.join(root, "new.ts"), "export const feature = true;");
+    vi.unstubAllEnvs();
+    const resumed = await beginForcedUpdate(root);
+    await expect(
+      submitRepositoryPlan(resumed, { pages: [moved] }),
+    ).rejects.toThrow("/openwiki/auth.md");
+  });
 });
 
 describe("beginRepositoryRun", () => {
@@ -608,6 +899,7 @@ describe("beginRepositoryRun", () => {
     expect(result.view).toMatchObject({
       status: "noop",
       mode: "update",
+      wikiDirectory: "openwiki",
       language: "en",
       updatePreflight: { shouldSkip: true },
     });
@@ -1551,7 +1843,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1567,7 +1859,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1616,7 +1908,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1649,7 +1941,7 @@ describe("repository page queue", () => {
     const claims = [
       {
         statement: "The repository has a README.",
-        evidence: [{ resource: "repo://README.md" }],
+        evidence: [{ resource: "repo://README.md#L1-L1" }],
       },
     ];
     failureHarness.stateWrites = 1;
@@ -1799,7 +2091,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1819,7 +2111,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -1889,7 +2181,7 @@ describe("repository page queue", () => {
           claims: [
             {
               statement: `Statement ${index} about the README.`,
-              evidence: [{ resource: "repo://README.md" }],
+              evidence: [{ resource: "repo://README.md#L1-L1" }],
             },
           ],
         }),
@@ -1959,7 +2251,7 @@ describe("repository page queue", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2012,7 +2304,7 @@ describe("repository page queue", () => {
         claims: [
           {
             statement: "The repository has a README.",
-            evidence: [{ resource: "repo://README.md" }],
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
           },
         ],
       }),
@@ -2128,6 +2420,46 @@ describe("finishRepositoryRun", () => {
     expect(reportText).toContain("quickstart.md");
   });
 
+  test("refreshes Claims and manifest hashes when only a legacy link changes outside the plan", async () => {
+    const root = await createRepository(["a/b/legacy.md"]);
+    const page = "/openwiki/a/b/legacy.md";
+    const store = new ClaimsStore(root);
+    await writeWikiPage(
+      root,
+      "a/b/legacy.md",
+      `${validPage("Legacy")}\n[Readme](/README.md)\n`,
+    );
+    const before = await store.hashPage(page);
+    await store.writePage(page, {
+      schemaVersion: 1,
+      pageVersion: before,
+      claims: [],
+      verification: { by: "openwiki/test", at: STARTED_AT },
+    });
+    const run = await beginForcedUpdate(root);
+    await submitRepositoryPlan(run, {
+      pages: [
+        {
+          path: "/openwiki/quickstart.md",
+          title: "Quickstart",
+          purpose: "Refresh.",
+        },
+      ],
+    });
+    await completeCurrentPage(run, "Quickstart");
+    await finishRepositoryRun(run);
+
+    const version = await store.hashPage(page);
+    expect(version).not.toBe(before);
+    const markdown = await readFile(path.join(root, page), "utf8");
+    expect(markdown).toContain("[Readme](../../../README.md)");
+    expect(markdown).not.toContain("openwiki: broken internal link");
+    expect((await store.loadPage(page))?.pageVersion).toBe(version);
+    expect(
+      (await readRepositoryPageManifest(root)).pages[page]?.pageVersion,
+    ).toBe(version);
+  });
+
   test("refreshes an untouched page version changed by finalization", async () => {
     const root = await createRepository();
 
@@ -2145,7 +2477,7 @@ describe("finishRepositoryRun", () => {
     if (next.status !== "pending") throw new Error("Expected a pending job.");
     const write = await first.backend.write(
       next.job.path,
-      `${validPage("Quickstart at run 1")}\n[Second](second.md)\n`,
+      `${validPage("Quickstart at run 1")}\n[README](repo://README.md#L1) [Second](/openwiki/second.md)\n`,
     );
     if (write.error) throw new Error(write.error);
     await submitRepositoryPage(first, {
@@ -2153,7 +2485,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2162,10 +2494,17 @@ describe("finishRepositoryRun", () => {
     const quickstartAfterFirst = (await readRepositoryPageManifest(root)).pages[
       "/openwiki/quickstart.md"
     ];
-    expect(quickstartAfterFirst).toBeDefined();
-    expect(
-      await readFile(path.join(root, "openwiki/quickstart.md"), "utf8"),
-    ).toContain("openwiki: broken internal link");
+    const store = new ClaimsStore(root);
+    const version = await store.hashPage(next.job.path);
+    expect(quickstartAfterFirst.pageVersion).toBe(version);
+    const sidecar = await store.loadPage(next.job.path);
+    expect(sidecar?.pageVersion).toBe(version);
+    expect(sidecar?.claims[0].evidence[0].resource).toBe(
+      "repo://README.md#L1-L1",
+    );
+    const markdown = await readFile(path.join(root, next.job.path), "utf8");
+    expect(markdown).toContain("[README](../README.md#L1) [Second](second.md)");
+    expect(markdown).toContain("openwiki: broken internal link [second.md]");
 
     await writeFile(path.join(root, "NOTES.md"), "# Notes\n", "utf8");
     await git(root, ["add", "NOTES.md"]);
@@ -2344,7 +2683,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2386,7 +2725,7 @@ describe("finishRepositoryRun", () => {
       claims: [
         {
           statement: "The repository has a README.",
-          evidence: [{ resource: "repo://README.md" }],
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
         },
       ],
     });
@@ -2405,6 +2744,7 @@ describe("finishRepositoryRun", () => {
       generated: { by: ACTOR.producerActor, at: STARTED_AT },
       producer_extension: "keep",
       sources: [expect.objectContaining({ resource: "repo://README.md" })],
+      status: "reviewed",
       tags: ["docs"],
       title: "Quickstart",
       type: "Guide",
@@ -2414,7 +2754,6 @@ describe("finishRepositoryRun", () => {
       "description",
       "resource",
       "timestamp",
-      "status",
       "stale_after",
     ]) {
       expect(fields).not.toHaveProperty(field);
@@ -2727,7 +3066,7 @@ describe("update hardening", () => {
       claims: [
         {
           statement: "The repository exports a new feature flag.",
-          evidence: [{ resource: "repo://src/new-feature.ts" }],
+          evidence: [{ resource: "repo://src/new-feature.ts#L1-L1" }],
         },
       ],
     });

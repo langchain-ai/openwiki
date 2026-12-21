@@ -1,7 +1,7 @@
 ---
 type: operations-reference
 title: Configuration and Environment
-description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, and provider/token/reasoning settings.
+description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, and the preserve-layout and prompt-budget settings.
 tags:
   [
     configuration,
@@ -11,15 +11,18 @@ tags:
     providers,
     reasoning,
     entra-id,
+    prompt-budget,
     operations,
   ]
 sources:
-  - id: openwiki-source-fe40bdf5ac5a95cc1c252b13
-    resource: repo://.changeset/openrouter-base-url.md
   - id: openwiki-source-049f71d42424ecd8987d5e9f
     resource: repo://src/agent/entra-auth.ts
   - id: openwiki-source-a953060a04ccefcf777de48e
     resource: repo://src/agent/index.ts
+  - id: openwiki-source-a34c01da72fb3c9bee4f3cb9
+    resource: repo://src/agent/openwiki-ignore.ts
+  - id: openwiki-source-6cb3236b8c1412a26d832fcf
+    resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c2770ac037a7f4b0116a0dc5
@@ -42,10 +45,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+  - by: openwiki/0.10.0
+    at: 2026-12-18T08:05:14.651Z
 ---
 
 # Configuration and Environment
@@ -99,8 +102,9 @@ silently drift out of sync when a new managed key is added. The Entra ID keys
 `OPENAI_COMPATIBLE_AUTH` and `OPENAI_COMPATIBLE_ENTRA_SCOPE` sit alongside the
 other OpenAI-compatible settings (`OPENAI_COMPATIBLE_STREAM_MESSAGES`,
 `OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED`, and the streaming/Responses-API
-toggles) in the managed list, and the newer `OPENWIKI_PAGE_CONCURRENCY` and
-`OPENWIKI_PROVIDER_RETRY_ATTEMPTS` keys are also present. The Bob keys
+toggles) in the managed list, and the newer `OPENWIKI_PAGE_CONCURRENCY`,
+`OPENWIKI_PROVIDER_RETRY_ATTEMPTS`, and `OPENWIKI_MAX_INPUT_TOKENS` keys are
+also present. The Bob keys
 (`BOB_API_KEY`, `BOB_BASE_URL`), Copilot keys (`COPILOT_API_KEY`,
 `COPILOT_BASE_URL`), and Mistral keys (`MISTRAL_API_KEY`, `MISTRAL_BASE_URL`)
 are managed too, so they appear in the credential diagnostics panel and are
@@ -296,6 +300,44 @@ everything; otherwise `OPENWIKI_MAX_OUTPUT_TOKENS` (if set) applies to all
 providers; otherwise Bedrock gets its 16000 default and every other provider gets
 `undefined`.
 
+### Input prompt budget
+
+`OPENWIKI_MAX_INPUT_TOKENS` caps the estimated size of the prompt a repository
+worker sends to the model, an input-side control distinct from the output-token
+caps above. `resolveMaxInputTokens` returns `undefined` when the variable is
+unset, so the feature is opt-in. When set, it must trim to a positive safe
+integer (the regex `^[1-9]\d*$` rejects fractions, exponents, hex, and zero) or
+resolution throws "Expected a positive integer." `resolveRunConfig` reads the
+resolved budget into `runConfig.maxInputTokens` (emitted on `--debug` as
+`model.maxInputTokens`) and `runOpenWikiAgent` passes it into
+`runNativeRepositoryGeneration`, which threads it to the planner and the page
+workers.
+
+`transcriptBoundingMiddleware` mounts `createTranscriptBoundingMiddleware`
+only when a budget is configured — with no budget every earlier tool result is
+kept in full, so bounding is off by default. The middleware runs before each
+model call: it estimates the prompt size in characters as
+`maxInputTokens * ESTIMATED_CHARS_PER_TOKEN` (4), counting the system prompt,
+message content, and the JSON of assistant tool calls (where `write_file`/
+`edit_file` carry whole page bodies). While the estimate fits the budget
+nothing changes; once it exceeds it, tool results from earlier turns are cut
+one at a time, oldest first, to their first
+`DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT` (2,000) characters plus an omission
+notice, stopping once the estimate drops back under half the budget
+(`CUT_TARGET_BUDGET_SHARE` = 0.5, so a `maxInputTokens` of 20000 targets
+10000 tokens). Tool results after the latest assistant message belong to the
+current turn and are never cut, and stored agent state keeps every tool result
+in full.
+Because a transcript only grows between model calls, the cut set only extends
+forward, keeping the prompt prefix sent on earlier turns stable and preserving
+provider prompt caching.
+
+In the credential diagnostics panel, `OPENWIKI_MAX_INPUT_TOKENS` is a non-secret
+key shown verbatim and validated by its own `getMaxInputTokensWarnings` validator
+(calling `resolveMaxInputTokens` and reporting "invalid input token limit"),
+distinct from the output-token validators (`getMaxOutputTokensWarnings`,
+`getBedrockMaxTokensWarnings`, `getOpenRouterMaxTokensWarnings`).
+
 ### Streaming and Responses API toggles
 
 For the `openai-compatible` provider, three independent boolean toggles control
@@ -335,6 +377,16 @@ gets `DEFAULT_PROVIDER_RETRY_ATTEMPTS` (3), while a concurrent run (more than
 one page worker) gets `PARALLEL_PROVIDER_RETRY_ATTEMPTS` (5), because
 concurrent workers make transient rate limits the common failure and need more
 headroom.
+
+`OPENWIKI_MAX_PAGE_MODEL_CALLS` (`resolveMaxPageModelCalls`) caps the total
+number of model calls a single page worker may make for one page, bounding a
+run that has gotten stuck in a retry loop. It accepts a positive safe integer
+(regex `^[1-9]\d*$`, no fractions, exponents, or hex) and defaults to
+`DEFAULT_MAX_PAGE_MODEL_CALLS` (100) when unset. `runNativeRepositoryGeneration`
+reads the resolved limit into a `PageModelCallBudget`, which the page worker
+pool consumes; when a page job exhausts its budget without submitting, the run
+records a per-attempt limit message referencing the configured value rather
+than failing the whole run.
 
 ### Reasoning effort
 
@@ -381,13 +433,52 @@ the transport from the Responses-API toggle: `responses-reasoning` when
 capability supports only `none`/`low`/`high`, so a value like `max` is rejected
 for those models even though it is valid for OpenAI GPT-5.6.
 
+### Preserve layout
+
+`OPENWIKI_PRESERVE_LAYOUT` (`resolvePreserveLayout`) controls whether a
+repository run reuses the existing on-disk wiki layout during initialization
+rather than regenerating it. It accepts `"true"` or `"false"` (case-insensitive,
+trimmed) and returns `undefined` when unset, so the setting is opt-in.
+`runNativeRepositoryGeneration` reads the resolved flag; when it is true (or
+when a previous `lastUpdate` layout fingerprint exists) the run's
+`ClaimsStore.discoverPages` recovers the prior page set so unchanged pages keep
+their existing content and placement. A value that is neither `true` nor
+`false` throws "must be true or false.", so an invalid toggle fails closed
+rather than silently regenerating the wiki.
+
+## File-exclusion glob patterns
+
+Separate from the environment variables above, repository file access is gated
+by a `.openwikiignore` file at the repository root. This is not read from
+`~/.openwiki/.env` or `process.env`; it is a per-repo configuration loaded by
+`OpenWikiIgnore.load` at the start of a run. A missing file is treated as "no
+rules" (an inactive matcher), not an error, so a repository without a
+`.openwikiignore` is unaffected.
+
+Each line is a gitignore-style pattern compiled by `OpenWikiIgnoreRule`:
+`*`/`**`/`?` globs (where `**/` spans zero or more directories and a bare `**`
+spans anything), a leading `/` (or an embedded slash) anchors the pattern to the
+repo root, a trailing `/` scopes it to directories, and a leading `!` negates a
+previously excluded path. Rules apply in file order with last-match-wins, so a
+later negated rule re-includes a path an earlier rule excluded. Matching is
+case-insensitive (`i` flag) so that case-variant spellings of an excluded path
+cannot slip past a rule on case-insensitive filesystems (macOS, Windows). Paths
+are normalized before matching (`path.posix.normalize`) so that equivalent
+spellings such as `./secrets/x`, `secrets/../secrets/x`, or backslash variants
+cannot dodge an anchored rule; `..` is collapsed so it cannot escape the repo
+root. The aggregate `OpenWikiIgnore.ignores` answer is threaded through the agent
+backend, prompt, and run context as one cohesive object so the matching
+semantics live in exactly one place; see [Agent runtime](../architecture/agent-runtime.md)
+for how the doc agent applies it.
+
 ## Credential diagnostics
 
 `getCredentialDiagnostics` produces one `CredentialDiagnostic` per key in
 `CREDENTIAL_DIAGNOSTIC_ENV_KEYS`, comparing the file value against the
 `process.env` value. Each entry reports its source — `process.env`, the env file
 path, "process.env over <file>" when both are set, or `unset` — and a
-masked preview. Non-secret settings (provider, model, token limits, page concurrency, retry
+masked preview. Non-secret settings (provider, model, token limits including
+the input prompt budget, page concurrency, retry
 attempts, base URLs, region, Google project/location, OpenRouter provider-only filter, the
 Entra auth mode and scope, the Mistral base URL, and the boolean toggles, including
 `OPENWIKI_OPENAI_COMPATIBLE_STREAM_MESSAGES` and
@@ -396,8 +487,9 @@ true secrets are previewed as a short masked fragment (or all-asterisks for shor
 values).
 
 Diagnostics surface per-key warnings through a dedicated validator per key:
-invalid provider, invalid model ID, invalid token limits (neutral, Bedrock, and
-OpenRouter each have their own validator), invalid boolean, invalid reasoning
+invalid provider, invalid model ID, invalid token limits (neutral output,
+neutral input, Bedrock, and OpenRouter each have their own validator), invalid
+boolean, invalid reasoning
 effort, invalid retry attempts, invalid page concurrency, invalid stream idle
 timeout, base-URL provider mismatches (Anthropic, Baseten, Bob, Fireworks, Mistral,
 NVIDIA, OpenAI, the OpenAI-compatible base URL, and OpenRouter — each validated
@@ -415,8 +507,8 @@ boolean" for any value that does not trim to `true` or `false`.
 value is shown verbatim in the panel and validated by its own
 `getBedrockMaxTokensWarnings` validator (which calls `resolveBedrockMaxTokens`
 and reports "invalid output token limit" on failure), distinct from the neutral
-`getMaxOutputTokensWarnings` and the OpenRouter `getOpenRouterMaxTokensWarnings`
-validators.
+`getMaxOutputTokensWarnings`, the input-budget `getMaxInputTokensWarnings`, and
+the OpenRouter `getOpenRouterMaxTokensWarnings` validators.
 
 The base-URL override keys — including `OPENROUTER_BASE_URL` — are likewise
 non-secret diagnostic keys: their values are shown verbatim (via

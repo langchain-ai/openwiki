@@ -46,10 +46,10 @@ sources:
     resource: repo://src/okf/claim-sources.ts
   - id: openwiki-source-95484b6dcd037757691dcbb2
     resource: repo://src/okf/claims-verification.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Grounded Claims
@@ -272,6 +272,18 @@ session allocates a globally unique id for. Reconciliation also refuses a result
 that would leave a completed factual page with zero Claims, so a grounded page
 always retains or establishes at least one material proposition.
 
+Every new or revised Claim must cite **supporting line ranges** — each evidence
+resource must carry a `#Lx-Ly` fragment naming the lines that support the
+proposition. After building the operation batch, `reconcilePageClaims` collects
+the resources of every `add` and changed `update`, and rejects any that resolve
+as whole-file evidence (a `repo://` resource with no line range that still
+resolves), reporting the offending resources in sorted order. A bare path such
+as `src/agent/index.ts` is never accepted; a whole-file `repo://src/agent/index.ts`
+is now rejected with a validation error. The check applies only to new and
+revised Claims: an unchanged proposed Claim folds into a `confirm` before its
+resources are collected, so resubmitting an existing whole-file-evidenced Claim
+unchanged preserves it rather than failing the line-range rule.
+
 ## On-demand full-Claim inspection
 
 `nextRepositoryPage` returns the first pending page job not excluded by the
@@ -459,12 +471,16 @@ live in `src/claims/guidance.ts` as two shared constants.
 `CLAIMS_SUBSTANCE_GUIDANCE` defines what counts as a material, atomic,
 evidence-backed proposition: one coherent, independently falsifiable idea rather
 than one file, symbol, or source line; one function or component may support
-several Claims when each records a different substantive truth; every evidence
-resource must use the canonical `repo://<repository-relative-path>` form
-(optionally with `#Lx-Ly`); and a materiality test — if the proposition were
-false, would it meaningfully change a reader's architectural model,
-implementation decision, operational expectation, or safe change plan? — gates
-inclusion, with completeness taking priority over minimizing Claim count.
+several Claims when each records a different substantive truth; specific values
+are cited at the lines containing them, with a separate line range per source
+when comparing; **every evidence resource for a new or revised Claim must cite
+the supporting lines using `repo://<repository-relative-path>#L20-L48` — a
+whole-file citation is not enough, even when reusing evidence from an earlier
+Claim, and a bare path such as `src/agent/index.ts` is invalid**; and a
+materiality test — if the proposition were false, would it meaningfully change a
+reader's architectural model, implementation decision, operational expectation,
+or safe change plan? — gates inclusion, with completeness taking priority over
+minimizing Claim count.
 
 `CLAIMS_RECONCILIATION_GUIDANCE` defines the sparse-decision rules: treat a
 stale or unresolved marker as a requirement to recheck current source rather

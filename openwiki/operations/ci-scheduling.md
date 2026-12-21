@@ -35,12 +35,14 @@ sources:
     resource: repo://src/config/constants.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.9.0
+    at: 2026-12-16T08:06:54.597Z
 ---
 
 # CI Scheduling and Self-Update
@@ -227,6 +229,54 @@ and the workflow file), branched under `openwiki/update` (GitHub) or
 in the GitLab and Bitbucket examples lists the fixed path set including the
 workflow file.
 
+#### GitLab push credentials: ephemeral helper
+
+The GitLab example does **not** embed the push token in the remote URL or rely
+on shell tracing staying off. Instead, before pushing the update branch it
+writes a temporary credential helper to a `mktemp` file (mode `0700`), keeps
+shell tracing disabled with `set +x` while that helper can read the token, and
+passes it to git inline:
+
+```sh
+set +x
+credential_helper="$(mktemp)"
+trap 'rm -f "$credential_helper"' EXIT
+chmod 700 "$credential_helper"
+cat > "$credential_helper" <<'EOF'
+#!/bin/sh
+case "$1" in
+  get)
+    printf 'username=%s\n' oauth2
+    printf 'password=%s\n' "$OPENWIKI_GITLAB_TOKEN"
+    ;;
+esac
+EOF
+git -c credential.helper= -c credential.helper="$credential_helper" \
+  push "https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "$OPENWIKI_BRANCH"
+```
+
+The helper clears any inherited `credential.helper`, then answers only `get`
+requests by emitting `oauth2` as the username and the `OPENWIKI_GITLAB_TOKEN`
+CI/CD variable as the password. Because the token is read from the environment
+inside the helper rather than interpolated into the push URL, the push command
+line contains no embedded credentials (`https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git`),
+and the remote reflog and remote URL never carry the token. An `EXIT` trap
+removes the helper file, and the trap is cleared (`trap - EXIT`) immediately
+after the push so later commands are unaffected.
+
+The `OPENWIKI_GITLAB_TOKEN` should be a protected, masked CI/CD variable scoped
+with at least the `api` scope (for the merge-request call) and push access to
+the project. The merge request itself is opened through GitLab's REST API with
+`PRIVATE-TOKEN: ${OPENWIKI_GITLAB_TOKEN}`.
+
+The security test `test/gitlab-example-security.test.ts` pins this contract:
+the example must define `openwiki_update.script` as an array, must **not** match
+an `https://user:token@host` URL, must contain `set +x`, the literal
+`credential.helper="$credential_helper"` assignment, the `<<'EOF'` heredoc, the
+`"$OPENWIKI_GITLAB_TOKEN"` reference, and the credential-free push URL
+`push "https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"`. This guarantees the
+token never reaches a remote URL and is not printed while tracing is enabled.
+
 The GitHub example also models a **failure-tolerant** run. The `openwiki code
 --update` step sets `continue-on-error: true` so a failed generation does not
 abort the job; the PR step still runs (`if: ${{ !cancelled() }}`) and its body
@@ -327,9 +377,13 @@ changes to executable workflow files.
   manual dispatch always remains available.
 - **GitLab CI** has no built-in `on: schedule`; the job runs only for pipeline
   sources `schedule` or `web`, and you attach a schedule in the project's
-  CI/CD → Schedules settings.
+  CI/CD → Schedules settings. The example pushes the update branch through an
+  ephemeral credential helper (see [GitLab push credentials](#gitlab-push-credentials-ephemeral-helper))
+  so `OPENWIKI_GITLAB_TOKEN` never reaches the remote URL or shell tracing.
 - **Bitbucket Pipelines** likewise relies on a repository Pipeline schedule that
-  invokes the `openwiki-update` custom pipeline.
+  invokes the `openwiki-update` custom pipeline. Unlike the GitLab example, it
+  pushes with `https://x-token-auth:${OPENWIKI_BITBUCKET_TOKEN}@bitbucket.org/…`,
+  embedding the token in the push URL.
 
 The live GitHub workflow also builds OpenWiki from the checked-out source and
 runs `node dist/cli/cli.js code --update` rather than the published package, so
@@ -386,6 +440,14 @@ belong in integration tests):
   on an unparseable expression rather than returning junk.
 - `getSavedPowerScheduleStatus` — returns `null` when no `pmset` schedule is
   saved and mirrors the saved `pmset` fields into a status object otherwise.
+
+`test/gitlab-example-security.test.ts` statically pins the GitLab CI example's
+credential hygiene: it parses `examples/openwiki-update.gitlab-ci.yml` and asserts
+`openwiki_update.script` is an array, that the file contains no
+`https://user:token@host` URL, that it contains `set +x`, the
+`credential.helper="$credential_helper"` assignment, the `<<'EOF'` heredoc, the
+`"$OPENWIKI_GITLAB_TOKEN"` reference, and the credential-free push URL
+`push "https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"`.
 
 The shared LangSmith thread grouping that gives one trace thread per update is
 pinned by the repository-runner suite, not the scheduling suite; see
