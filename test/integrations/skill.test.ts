@@ -42,7 +42,9 @@ function hasWord(text: string, word: string): boolean {
   return new RegExp(`\\b${escaped}\\b`).test(text);
 }
 
-function formatSchemaParams(schema: { shape: Record<string, { isOptional(): boolean }> }): string {
+function formatSchemaParams(schema: {
+  shape: Record<string, { isOptional(): boolean }>;
+}): string {
   return Object.entries(schema.shape)
     .map(([name, field]) => (field.isOptional() ? `${name}?` : name))
     .join(", ");
@@ -181,14 +183,24 @@ describe("canonical OpenWiki host skill", () => {
       expect(u.section.codes()).toContain(
         "git -C <path> rev-parse --show-toplevel",
       );
+      expect(u.section.text).toContain("user explicitly asks");
+      expect(u.section.text).toContain("pass that value as `wikiDirectory`");
+      expect(u.section.text).toContain("Never\n   infer a directory");
       expect(u.section.codes()).toContain('status: "noop"');
       expect(u.section.text).toContain("sourceChanged: true");
       expect(u.section.text).toContain("trace representative end-to-end flows");
+      expect(u.section.text).toContain(
+        "focused tests and neighboring implementations",
+      );
       expect(u.section.text).toContain("use hierarchical paths");
+      expect(u.section.text).toContain("instead of a flat dump");
       expect(u.section.text).toContain("populate `relatedPages`");
       expect(u.section.text).toContain(
-        "write exactly the assigned Markdown page",
+        "avoid exhaustive file-by-file inventory",
       );
+      expect(u.section.text).toContain("write exactly the actual `job.path`");
+      expect(u.section.text).toContain("only sparse decisions");
+      expect(u.section.text).toContain("retained automatically");
     },
   );
 
@@ -224,6 +236,17 @@ describe("canonical OpenWiki host skill", () => {
     expect(u.section.text).toContain(
       "final page body and reconciled Claim set consistent",
     );
+    expect(u.section.text).toContain(
+      "must retain or establish at least one material",
+    );
+    expect(u.section.text).toContain(
+      "New and revised Claims must cite the supporting lines",
+    );
+    expect(u.section.text).toContain("repo://src/auth.ts#L20-L48");
+    expect(u.section.text).toContain("Every resource\nMUST begin with repo://");
+    expect(u.section.text).toContain(
+      "never submit a bare\npath such as src/auth.ts",
+    );
   });
 
   unit(
@@ -236,7 +259,7 @@ describe("canonical OpenWiki host skill", () => {
         expect(toolNames).toContain(mentioned);
       }
       expect(u.section.text).not.toContain("openwiki_resolve_claims");
-      expect(u.section.text).toContain("Never directly edit openwiki/.claims");
+      expect(u.section.text).toContain("configured wiki's `.claims`");
       expect(u.section.text).toContain(
         "Never create or edit a wiki page other than the current",
       );

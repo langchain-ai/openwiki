@@ -95,7 +95,9 @@ unit(
       ).toBe(true);
     }
 
-    const modes = [...new Set(CONNECTOR_IDS.map((id) => registry[id].mode))].sort();
+    const modes = [
+      ...new Set(CONNECTOR_IDS.map((id) => registry[id].mode)),
+    ].sort();
     u.syncMatch(
       /mode \([^)]+\)/,
       `mode (${modes.map((mode) => `"${mode}"`).join(" | ")})`,
@@ -124,7 +126,10 @@ unit(
       [...personalIds].sort(),
     );
 
-    u.syncMatch(/Secrets live in [^\s]+/, `Secrets live in ${openWikiEnvDisplayPath}`);
+    u.syncMatch(
+      /Secrets live in [^\s]+/,
+      `Secrets live in ${openWikiEnvDisplayPath}`,
+    );
     expect(
       getConnectorRawDir("slack").endsWith(
         path.join("connectors", "slack", "raw"),

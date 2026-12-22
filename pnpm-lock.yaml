@@ -149,8 +149,8 @@ importers:
         specifier: ^3.9.6
         version: 3.10.2
       skillunit:
-        specifier: ^0.7.5
-        version: 0.7.5(typescript@6.0.3)(vitest@5.1.2)
+        specifier: ^0.7.10
+        version: 0.7.10(typescript@6.0.3)(vitest@5.1.2)
       tsx:
         specifier: ^4.23.12
         version: 4.23.15
@@ -2963,9 +2963,9 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
-  skillunit@0.7.5:
-    resolution: {integrity: sha512-dvrcVfebwvYmGmC/r+xHRf91Zj1ubCVfRfiR0b3tctYKoG81ZUsi2QjmiBPEFjU09s3KkyUSaXui0/+3WB2ENQ==}
-    engines: {node: ^22.18.0 || >=24.11.0}
+  skillunit@0.7.10:
+    resolution: {integrity: sha512-VyG0zEd96qYxj8aAbfS10f3ZNlufL+kDqHHCgtrYGKDMhlvtRODcuIoIoWLMkbVxxnpJgSFvZdF9coIVU0dF3Q==}
+    engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
       '@jest/globals': '*'
@@ -2974,7 +2974,7 @@ packages:
       jasmine: '*'
       mocha: '*'
       typescript: '*'
-      vitest: '>=5'
+      vitest: '*'
     peerDependenciesMeta:
       '@jest/globals':
         optional: true
@@ -6306,7 +6306,7 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
-  skillunit@0.7.5(typescript@6.0.3)(vitest@5.1.2):
+  skillunit@0.7.10(typescript@6.0.3)(vitest@5.1.2):
     dependencies:
       yaml: 2.9.1
     optionalDependencies:

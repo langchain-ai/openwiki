@@ -1,6 +1,6 @@
 {
   "name": "openwiki",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "A CLI that uses a DeepAgents documentation agent to generate and maintain an OpenWiki for a codebase.",
   "license": "MIT",
   "type": "module",
@@ -125,7 +125,7 @@
     "jsdom": "^31.0.1",
     "mermaid": "^12.2.0",
     "prettier": "^3.9.6",
-    "skillunit": "^0.7.5",
+    "skillunit": "^0.7.10",
     "tsx": "^4.23.12",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.68.0",
