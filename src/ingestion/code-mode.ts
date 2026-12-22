@@ -1,3 +1,5 @@
+import { RepositoryWikiPaths } from "../repository-wiki/paths.js";
+import { readRepositoryLastUpdate } from "../agent/utils.js";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -40,7 +42,6 @@ const DEFAULT_CODE_MODE_CRON = "0 8 * * *";
 /**
  * Durable update timestamp filename inside a repository wiki root.
  */
-const LAST_UPDATE_FILE = ".last-update.json";
 
 // The heading and opening sentence every pre-marker (0.0.x) release wrote
 // straight into AGENTS.md / CLAUDE.md, before the managed markers existed. A
@@ -182,7 +183,12 @@ export async function runCodeModeConnectors(
 ): Promise<string | undefined> {
   const wikiLocation = await resolveRepositoryWikiLocation(repoRoot);
   // The natural window: what has happened since we last documented this repo.
-  const windowHours = windowHoursSince(await readLastUpdatedAt(wikiLocation));
+  const windowHours = windowHoursSince(
+    await readLastUpdatedAt(
+      repoRoot,
+      new RepositoryWikiPaths(wikiLocation.directory),
+    ),
+  );
   const blocks: string[] = [];
 
   for (const connector of Object.values(createConnectorRegistry())) {
@@ -249,15 +255,11 @@ function windowHoursSince(since: string | undefined): number | undefined {
  * it is absent (first run) or unreadable.
  */
 async function readLastUpdatedAt(
-  wikiLocation: RepositoryWikiLocation,
+  repoRoot: string,
+  wikiPaths: RepositoryWikiPaths,
 ): Promise<string | undefined> {
   try {
-    const text = await readFile(
-      path.join(wikiLocation.root, LAST_UPDATE_FILE),
-      "utf8",
-    );
-    const parsed = JSON.parse(text) as { updatedAt?: unknown };
-    return typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined;
+    return (await readRepositoryLastUpdate(repoRoot, wikiPaths))?.updatedAt;
   } catch {
     return undefined;
   }

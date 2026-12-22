@@ -20,6 +20,24 @@ export interface ClaimsVerificationEvent {
   at: string;
 }
 
+/** Source and completion information for one verified Markdown revision. */
+export interface PageCoverage {
+  schemaVersion: 1;
+  pageVersion: string;
+  gitHead?: string;
+  sourceFingerprint?: string;
+  contentFingerprint?: string;
+  completedBy?: string;
+  completedRunId?: string;
+  run?: {
+    command: "init" | "update";
+    model: string;
+    updatedAt: string;
+    language?: string;
+    layoutFingerprint?: string;
+  };
+}
+
 /**
  * OpenWiki-owned grounding state for one generated Markdown page.
  */
@@ -48,6 +66,9 @@ export interface PageClaims {
    * until the page actively participates in Claims reconciliation.
    */
   verification?: ClaimsVerificationEvent;
+
+  /** Repository generation coverage, absent from older Claims sidecars. */
+  coverage?: PageCoverage;
 }
 
 /**

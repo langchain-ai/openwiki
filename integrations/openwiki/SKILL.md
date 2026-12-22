@@ -134,7 +134,7 @@ If `openwiki_begin` resumes an interrupted run after repository source drift, it
 clears the prior plan and returns `phase: "planning"` so you must submit a fresh
 replacement plan rather than reusing the old one. If `openwiki_finish` returns
 `{ status: "complete", sourceChanged: true }`, the wiki was finalized without
-advancing its checkpoint (leaving `.last-update.json` marked `interrupted`);
+advancing the page’s source checkpoint;
 tell the user a follow-up `update` run is needed to reconcile the drift.
 
 ## Page quality contract
@@ -217,7 +217,7 @@ verification, and persistence.
 
 Never modify source code while generating the wiki.
 Never directly edit the configured wiki's `.claims`, `.run.json`, indexes, logs,
-generated provenance, `.last-update.json`, or OpenWiki-managed setup blocks.
+generated provenance, Claims coverage, or OpenWiki-managed setup blocks.
 Claims are submitted only through `openwiki_submit_page`.
 Never create or edit a wiki page other than the current assigned page during
 the page loop.

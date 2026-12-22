@@ -1,3 +1,6 @@
+import { RepositoryWikiPaths } from "../repository-wiki/paths.js";
+import { ClaimsStore } from "../claims/brains/code/store.js";
+import { readRepositoryPageCoverage } from "../generation/page-coverage.js";
 import {
   constants as fsConstants,
   type BigIntStats,
@@ -1527,11 +1530,20 @@ async function resolveLinkableWikiLocation(
     if (ownership.status === "unsafe" || ownership.status === "absent") {
       return null;
     }
-    return (await isRegularFile(
-      path.join(location.root, REPOSITORY_LAST_UPDATE_FILE),
-    ))
-      ? location
-      : null;
+    if (
+      await isRegularFile(path.join(location.root, REPOSITORY_LAST_UPDATE_FILE))
+    ) {
+      return location;
+    }
+    const store = new ClaimsStore(
+      directory,
+      new RepositoryWikiPaths(location.directory),
+    );
+    const coverage = await readRepositoryPageCoverage(
+      store,
+      await store.discoverPages(),
+    );
+    return coverage.size > 0 ? location : null;
   } catch (error) {
     if (error instanceof RepositoryWikiConfigError) return null;
     throw error;

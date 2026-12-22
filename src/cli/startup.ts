@@ -1,3 +1,5 @@
+import { resolveRepositoryWikiLocation } from "../repository-wiki/config.js";
+import { RepositoryWikiPaths } from "../repository-wiki/paths.js";
 import { shouldCheckUpdateNoop, getUpdateNoopStatus } from "../agent/utils.js";
 import { readCodexTokensFromEnv } from "../agent/openai-chatgpt-oauth.js";
 import type { CliCommand } from "./commands.js";
@@ -125,6 +127,7 @@ async function canSkipCleanUpdateBeforeCredentials(
   cwd: string,
 ): Promise<boolean> {
   if (
+    command.mode !== "code" ||
     command.command !== "update" ||
     command.userMessage !== null ||
     !shouldCheckUpdateNoop({ userMessage: command.userMessage })
@@ -134,10 +137,15 @@ async function canSkipCleanUpdateBeforeCredentials(
 
   try {
     const openWikiIgnore = await OpenWikiIgnore.load(cwd);
+    const location = await resolveRepositoryWikiLocation(
+      cwd,
+      command.wikiDirectory,
+    );
     const noopStatus = await getUpdateNoopStatus(
       cwd,
       openWikiIgnore,
       command.language,
+      new RepositoryWikiPaths(location.directory),
     );
 
     return noopStatus.shouldSkip;

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { render } from "ink";
 import { installCrashGuard } from "../agent/crash-guard.js";
+import { migrateLegacyCoverage } from "../generation/repository-run.js";
+import { resolveRepositoryWikiLocation } from "../repository-wiki/config.js";
+import { RepositoryWikiPaths } from "../repository-wiki/paths.js";
 import { loadOpenWikiEnv } from "../config/env.js";
 import { firstRunNoticePending } from "../telemetry/index.js";
 import {
@@ -77,7 +80,24 @@ async function runStandardCommand(
     showFirstRunNotice = await firstRunNoticePending();
   }
 
-  if (command.kind === "link") {
+  if (command.kind === "migrate-coverage") {
+    try {
+      const root = process.cwd();
+      const location = await resolveRepositoryWikiLocation(root);
+      const result = await migrateLegacyCoverage(
+        root,
+        new RepositoryWikiPaths(location.directory),
+      );
+      process.stdout.write(
+        `Migrated page coverage: ${result.migrated}. Pages requiring review: ${result.uncovered}.\n`,
+      );
+    } catch (error) {
+      process.stderr.write(
+        `${error instanceof Error ? error.message : String(error)}\n`,
+      );
+      process.exitCode = 1;
+    }
+  } else if (command.kind === "link") {
     await runLinkCommand(command);
   } else if (command.kind === "workspace") {
     await runWorkspaceCommand(command);

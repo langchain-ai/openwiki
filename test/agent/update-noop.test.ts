@@ -1,3 +1,4 @@
+import { seedCurrentCoverage } from "../support/repository-coverage.ts";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -32,6 +33,7 @@ async function createRepoWithOpenWiki(): Promise<string> {
   );
   await git(repo, ["add", "."]);
   await git(repo, ["commit", "-m", "initial"]);
+  await seedCurrentCoverage(repo);
   return repo;
 }
 
@@ -54,67 +56,32 @@ async function writeLastUpdate(
 }
 
 describe("getUpdateNoopStatus", () => {
-  test("detects a clean update with unchanged HEAD as a no-op", async () => {
+  test("detects a complete checkout without writing metadata", async () => {
     const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
-
+    const sidecar = path.join(repo, "openwiki/.claims/quickstart.json");
+    const before = await readFile(sidecar);
     const status = await getUpdateNoopStatus(repo);
-
-    expect(status.shouldSkip).toBe(true);
+    expect(status).toMatchObject({ shouldSkip: true, language: "en" });
+    expect(await readFile(sidecar)).toEqual(before);
+    await expect(
+      readFile(path.join(repo, "openwiki/.last-update.json")),
+    ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  test("does not skip a clean update that requests a different language", async () => {
+  test("requires coverage in the requested language", async () => {
     const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head, { language: "en" });
-
-    const status = await getUpdateNoopStatus(repo, undefined, "fr");
-
-    expect(status).toEqual({
+    expect(await getUpdateNoopStatus(repo, undefined, "fr")).toEqual({
       shouldSkip: false,
       reason: "output language changed",
     });
-  });
-
-  test("still skips an equivalent primary-language request", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head, { language: "en" });
-
-    const status = await getUpdateNoopStatus(repo, undefined, "en-GB");
-
-    expect(status.shouldSkip).toBe(true);
-  });
-
-  test("detects a no-op when only the committed run metadata is dirty", async () => {
-    // A committed wiki leaves openwiki/.last-update.json tracked, so the next
-    // run sees it as an unstaged modification: " M openwiki/.last-update.json".
-    const repo = await createRepoWithOpenWiki();
-    await writeLastUpdate(repo, "0".repeat(40));
-    await git(repo, ["add", "openwiki/.last-update.json"]);
-    await git(repo, ["commit", "-m", "record update"]);
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status.shouldSkip).toBe(true);
-  });
-
-  test("detects a no-op when migration only adds the page manifest", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
-    await writeFile(
-      path.join(repo, "openwiki", ".page-manifest.json"),
-      '{"schemaVersion":1,"pages":{}}\n',
-      "utf8",
-    );
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status.shouldSkip).toBe(true);
+    expect(await getUpdateNoopStatus(repo, undefined, "en-GB")).toMatchObject({
+      shouldSkip: true,
+    });
+    await seedCurrentCoverage(repo, "fr");
+    expect(await getUpdateNoopStatus(repo, undefined, "fr")).toMatchObject({
+      shouldSkip: true,
+      language: "fr",
+    });
   });
 
   test("does not skip update when the worktree has uncommitted changes", async () => {
@@ -151,46 +118,25 @@ describe("getUpdateNoopStatus", () => {
     expect(status.shouldSkip).toBe(true);
   });
 
-  test("skips update when commits since the last run only touch OpenWiki files", async () => {
+  test("skips after an index-only wiki commit", async () => {
+    const repo = await createRepoWithOpenWiki();
+    await writeFile(path.join(repo, "openwiki", "index.md"), "# Index\n");
+    await git(repo, ["add", "openwiki"]);
+    await git(repo, ["commit", "-m", "update generated index"]);
+    expect(await getUpdateNoopStatus(repo)).toMatchObject({ shouldSkip: true });
+  });
+
+  test("checks the Markdown even if legacy metadata says the run completed", async () => {
     const repo = await createRepoWithOpenWiki();
     const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
+    await writeLastUpdate(repo, head, { status: "complete" });
     await writeFile(
       path.join(repo, "openwiki", "quickstart.md"),
-      "# Quickstart\nUpdated\n",
-      "utf8",
+      "# Changed\n",
     );
-    await git(repo, ["add", "openwiki/quickstart.md"]);
-    await git(repo, ["commit", "-m", "update openwiki docs"]);
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status.shouldSkip).toBe(true);
-  });
-
-  test("does not skip update when the previous run was interrupted", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head, { status: "interrupted" });
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status).toEqual({
+    expect(await getUpdateNoopStatus(repo)).toMatchObject({
       shouldSkip: false,
-      reason: "previous update was interrupted",
     });
-  });
-
-  test("skips update when the previous complete run predates the status field", async () => {
-    // Metadata written by versions without the status field must keep
-    // behaving as a completed run and not force a spurious re-run.
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status.shouldSkip).toBe(true);
   });
 
   test("does not skip update when commits since the last run touch source files", async () => {
@@ -208,81 +154,6 @@ describe("getUpdateNoopStatus", () => {
     const status = await getUpdateNoopStatus(repo);
 
     expect(status.shouldSkip).toBe(false);
-  });
-});
-
-describe("no-op metadata refresh", () => {
-  // The fast-skip path in runOpenWikiAgent re-writes .last-update.json with the
-  // model and language surfaced by getUpdateNoopStatus. These guard that the
-  // persisted language survives that refresh: dropping it makes the next real
-  // update revert a non-English wiki back to "en".
-  async function readPersistedMetadata(
-    repo: string,
-  ): Promise<Record<string, unknown>> {
-    const raw = await readFile(
-      path.join(repo, "openwiki", ".last-update.json"),
-      "utf8",
-    );
-    return JSON.parse(raw) as Record<string, unknown>;
-  }
-
-  test("surfaces the persisted language on a skip", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head, { language: "fr" });
-
-    const status = await getUpdateNoopStatus(repo);
-
-    expect(status).toMatchObject({ shouldSkip: true, language: "fr" });
-  });
-
-  test("refresh preserves the language surfaced by the skip", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head, { language: "fr" });
-
-    const status = await getUpdateNoopStatus(repo);
-    if (!status.shouldSkip) {
-      throw new Error(`expected a skip, got: ${status.reason}`);
-    }
-
-    // Mirror runOpenWikiAgent's fast-skip refresh call exactly.
-    await writeLastUpdateMetadata(
-      "update",
-      repo,
-      status.model,
-      "repository",
-      "complete",
-      status.language,
-    );
-
-    const metadata = await readPersistedMetadata(repo);
-    expect(metadata.language).toBe("fr");
-    expect(metadata.status).toBe("complete");
-  });
-
-  test("omits language when the wiki was never tagged with one", async () => {
-    const repo = await createRepoWithOpenWiki();
-    const head = await git(repo, ["rev-parse", "HEAD"]);
-    await writeLastUpdate(repo, head);
-
-    const status = await getUpdateNoopStatus(repo);
-    if (!status.shouldSkip) {
-      throw new Error(`expected a skip, got: ${status.reason}`);
-    }
-    expect(status.language).toBeUndefined();
-
-    await writeLastUpdateMetadata(
-      "update",
-      repo,
-      status.model,
-      "repository",
-      "complete",
-      status.language,
-    );
-
-    const metadata = await readPersistedMetadata(repo);
-    expect(metadata).not.toHaveProperty("language");
   });
 });
 
