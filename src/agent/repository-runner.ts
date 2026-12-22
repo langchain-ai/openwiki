@@ -364,9 +364,9 @@ function createHistoricalToolOmissionNotice(omittedChars: number): string {
  * arguments of an assistant's tool calls, where `write_file` and `edit_file`
  * carry whole page bodies.
  *
- * Anthropic replies also keep each tool call, arguments included, as a
- * `tool_use` content block, and the provider sends that block only once, so a
- * tool call already counted in the content is not counted again.
+ * Anthropic and Gemini replies also keep each tool call, arguments included,
+ * as a content block, and the provider sends it only once, so a tool call
+ * already counted in the content is not counted again.
  */
 function estimatedMessageChars(message: BaseMessage): number {
   const contentChars =
@@ -375,27 +375,36 @@ function estimatedMessageChars(message: BaseMessage): number {
       : JSON.stringify(message.content ?? "").length;
   if (!AIMessage.isInstance(message)) return contentChars;
 
-  const toolUseIds = toolUseBlockIds(message.content);
-  const uncountedToolCalls = (message.tool_calls ?? []).filter(
-    (call) => call.id === undefined || !toolUseIds.has(call.id),
-  );
+  const inContent = contentToolCalls(message.content);
+  const uncountedToolCalls = inContent.all
+    ? []
+    : (message.tool_calls ?? []).filter(
+        (call) => call.id === undefined || !inContent.ids.has(call.id),
+      );
   return contentChars + JSON.stringify(uncountedToolCalls).length;
 }
 
-/** Collects the ids of `tool_use` blocks in an `AIMessage` content array. */
-function toolUseBlockIds(content: BaseMessage["content"]): Set<string> {
+/**
+ * Finds the tool calls an `AIMessage` content array already holds.
+ *
+ * Anthropic `tool_use` blocks are matched by id. Gemini `functionCall` blocks
+ * often have no id, but a Gemini reply keeps every call in its content, so one
+ * such block means all of them are there.
+ */
+function contentToolCalls(content: BaseMessage["content"]): {
+  all: boolean;
+  ids: Set<string>;
+} {
   const ids = new Set<string>();
-  if (typeof content === "string") return ids;
+  if (typeof content === "string") return { all: false, ids };
   for (const block of content as readonly unknown[]) {
-    if (
-      isRecord(block) &&
-      block.type === "tool_use" &&
-      typeof block.id === "string"
-    ) {
+    if (!isRecord(block)) continue;
+    if (block.type === "functionCall") return { all: true, ids };
+    if (block.type === "tool_use" && typeof block.id === "string") {
       ids.add(block.id);
     }
   }
-  return ids;
+  return { all: false, ids };
 }
 
 function toolResultText(content: ToolMessage["content"]): string {

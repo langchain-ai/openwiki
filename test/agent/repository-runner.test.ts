@@ -1245,46 +1245,64 @@ describe("runNativeRepositoryGeneration", () => {
     ).toContain("Omitted 3000 characters");
   });
 
-  test("counts tool-call arguments once when the content also holds them as a tool_use block", () => {
-    const args = { path: "/openwiki/page.md", content: "P".repeat(20_000) };
-    const messages = [
-      new HumanMessage("Document the page."),
-      ...toolTurn("a", "A".repeat(10_000)),
-      // An Anthropic reply keeps the call in its content as well as in
-      // tool_calls, but the provider sends it only once.
-      new AIMessage({
-        content: [
-          { type: "text", text: "Writing the page." },
-          {
-            type: "tool_use",
-            id: "write",
-            name: "write_file",
-            input: JSON.stringify(args),
-          },
-        ],
-        tool_calls: [{ id: "write", name: "write_file", args }],
-      }),
-      new ToolMessage({
-        tool_call_id: "write",
-        name: "write_file",
-        content: "Wrote the page.",
-      }),
-      ...toolTurn("b", "B".repeat(100)),
-    ];
+  const pageWriteArgs = {
+    path: "/openwiki/page.md",
+    content: "P".repeat(20_000),
+  };
 
-    // About 30,300 characters are sent: within a 10,000-token (40,000
-    // character) budget, over a 7,000-token (28,000 character) one.
-    expect(
-      contentOf(
-        boundTranscriptMessages(messages, { maxInputTokens: 10_000 })[2],
-      ),
-    ).toBe("A".repeat(10_000));
-    expect(
-      contentOf(
-        boundTranscriptMessages(messages, { maxInputTokens: 7_000 })[2],
-      ),
-    ).toContain("Omitted 8000 characters");
-  });
+  test.each([
+    [
+      "an Anthropic tool_use block",
+      {
+        type: "tool_use",
+        id: "write",
+        name: "write_file",
+        input: JSON.stringify(pageWriteArgs),
+      },
+    ],
+    [
+      "a Gemini functionCall block without an id",
+      {
+        type: "functionCall",
+        functionCall: { name: "write_file", args: pageWriteArgs },
+      },
+    ],
+  ])(
+    "counts tool-call arguments once when the content also holds them as %s",
+    (_shape, callBlock) => {
+      const messages = [
+        new HumanMessage("Document the page."),
+        ...toolTurn("a", "A".repeat(10_000)),
+        // The reply keeps the call in its content as well as in tool_calls,
+        // but the provider sends it only once.
+        new AIMessage({
+          content: [{ type: "text", text: "Writing the page." }, callBlock],
+          tool_calls: [
+            { id: "write", name: "write_file", args: pageWriteArgs },
+          ],
+        }),
+        new ToolMessage({
+          tool_call_id: "write",
+          name: "write_file",
+          content: "Wrote the page.",
+        }),
+        ...toolTurn("b", "B".repeat(100)),
+      ];
+
+      // About 30,300 characters are sent: within a 10,000-token (40,000
+      // character) budget, over a 7,000-token (28,000 character) one.
+      expect(
+        contentOf(
+          boundTranscriptMessages(messages, { maxInputTokens: 10_000 })[2],
+        ),
+      ).toBe("A".repeat(10_000));
+      expect(
+        contentOf(
+          boundTranscriptMessages(messages, { maxInputTokens: 7_000 })[2],
+        ),
+      ).toContain("Omitted 8000 characters");
+    },
+  );
 
   test("cuts earlier tool results made of content blocks", () => {
     const [call, result] = toolTurn("a", "");
