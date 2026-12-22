@@ -155,7 +155,7 @@ export async function migrateRepositoryPageCoverage(
   wikiPaths: RepositoryWikiPaths,
   lastUpdate: UpdateMetadata | null,
   readSource?: () => Promise<RepositorySourceCheckpoint>,
-): Promise<{ migrated: number; uncovered: number }> {
+): Promise<{ migrated: number; uncovered: number } | null> {
   const manifestPath = repositoryPageManifestPath(root, wikiPaths);
   const lastUpdatePath = path.join(
     root,
@@ -164,7 +164,7 @@ export async function migrateRepositoryPageCoverage(
   );
   const hasManifest = await isLegacyFile(manifestPath);
   const hasLastUpdate = await isLegacyFile(lastUpdatePath);
-  if (!hasManifest && !hasLastUpdate) return { migrated: 0, uncovered: 0 };
+  if (!hasManifest && !hasLastUpdate) return null;
   if (hasLastUpdate && !lastUpdate) {
     throw new RepositoryRunError(
       "invalid_state",

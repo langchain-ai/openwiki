@@ -658,7 +658,7 @@ export async function beginRepositoryRun(
 export async function migrateLegacyCoverage(
   root: string,
   wikiPaths: RepositoryWikiPaths,
-): Promise<{ migrated: number; uncovered: number }> {
+): Promise<{ migrated: number; uncovered: number } | null> {
   await assertRepositoryWikiPathSafe(root, wikiPaths.directory);
   return migrateRepositoryPageCoverage(
     root,

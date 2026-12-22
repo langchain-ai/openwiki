@@ -92,7 +92,7 @@ describe("page coverage in Claims sidecars", () => {
     await expect(readFile(manifest)).rejects.toMatchObject({ code: "ENOENT" });
     await expect(
       migrateRepositoryPageCoverage(root, wikiPaths, null),
-    ).resolves.toEqual({ migrated: 0, uncovered: 0 });
+    ).resolves.toBeNull();
   });
 
   test("resumes a partial last-update migration without rewriting the first sidecar", async () => {

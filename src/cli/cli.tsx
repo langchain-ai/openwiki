@@ -89,7 +89,9 @@ async function runStandardCommand(
         new RepositoryWikiPaths(location.directory),
       );
       process.stdout.write(
-        `Migrated page coverage: ${result.migrated}. Pages requiring review: ${result.uncovered}.\n`,
+        result
+          ? `Migrated page coverage: ${result.migrated}. Pages requiring review: ${result.uncovered}.\n`
+          : "No legacy coverage files found.\n",
       );
     } catch (error) {
       process.stderr.write(
