@@ -306,7 +306,7 @@ function getSearchScope(value: string): string {
 /**
  * Normalizes a model path for safe repository-relative display.
  */
-function normalizeActivityPath(value: string): string | null {
+export function normalizeActivityPath(value: string): string | null {
   const trimmed = value.trim().replaceAll("\\", "/");
 
   if (trimmed.length === 0 || trimmed.includes("://")) {

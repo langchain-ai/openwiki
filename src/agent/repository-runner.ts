@@ -797,6 +797,9 @@ export async function runNativeRepositoryGeneration(
     stage: "finalizing",
     resumed: view.resumed,
     pageCount: run.state.plan?.pages.length,
+    ...(skippedPageSnapshots.length > 0
+      ? { skippedPages: skippedPageSnapshots.map(({ path }) => path) }
+      : {}),
   });
 
   const result = await finishRepositoryRun(run, {
@@ -807,6 +810,7 @@ export async function runNativeRepositoryGeneration(
     options.onEvent?.({
       type: "text",
       source: "main",
+      persistent: true,
       text: "Repository source changed while OpenWiki was running. The wiki was finalized without advancing its source checkpoint; run openwiki --update to reconcile the changes.\n",
     });
   }
@@ -1189,6 +1193,7 @@ async function runWorkerLoop(
         onEvent?.({
           type: "text",
           source: "main",
+          persistent: true,
           text: `Reduced page concurrency to ${pool.size} after a provider rate limit while documenting ${next.job.path}.\n`,
         });
       }
@@ -1695,6 +1700,7 @@ async function runPageWorkerAttempt(
       onEvent?.({
         type: "text",
         source: "main",
+        persistent: true,
         text: `${job.path} reached its per-attempt model call limit (${OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY}=${maxPageModelCalls}) without submitting.\n`,
       });
     }
@@ -1713,6 +1719,7 @@ function emitDeferredPageWarning(
   onEvent?.({
     type: "text",
     source: "main",
+    persistent: true,
     text: `${page} was restored after its worker exited without submitting. It was skipped for this update and will be reconsidered on the next update.\n`,
   });
 }
