@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { scheduler } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
@@ -161,6 +162,44 @@ type IncompleteWorkerResponse = {
   truncatedToolNames: string[];
 };
 
+function firstToolCallId(message: AIMessage): string | undefined {
+  return message.tool_calls?.find(
+    (call): call is ToolCall & { id: string } =>
+      typeof call.id === "string" && call.id.length > 0,
+  )?.id;
+}
+
+function createWorkerPromptHistory() {
+  const promptsByResponseId = new Map<string, HumanMessage>();
+  const promptsByToolCallId = new Map<string, HumanMessage>();
+
+  return {
+    record(prompt: HumanMessage, response: AIMessage) {
+      // LangGraph can turn an AIMessageChunk into a new AIMessage before
+      // assigning missing IDs. Set the ID on the original response first.
+      const id = response.id || randomUUID();
+      if (!response.id) response._updateId(id);
+      promptsByResponseId.set(id, prompt);
+      const toolCallId = firstToolCallId(response);
+      if (toolCallId) promptsByToolCallId.set(toolCallId, prompt);
+    },
+    replay(messages: BaseMessage[]) {
+      if (!promptsByResponseId.size) return messages;
+      return messages.flatMap((message) => {
+        if (!AIMessage.isInstance(message)) return [message];
+        let prompt: HumanMessage | undefined;
+        if (message.id) {
+          prompt = promptsByResponseId.get(message.id);
+        } else {
+          const toolCallId = firstToolCallId(message);
+          if (toolCallId) prompt = promptsByToolCallId.get(toolCallId);
+        }
+        return prompt ? [prompt, message] : [message];
+      });
+    },
+  };
+}
+
 /**
  * Recovers from truncated or malformed tool calls before LangGraph treats an
  * empty `tool_calls` array as a completed worker turn.
@@ -175,9 +214,11 @@ function createWorkerToolCallRecoveryMiddleware(
   completionTool: "submit_plan" | "submit_page",
   needsReminder: (response: AIMessage) => boolean,
 ) {
+  const promptHistory = createWorkerPromptHistory();
   return createMiddleware({
     name: `OpenWikiWorkerToolCallRecovery[${completionTool}]`,
     wrapModelCall: async (request, handler) => {
+      const messages = promptHistory.replay(request.messages ?? []);
       let retryPrompt: HumanMessage | undefined;
 
       for (
@@ -185,14 +226,10 @@ function createWorkerToolCallRecoveryMiddleware(
         attempt <= MAX_INCOMPLETE_TOOL_CALL_RETRIES;
         attempt += 1
       ) {
-        const currentRequest =
-          retryPrompt === undefined
-            ? request
-            : {
-                ...request,
-                messages: [...(request.messages ?? []), retryPrompt],
-              };
-        const response = await handler(currentRequest);
+        const response = await handler({
+          ...request,
+          messages: retryPrompt ? [...messages, retryPrompt] : messages,
+        });
         if (!AIMessage.isInstance(response)) {
           return response;
         }
@@ -202,6 +239,7 @@ function createWorkerToolCallRecoveryMiddleware(
           needsReminder,
         );
         if (!failure) {
+          if (retryPrompt) promptHistory.record(retryPrompt, response);
           return response;
         }
 
@@ -1349,6 +1387,7 @@ class PageModelCallBudget extends BaseCallbackHandler {
   }
 
   pageMiddleware(submitted: () => boolean, seedPaths: readonly string[]) {
+    const promptHistory = createWorkerPromptHistory();
     const readPaths = new Set<string>();
     let checkedCoverage = false;
     const limit = this.remaining;
@@ -1461,8 +1500,9 @@ class PageModelCallBudget extends BaseCallbackHandler {
       },
       wrapModelCall: async (request, handler) => {
         this.checkAvailable();
-        if (submitted()) return handler(request);
-        forgetMissingResults(request.messages ?? []);
+        const messages = promptHistory.replay(request.messages ?? []);
+        if (submitted()) return handler({ ...request, messages });
+        forgetMissingResults(messages);
         if (!wrotePage && this.remaining <= limit / 2)
           allowed = DRAFT_PAGE_TOOLS;
         if (allowed && this.remaining <= limit / 4) allowed = FINISH_PAGE_TOOLS;
@@ -1486,20 +1526,15 @@ class PageModelCallBudget extends BaseCallbackHandler {
           reminder +=
             " Searches and reads are disabled. Finish the page with verified evidence, inspect Claims if needed, and call submit_page. Omit unsupported details.";
         }
-        if (!reminder) return handler(request);
-        return handler({
+        if (!reminder) return handler({ ...request, messages });
+        const prompt = new HumanMessage(reminder.trim());
+        const response = await handler({
           ...request,
-          tools: availableTools
-            ? request.tools?.filter(
-                ({ name }) =>
-                  typeof name === "string" && availableTools.has(name),
-              )
-            : request.tools,
-          messages: [
-            ...(request.messages ?? []),
-            new HumanMessage(reminder.trim()),
-          ],
+          messages: [...messages, prompt],
         });
+        if (AIMessage.isInstance(response))
+          promptHistory.record(prompt, response);
+        return response;
       },
     });
   }

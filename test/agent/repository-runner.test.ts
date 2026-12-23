@@ -1366,6 +1366,61 @@ describe("runNativeRepositoryGeneration", () => {
     expect(retryText).not.toContain(malformedArgs);
   });
 
+  test("replays a worker retry only when its response ID is still in the transcript", async () => {
+    const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
+    const tools = [{ name: "submit_plan" }];
+    const messages = [new HumanMessage("Plan this repository wiki now.")];
+    const accepted = new AIMessage({
+      id: "accepted",
+      content: "Plan submitted.",
+      tool_calls: [{ id: "call_accepted_plan", name: "submit_plan", args: {} }],
+    });
+    const handler = vi
+      .fn<(request: ModelToolRequest) => Promise<AIMessage>>()
+      .mockResolvedValueOnce(
+        new AIMessage({
+          content: "",
+          response_metadata: { stop_reason: "max_tokens" },
+        }),
+      )
+      .mockResolvedValue(accepted);
+
+    await wrapModelCall({ tools, messages }, handler);
+    const retryPrompt = handler.mock.calls[1][0].messages?.at(-1);
+    expect(retryPrompt?.text).toContain("output-token limit");
+
+    const restored = new AIMessage({
+      id: accepted.id,
+      content: accepted.content,
+      tool_calls: accepted.tool_calls,
+    });
+    const transcript = [...messages, restored];
+    await wrapModelCall({ tools, messages: transcript }, handler);
+    expect(handler.mock.calls[2][0].messages).toEqual([
+      ...messages,
+      retryPrompt,
+      restored,
+    ]);
+    expect(transcript).toEqual([...messages, restored]);
+
+    // DeepAgents arg truncation reconstructs older AIMessages without copying id
+    // while keeping tool_calls[].id intact.
+    const truncated = new AIMessage({
+      content: accepted.content,
+      tool_calls: [{ id: "call_accepted_plan", name: "submit_plan", args: {} }],
+    });
+    await wrapModelCall({ tools, messages: [...messages, truncated] }, handler);
+    expect(handler.mock.calls[3][0].messages).toEqual([
+      ...messages,
+      retryPrompt,
+      truncated,
+    ]);
+
+    const summary = new AIMessage({ id: "summary", content: accepted.content });
+    await wrapModelCall({ tools, messages: [summary] }, handler);
+    expect(handler.mock.calls[4][0].messages).toEqual([summary]);
+  });
+
   test("retries responses cut off at the output-token limit even when tool_calls holds empty fallback args", async () => {
     const wrapModelCall = await getToolCallRecoveryWrapModelCall(0);
     const seenRequests: ModelToolRequest[] = [];
