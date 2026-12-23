@@ -599,6 +599,24 @@ describe("OpenWikiLocalShellBackend", () => {
       "tampered",
     );
     expect(writeThroughLink.error).toContain("unavailable to the agent");
+    // A new file under a symlinked directory has no realpath of its own yet;
+    // the directory link must still be followed and denied.
+    await mkdir(path.join(rootDir, ".git", "hooks"), { recursive: true });
+    await symlink(
+      path.join(rootDir, ".git", "hooks"),
+      path.join(rootDir, "openwiki", "hooks"),
+    );
+    const writeNewThroughDirLink = await backend.write(
+      "/openwiki/hooks/pre-commit",
+      "#!/bin/sh
+echo injected
+",
+    );
+    expect(writeNewThroughDirLink.error).toContain("unavailable to the agent");
+    const hookFile = await readFile(
+      path.join(rootDir, ".git", "hooks", "pre-commit"),
+    ).catch(() => null);
+    expect(hookFile).toBeNull();
     const editThroughLink = await backend.edit(
       "/openwiki/cache.txt",
       "a",

@@ -21,6 +21,37 @@ import { OPENWIKI_IGNORE_FILE, OpenWikiIgnore } from "./openwiki-ignore.js";
 import type { OpenWikiOutputMode } from "./types.js";
 
 /**
+ * Resolves a host path to its real location, tolerating a not-yet-existing tail.
+ *
+ * `realpath` throws `ENOENT` for a new file, which used to let a write through a
+ * symlinked directory skip boundary checks. Resolving the deepest existing
+ * ancestor instead follows such links and re-attaches the missing tail.
+ *
+ * @param hostPath - Absolute host path to resolve.
+ * @returns Real path, or `null` when no ancestor resolves.
+ */
+async function resolveThroughExistingAncestor(
+  hostPath: string,
+): Promise<string | null> {
+  let candidate = hostPath;
+  let tail = "";
+  for (;;) {
+    try {
+      const resolved = await realpath(candidate);
+      return tail ? path.join(resolved, tail) : resolved;
+    } catch {
+      const parent = path.dirname(candidate);
+      if (parent === candidate) {
+        return null;
+      }
+      const base = path.basename(candidate);
+      tail = tail ? path.join(base, tail) : base;
+      candidate = parent;
+    }
+  }
+}
+
+/**
  * ToolMessage metadata key under which a successful mutation records the path it wrote.
  */
 export const MUTATION_PATH_METADATA_KEY = "openwikiMutationPath";
@@ -838,15 +869,13 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
     filePath: string,
   ): Promise<string | null> {
     const hostPath = path.join(this.cwd, normalizeVirtualPath(filePath));
-    let realPath: string;
-    let rootRealPath: string;
-    try {
-      [realPath, rootRealPath] = await Promise.all([
-        realpath(hostPath),
-        realpath(this.cwd),
-      ]);
-    } catch {
-      return null; // A path that does not resolve is left to the operation to report.
+    const rootRealPath = await realpath(this.cwd).catch(() => null);
+    if (!rootRealPath) {
+      return null; // A root that does not resolve is left to the operation to report.
+    }
+    const realPath = await resolveThroughExistingAncestor(hostPath);
+    if (!realPath) {
+      return null; // A path with no resolvable ancestor is left to the operation to report.
     }
     const relative = path.relative(rootRealPath, realPath);
     if (
