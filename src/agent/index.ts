@@ -75,6 +75,7 @@ import {
   createAgentBackend,
 } from "./agent-backend.js";
 import { runNativeRepositoryGeneration } from "./repository-runner.js";
+import { migrateLegacyCoverage } from "../generation/repository-run.js";
 import {
   createVertexAuthFetch,
   resolveVertexSurface,
@@ -167,6 +168,7 @@ import {
 import {
   createOpenWikiContentSnapshot,
   createRunContext,
+  getUpdateNoopStatus,
   persistRunMetadataIfChanged,
 } from "./utils.js";
 import { clearActiveRun, registerActiveRun } from "./crash-guard.js";
@@ -216,6 +218,22 @@ export async function runOpenWikiAgent(
     outputMode === "repository" && (command === "init" || command === "update");
 
   if (isRepositoryGeneration) {
+    if (command === "update" && !options.userMessage?.trim()) {
+      const ignore = await OpenWikiIgnore.load(runtimeCwd);
+      const preflight = await getUpdateNoopStatus(
+        runtimeCwd,
+        ignore,
+        options.language,
+        wikiPaths,
+      );
+      if (preflight.shouldSkip) {
+        await migrateLegacyCoverage(runtimeCwd, wikiPaths);
+        options.onEvent?.({ type: "repository_progress", stage: "noop" });
+        telemetryContext.outcome = "noop";
+        return { command, model: preflight.model, skipped: true };
+      }
+    }
+
     const debugFetchCapture = installOpenRouterDebugFetch(options);
     try {
       const config = await resolveRunConfig(options, (resolved) => {

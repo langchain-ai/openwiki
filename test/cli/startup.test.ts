@@ -1,3 +1,4 @@
+import { seedCurrentCoverage } from "../support/repository-coverage.ts";
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -79,6 +80,7 @@ async function createRepoWithOpenWiki(): Promise<string> {
   });
   await git(repo, ["add", "."]);
   await git(repo, ["commit", "-m", "initial"]);
+  await seedCurrentCoverage(repo);
   return repo;
 }
 
@@ -102,6 +104,11 @@ function updatePrintCommand(
     kind: "run",
     exitCode: 0,
     command: "update",
+    mode: "code",
+    modeSource: "default",
+    wikiDirectory: null,
+    language: null,
+    telemetryFile: null,
     dryRun: false,
     modelId: null,
     print: true,
@@ -256,7 +263,7 @@ describe("resolveStartupCommand", () => {
     }
   });
 
-  test("skips credentials when only the stored page hash has drifted", async () => {
+  test("requires credentials when the stored page hash has drifted", async () => {
     const repo = await createRepoWithOpenWiki();
     await writeFile(
       path.join(repo, "openwiki", "quickstart.md"),
@@ -274,7 +281,7 @@ describe("resolveStartupCommand", () => {
       isStdinTTY: false,
     });
 
-    expect(result).toBe(command);
+    expect(result.kind).toBe("error");
   });
 
   test("still requires credentials when an update message is supplied", async () => {

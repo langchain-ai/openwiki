@@ -1,3 +1,4 @@
+import { seedCurrentCoverage } from "../support/repository-coverage.ts";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
@@ -13,45 +14,47 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+let coverageRefreshRoot: string;
+
 const failureHarness = vi.hoisted(() => ({
-  manifestReplacements: 0,
-  manifestWrites: 0,
-  metadataWrites: 0,
+  coverageRefreshes: 0,
+  coverageWrites: 0,
+  sourceMutationsDuringNoop: 0,
   stateWrites: 0,
   stateRemovals: 0,
-  sourceMutationsAfterManifestReplacement: 0,
+  sourceMutationsAfterCoverageRefresh: 0,
   changedPathLookups: [] as (string | undefined)[],
 }));
 
-vi.mock("../../src/generation/page-manifest.js", async (importOriginal) => {
+vi.mock("../../src/generation/page-coverage.js", async (importOriginal) => {
   const actual =
     await importOriginal<
-      typeof import("../../src/generation/page-manifest.js")
+      typeof import("../../src/generation/page-coverage.js")
     >();
   return {
     ...actual,
     async recordRepositoryPageCompletion(
       ...args: Parameters<typeof actual.recordRepositoryPageCompletion>
     ) {
-      if (failureHarness.manifestWrites > 0) {
-        failureHarness.manifestWrites -= 1;
-        throw new Error("injected page-manifest write failure");
+      if (failureHarness.coverageWrites > 0) {
+        failureHarness.coverageWrites -= 1;
+        throw new Error("injected page-coverage write failure");
       }
       return actual.recordRepositoryPageCompletion(...args);
     },
-    async replaceRepositoryPageManifest(
-      ...args: Parameters<typeof actual.replaceRepositoryPageManifest>
+    async refreshRepositoryPageCoverage(
+      ...args: Parameters<typeof actual.refreshRepositoryPageCoverage>
     ) {
-      if (failureHarness.manifestReplacements > 0) {
-        failureHarness.manifestReplacements -= 1;
-        throw new Error("injected page-manifest replacement failure");
+      if (failureHarness.coverageRefreshes > 0) {
+        failureHarness.coverageRefreshes -= 1;
+        throw new Error("injected coverage refresh failure");
       }
-      const result = await actual.replaceRepositoryPageManifest(...args);
-      if (failureHarness.sourceMutationsAfterManifestReplacement > 0) {
-        failureHarness.sourceMutationsAfterManifestReplacement -= 1;
+      const result = await actual.refreshRepositoryPageCoverage(...args);
+      if (failureHarness.sourceMutationsAfterCoverageRefresh > 0) {
+        failureHarness.sourceMutationsAfterCoverageRefresh -= 1;
         await writeFile(
-          path.join(args[0], "README.md"),
-          "# Repository\n\nChanged during manifest replacement.\n",
+          path.join(coverageRefreshRoot, "README.md"),
+          "# Repository\n\nChanged during coverage finalization.\n",
           "utf8",
         );
       }
@@ -71,14 +74,25 @@ vi.mock("../../src/agent/utils.js", async (importOriginal) => {
       failureHarness.changedPathLookups.push(args[2]);
       return actual.getRepositoryChangedPaths(...args);
     },
-    async writeLastUpdateMetadata(
-      ...args: Parameters<typeof actual.writeLastUpdateMetadata>
+    async getUpdateNoopStatus(
+      ...args: Parameters<typeof actual.getUpdateNoopStatus>
     ) {
-      if (failureHarness.metadataWrites > 0) {
-        failureHarness.metadataWrites -= 1;
-        throw new Error("injected metadata failure");
+      if (failureHarness.sourceMutationsDuringNoop > 0) {
+        failureHarness.sourceMutationsDuringNoop -= 1;
+        const store = new ClaimsStore(args[0], args[3]);
+        const discover = store.discoverSidecarPages.bind(store);
+        vi.spyOn(
+          ClaimsStore.prototype,
+          "discoverSidecarPages",
+        ).mockImplementationOnce(async () => {
+          await writeFile(
+            path.join(args[0], "README.md"),
+            "# Changed during freshness check\n",
+          );
+          return discover();
+        });
       }
-      return actual.writeLastUpdateMetadata(...args);
+      return actual.getUpdateNoopStatus(...args);
     },
   };
 });
@@ -112,7 +126,11 @@ vi.mock("../../src/generation/run-state.js", async (importOriginal) => {
 import type { OpenWikiRunEvent } from "../../src/agent/types.ts";
 import { ensureCodeModeRepoSetup } from "../../src/ingestion/code-mode.ts";
 import { OpenWikiIgnore } from "../../src/agent/openwiki-ignore.ts";
-import { getRepositoryCommitContext } from "../../src/agent/utils.ts";
+import {
+  getRepositoryCommitContext,
+  getUpdateNoopStatus,
+  readRepositoryLastUpdate,
+} from "../../src/agent/utils.ts";
 import { ClaimsPersistenceError } from "../../src/claims/core/errors.ts";
 import { ClaimsStore } from "../../src/claims/brains/code/store.ts";
 import {
@@ -135,10 +153,10 @@ import {
   type BeginRepositoryRunResult,
 } from "../../src/generation/repository-run.ts";
 import {
-  readRepositoryPageManifest,
+  readRepositoryPageCoverage,
   recordRepositoryPageCompletion,
-  writeRepositoryPageManifest,
-} from "../../src/generation/page-manifest.ts";
+} from "../../src/generation/page-coverage.ts";
+
 import {
   readRepositoryRunState,
   repositoryRunStatePath,
@@ -256,6 +274,24 @@ async function createRepository(extraPages: string[] = []): Promise<string> {
  * @param result - Begin result that must require semantic work.
  * @returns Active process-local repository run.
  */
+async function readCoverage(root: string) {
+  const store = new ClaimsStore(root);
+  return {
+    schemaVersion: 1,
+    pages: Object.fromEntries(
+      await readRepositoryPageCoverage(store, await store.discoverPages()),
+    ),
+  };
+}
+
+async function expectNoSharedCoverage(root: string) {
+  for (const file of [".page-manifest.json", ".last-update.json"]) {
+    await expect(
+      readFile(path.join(root, "openwiki", file)),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+  }
+}
+
 function requireActiveRun(
   result: BeginRepositoryRunResult,
 ): ActiveRepositoryRun {
@@ -411,9 +447,6 @@ test("rejects a symlinked custom wiki before repository-run I/O", async () => {
 test("restores the exact pending Markdown and Claims snapshot", async () => {
   const root = await createRepository(["testing.md"]);
   const page = "/openwiki/testing.md";
-  const successfulMetadata = JSON.parse(
-    await readFile(path.join(root, "openwiki/.last-update.json"), "utf8"),
-  ) as { gitHead: string };
   await writeFile(
     path.join(root, "README.md"),
     "# Changed repository\n",
@@ -466,14 +499,7 @@ test("restores the exact pending Markdown and Claims snapshot", async () => {
   );
   expect(await store.loadPage(page)).toEqual(originalClaims);
   expect(await readRepositoryRunState(root)).toBeNull();
-  expect(
-    JSON.parse(
-      await readFile(path.join(root, "openwiki/.last-update.json"), "utf8"),
-    ),
-  ).toMatchObject({
-    gitHead: successfulMetadata.gitHead,
-    status: "interrupted",
-  });
+  await expectNoSharedCoverage(root);
 });
 
 test("restores a page snapshot without skipping the pending job", async () => {
@@ -536,7 +562,7 @@ test("preserves prior page coverage when a worker is skipped", async () => {
   });
   await completeCurrentPage(firstRun, "Quickstart at H1");
   await finishRepositoryRun(firstRun);
-  const priorCoverage = (await readRepositoryPageManifest(root)).pages[
+  const priorCoverage = (await readCoverage(root)).pages[
     "/openwiki/quickstart.md"
   ];
   expect(priorCoverage).toBeDefined();
@@ -564,9 +590,9 @@ test("preserves prior page coverage when a worker is skipped", async () => {
     skippedPageSnapshots: [snapshot],
   });
 
-  expect(
-    (await readRepositoryPageManifest(root)).pages["/openwiki/quickstart.md"],
-  ).toEqual(priorCoverage);
+  expect((await readCoverage(root)).pages["/openwiki/quickstart.md"]).toEqual(
+    priorCoverage,
+  );
 });
 
 test.each([
@@ -717,12 +743,12 @@ test("tolerates an ENOENT missing-directory error from the backend when skipping
 });
 
 beforeEach(() => {
-  failureHarness.manifestReplacements = 0;
-  failureHarness.manifestWrites = 0;
-  failureHarness.metadataWrites = 0;
+  failureHarness.coverageRefreshes = 0;
+  failureHarness.coverageWrites = 0;
+  failureHarness.sourceMutationsDuringNoop = 0;
   failureHarness.stateWrites = 0;
   failureHarness.stateRemovals = 0;
-  failureHarness.sourceMutationsAfterManifestReplacement = 0;
+  failureHarness.sourceMutationsAfterCoverageRefresh = 0;
   failureHarness.changedPathLookups = [];
 });
 
@@ -786,10 +812,7 @@ describe("repository layout", () => {
   });
 
   test("keeps paths through a no-op and accepts in-place partial updates", async () => {
-    const root = await createRepository([guide.path]);
-    const baseline = await beginForcedUpdate(root);
-    await submitRepositoryPlan(baseline, { pages: [] });
-    await finishRepositoryRun(baseline);
+    const root = await initWiki();
     await git(root, ["add", "openwiki"]);
     await git(root, ["commit", "--quiet", "-m", "record wiki"]);
     const noop = await beginRepositoryRun({
@@ -859,13 +882,13 @@ describe("repository layout", () => {
 });
 
 describe("beginRepositoryRun", () => {
-  test("rolls back fresh init and removes new run state after metadata failure", async () => {
+  test("rolls back fresh init and removes new run state after run-state persistence fails", async () => {
     const root = await createRepository(["old.md"]);
     const oldContent = await readFile(
       path.join(root, "openwiki", "old.md"),
       "utf8",
     );
-    failureHarness.metadataWrites = 1;
+    failureHarness.stateWrites = 1;
 
     await expect(
       beginRepositoryRun({
@@ -874,7 +897,7 @@ describe("beginRepositoryRun", () => {
         actor: ACTOR,
         now: () => new Date(STARTED_AT),
       }),
-    ).rejects.toThrow("injected metadata failure");
+    ).rejects.toThrow("injected run-state write failure");
 
     await expect(
       readFile(path.join(root, "openwiki", "old.md"), "utf8"),
@@ -887,6 +910,7 @@ describe("beginRepositoryRun", () => {
 
   test("returns a strict no-op only for clean updates without Claim issues", async () => {
     const root = await createRepository();
+    await seedCurrentCoverage(root);
 
     const result = await beginRepositoryRun({
       root,
@@ -1117,10 +1141,13 @@ describe("beginRepositoryRun", () => {
       `${JSON.stringify(legacyState, null, 2)}\n`,
       "utf8",
     );
-    const legacyManifest = await readRepositoryPageManifest(root);
-    delete legacyManifest.pages["/openwiki/quickstart.md"]?.completedBy;
-    delete legacyManifest.pages["/openwiki/quickstart.md"]?.completedRunId;
-    await writeRepositoryPageManifest(root, legacyManifest);
+    const store = new ClaimsStore(root);
+    const page = "/openwiki/quickstart.md";
+    const sidecar = await store.loadPage(page);
+    if (!sidecar?.coverage) throw new Error("Expected completed coverage.");
+    delete sidecar.coverage.completedBy;
+    delete sidecar.coverage.completedRunId;
+    await store.writePage(page, sidecar);
 
     const resumed = requireActiveRun(
       await beginRepositoryRun({
@@ -1130,7 +1157,7 @@ describe("beginRepositoryRun", () => {
       }),
     );
     expect(resumed.state.plan?.pages[0]?.completedBy).toBe(ACTOR.producerActor);
-    await expect(readRepositoryPageManifest(root)).resolves.toMatchObject({
+    await expect(readCoverage(root)).resolves.toMatchObject({
       pages: {
         "/openwiki/quickstart.md": { completedBy: ACTOR.producerActor },
       },
@@ -1214,8 +1241,9 @@ describe("beginRepositoryRun", () => {
       actor: ACTOR,
       now: () => new Date(STARTED_AT),
     });
-    expect(completeResult.view.status).toBe("noop");
-    const completeManifest = await readRepositoryPageManifest(completeRoot);
+    expect(completeResult.view.status).toBe("active");
+    await expectNoSharedCoverage(completeRoot);
+    const completeManifest = await readCoverage(completeRoot);
     expect(completeManifest.pages[page]).toMatchObject({
       gitHead: completeHead,
       pageVersion,
@@ -1246,14 +1274,15 @@ describe("beginRepositoryRun", () => {
 
     await beginForcedUpdate(interruptedRoot);
 
-    await expect(readRepositoryPageManifest(interruptedRoot)).resolves.toEqual({
+    await expect(readCoverage(interruptedRoot)).resolves.toEqual({
       schemaVersion: 1,
       pages: {},
     });
   });
 
-  test("fast-forwards every page after a docs-only Git commit", async () => {
+  test("keeps every baseline after a docs-only Git commit", async () => {
     const root = await createRepository(["architecture.md"]);
+    await seedCurrentCoverage(root);
     const baselineHead = await git(root, ["rev-parse", "HEAD"]);
     await writeWikiPage(root, "index.md", "# Generated index\n");
     await git(root, ["add", "openwiki/index.md"]);
@@ -1269,7 +1298,7 @@ describe("beginRepositoryRun", () => {
     });
 
     expect(result.view.status).toBe("noop");
-    const manifest = await readRepositoryPageManifest(root);
+    const manifest = await readCoverage(root);
     expect(Object.keys(manifest.pages)).toEqual([
       "/openwiki/architecture.md",
       "/openwiki/quickstart.md",
@@ -1277,13 +1306,13 @@ describe("beginRepositoryRun", () => {
     expect(
       Object.values(manifest.pages).every(
         (entry) =>
-          entry.gitHead === currentHead &&
+          entry.gitHead === baselineHead &&
           entry.sourceFingerprint?.startsWith("sha256:") === true,
       ),
     ).toBe(true);
   });
 
-  test("asks Git about a shared baseline once while fast-forwarding", async () => {
+  test("queries a shared planning baseline once", async () => {
     const root = await createRepository(["architecture.md", "concepts.md"]);
     const baselineHead = await git(root, ["rev-parse", "HEAD"]);
     await writeWikiPage(root, "index.md", "# Generated index\n");
@@ -1297,7 +1326,7 @@ describe("beginRepositoryRun", () => {
       now: () => new Date(STARTED_AT),
     });
 
-    expect(result.view.status).toBe("noop");
+    expect(result.view.status).toBe("active");
     expect(
       failureHarness.changedPathLookups.filter(
         (baseline) => baseline === baselineHead,
@@ -1305,7 +1334,7 @@ describe("beginRepositoryRun", () => {
     ).toHaveLength(1);
   });
 
-  test("fast-forwards only the pages whose own baseline is unchanged", async () => {
+  test("preserves both baselines when starting a later update", async () => {
     const root = await createRepository(["architecture.md"]);
     const oldBaseline = await git(root, ["rev-parse", "HEAD"]);
     await writeFile(
@@ -1317,17 +1346,26 @@ describe("beginRepositoryRun", () => {
     await git(root, ["commit", "--quiet", "-m", "change source"]);
     const newBaseline = await git(root, ["rev-parse", "HEAD"]);
     const sourceFingerprint = `sha256:${"0".repeat(64)}`;
-    await recordRepositoryPageCompletion(root, "/openwiki/architecture.md", {
-      sourceFingerprint,
-      gitHead: oldBaseline,
-    });
-    await recordRepositoryPageCompletion(root, "/openwiki/quickstart.md", {
-      sourceFingerprint,
-      gitHead: newBaseline,
-    });
+    await recordRepositoryPageCompletion(
+      new ClaimsStore(root),
+      "/openwiki/architecture.md",
+      {
+        sourceFingerprint,
+        gitHead: oldBaseline,
+      },
+      {},
+    );
+    await recordRepositoryPageCompletion(
+      new ClaimsStore(root),
+      "/openwiki/quickstart.md",
+      {
+        sourceFingerprint,
+        gitHead: newBaseline,
+      },
+      {},
+    );
     await git(root, ["add", "openwiki"]);
     await git(root, ["commit", "--quiet", "-m", "update generated wiki"]);
-    const currentHead = await git(root, ["rev-parse", "HEAD"]);
 
     await beginRepositoryRun({
       root,
@@ -1336,8 +1374,8 @@ describe("beginRepositoryRun", () => {
       now: () => new Date(STARTED_AT),
     });
 
-    const { pages } = await readRepositoryPageManifest(root);
-    expect(pages["/openwiki/quickstart.md"]?.gitHead).toBe(currentHead);
+    const { pages } = await readCoverage(root);
+    expect(pages["/openwiki/quickstart.md"]?.gitHead).toBe(newBaseline);
     expect(pages["/openwiki/architecture.md"]?.gitHead).toBe(oldBaseline);
   });
 
@@ -1388,7 +1426,7 @@ describe("beginRepositoryRun", () => {
         },
       ],
     });
-    const manifest = await readRepositoryPageManifest(shallowRoot);
+    const manifest = await readCoverage(shallowRoot);
     expect(manifest.pages["/openwiki/quickstart.md"]?.gitHead).toBe(
       baselineHead,
     );
@@ -1593,9 +1631,10 @@ describe("beginRepositoryRun", () => {
     });
   });
 
-  test("falls through to planning when source changes during no-op manifest replacement", async () => {
+  test("falls through to planning when source changes during the freshness check", async () => {
     const root = await createRepository();
-    failureHarness.sourceMutationsAfterManifestReplacement = 1;
+    await seedCurrentCoverage(root);
+    failureHarness.sourceMutationsDuringNoop = 1;
 
     const result = await beginRepositoryRun({
       root,
@@ -1611,11 +1650,7 @@ describe("beginRepositoryRun", () => {
     await expect(readRepositoryRunState(root)).resolves.toMatchObject({
       phase: "planning",
     });
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({ status: "interrupted" });
+    await expectNoSharedCoverage(root);
   });
 
   test("preserves mixed page baselines in a fresh checkout after partial progress", async () => {
@@ -1664,7 +1699,7 @@ describe("beginRepositoryRun", () => {
     await rm(repositoryRunStatePath(root));
     await git(root, ["add", "openwiki"]);
     await git(root, ["commit", "--quiet", "-m", "merge partial progress"]);
-    const partialMergeHead = await git(root, ["rev-parse", "HEAD"]);
+    const completedBaseline = partialRun.state.targetGitHead;
 
     const freshRoot = await mkdtemp(
       path.join(tmpdir(), "openwiki-partial-checkout-"),
@@ -1685,7 +1720,7 @@ describe("beginRepositoryRun", () => {
         ? freshResult.view.pageUpdateWindows
         : [];
     const currentWindow = windows.find(
-      ({ baseGitHead }) => baseGitHead === partialMergeHead,
+      ({ baseGitHead }) => baseGitHead === completedBaseline,
     );
     const pendingWindow = windows.find(
       ({ baseGitHead }) => baseGitHead === baselineHead,
@@ -1698,7 +1733,7 @@ describe("beginRepositoryRun", () => {
     });
     expect(freshRun.state.plan).toBeUndefined();
     expect(currentWindow).toEqual({
-      baseGitHead: partialMergeHead,
+      baseGitHead: completedBaseline,
       pages: ["/openwiki/second.md"],
       changedPaths: [],
       commits: [],
@@ -1711,11 +1746,11 @@ describe("beginRepositoryRun", () => {
       commits: [expect.objectContaining({ subject: "change source" })],
       fullReview: false,
     });
-    await expect(readRepositoryPageManifest(freshRoot)).resolves.toMatchObject({
+    await expect(readCoverage(freshRoot)).resolves.toMatchObject({
       pages: {
         "/openwiki/second.md": {
-          gitHead: partialMergeHead,
-          sourceFingerprint: freshRun.state.sourceFingerprint,
+          gitHead: completedBaseline,
+          sourceFingerprint: partialRun.state.sourceFingerprint,
         },
         "/openwiki/quickstart.md": {
           gitHead: baselineHead,
@@ -1868,7 +1903,7 @@ describe("repository page queue", () => {
       page: "/openwiki/quickstart.md",
       remaining: 0,
     });
-    await expect(readRepositoryPageManifest(root)).resolves.toMatchObject({
+    await expect(readCoverage(root)).resolves.toMatchObject({
       pages: {
         "/openwiki/quickstart.md": {
           completedBy: ACTOR.producerActor,
@@ -1884,10 +1919,9 @@ describe("repository page queue", () => {
     ).resolves.toMatchObject({ status: "complete", remaining: 0 });
   });
 
-  test("leaves the queue pending when page-manifest persistence fails", async () => {
+  test("leaves the queue pending when page-coverage persistence fails", async () => {
     const root = await createRepository();
     const run = await beginForcedUpdate(root);
-    const baselineManifest = await readRepositoryPageManifest(root);
     await submitRepositoryPlan(run, {
       pages: [
         {
@@ -1900,7 +1934,7 @@ describe("repository page queue", () => {
     const next = await nextRepositoryPage(run);
     if (next.status !== "pending") throw new Error("Expected pending job.");
     await run.backend.write(next.job.path, validPage("Quickstart"));
-    failureHarness.manifestWrites = 1;
+    failureHarness.coverageWrites = 1;
 
     await expect(
       submitRepositoryPage(run, {
@@ -1912,15 +1946,15 @@ describe("repository page queue", () => {
           },
         ],
       }),
-    ).rejects.toThrow("injected page-manifest write failure");
+    ).rejects.toThrow("injected page-coverage write failure");
 
     expect(run.state.plan?.pages[0]?.status).toBe("pending");
     expect((await readRepositoryRunState(root))?.plan?.pages[0]?.status).toBe(
       "pending",
     );
-    await expect(readRepositoryPageManifest(root)).resolves.toEqual(
-      baselineManifest,
-    );
+    expect(
+      (await readCoverage(root)).pages["/openwiki/quickstart.md"],
+    ).toBeUndefined();
   });
 
   test("keeps a durably claimed page pending when completion checkpointing fails", async () => {
@@ -1958,7 +1992,7 @@ describe("repository page queue", () => {
     ).resolves.toMatchObject({
       claims: [expect.objectContaining({ statement: claims[0].statement })],
     });
-    await expect(readRepositoryPageManifest(root)).resolves.toMatchObject({
+    await expect(readCoverage(root)).resolves.toMatchObject({
       pages: {
         "/openwiki/quickstart.md": {
           sourceFingerprint: run.state.sourceFingerprint,
@@ -1977,7 +2011,7 @@ describe("repository page queue", () => {
     );
   });
 
-  test("does not promote a pending job from stale manifest coverage", async () => {
+  test("does not promote a pending job from stale page coverage", async () => {
     const root = await createRepository();
     const run = await beginForcedUpdate(root);
     await submitRepositoryPlan(run, {
@@ -1989,16 +2023,17 @@ describe("repository page queue", () => {
         },
       ],
     });
-    await writeRepositoryPageManifest(root, {
-      schemaVersion: 1,
-      pages: {
-        "/openwiki/quickstart.md": {
-          sourceFingerprint: run.state.sourceFingerprint,
-          ...(run.state.targetGitHead
-            ? { gitHead: run.state.targetGitHead }
-            : {}),
-          pageVersion: `sha256:${"f".repeat(64)}`,
-        },
+    const store = new ClaimsStore(root);
+    const page = "/openwiki/quickstart.md";
+    const sidecar = await store.loadPage(page);
+    if (!sidecar) throw new Error("Expected page Claims.");
+    await store.writePage(page, {
+      ...sidecar,
+      coverage: {
+        schemaVersion: 1,
+        sourceFingerprint: run.state.sourceFingerprint,
+        gitHead: run.state.targetGitHead,
+        pageVersion: `sha256:${"f".repeat(64)}`,
       },
     });
 
@@ -2021,17 +2056,16 @@ describe("repository page queue", () => {
         },
       ],
     });
-    const manifest = await readRepositoryPageManifest(root);
-    const page = manifest.pages["/openwiki/quickstart.md"];
-    if (!page) throw new Error("Expected current page coverage.");
-    manifest.pages["/openwiki/quickstart.md"] = {
-      ...page,
-      sourceFingerprint: run.state.sourceFingerprint,
-      ...(run.state.targetGitHead ? { gitHead: run.state.targetGitHead } : {}),
-      completedBy: OTHER_ACTOR.producerActor,
-      completedRunId: randomUUID(),
-    };
-    await writeRepositoryPageManifest(root, manifest);
+    const store = new ClaimsStore(root);
+    await recordRepositoryPageCompletion(
+      store,
+      "/openwiki/quickstart.md",
+      {
+        sourceFingerprint: run.state.sourceFingerprint,
+        gitHead: run.state.targetGitHead,
+      },
+      { completedBy: OTHER_ACTOR.producerActor, completedRunId: randomUUID() },
+    );
 
     const resumed = requireActiveRun(
       await beginRepositoryRun({ root, mode: "update", actor: ACTOR }),
@@ -2204,7 +2238,7 @@ describe("repository page queue", () => {
         ({ status }) => status,
       ),
     ).toEqual(["complete", "complete", "complete"]);
-    const manifest = await readRepositoryPageManifest(root);
+    const manifest = await readCoverage(root);
     for (const job of jobs) {
       expect(manifest.pages[job.path]).toMatchObject({
         completedRunId: run.state.runId,
@@ -2347,7 +2381,7 @@ describe("finishRepositoryRun", () => {
     });
     await completeCurrentPage(first, "Quickstart at run 1");
     await finishRepositoryRun(first);
-    const quickstartAfterFirst = (await readRepositoryPageManifest(root)).pages[
+    const quickstartAfterFirst = (await readCoverage(root)).pages[
       "/openwiki/quickstart.md"
     ];
     expect(quickstartAfterFirst).toBeDefined();
@@ -2372,7 +2406,7 @@ describe("finishRepositoryRun", () => {
     await completeCurrentPage(second, "Second at run 2");
     await finishRepositoryRun(second);
 
-    const manifestAfterSecond = await readRepositoryPageManifest(root);
+    const manifestAfterSecond = await readCoverage(root);
     expect(manifestAfterSecond.pages["/openwiki/quickstart.md"]).toEqual(
       quickstartAfterFirst,
     );
@@ -2455,9 +2489,7 @@ describe("finishRepositoryRun", () => {
     expect(markdown).toContain("[Readme](../../../README.md)");
     expect(markdown).not.toContain("openwiki: broken internal link");
     expect((await store.loadPage(page))?.pageVersion).toBe(version);
-    expect(
-      (await readRepositoryPageManifest(root)).pages[page]?.pageVersion,
-    ).toBe(version);
+    expect((await readCoverage(root)).pages[page]?.pageVersion).toBe(version);
   });
 
   test("refreshes an untouched page version changed by finalization", async () => {
@@ -2491,7 +2523,7 @@ describe("finishRepositoryRun", () => {
     });
     await finishRepositoryRun(first);
 
-    const quickstartAfterFirst = (await readRepositoryPageManifest(root)).pages[
+    const quickstartAfterFirst = (await readCoverage(root)).pages[
       "/openwiki/quickstart.md"
     ];
     const store = new ClaimsStore(root);
@@ -2522,8 +2554,9 @@ describe("finishRepositoryRun", () => {
     await completeCurrentPage(second, "Second at run 2");
     await finishRepositoryRun(second);
 
-    const quickstartAfterSecond = (await readRepositoryPageManifest(root))
-      .pages["/openwiki/quickstart.md"];
+    const quickstartAfterSecond = (await readCoverage(root)).pages[
+      "/openwiki/quickstart.md"
+    ];
     expect(
       await readFile(path.join(root, "openwiki/quickstart.md"), "utf8"),
     ).not.toContain("openwiki: broken internal link");
@@ -2583,7 +2616,7 @@ describe("finishRepositoryRun", () => {
     expect(quickstart?.generated).toMatchObject({
       by: OTHER_ACTOR.producerActor,
     });
-    await expect(readRepositoryPageManifest(root)).resolves.toMatchObject({
+    await expect(readCoverage(root)).resolves.toMatchObject({
       pages: {
         "/openwiki/second.md": { completedBy: ACTOR.producerActor },
         "/openwiki/quickstart.md": {
@@ -2654,10 +2687,9 @@ describe("finishRepositoryRun", () => {
       expect.objectContaining({ resource: "repo://README.md" }),
     ]);
     await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
+      readRepositoryLastUpdate(root, new RepositoryWikiPaths("openwiki")),
     ).resolves.toMatchObject({ status: "complete", model: "test-model" });
+    await expectNoSharedCoverage(root);
   });
 
   test("finishes with multiline generated metadata instead of corrupting verification", async () => {
@@ -2791,15 +2823,8 @@ describe("finishRepositoryRun", () => {
     await expect(
       readFile(path.join(root, "openwiki", "pre-existing.md"), "utf8"),
     ).resolves.toContain("# pre-existing");
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({
-      gitHead: run.state.baseGitHead,
-      status: "interrupted",
-    });
-    const manifest = await readRepositoryPageManifest(root);
+    await expectNoSharedCoverage(root);
+    const manifest = await readCoverage(root);
     // Only the page this run actually regenerated is restamped with this
     // run's checkpoint; untouched pages keep their pre-existing seeded
     // baseline coverage (gitHead only, no sourceFingerprint).
@@ -2815,7 +2840,7 @@ describe("finishRepositoryRun", () => {
     }
   });
 
-  test("keeps finalized work resumable when drift metadata persistence fails", async () => {
+  test("keeps finalized work resumable when run-state removal fails after source drift", async () => {
     const root = await createRepository();
     const run = await beginForcedUpdate(root);
     await submitRepositoryPlan(run, { pages: [] });
@@ -2824,10 +2849,10 @@ describe("finishRepositoryRun", () => {
       "# Repository\nSource changed.\n",
       "utf8",
     );
-    failureHarness.metadataWrites = 1;
+    failureHarness.stateRemovals = 1;
 
     await expect(finishRepositoryRun(run)).rejects.toThrow(
-      "injected metadata failure",
+      "injected run-state removal failure",
     );
     expect((await readRepositoryRunState(root))?.plan).toBeDefined();
 
@@ -2857,17 +2882,10 @@ describe("finishRepositoryRun", () => {
       sourceChanged: true,
     });
     expect(await readRepositoryRunState(root)).toBeNull();
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({
-      gitHead: run.state.baseGitHead,
-      status: "interrupted",
-    });
+    await expectNoSharedCoverage(root);
   });
 
-  test("omits the checkpoint when a drifted init has no successful baseline", async () => {
+  test("retains original page coverage when source drifts during init", async () => {
     const root = await createRepository();
     await rm(path.join(root, "openwiki", ".last-update.json"));
     const run = requireActiveRun(
@@ -2894,11 +2912,16 @@ describe("finishRepositoryRun", () => {
       sourceChanged: true,
     });
 
-    const metadata = JSON.parse(
-      await readFile(path.join(root, "openwiki", ".last-update.json"), "utf8"),
-    ) as Record<string, unknown>;
-    expect(metadata).toMatchObject({ status: "interrupted" });
-    expect(metadata).not.toHaveProperty("gitHead");
+    await expectNoSharedCoverage(root);
+    expect(
+      (await readCoverage(root)).pages["/openwiki/quickstart.md"],
+    ).toMatchObject({
+      gitHead: run.state.targetGitHead,
+      sourceFingerprint: run.state.sourceFingerprint,
+    });
+    expect(await getUpdateNoopStatus(root)).toMatchObject({
+      shouldSkip: false,
+    });
   });
 
   test("applies explicit existing-page deletions with Claims cleanup", async () => {
@@ -2928,7 +2951,7 @@ describe("finishRepositoryRun", () => {
     await expect(
       readFile(path.join(root, "openwiki", "keep-me.md"), "utf8"),
     ).resolves.toBe(keptBefore);
-    const manifest = await readRepositoryPageManifest(root);
+    const manifest = await readCoverage(root);
     expect(manifest.pages).not.toHaveProperty("/openwiki/delete-me.md");
     expect(manifest.pages).toHaveProperty("/openwiki/keep-me.md");
     expect(manifest.pages).toHaveProperty("/openwiki/quickstart.md");
@@ -2943,7 +2966,7 @@ describe("finishRepositoryRun", () => {
     ).toBe(true);
   });
 
-  test("keeps run state and interrupted metadata when manifest replacement fails", async () => {
+  test("keeps the run resumable when coverage refresh fails", async () => {
     const root = await createRepository();
     const run = await beginForcedUpdate(root);
     await submitRepositoryPlan(run, {
@@ -2956,25 +2979,22 @@ describe("finishRepositoryRun", () => {
       ],
     });
     await completeCurrentPage(run, "Quickstart");
-    failureHarness.manifestReplacements = 1;
+    failureHarness.coverageRefreshes = 1;
 
     await expect(finishRepositoryRun(run)).rejects.toThrow(
-      "injected page-manifest replacement failure",
+      "injected coverage refresh failure",
     );
 
     await expect(readRepositoryRunState(root)).resolves.not.toBeNull();
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({ status: "interrupted" });
+    await expectNoSharedCoverage(root);
   });
 
-  test("records drift when source changes during manifest replacement", async () => {
+  test("records drift when source changes during coverage finalization", async () => {
     const root = await createRepository();
     const run = await beginForcedUpdate(root);
     await submitRepositoryPlan(run, { pages: [] });
-    failureHarness.sourceMutationsAfterManifestReplacement = 1;
+    coverageRefreshRoot = root;
+    failureHarness.sourceMutationsAfterCoverageRefresh = 1;
 
     await expect(finishRepositoryRun(run)).resolves.toEqual({
       status: "complete",
@@ -2982,11 +3002,7 @@ describe("finishRepositoryRun", () => {
     });
 
     await expect(readRepositoryRunState(root)).resolves.toBeNull();
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({ status: "interrupted" });
+    await expectNoSharedCoverage(root);
   });
 
   test("leaves a fully finalized run resumable when final state removal fails", async () => {
@@ -3176,10 +3192,9 @@ describe("update hardening", () => {
     await finishRepositoryRun(run);
 
     await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
+      readRepositoryLastUpdate(root, new RepositoryWikiPaths("openwiki")),
     ).resolves.toMatchObject({ status: "complete", language: "fr" });
+    await expectNoSharedCoverage(root);
   });
 
   test("leaves an unaffected page byte-for-byte unchanged", async () => {
@@ -3270,11 +3285,7 @@ describe("update hardening", () => {
     await finishRepositoryRun(run);
     await expect(readFile(unrelatedPath, "utf8")).resolves.toBe(beforePage);
     await expect(readFile(sidecarPath, "utf8")).resolves.toBe(beforeClaims);
-    await expect(
-      readFile(path.join(root, "openwiki", ".last-update.json"), "utf8").then(
-        JSON.parse,
-      ),
-    ).resolves.toMatchObject({ status: "interrupted" });
+    await expectNoSharedCoverage(root);
   });
 
   test("resumes an interrupted update from its first pending page", async () => {
@@ -3327,5 +3338,156 @@ describe("update hardening", () => {
     await expect(finishRepositoryRun(resumed)).resolves.toEqual({
       status: "complete",
     });
+  });
+});
+
+describe("coverage across Git branches", () => {
+  test("merges two disjoint updates with their original source baselines", async () => {
+    const root = await createRepository(["architecture.md"]);
+    const main = await git(root, ["branch", "--show-current"]);
+    const initial = requireActiveRun(
+      await beginRepositoryRun({ root, mode: "init", actor: ACTOR }),
+    );
+    await submitRepositoryPlan(initial, {
+      pages: [
+        {
+          path: "architecture.md",
+          title: "Architecture",
+          purpose: "Explain architecture.",
+        },
+        {
+          path: "quickstart.md",
+          title: "Quickstart",
+          purpose: "Explain setup.",
+        },
+      ],
+    });
+    await completeCurrentPage(initial, "Architecture");
+    await completeCurrentPage(initial, "Quickstart");
+    await finishRepositoryRun(initial);
+    await git(root, ["add", "openwiki"]);
+    await git(root, ["commit", "-m", "establish page coverage"]);
+    const base = await git(root, ["rev-parse", "HEAD"]);
+
+    const baselines = new Map<string, { gitHead: string; branch: string }>();
+    for (const [branch, page, title, other] of [
+      ["architecture-update", "architecture", "Architecture", "quickstart"],
+      ["quickstart-update", "quickstart", "Quickstart", "architecture"],
+    ]) {
+      await git(root, ["switch", "-c", branch, base]);
+      const otherSidecar = path.join(
+        root,
+        "openwiki",
+        ".claims",
+        `${other}.json`,
+      );
+      const bytes = await readFile(otherSidecar);
+      await writeFile(
+        path.join(root, `${branch}.ts`),
+        `export const page = "${page}";\n`,
+      );
+      await git(root, ["add", `${branch}.ts`]);
+      await git(root, ["commit", "-m", `source for ${page}`]);
+      baselines.set(page, {
+        branch,
+        gitHead: await git(root, ["rev-parse", "HEAD"]),
+      });
+
+      const update = requireActiveRun(
+        await beginRepositoryRun({ root, mode: "update", actor: ACTOR }),
+      );
+      await submitRepositoryPlan(update, {
+        pages: [{ path: `${page}.md`, title, purpose: `Refresh ${page}.` }],
+      });
+      const next = await nextRepositoryPage(update);
+      if (next.status !== "pending")
+        throw new Error("Expected a pending page job.");
+      const statement = `The ${branch} module exports the page name.`;
+      const write = await update.backend.write(
+        next.job.path,
+        `${validPage(title)}\n${statement}\n`,
+      );
+      if (write.error) throw new Error(write.error);
+      await submitRepositoryPage(update, {
+        jobId: next.job.id,
+        claims: [
+          { statement, evidence: [{ resource: `repo://${branch}.ts#L1-L1` }] },
+        ],
+      });
+      await finishRepositoryRun(update);
+      expect(await readFile(otherSidecar)).toEqual(bytes);
+      await expectNoSharedCoverage(root);
+      await git(root, ["add", "openwiki"]);
+      await git(root, ["commit", "-m", `update ${page} coverage`]);
+    }
+
+    await git(root, ["switch", main]);
+    await git(root, ["merge", "--no-edit", "architecture-update"]);
+    await git(root, ["merge", "--no-edit", "quickstart-update"]);
+    const freshRoot = await mkdtemp(path.join(tmpdir(), "openwiki-merged-"));
+    temporaryDirectories.push(freshRoot);
+    await git(root, ["clone", "--quiet", root, freshRoot]);
+    await expectNoSharedCoverage(freshRoot);
+    expect(await readRepositoryRunState(freshRoot)).toBeNull();
+    const coverage = await readCoverage(freshRoot);
+    const store = new ClaimsStore(freshRoot);
+    for (const [page, { gitHead, branch }] of baselines) {
+      const wikiPage = `/openwiki/${page}.md`;
+      expect(coverage.pages[wikiPage]).toMatchObject({
+        gitHead,
+        pageVersion: await store.hashPage(wikiPage),
+      });
+      expect(await store.readMarkdown(wikiPage)).toContain(
+        `The ${branch} module`,
+      );
+      expect((await store.loadPage(wikiPage))?.claims).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            evidence: [
+              expect.objectContaining({
+                resource: `repo://${branch}.ts#L1-L1`,
+              }),
+            ],
+          }),
+        ]),
+      );
+    }
+    expect(await git(freshRoot, ["status", "--porcelain"])).toBe("");
+  });
+
+  test("rejects a false noop after switching branches with completed legacy metadata", async () => {
+    const root = await createRepository();
+    const initialBranch = await git(root, ["branch", "--show-current"]);
+    await seedCurrentCoverage(root);
+    await git(root, ["add", "openwiki/.claims"]);
+    await git(root, ["commit", "-m", "establish page coverage"]);
+
+    await git(root, ["switch", "-c", "source-change"]);
+    await writeFile(path.join(root, "README.md"), "# Branch-specific source\n");
+    await git(root, ["add", "README.md"]);
+    await git(root, ["commit", "-m", "change source"]);
+    const newHead = await git(root, ["rev-parse", "HEAD"]);
+    const legacyPath = path.join(root, "openwiki", ".last-update.json");
+    const legacy = JSON.parse(await readFile(legacyPath, "utf8")) as object;
+    await writeFile(
+      legacyPath,
+      JSON.stringify({ ...legacy, gitHead: newHead, status: "complete" }),
+    );
+
+    await git(root, ["switch", initialBranch]);
+    await git(root, ["switch", "source-change"]);
+    expect(await getUpdateNoopStatus(root)).toMatchObject({
+      shouldSkip: false,
+    });
+    const result = await beginRepositoryRun({
+      root,
+      mode: "update",
+      actor: ACTOR,
+    });
+    expect(result.view).toMatchObject({
+      status: "active",
+      changedPaths: ["README.md"],
+    });
+    await expectNoSharedCoverage(root);
   });
 });

@@ -12,6 +12,16 @@ import {
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
   RepositoryWikiPaths,
 } from "../repository-wiki/paths.js";
+import { runClaimsPreflight } from "../claims/brains/code/preflight.js";
+import { ClaimsStore } from "../claims/brains/code/store.js";
+import { RepositoryEvidenceResolver } from "../claims/evidence/repository/resolver.js";
+import {
+  latestRepositoryPageUpdate,
+  readRepositoryPageCoverage,
+  repositoryCoverageMatchesSource,
+} from "../generation/page-coverage.js";
+import { readRepositoryRunState } from "../generation/run-state.js";
+import { assertRepositoryWikiPathSafe } from "../repository-wiki/ownership.js";
 import { writeTextAtomic } from "../integrations/install/atomic-file.js";
 import {
   isExpectedSnapshotRaceError,
@@ -33,7 +43,6 @@ import type {
 } from "./types.js";
 const execFileAsync = promisify(execFile);
 const LOCAL_WIKI_METADATA_PATH = ".last-update.json";
-const REPOSITORY_PAGE_MANIFEST_BASENAME = ".page-manifest.json";
 const REPOSITORY_RUN_STATE_BASENAME = ".run.json";
 const DEFAULT_AGENT_WIKI_PATHS = new RepositoryWikiPaths(
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
@@ -47,13 +56,6 @@ export type UpdateNoopStatus =
       gitHead: string;
       model: string;
 
-      /**
-       * The wiki's persisted language, carried through so a no-op metadata
-       * refresh re-writes `.last-update.json` without dropping it.
-       *
-       * @default undefined - the previous run recorded no language (a wiki
-       * created before language tracking); the refresh omits the field too.
-       */
       language?: string;
     }
   | {
@@ -76,7 +78,10 @@ export async function createRunContext(
   language?: string | null,
   wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
 ): Promise<RunContext> {
-  const lastUpdate = await readLastUpdate(cwd, outputMode, wikiPaths);
+  const lastUpdate =
+    outputMode === "repository"
+      ? await readRepositoryLastUpdate(cwd, wikiPaths)
+      : await readLegacyLastUpdate(cwd, outputMode, wikiPaths);
   // A validated flag wins; otherwise inherit the wiki's persisted language so an
   // update without --language keeps the existing wiki consistent instead of
   // producing a mix of the old and new language. An unrecognized value never
@@ -150,70 +155,76 @@ export async function getUpdateNoopStatus(
   requestedLanguage?: string | null,
   wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
 ): Promise<UpdateNoopStatus> {
-  const lastUpdate = await readLastUpdate(cwd, "repository", wikiPaths);
-
-  if (!lastUpdate?.gitHead) {
-    return { shouldSkip: false, reason: "missing previous update git head" };
+  await assertRepositoryWikiPathSafe(cwd, wikiPaths.directory);
+  if (await readRepositoryRunState(cwd, wikiPaths)) {
+    return { shouldSkip: false, reason: "repository run is in progress" };
   }
 
-  if (lastUpdate.status === "interrupted") {
-    return { shouldSkip: false, reason: "previous update was interrupted" };
+  if (!(await getGitHead(cwd))) {
+    return { shouldSkip: false, reason: "missing current git head" };
   }
-
-  const resolvedRequestedLanguage = requireResolvedLanguage(requestedLanguage);
-  if (
-    resolvedRequestedLanguage !== undefined &&
-    getPrimaryLanguageSubtag(resolvedRequestedLanguage) !==
-      getPrimaryLanguageSubtag(lastUpdate.language)
-  ) {
-    return { shouldSkip: false, reason: "output language changed" };
-  }
-
-  const head = await getGitHead(cwd);
-
-  if (!head) {
+  const source = await createRepositorySourceSnapshot(
+    cwd,
+    openWikiIgnore,
+    wikiPaths,
+  );
+  if (!source.gitHead) {
     return { shouldSkip: false, reason: "missing current git head" };
   }
 
-  const status = await runGit(cwd, [
-    "status",
-    "--short",
-    "--untracked-files=all",
-  ]);
-  const meaningfulStatus = status
-    .split("\n")
-    .map((line) => line.trimEnd())
-    .filter(Boolean)
-    .filter((line) => !isUpdateMetadataStatusLine(line, wikiPaths))
-    .filter((line) => !lineReferencesIgnoredPath(line, openWikiIgnore));
-
-  if (meaningfulStatus.length > 0) {
-    return { shouldSkip: false, reason: "worktree has changes" };
+  const store = new ClaimsStore(cwd, wikiPaths);
+  const pages = await store.discoverPages();
+  const coverage = await readRepositoryPageCoverage(store, pages);
+  if (pages.length === 0 || coverage.size !== pages.length) {
+    return { shouldSkip: false, reason: "missing verified page coverage" };
   }
 
-  if (head !== lastUpdate.gitHead) {
-    const committedPaths = await getChangedPathsSinceLastUpdate(
-      cwd,
-      lastUpdate.gitHead,
-    );
-
+  const lastUpdate = latestRepositoryPageUpdate(coverage);
+  const language =
+    requireResolvedLanguage(requestedLanguage) ?? lastUpdate?.language ?? "en";
+  for (const entry of coverage.values()) {
     if (
-      committedPaths.length === 0 ||
-      committedPaths.some(
-        (changedPath) =>
-          !isOpenWikiPath(changedPath, wikiPaths) &&
-          !openWikiIgnore.ignores(changedPath),
-      )
+      getPrimaryLanguageSubtag(language) !==
+      getPrimaryLanguageSubtag(entry.run?.language ?? "en")
     ) {
-      return { shouldSkip: false, reason: "git head changed" };
+      return { shouldSkip: false, reason: "output language changed" };
     }
+    if (
+      !repositoryCoverageMatchesSource(entry, {
+        sourceFingerprint: source.fingerprint,
+        contentFingerprint: source.contentFingerprint,
+      })
+    ) {
+      return { shouldSkip: false, reason: "page source coverage is stale" };
+    }
+  }
+
+  const resolver = new RepositoryEvidenceResolver({
+    rootDir: cwd,
+    openWikiIgnore,
+  });
+  const preflight = await runClaimsPreflight(store, resolver);
+  if (preflight.issues.length || preflight.orphanPages.length) {
+    return { shouldSkip: false, reason: "Claims require reconciliation" };
+  }
+
+  const finalSource = await createRepositorySourceSnapshot(
+    cwd,
+    openWikiIgnore,
+    wikiPaths,
+  );
+  if (source.fingerprint !== finalSource.fingerprint) {
+    return {
+      shouldSkip: false,
+      reason: "source changed during freshness check",
+    };
   }
 
   return {
     shouldSkip: true,
-    gitHead: head,
-    model: lastUpdate.model,
-    language: lastUpdate.language,
+    gitHead: source.gitHead,
+    model: lastUpdate?.model ?? "unknown",
+    language: lastUpdate?.language,
   };
 }
 
@@ -222,7 +233,7 @@ export function shouldCheckUpdateNoop(options: OpenWikiRunOptions): boolean {
 }
 
 /**
- * Records an init/update run so future updates can diff from this git head.
+ * Writes timestamped lifecycle metadata used by the personal wiki.
  * Interrupted runs are recorded with status "interrupted" so the update
  * no-op check knows the wiki may be partial and does not skip the retry.
  * A `null` override deliberately omits the checkpoint when no successful
@@ -270,12 +281,7 @@ export async function writeLastUpdateMetadata(
 }
 
 /**
- * Persists run metadata after an update/init run. Always refreshes the
- * `.last-update.json` timestamp so freshness checks reflect the actual last
- * run, even when the wiki content is unchanged (a no-op update still means
- * OpenWiki ran). A completed run also clears any previous interrupted status
- * so the update no-op check can skip again. Returns whether metadata was
- * written (always true for non-chat runs).
+ * Persists personal wiki run metadata, including interrupted updates.
  *
  * @param command - Command whose run metadata is being persisted.
  * @param cwd - Absolute repository or local-wiki root.
@@ -772,7 +778,22 @@ function compareFingerprintStrings(left: string, right: string): number {
 /**
  * Reads prior run metadata if it exists and is structurally valid.
  */
-async function readLastUpdate(
+export async function readRepositoryLastUpdate(
+  cwd: string,
+  wikiPaths: RepositoryWikiPaths,
+): Promise<UpdateMetadata | null> {
+  const store = new ClaimsStore(cwd, wikiPaths);
+  const coverage = await readRepositoryPageCoverage(
+    store,
+    await store.discoverPages(),
+  );
+  return (
+    latestRepositoryPageUpdate(coverage) ??
+    (await readLegacyLastUpdate(cwd, "repository", wikiPaths))
+  );
+}
+
+export async function readLegacyLastUpdate(
   cwd: string,
   outputMode: OpenWikiOutputMode,
   wikiPaths: RepositoryWikiPaths,
@@ -780,6 +801,9 @@ async function readLastUpdate(
   const metadataFile = getMetadataFilePath(cwd, outputMode, wikiPaths);
 
   try {
+    if (outputMode === "repository" && !(await lstat(metadataFile)).isFile()) {
+      return null;
+    }
     const rawMetadata = await readFile(metadataFile, "utf8");
     const parsedMetadata = JSON.parse(rawMetadata) as Partial<UpdateMetadata>;
 
@@ -944,9 +968,7 @@ const GIT_OBJECT_ID_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
  * (for example a repository with no commits yet) or Git cannot be read.
  */
 async function getGitHead(cwd: string): Promise<string | undefined> {
-  // `runGit` merges stderr into its result, so a failed lookup would surface
-  // git's error text as the "commit id". `--verify --quiet` prints nothing and
-  // exits non-zero when HEAD is unborn; the id check rejects anything else.
+  // `--verify --quiet` prints nothing and exits non-zero when HEAD is unborn.
   const [head] = await runGitLines(cwd, [
     "rev-parse",
     "--verify",
@@ -957,65 +979,6 @@ async function getGitHead(cwd: string): Promise<string | undefined> {
   return head !== undefined && GIT_OBJECT_ID_PATTERN.test(head)
     ? head
     : undefined;
-}
-
-/**
- * Runs git commands without failing the whole run for normal git command errors.
- */
-async function runGit(cwd: string, args: string[]): Promise<string> {
-  try {
-    const { stdout, stderr } = await execFileAsync(
-      "git",
-      ["--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: 1024 * 1024,
-      },
-    );
-
-    return [stdout.trim(), stderr.trim()].filter(Boolean).join("\n").trim();
-  } catch (error) {
-    if (isExecError(error)) {
-      return [error.stdout?.trim(), error.stderr?.trim()]
-        .filter(Boolean)
-        .join("\n")
-        .trim();
-    }
-
-    throw error;
-  }
-}
-
-/**
- * Matches the two-character status field `git status --short` puts in front of
- * each path. The field is only one character wide on the first line of a
- * trimmed run, because `runGit` strips the leading space of an unstaged-only
- * status such as " M openwiki/.last-update.json".
- */
-const GIT_STATUS_LINE_PATTERN = /^[ !?ACDMRTU]{1,2} (.+)$/u;
-
-/**
- * Determines whether one Git status line names generated lifecycle metadata.
- *
- * @param line - One short-status output line.
- * @param wikiPaths - Actual repository wiki path policy.
- * @returns Whether the line can be ignored for update no-op detection.
- */
-function isUpdateMetadataStatusLine(
-  line: string,
-  wikiPaths: RepositoryWikiPaths,
-): boolean {
-  const statusPath = (GIT_STATUS_LINE_PATTERN.exec(line)?.[1] ?? line).trim();
-  const normalizedPath = statusPath.replace(/\\/gu, "/");
-
-  return [
-    `${wikiPaths.directory}/${REPOSITORY_PAGE_MANIFEST_BASENAME}`,
-    `${wikiPaths.directory}/${LOCAL_WIKI_METADATA_PATH}`,
-  ].some(
-    (metadataPath) =>
-      normalizedPath === metadataPath ||
-      normalizedPath.endsWith(` -> ${metadataPath}`),
-  );
 }
 
 /**
@@ -1245,18 +1208,6 @@ async function runGitLines(cwd: string, args: string[]): Promise<string[]> {
   }
 }
 
-async function getChangedPathsSinceLastUpdate(
-  cwd: string,
-  gitHead: string,
-): Promise<string[]> {
-  const diff = await runGit(cwd, ["diff", "--name-only", `${gitHead}..HEAD`]);
-
-  return diff
-    .split("\n")
-    .map((line) => normalizeGitPath(line))
-    .filter(Boolean);
-}
-
 /**
  * Determines whether a repository-relative path belongs to the generated wiki.
  *
@@ -1276,61 +1227,4 @@ function isOpenWikiPath(
 
 function normalizeGitPath(value: string): string {
   return value.trim().replace(/\\/gu, "/");
-}
-
-/**
- * Whether a single line of git output names at least one ignored path.
- */
-function lineReferencesIgnoredPath(
-  line: string,
-  openWikiIgnore: OpenWikiIgnore,
-): boolean {
-  return extractGitPaths(line).some((changedPath) =>
-    openWikiIgnore.ignores(changedPath),
-  );
-}
-
-/**
- * Pulls the file path(s) out of one line of `git status --short` or
- * `--name-status` output.
- *
- * Handles both the two-column short-status format and the letter-prefixed
- * name-status format, and returns an empty array for lines that carry no path
- * (such as `--oneline` commit headers). Rename lines yield both the old and new
- * paths so that either side matching a rule excludes the line.
- */
-function extractGitPaths(line: string): string[] {
-  const shortStatusMatch = /^(?:[ MARCUD?!]{2})\s+(.+)$/u.exec(line);
-  const nameStatusMatch = /^(?:[ACDMRTUXB]\d*)\s+(.+)$/u.exec(line.trim());
-  const pathsText = shortStatusMatch?.[1] ?? nameStatusMatch?.[1];
-
-  if (!pathsText) {
-    return [];
-  }
-
-  return splitGitPaths(pathsText).map(normalizeGitPath).filter(Boolean);
-}
-
-/**
- * Splits the path portion of a git line into individual paths.
- *
- * `--name-status` separates a rename's source and target with a tab, while
- * `git status --short` uses ` -> `; a plain single path is returned as-is.
- */
-function splitGitPaths(pathsText: string): string[] {
-  if (pathsText.includes("\t")) {
-    return pathsText.split("\t");
-  }
-
-  if (pathsText.includes(" -> ")) {
-    return pathsText.split(" -> ");
-  }
-
-  return [pathsText];
-}
-
-function isExecError(
-  error: unknown,
-): error is Error & { stdout?: string; stderr?: string } {
-  return error instanceof Error && ("stdout" in error || "stderr" in error);
 }
