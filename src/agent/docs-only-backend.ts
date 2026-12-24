@@ -429,7 +429,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
       this.getDocsOnlyWriteError(filePath) ??
-      (await this.getSymlinkBoundaryError(filePath));
+      (await this.getSymlinkBoundaryError(filePath, true));
 
     if (error) {
       return { error };
@@ -456,7 +456,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
       this.getDocsOnlyWriteError(filePath) ??
-      (await this.getSymlinkBoundaryError(filePath));
+      (await this.getSymlinkBoundaryError(filePath, true));
 
     if (error) {
       return { error };
@@ -483,7 +483,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       this.getClaimsOwnershipError(filePath) ??
       this.getCredentialBoundaryError(filePath) ??
       this.getDocsOnlyWriteError(filePath) ??
-      (await this.getSymlinkBoundaryError(filePath));
+      (await this.getSymlinkBoundaryError(filePath, true));
     if (error) {
       return { error };
     }
@@ -616,6 +616,15 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       return { files: [] };
     }
 
+    // A repository-committed directory symlink can redirect the walker even
+    // when the alias itself looks like an ordinary in-repo directory.
+    if (
+      normalizedSearchPath !== "/" &&
+      (await this.getSymlinkBoundaryError(normalizedSearchPath))
+    ) {
+      return { files: [] };
+    }
+
     let result: GlobResult;
 
     try {
@@ -631,21 +640,35 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       throw error;
     }
 
-    return {
-      ...result,
-      files: result.files?.filter(
-        (file) =>
-          !containsTraversalSegment(file.path) &&
-          !this.openWikiIgnore.ignores(
-            resolveDiscoveryPath(file.path, normalizedSearchPath),
-            file.is_dir === true,
-          ) &&
-          !this.isClaimsDiscoveryPath(file.path, normalizedSearchPath) &&
-          !isCredentialStatePath(
-            resolveDiscoveryPath(file.path, normalizedSearchPath),
-          ),
-      ),
-    };
+    if (result.files === undefined) {
+      return result;
+    }
+
+    const files = [];
+    for (const file of result.files) {
+      const resolvedPath = resolveDiscoveryPath(
+        file.path,
+        normalizedSearchPath,
+      );
+      if (containsTraversalSegment(file.path)) {
+        continue;
+      }
+      if (this.openWikiIgnore.ignores(resolvedPath, file.is_dir === true)) {
+        continue;
+      }
+      if (this.isClaimsDiscoveryPath(file.path, normalizedSearchPath)) {
+        continue;
+      }
+      if (isCredentialStatePath(resolvedPath)) {
+        continue;
+      }
+      if (await this.getSymlinkBoundaryError(resolvedPath)) {
+        continue;
+      }
+      files.push(file);
+    }
+
+    return { ...result, files };
   }
 
   /**
@@ -664,7 +687,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       if (this.isWriteBlocked(file[0])) {
         continue;
       }
-      if (await this.getSymlinkBoundaryError(file[0])) {
+      if (await this.getSymlinkBoundaryError(file[0], true)) {
         symlinkDeniedUploads.add(file[0]);
         continue;
       }
@@ -867,6 +890,7 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
    */
   private async getSymlinkBoundaryError(
     filePath: string,
+    isMutation = false,
   ): Promise<string | null> {
     const hostPath = path.join(this.cwd, normalizeVirtualPath(filePath));
     const rootRealPath = await realpath(this.cwd).catch(() => null);
@@ -884,6 +908,18 @@ export class OpenWikiLocalShellBackend extends LocalShellBackend {
       isCredentialStatePath(relative)
     ) {
       return `Git internals and credential files are private repository state and unavailable to the agent: ${filePath}`;
+    }
+    // The lexical checks above only saw the alias; the rules that decide what
+    // may be touched must also see what the link actually points at.
+    const resolvedPath = normalizeVirtualPath(
+      relative.split(path.sep).join("/"),
+    );
+    const resolvedError =
+      this.getClaimsOwnershipError(resolvedPath) ??
+      this.getIgnoredPathError(resolvedPath) ??
+      (isMutation ? this.getDocsOnlyWriteError(resolvedPath) : null);
+    if (resolvedError) {
+      return resolvedError;
     }
     return null;
   }

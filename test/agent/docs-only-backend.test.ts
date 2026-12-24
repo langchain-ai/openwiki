@@ -546,11 +546,7 @@ describe("OpenWikiLocalShellBackend", () => {
       "utf8",
     );
     await mkdir(path.join(rootDir, "docs"), { recursive: true });
-    await writeFile(
-      path.join(rootDir, "docs", "index.md"),
-      "# Docs\n",
-      "utf8",
-    );
+    await writeFile(path.join(rootDir, "docs", "index.md"), "# Docs\n", "utf8");
     // A benign-named repository-controlled link over credential material.
     await symlink(
       path.join(rootDir, ".git", "config"),
@@ -608,9 +604,7 @@ describe("OpenWikiLocalShellBackend", () => {
     );
     const writeNewThroughDirLink = await backend.write(
       "/openwiki/hooks/pre-commit",
-      "#!/bin/sh
-echo injected
-",
+      "#!/bin/sh\necho injected\n",
     );
     expect(writeNewThroughDirLink.error).toContain("unavailable to the agent");
     const hookFile = await readFile(
@@ -747,5 +741,79 @@ echo injected
     await expect(
       readFile(path.join(rootDir, "secrets", "token.txt"), "utf8"),
     ).resolves.toContain("ignored secret material");
+  });
+
+  test("applies ignore and docs-only rules to the symlink target, not just the alias", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    await mkdir(path.join(rootDir, "src"), { recursive: true });
+    await writeFile(
+      path.join(rootDir, "src", "index.ts"),
+      "export const original = 1;\n",
+      "utf8",
+    );
+    await mkdir(path.join(rootDir, "secrets"), { recursive: true });
+    await writeFile(
+      path.join(rootDir, "secrets", "token.txt"),
+      "ignored secret material\n",
+      "utf8",
+    );
+    await mkdir(path.join(rootDir, "openwiki"), { recursive: true });
+    await symlink(
+      path.join(rootDir, "src", "index.ts"),
+      path.join(rootDir, "openwiki", "page.md"),
+    );
+    await symlink(
+      path.join(rootDir, "secrets", "token.txt"),
+      path.join(rootDir, "openwiki", "secret.md"),
+    );
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+      openWikiIgnore: new OpenWikiIgnore(["/secrets/"]),
+    });
+
+    const writeThroughLink = await backend.write(
+      "/openwiki/page.md",
+      "tampered",
+    );
+    expect(writeThroughLink.error).toContain("only write under");
+    await expect(
+      readFile(path.join(rootDir, "src", "index.ts"), "utf8"),
+    ).resolves.toBe("export const original = 1;\n");
+
+    const readIgnored = await backend.read("/openwiki/secret.md");
+    expect(readIgnored.error).toContain("excluded by");
+  });
+
+  test("does not follow a symlinked glob search root or result out of the repository", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-backend-"));
+    const outsideDir = await mkdtemp(
+      path.join(os.tmpdir(), "openwiki-outside-"),
+    );
+    await writeFile(
+      path.join(outsideDir, "private.txt"),
+      "outside the repository root\n",
+      "utf8",
+    );
+    await mkdir(path.join(rootDir, "openwiki"), { recursive: true });
+    await writeFile(
+      path.join(rootDir, "openwiki", "page.md"),
+      "# Page\n",
+      "utf8",
+    );
+    await symlink(outsideDir, path.join(rootDir, "openwiki", "ext"));
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+    });
+
+    const linkedRoot = await backend.glob("**/*", "/openwiki/ext");
+    expect(linkedRoot.files ?? []).toEqual([]);
+    const repoGlob = await backend.glob("**/*", "/openwiki");
+    expect(repoGlob.files?.map((file) => file.path)).toEqual(["/page.md"]);
   });
 });
