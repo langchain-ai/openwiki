@@ -50,6 +50,9 @@ export class OpenWikiIgnoreRule {
       directoryOnly,
       OpenWikiIgnoreRule.createMatcher(normalizedPattern, anchored),
       negated,
+      directoryOnly
+        ? OpenWikiIgnoreRule.createMatcher(normalizedPattern, anchored, true)
+        : undefined,
     );
   }
 
@@ -61,6 +64,10 @@ export class OpenWikiIgnoreRule {
    * pattern also match everything nested beneath it. Unanchored, slash-free
    * patterns (e.g. `*.log`) match at any path segment via the `(^|/)` prefix.
    *
+   * With `descendantsOnly`, the trailing group is mandatory, so the matcher
+   * accepts only paths nested beneath the pattern and never the entry the
+   * pattern itself names. Directory-only rules use it for non-directory paths.
+   *
    * The `i` flag is deliberate and security-relevant: on case-insensitive
    * filesystems (macOS APFS/HFS+, Windows NTFS) `Secrets/token.txt` and
    * `secrets/token.txt` resolve to the same file, so a case-sensitive rule
@@ -69,15 +76,20 @@ export class OpenWikiIgnoreRule {
    * genuinely case-sensitive filesystem is over-excluding a case variant,
    * which is the safe direction for an access gate.
    */
-  private static createMatcher(pattern: string, anchored: boolean): RegExp {
+  private static createMatcher(
+    pattern: string,
+    anchored: boolean,
+    descendantsOnly = false,
+  ): RegExp {
     const containsSlash = pattern.includes("/");
     const source = OpenWikiIgnoreRule.globToRegexSource(pattern);
+    const nested = descendantsOnly ? "/.+" : "(?:/.*)?";
 
     if (anchored || containsSlash) {
-      return new RegExp(`^${source}(?:/.*)?$`, "iu");
+      return new RegExp(`^${source}${nested}$`, "iu");
     }
 
-    return new RegExp(`(^|/)${source}(/.*)?$`, "iu");
+    return new RegExp(`(?:^|/)${source}${nested}$`, "iu");
   }
 
   /**
@@ -144,6 +156,12 @@ export class OpenWikiIgnoreRule {
   private readonly matcher: RegExp;
 
   /**
+   * For directory-only rules, a matcher that accepts only paths nested beneath
+   * the named directory. Undefined for rules that also match files.
+   */
+  private readonly descendantMatcher: RegExp | undefined;
+
+  /**
    * Whether the source line began with `!`, re-including a previously excluded path.
    */
   readonly negated: boolean;
@@ -152,29 +170,27 @@ export class OpenWikiIgnoreRule {
     directoryOnly: boolean,
     matcher: RegExp,
     negated: boolean,
+    descendantMatcher?: RegExp,
   ) {
     this.directoryOnly = directoryOnly;
     this.matcher = matcher;
     this.negated = negated;
+    this.descendantMatcher = descendantMatcher;
   }
 
   /**
    * Test whether this rule matches a normalized path.
    *
    * A directory-only rule matches only when the target is itself a directory or
-   * sits under one (the path contains a `/`), so `build/` never excludes a
-   * top-level file literally named `build`.
+   * sits beneath the directory the pattern names, so `build/` never excludes a
+   * file literally named `build`, at the repo root or nested (`src/build`).
    */
   matches(filePath: string, isDirectory: boolean): boolean {
-    if (!this.matcher.test(filePath)) {
-      return false;
+    if (this.directoryOnly && !isDirectory) {
+      return this.descendantMatcher?.test(filePath) ?? false;
     }
 
-    if (!this.directoryOnly) {
-      return true;
-    }
-
-    return isDirectory || filePath.includes("/");
+    return this.matcher.test(filePath);
   }
 }
 
