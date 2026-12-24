@@ -1591,6 +1591,66 @@ describe("runNativeRepositoryGeneration", () => {
     expect(replies).toHaveBeenCalledTimes(3);
   });
 
+  test("retries a page worker whose tool call leaked as plain text", async () => {
+    harness.planPaths = ["/openwiki/quickstart.md"];
+    // Captured from a real run: the provider returned DeepSeek DSML markup as
+    // text with finish_reason "stop" and no structured tool_calls.
+    const leaked = new AIMessage({
+      content:
+        '\n\n<｜DSML｜ calls>\n｜DSML｜ invoke name="read_file">\n<｜DSML｜ parameter name="file_path" string="true">/openwiki/quickstart.md</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>',
+      response_metadata: { finish_reason: "stop" },
+    });
+    const valid = new AIMessage({
+      content: "",
+      tool_calls: [
+        {
+          id: "call_read",
+          name: "read_file",
+          args: { file_path: "/openwiki/quickstart.md" },
+        },
+      ],
+    });
+    const seenRequests: ModelToolRequest[] = [];
+    harness.beforeCompletion = async (options) => {
+      if (options.name === PLANNER_AGENT_NAME) return;
+      const response = await recoveryWrapModelCall(options)(
+        { tools: [{ name: "submit_page" }], messages: [] },
+        (next) => {
+          seenRequests.push(next);
+          return Promise.resolve(seenRequests.length === 1 ? leaked : valid);
+        },
+      );
+      expect(response).toBe(valid);
+    };
+
+    await runHarness();
+
+    expect(seenRequests).toHaveLength(2);
+    expect(seenRequests[1]?.messages?.at(-1)?.text).toContain(
+      "wrote a tool call as plain text",
+    );
+  });
+
+  test.each([
+    '<tool_call>\n{"name": "submit_page", "arguments": {}}\n</tool_call>',
+    '[TOOL_CALLS][{"name": "submit_page", "arguments": {}}]',
+    '<function_calls>\n<invoke name="submit_page">\n</invoke>\n</function_calls>',
+  ])("names leaked tool-call markup once retries run out: %s", async (text) => {
+    harness.planPaths = ["/openwiki/quickstart.md"];
+    const replies = vi.fn(() => Promise.resolve(new AIMessage(text)));
+    harness.beforeCompletion = async (options) => {
+      if (options.name === PLANNER_AGENT_NAME) return;
+      await expect(
+        recoveryWrapModelCall(options)(
+          { tools: [{ name: "submit_page" }] },
+          replies,
+        ),
+      ).rejects.toThrow("kept writing tool calls as plain text");
+    };
+    await runHarness();
+    expect(replies).toHaveBeenCalledTimes(3);
+  });
+
   test("lets a page worker end after submission without a reminder", async () => {
     const wrapModelCall = await getToolCallRecoveryWrapModelCall(1);
     const finalMessage = new AIMessage("");
