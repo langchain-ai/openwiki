@@ -70,17 +70,21 @@ import {
   OPENWIKI_X_REFRESH_TOKEN_ENV_KEY,
   OPENWIKI_TAVILY_API_KEY_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_PROVIDER_ENV_KEY,
   OPENWIKI_REASONING_EFFORT_ENV_KEY,
   OPENWIKI_PAGE_CONCURRENCY_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY,
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
   resolveConfiguredProvider,
   resolveBedrockMaxTokens,
   resolveMaxOutputTokens,
+  resolveMaxInputTokens,
   resolveOpenRouterMaxTokens,
   resolvePageConcurrency,
+  resolveMaxPageModelCalls,
   resolveProviderRetryAttempts,
   resolveStreamIdleTimeout,
   type OpenWikiProvider,
@@ -159,9 +163,11 @@ export const MANAGED_ENV_KEYS = [
   OPENWIKI_PROVIDER_ENV_KEY,
   OPENWIKI_MODEL_ID_ENV_KEY,
   OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY,
+  OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY,
   OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY,
   OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY,
   OPENWIKI_PAGE_CONCURRENCY_ENV_KEY,
+  OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY,
   OPENWIKI_REASONING_EFFORT_ENV_KEY,
   OPENWIKI_NOTION_TOKEN_ENV_KEY,
   OPENWIKI_NOTION_MCP_CLIENT_ID_ENV_KEY,
@@ -430,30 +436,34 @@ function createCredentialDiagnostic(
           ? getProviderWarnings(value)
           : key === OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY
             ? getMaxOutputTokensWarnings(value)
-            : key === OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY
-              ? getBedrockMaxTokensWarnings(value)
-              : key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY
-                ? getOpenRouterMaxTokensWarnings(value)
-                : key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY
-                  ? getStreamIdleTimeoutWarnings(value, provider)
-                  : key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY
-                    ? isValidOpenAiCompatibleHeaders(value)
-                      ? []
-                      : ["invalid custom headers"]
-                    : key === OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY ||
-                        key === OPENAI_COMPATIBLE_STREAMING_ENV_KEY ||
-                        key === OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY ||
-                        key ===
-                          OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY
-                      ? getBooleanWarnings(value)
-                      : key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY
-                        ? getRetryAttemptsWarnings(value)
-                        : key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY
-                          ? getPageConcurrencyWarnings(value)
-                          : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
-                            ? getReasoningEffortWarnings(value)
-                            : (getBaseUrlDiagnosticWarnings(key, value) ??
-                              getCredentialWarnings(value)),
+            : key === OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY
+              ? getMaxInputTokensWarnings(value)
+              : key === OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY
+                ? getBedrockMaxTokensWarnings(value)
+                : key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY
+                  ? getOpenRouterMaxTokensWarnings(value)
+                  : key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY
+                    ? getStreamIdleTimeoutWarnings(value, provider)
+                    : key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY
+                      ? isValidOpenAiCompatibleHeaders(value)
+                        ? []
+                        : ["invalid custom headers"]
+                      : key === OPENAI_COMPATIBLE_USE_RESPONSES_API_ENV_KEY ||
+                          key === OPENAI_COMPATIBLE_STREAMING_ENV_KEY ||
+                          key === OPENAI_COMPATIBLE_STREAM_MESSAGES_ENV_KEY ||
+                          key ===
+                            OPENAI_COMPATIBLE_REASONING_EFFORT_SUPPORTED_ENV_KEY
+                        ? getBooleanWarnings(value)
+                        : key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY
+                          ? getRetryAttemptsWarnings(value)
+                          : key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY
+                            ? getPageConcurrencyWarnings(value)
+                            : key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY
+                              ? getMaxPageModelCallsWarnings(value)
+                              : key === OPENWIKI_REASONING_EFFORT_ENV_KEY
+                                ? getReasoningEffortWarnings(value)
+                                : (getBaseUrlDiagnosticWarnings(key, value) ??
+                                  getCredentialWarnings(value)),
   };
 }
 
@@ -524,10 +534,12 @@ function isNonSecretDiagnosticKey(key: string): boolean {
     key === OPENWIKI_MODEL_ID_ENV_KEY ||
     key === OPENWIKI_PROVIDER_ENV_KEY ||
     key === OPENWIKI_MAX_OUTPUT_TOKENS_ENV_KEY ||
+    key === OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY ||
     key === OPENWIKI_BEDROCK_MAX_TOKENS_ENV_KEY ||
     key === OPENWIKI_STREAM_IDLE_TIMEOUT_ENV_KEY ||
     key === OPENWIKI_PROVIDER_RETRY_ATTEMPTS_ENV_KEY ||
     key === OPENWIKI_PAGE_CONCURRENCY_ENV_KEY ||
+    key === OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY ||
     key === OPENWIKI_REASONING_EFFORT_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_MAX_TOKENS_ENV_KEY ||
     key === OPENWIKI_OPENROUTER_PROVIDER_ONLY_ENV_KEY ||
@@ -598,6 +610,17 @@ function getBooleanWarnings(value: string): string[] {
     : [invalidBooleanWarning];
 }
 
+function getMaxPageModelCallsWarnings(value: string): string[] {
+  try {
+    resolveMaxPageModelCalls({
+      [OPENWIKI_MAX_PAGE_MODEL_CALLS_ENV_KEY]: value,
+    });
+    return [];
+  } catch {
+    return ["invalid page model call limit"];
+  }
+}
+
 function getPageConcurrencyWarnings(value: string): string[] {
   try {
     resolvePageConcurrency({
@@ -631,6 +654,18 @@ function getMaxOutputTokensWarnings(value: string): string[] {
     return [];
   } catch {
     return ["invalid output token limit"];
+  }
+}
+
+function getMaxInputTokensWarnings(value: string): string[] {
+  try {
+    resolveMaxInputTokens({
+      [OPENWIKI_MAX_INPUT_TOKENS_ENV_KEY]: value,
+    });
+
+    return [];
+  } catch {
+    return ["invalid input token limit"];
   }
 }
 

@@ -4,18 +4,22 @@ title: OpenWiki Quickstart
 description: Entry-point orientation for a coding agent working on the OpenWiki CLI codebase, with a task-routing map into the architecture, workflow, concept, operations, integration, and testing pages.
 tags: [openwiki, quickstart, cli, orientation, task-routing, deepagents]
 sources:
-  - id: openwiki-source-fe40bdf5ac5a95cc1c252b13
-    resource: repo://.changeset/openrouter-base-url.md
+  - id: openwiki-source-ca6cb4b1a14fd7969dfae3ec
+    resource: repo://CHANGELOG.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-c45a528335f5cf7306567dc9
     resource: repo://evals/deepswe/README.md
   - id: openwiki-source-949522a1dfce74920badb2b6
     resource: repo://evals/ledger/README.md
+  - id: openwiki-source-d9da31b32fa9d32e1fa4564b
+    resource: repo://examples/openwiki-update.gitlab-ci.yml
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-0ad86abe7202c4e4d6897f34
+    resource: repo://src/agent/agent-backend.ts
   - id: openwiki-source-a953060a04ccefcf777de48e
     resource: repo://src/agent/index.ts
   - id: openwiki-source-6cb3236b8c1412a26d832fcf
@@ -48,10 +52,12 @@ sources:
     resource: repo://src/integrations/install/registry.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-11T08:06:00.631Z" }
+  - id: openwiki-source-619574be5673e1bc96e66fd0
+    resource: repo://test/gitlab-example-security.test.ts
+generated: { by: "openwiki/0.10.1", at: "2026-12-20T08:04:43.886Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-11T08:06:00.631Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T08:04:43.886Z
 ---
 
 # OpenWiki Quickstart
@@ -67,7 +73,7 @@ matches your task. Read this first, then follow the links below.
 
 ## What OpenWiki is
 
-OpenWiki is published as the `openwiki` npm package (v0.9.0), a Node.js
+OpenWiki is published as the `openwiki` npm package (v0.10.1), a Node.js
 (>=22.22.0) CLI whose binary resolves to `dist/cli/cli.js`. Its purpose, per the
 package manifest, is "a CLI that uses a DeepAgents documentation agent to
 generate and maintain an OpenWiki for a codebase." The runtime is a DeepAgents
@@ -171,8 +177,8 @@ the canonical wiki pages; each one links into the deeper source map.
 
 | I want to…                                                                                                          | Read                                                        |
 | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Get the top-level picture of how the CLI, agent, modes, resumable generation, Claims, finalization, connectors, and the visualizer fit together | [Architecture Overview](./architecture/overview.md) |
-| Understand the agent runtime: model provider resolution, the DeepAgents graph, the sandboxed docs-only filesystem, middleware, stream parsing, and the native repository runner's planner and page workers | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) |
+| Get the top-level picture of how the CLI, agent, the two mode/driver axes, durable page-job lifecycle, parallel page workers and worker resilience (model-call budget with seed-coverage gating, transcript bounding, tool-call recovery, roleless stream normalization), Claims, deterministic OKF finalization with page-relative link normalization, ENOENT-tolerant restore/skip/delete, connectors, and the visualizer fit together | [Architecture Overview](./architecture/overview.md) |
+| Understand the agent runtime: model provider resolution, the DeepAgents graph, the sandboxed docs-only filesystem backend (with parenthesized glob/grep pattern rejection and conversation-history offload), middleware, worker tool-call recovery, transcript bounding, roleless stream-delta normalization, stream parsing, and the native repository runner's planner and page workers | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) |
 | Find which subsystem lives where under `/src`                                                                       | [Source Map](./architecture/source-map.md)          |
 
 ### Learn the core concepts
@@ -190,7 +196,9 @@ the canonical wiki pages; each one links into the deeper source map.
 | Set up OpenWiki for the first time (provider/model, credentials, repo setup)                                            | [First-Run Onboarding](./workflows/onboarding.md)             |
 | Trace the resumable page-job generation flow (`begin → submit_plan → next_page → submit_page → finish`, with on-demand `inspect_page_claims`)                  | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand repository-run tracing: how one planner and one page worker per page share a single LangSmith thread named "planning agent" and "worker agent: <page>", resolved from `OPENWIKI_TRACE_THREAD_ID` or the durable run id | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Repository Generation Lifecycle](./workflows/repository-generation.md) |
-| Understand how a failing or early-exiting page worker is skipped and restored without losing completed pages            | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
+| Understand how repository worker tool-call recovery retries truncated output-limit stops and unparseable `submit_plan`/`submit_page` calls (bounded by retries) before a planner fails or a page worker is skipped, surfacing the underlying failure when retries are exhausted | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Repository Generation Lifecycle](./workflows/repository-generation.md) |
+| Understand how `OPENWIKI_MAX_INPUT_TOKENS` bounds worker transcripts by cutting earlier tool results to ~2,000 characters oldest-first (never the current turn), preserving provider prompt caching | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Configuration and Environment](./operations/configuration.md) |
+| Understand how a failing or early-exiting page worker is skipped and restored without losing completed pages, and how ENOENT tolerance lets a never-written page be skipped or a missing page be deleted without a hard error | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand how repository source drift during a run is detected and why the run finalizes without advancing the source checkpoint | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand how Claims are reconciled on update and how a page submits sparse Claim decisions (`confirmedClaimIds` / `claims` / `retractedClaimIds`) with issue-free Claims retained automatically and full Claims available via on-demand inspect | [Claims Reconciliation](./workflows/claims-reconciliation.md) |
 | Understand deterministic finalize-once finalization, index/provenance sync, link validation, and skipped-page restore on finish | [Wiki Finalization Workflow](./workflows/wiki-finalization.md) |
@@ -200,9 +208,9 @@ the canonical wiki pages; each one links into the deeper source map.
 | I want to…                                                                                   | Read                                                         |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Look up CLI commands and flags (init/update, mode, print, integrations, visualize, schedule) | [CLI Reference](./operations/cli-reference.md)        |
-| Understand environment loading, the `~/.openwiki` state directory, provider/token/reasoning settings, and secret sanitization | [Configuration and Environment](./operations/configuration.md) |
+| Understand environment loading, the `~/.openwiki` state directory, provider/token/reasoning settings, secret sanitization, and the `OPENWIKI_MAX_INPUT_TOKENS` prompt budget | [Configuration and Environment](./operations/configuration.md) |
 | Override a hosted provider base URL — for example, retarget OpenRouter at a regional endpoint via `OPENROUTER_BASE_URL` (overridable alongside each provider's key; `--debug` OpenRouter request capture follows the overridden URL) | [Model Providers and Credentials](./concepts/model-providers.md) and [Configuration and Environment](./operations/configuration.md) |
-| Set up scheduled self-update in CI and the docs-PR workflow                                  | [CI Scheduling and Self-Update](./operations/ci-scheduling.md) |
+| Set up scheduled self-update in CI, including the GitLab CI ephemeral push credential helper that keeps `$OPENWIKI_GITLAB_TOKEN` out of remote URLs and traced commands | [CI Scheduling and Self-Update](./operations/ci-scheduling.md) |
 
 ### Integrate with other tools
 
@@ -237,8 +245,11 @@ a `PageJobStatus` of `pending`, `skipped`, or `complete`. A worker that fails or
 exits without submitting its page is marked `skipped` and rolled back to its
 pre-worker state so completed pages are not lost; the run can still `finish` once
 every remaining job is `complete` or `skipped`, and a resumed run resets skipped
-jobs back to `pending` so they are re-attempted. In-progress runs are recorded in
-`openwiki/.run.json`; on a persistent checkout, an interrupted run resumes the
+jobs back to `pending` so they are re-attempted. The skip snapshot, skipped-page
+restore, abandoned-page deletion, and planned-page deletion paths tolerate
+ENOENT/`file_not_found` errors, so a never-written page can be skipped and a
+page that is already missing can be deleted without a hard failure. In-progress
+runs are recorded in `openwiki/.run.json`; on a persistent checkout, an interrupted run resumes the
 durable page queue, while ephemeral CI runners start fresh after failure unless
 their workspace is preserved. An update whose Claims preflight is clean, source
 fingerprint is unchanged, and every existing page has complete baseline coverage
@@ -263,6 +274,22 @@ concurrency by one (never below `1`) and restores its page for the next run.
 For worker-scaling, retry, and output-token details see
 [Repository Generation Lifecycle](./workflows/repository-generation.md)
 and [Configuration and Environment](./operations/configuration.md).
+
+Repository planner and page workers are wrapped by a recovery and bounding
+middleware stack. `createWorkerToolCallRecoveryMiddleware` retries a worker that
+hits the output-token limit before completing a valid tool call, emits
+unparseable `submit_plan`/`submit_page` arguments, or ends its turn without
+submitting; it gives the worker a corrective prompt and, once retries are
+exhausted, surfaces the underlying output-limit or parse failure (failing the
+planner or skipping the page worker). When `OPENWIKI_MAX_INPUT_TOKENS` is set,
+`createTranscriptBoundingMiddleware` estimates the prompt size before each
+model call and, once it exceeds the budget, cuts earlier tool results to their
+first 2,000 characters oldest-first (never the current turn's results), so the
+cut set only grows forward and provider prompt caching stays effective; stored
+agent state keeps every tool result in full. An OpenAI-compatible stream whose
+first delta arrives without `role:"assistant"` (for example a reasoning-only
+first delta) is normalized back to an assistant response at the repository-worker
+boundary. See [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md).
 
 Finalization is deterministic and runs once. `finishRepositoryRun` refuses to
 finish while any page job is still `pending`, validates that every `skipped` job

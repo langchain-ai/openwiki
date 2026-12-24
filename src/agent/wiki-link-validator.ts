@@ -1,6 +1,17 @@
 import type { BackendProtocolV2, FileInfo } from "deepagents";
 import path from "node:path";
+import {
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  RepositoryWikiPaths,
+} from "../repository-wiki/paths.js";
 import type { OpenWikiOutputMode } from "./types.js";
+
+/**
+ * Unchanged repository wiki policy used by compatibility callers.
+ */
+const DEFAULT_LINK_VALIDATOR_WIKI_PATHS = new RepositoryWikiPaths(
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+);
 
 /**
  * Reserved or control files that never carry agent-authored concept links.
@@ -95,18 +106,72 @@ export interface WikiLinkReport {
 }
 
 /**
+ * Converts repository-root Markdown destinations before validating the generated wiki.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param wikiPaths - Actual repository wiki path policy.
+ */
+export async function normalizeRepositoryWikiLinks(
+  backend: BackendProtocolV2,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_LINK_VALIDATOR_WIKI_PATHS,
+): Promise<void> {
+  const pages = await collectMarkdownFiles(backend, wikiPaths.canonicalRoot, {
+    includeIndexes: true,
+  });
+  for (const sourcePath of pages) {
+    const original = await readText(backend, sourcePath);
+    const normalized = normalizePageLinks(sourcePath, original);
+    if (normalized === original) continue;
+
+    const result = await backend.edit(sourcePath, original, normalized);
+    if (result.error) {
+      throw new Error(`Unable to rewrite ${sourcePath}: ${result.error}`);
+    }
+  }
+}
+
+/** Rewrites only the path, right to left so earlier destination offsets stay valid. */
+function normalizePageLinks(sourcePath: string, content: string): string {
+  const directory = path.posix.dirname(sourcePath);
+  const lines = content.split("\n");
+  const links = extractMarkdownLinks(content);
+  for (const { href, line, column } of links.reverse()) {
+    const text = lines[line - 1];
+    const destination = text.slice(column, column + href.length);
+    const { path: linkPath } = parseLinkDestination(destination.trim());
+    const target = linkPath.replace(/^repo:\/\//u, "/");
+    if (!path.posix.isAbsolute(target) || isExternalHref(target)) continue;
+
+    const relative = path.posix.relative(directory, target);
+    const replacement = relative
+      ? relative + (target.endsWith("/") ? "/" : "")
+      : "./";
+    const start = column + destination.indexOf(linkPath);
+    lines[line - 1] =
+      text.slice(0, start) + replacement + text.slice(start + linkPath.length);
+  }
+  return lines.join("\n");
+}
+
+/**
  * Validates relative wiki links and GitHub-style heading anchors after
  * generation, stamping broken links in place instead of failing the run.
  *
  * Each broken link is preceded by an HTML comment so a later update run can
  * find it inline and repair the href. Existing stamps are cleared first, so a
  * fixed link leaves no residual comment.
+ *
+ * @param backend - Active generated-wiki filesystem.
+ * @param outputMode - Current wiki target.
+ * @param wikiPaths - Actual repository wiki path policy.
+ * @returns Link validation counts and rewritten page paths.
  */
 export async function validateWikiInternalLinks(
   backend: BackendProtocolV2,
   outputMode: OpenWikiOutputMode,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_LINK_VALIDATOR_WIKI_PATHS,
 ): Promise<WikiLinkReport> {
-  const wikiRoot = outputMode === "local-wiki" ? "/" : "/openwiki";
+  const wikiRoot = outputMode === "local-wiki" ? "/" : wikiPaths.canonicalRoot;
   const report: WikiLinkReport = {
     filesScanned: 0,
     linksChecked: 0,
@@ -220,10 +285,9 @@ export function stampBrokenLinks(
  *
  * Targets are checked by existence against the whole repository, not just the
  * wiki subtree: a wiki page may legitimately link out to a repo file (a design
- * doc, source file, etc.), which renders correctly on GitHub. A link is broken
- * only when its target genuinely does not exist.
+ * doc, source file, etc.), but must not climb above the backend root.
  *
- * In `repository` mode, a root-absolute path (e.g. `/openwiki/foo.md`) is
+ * In `repository` mode, a root-absolute path below the configured wiki root is
  * flagged outright, before existence is even checked: it happens to resolve
  * against this validator's repo-rooted backend, but no real consumer reads it
  * that way. A coding agent reading the page relative to its own directory,
@@ -276,6 +340,15 @@ async function validateLink(
   }
 
   const resolvedPath = resolveRepoLinkPath(sourcePath, linkPath);
+  if (resolvedPath === ABOVE_ROOT) {
+    const root = outputMode === "repository" ? "repository" : "wiki";
+    return {
+      href,
+      line,
+      message: `link "${linkPath}" climbs above the ${root} root`,
+      sourcePath,
+    };
+  }
   if (!resolvedPath) {
     return {
       href,
@@ -334,6 +407,7 @@ async function validateLink(
 async function collectMarkdownFiles(
   backend: BackendProtocolV2,
   directoryPath: string,
+  options: { includeIndexes?: boolean } = {},
 ): Promise<string[]> {
   const result = await backend.ls(directoryPath);
   if (result.error) {
@@ -349,13 +423,14 @@ async function collectMarkdownFiles(
 
     const entryPath = path.posix.join(directoryPath, name);
     if (entry.is_dir) {
-      files.push(...(await collectMarkdownFiles(backend, entryPath)));
+      files.push(...(await collectMarkdownFiles(backend, entryPath, options)));
       continue;
     }
 
     if (
       path.posix.extname(name).toLowerCase() === ".md" &&
-      !EXCLUDED_FILES.has(name)
+      (!EXCLUDED_FILES.has(name) ||
+        (options.includeIndexes && name === "index.md"))
     ) {
       files.push(entryPath);
     }
@@ -401,10 +476,8 @@ function maskMarkdownCode(content: string, maskInlineCode = true): string[] {
  * Extracts every inline Markdown link with its 1-based line number, skipping
  * image links and anything inside code.
  */
-function extractMarkdownLinks(
-  content: string,
-): Array<{ href: string; line: number }> {
-  const links: Array<{ href: string; line: number }> = [];
+function extractMarkdownLinks(content: string) {
+  const links: Array<{ href: string; line: number; column: number }> = [];
   const lines = maskMarkdownCode(content);
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -413,7 +486,11 @@ function extractMarkdownLinks(
       if (match.index !== undefined && line[match.index - 1] === "!") {
         continue;
       }
-      links.push({ href: match[2], line: index + 1 });
+      links.push({
+        href: match[2],
+        line: index + 1,
+        column: match.index + match[1].length + 3,
+      });
     }
   }
 
@@ -513,35 +590,26 @@ function decodeAnchor(anchor: string): string {
   }
 }
 
-/**
- * Resolves a link path to a normalized repo-absolute path, or undefined when it
- * cannot be contained within the repo root.
- *
- * A leading-slash link is absolute from the virtual filesystem root. In
- * `repository` mode, `validateLink` flags root-absolute links before this
- * function is ever called, so any absolute `linkPath` reaching here is from
- * `local-wiki` mode, where the backend root already is the wiki directory. A
- * relative link resolves against its source file's directory in both modes.
- *
- * The result is not constrained to the wiki subtree: wiki pages may link out to
- * other repo files, so containment is enforced at the repo root instead.
- * `path.posix.normalize` clamps any leading `..` at `/`, so a normalized
- * absolute path can never climb above the repo root that the backend's virtual
- * filesystem maps (e.g. `/openwiki/a/../../../etc` normalizes to `/etc`, still
- * under `/`). The explicit absolute-path check below makes that containment a
- * hard guarantee rather than an implicit one.
- */
+const ABOVE_ROOT = Symbol("above root");
+
+/** Resolve relative paths before adding the leading slash so excess `..` segments survive normalization. */
 function resolveRepoLinkPath(
   sourcePath: string,
   linkPath: string,
-): string | null {
-  const candidate = path.posix.normalize(
-    linkPath.startsWith("/")
-      ? linkPath
-      : path.posix.join(path.posix.dirname(sourcePath), linkPath),
-  );
+): string | typeof ABOVE_ROOT | null {
+  if (path.posix.isAbsolute(linkPath)) {
+    return path.posix.normalize(linkPath);
+  }
+  if (!path.posix.isAbsolute(sourcePath)) {
+    return null;
+  }
 
-  return path.posix.isAbsolute(candidate) ? candidate : null;
+  const directory = path.posix.dirname(sourcePath).slice(1);
+  const relative = path.posix.join(directory, linkPath);
+  if (relative === ".." || relative.startsWith("../")) {
+    return ABOVE_ROOT;
+  }
+  return path.posix.join("/", relative);
 }
 
 /**

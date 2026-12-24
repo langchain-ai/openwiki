@@ -10,6 +10,7 @@ import {
   createRepositoryPlan,
   reconcilePageClaims,
 } from "../../src/generation/page-jobs.ts";
+import { RepositoryWikiPaths } from "../../src/repository-wiki/paths.ts";
 
 const PAGE = "/openwiki/page.md";
 const PAGE_VERSION = `sha256:${"a".repeat(64)}`;
@@ -174,6 +175,45 @@ describe("createRepositoryPlan", () => {
     );
   });
 
+  test("normalizes and orders actual paths beneath a custom wiki root", () => {
+    const wikiPaths = new RepositoryWikiPaths("docs");
+    const plan = createRepositoryPlan(
+      "init",
+      {
+        pages: [proposedPage("quickstart.md"), proposedPage("guide.md")],
+      },
+      [],
+      [],
+      undefined,
+      wikiPaths,
+    );
+
+    expect(plan.pages.map(({ path }) => path)).toEqual([
+      "/docs/guide.md",
+      "/docs/quickstart.md",
+    ]);
+    expect(() =>
+      createRepositoryPlan(
+        "update",
+        { pages: [], deletePages: ["quickstart.md"] },
+        [],
+        [],
+        undefined,
+        wikiPaths,
+      ),
+    ).toThrow("/docs/quickstart.md page cannot be deleted");
+    expect(() =>
+      createRepositoryPlan(
+        "update",
+        { pages: [proposedPage("/openwiki/outside.md")] },
+        [],
+        [],
+        undefined,
+        wikiPaths,
+      ),
+    ).toThrow(RepositoryRunError);
+  });
+
   test("adds required Claim-issue jobs with normalized evidence seeds", () => {
     const plan = createRepositoryPlan("update", { pages: [] }, [
       {
@@ -289,6 +329,86 @@ describe("reconcilePageClaims", () => {
     },
   ];
 
+  test("reports all whole-file proposals once without applying any decisions", async () => {
+    const session = createSession(existing);
+    const before = session.inspectClaims(PAGE);
+
+    await expect(
+      reconcilePageClaims(session, PAGE, {
+        confirmedClaimIds: ["claim_keep"],
+        claims: [
+          {
+            statement: "The feature has two entry points.",
+            evidence: [
+              { resource: " repo://z.ts " },
+              { resource: "repo://a.ts" },
+              { resource: "repo://index.ts#L1-L2" },
+            ],
+          },
+          {
+            id: "claim_update",
+            statement: "The default is disabled.",
+            evidence: [
+              { resource: "repo://z.ts" },
+              { resource: "repo://old.ts" },
+            ],
+          },
+        ],
+        retractedClaimIds: ["claim_retract"],
+      }),
+    ).rejects.toMatchObject({
+      name: "RepositoryRunError",
+      code: "invalid_input",
+      message:
+        "Evidence must cite the lines that support the Claim, e.g. repo://src/agent/index.ts#L12-L18. Whole-file evidence: repo://a.ts, repo://old.ts, repo://z.ts",
+    });
+    expect(session.inspectClaims(PAGE)).toEqual(before);
+  });
+
+  test.each(["with", "without"])(
+    "confirms an unchanged whole-file Claim resubmitted %s its id",
+    async (mode) => {
+      const session = createSession(existing);
+      const before = session.inspectClaims(PAGE);
+
+      await reconcilePageClaims(session, PAGE, {
+        claims: [
+          {
+            ...(mode === "with" ? { id: "claim_keep" } : {}),
+            statement: "The feature exists.",
+            evidence: [{ resource: "repo://feature.ts" }],
+          },
+        ],
+      });
+
+      expect(session.inspectClaims(PAGE)).toEqual(before);
+    },
+  );
+
+  test("requires ranges even when a revision only changes the statement", async () => {
+    const session = createSession(existing);
+    const revision = {
+      id: "claim_update",
+      statement: "The value is disabled.",
+    };
+
+    await expect(
+      reconcilePageClaims(session, PAGE, {
+        claims: [{ ...revision, evidence: [{ resource: "repo://old.ts" }] }],
+      }),
+    ).rejects.toThrow("Whole-file evidence: repo://old.ts");
+
+    await reconcilePageClaims(session, PAGE, {
+      claims: [
+        { ...revision, evidence: [{ resource: "repo://old.ts#L1-L1" }] },
+      ],
+    });
+    expect(session.inspectClaims(PAGE)[1]).toEqual({
+      ...revision,
+      evidence: ["repo://old.ts#L1-L1"],
+    });
+  });
+
   test("retains omitted current Claims and applies sparse updates, additions, and retractions", async () => {
     const session = createSession(existing, { ids: ["claim_added"] });
 
@@ -297,11 +417,11 @@ describe("reconcilePageClaims", () => {
         {
           id: "claim_update",
           statement: "The new value is enabled.",
-          evidence: [{ resource: "repo://new.ts" }],
+          evidence: [{ resource: "repo://new.ts#L1-L1" }],
         },
         {
           statement: "A second feature exists.",
-          evidence: [{ resource: "repo://second.ts" }],
+          evidence: [{ resource: "repo://second.ts#L1-L1" }],
         },
       ],
       retractedClaimIds: ["claim_retract"],
@@ -316,12 +436,12 @@ describe("reconcilePageClaims", () => {
       {
         id: "claim_update",
         statement: "The new value is enabled.",
-        evidence: ["repo://new.ts"],
+        evidence: ["repo://new.ts#L1-L1"],
       },
       {
         id: "claim_added",
         statement: "A second feature exists.",
-        evidence: ["repo://second.ts"],
+        evidence: ["repo://second.ts#L1-L1"],
       },
     ]);
   });
@@ -354,7 +474,9 @@ describe("reconcilePageClaims", () => {
       claims: [
         {
           statement: "The viewer also supports static export.",
-          evidence: [{ resource: "repo://src/visualize/static-export.ts" }],
+          evidence: [
+            { resource: "repo://src/visualize/static-export.ts#L1-L1" },
+          ],
         },
       ],
     });
@@ -381,13 +503,18 @@ describe("reconcilePageClaims", () => {
       confirmedClaimIds: ["claim_keep"],
     });
     expect(session.inspectClaims(PAGE)).toHaveLength(3);
+    expect(session.inspectClaims(PAGE)[0]).toEqual({
+      id: "claim_keep",
+      statement: "The feature exists.",
+      evidence: ["repo://feature.ts"],
+    });
   });
 
   test("rejects duplicate sparse proposals", async () => {
     const session = createSession(existing);
     const proposal = {
       statement: "A newly proposed feature exists.",
-      evidence: [{ resource: "repo://new-feature.ts" }],
+      evidence: [{ resource: "repo://new-feature.ts#L1-L1" }],
     };
 
     await expect(
@@ -438,11 +565,11 @@ describe("reconcilePageClaims", () => {
       claims: [
         {
           statement: "alpha\u0000beta",
-          evidence: [{ resource: "repo://gamma.ts" }],
+          evidence: [{ resource: "repo://gamma.ts#L1-L1" }],
         },
         {
           statement: "alpha",
-          evidence: [{ resource: "beta\u0000repo://gamma.ts" }],
+          evidence: [{ resource: "beta\u0000repo://gamma.ts#L1-L1" }],
         },
       ],
     });
@@ -471,7 +598,7 @@ describe("reconcilePageClaims", () => {
             {
               id,
               statement: "A proposal.",
-              evidence: [{ resource: "repo://feature.ts" }],
+              evidence: [{ resource: "repo://feature.ts#L1-L1" }],
             },
           ],
         }),
@@ -497,7 +624,7 @@ describe("reconcilePageClaims", () => {
           {
             id: "claim_keep",
             statement: "Changed before failure.",
-            evidence: [{ resource: "repo://feature.ts" }],
+            evidence: [{ resource: "repo://feature.ts#L1-L1" }],
           },
           {
             id: "claim_update",

@@ -286,7 +286,6 @@ describe("formatEnvironmentDebugValue", () => {
       "OPENAI_COMPATIBLE_HEADERS",
       '{"Authorization":"Bearer secret-abcdef123456"}',
     ],
-    ["OPENAI_COMPATIBLE_HEADERS", '{"Authorization":"Bearer secret-abcdef123456"}'],
   ])("does not preview %s", (envKey, secretValue) => {
     const result = formatEnvironmentDebugValue(envKey, secretValue);
 
