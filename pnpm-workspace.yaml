@@ -78,6 +78,7 @@ minimumReleaseAgeExclude:
   - "vitest@4.1.10"
   - "vite@8.1.6"
   - "vitest@4.1.12"
+  - "skillunit@0.7.10"
 # Supply-chain hardening (see https://pnpm.io/supply-chain-security).
 #
 # Delay installing newly published versions so that a compromised release has
