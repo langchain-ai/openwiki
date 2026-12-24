@@ -9,6 +9,8 @@ import {
   vi,
 } from "vitest";
 
+import { HostIntegrationError } from "../../src/integrations/core/errors.ts";
+
 vi.mock("../../src/integrations/install/installer.ts", () => ({
   getHostIntegrationStatus: vi.fn(),
   installHostIntegration: vi.fn(),
@@ -101,6 +103,59 @@ describe("runIntegrationsCommand", () => {
     );
     expect(process.exitCode).toBe(0);
     expect(stderr.join("")).toBe("");
+  });
+
+  test("keeps listing hosts when one destination contains a symbolic link", async () => {
+    vi.mocked(getHostIntegrationStatus).mockImplementation((target) =>
+      target.id === "cursor"
+        ? Promise.reject(
+            new HostIntegrationError(
+              "invalid_input",
+              "Host integration destinations must not contain symbolic links.",
+            ),
+          )
+        : Promise.resolve("not-installed"),
+    );
+
+    await runIntegrationsCommand({
+      kind: "integrations",
+      action: "list",
+      exitCode: 0,
+      target: null,
+      scope: "user",
+      projectRoot: null,
+      force: false,
+    });
+
+    expect(stdout.join("")).toContain(
+      "cursor\tskipped (symbolic link)\tCursor\n",
+    );
+    expect(stdout.join("")).toContain("codex\tnot-installed\tCodex\n");
+    expect(stdout.join("")).toContain(
+      "copilot\tnot-installed\tGitHub Copilot CLI\n",
+    );
+    expect(process.exitCode).toBe(0);
+    expect(stderr.join("")).toBe("");
+  });
+
+  test("aborts the listing when a status fails for an unexpected reason", async () => {
+    vi.mocked(getHostIntegrationStatus).mockRejectedValue(
+      new Error("status probing failed"),
+    );
+
+    await runIntegrationsCommand({
+      kind: "integrations",
+      action: "list",
+      exitCode: 0,
+      target: null,
+      scope: "user",
+      projectRoot: null,
+      force: false,
+    });
+
+    expect(stdout.join("")).toBe("");
+    expect(stderr.join("")).toBe("status probing failed\n");
+    expect(process.exitCode).toBe(1);
   });
 
   test("installs with force and prints registry-derived next steps", async () => {
