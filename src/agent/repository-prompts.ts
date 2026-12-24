@@ -54,6 +54,10 @@ changes at or before its baseline. Schedule it only when changes after that
 baseline, current Claims issues, language rewriting, navigation changes, or
 cross-page consistency require work.
 
+Each existing page is listed with its current title. When you schedule an
+existing page, submit that title unchanged unless it is wrong or the page's
+scope changed.
+
 Committed per-page update windows:
 ${formatPageUpdateWindows(view.pageUpdateWindows)}
 
@@ -279,6 +283,24 @@ function formatIssues(issues: ActiveBeginView["claimIssues"]): string {
 }
 
 /**
+ * Renders a window's pages, each with its current title when one is known.
+ *
+ * @param window - One committed page update window.
+ * @returns Comma-separated page list for the planner prompt.
+ */
+function formatWindowPages(window: RepositoryPageUpdateWindow): string {
+  if (window.pages.length === 0) return "(none)";
+  return window.pages
+    .map((page) => {
+      const title = window.pageTitles[page];
+      // JSON keeps the title on one line, so its text cannot start a new
+      // prompt section.
+      return title ? `${page} (title: ${JSON.stringify(title)})` : page;
+    })
+    .join(", ");
+}
+
+/**
  * Renders committed page baselines for repository update planning.
  *
  * @param windows - Stable page cohorts returned by the lifecycle.
@@ -295,7 +317,7 @@ function formatPageUpdateWindows(
         : window.baseGitHead;
       const lines = [
         `- Baseline ${baseline}:`,
-        `  - Pages: ${window.pages.join(", ") || "(none)"}`,
+        `  - Pages: ${formatWindowPages(window)}`,
         `  - Changed paths: ${window.changedPaths.join(", ") || "(none)"}`,
       ];
       if (window.commits.length > 0) {
