@@ -65,6 +65,13 @@ export interface RepositoryGenerationProgressEvent {
    * @default undefined outside page generation
    */
   inFlightPages?: string[];
+
+  /**
+   * Canonical pages rolled back after their workers exited without submitting.
+   *
+   * @default undefined when no pages were skipped or the run is still generating
+   */
+  skippedPages?: string[];
 }
 
 export type OpenWikiRunEvent =
@@ -73,6 +80,8 @@ export type OpenWikiRunEvent =
       source?: "main" | "subgraph";
       type: "text";
       text: string;
+      /** Retains a runner notice through later tool calls in the CLI run log. */
+      persistent?: boolean;
     }
   | {
       type: "tool_start";

@@ -2037,7 +2037,12 @@ function emitFrontmatterReportEvent(
   }
   if (lines.length === 0) return;
 
-  onEvent({ type: "text", source: "main", text: `${lines.join("\n")}\n` });
+  onEvent({
+    type: "text",
+    source: "main",
+    persistent: true,
+    text: `${lines.join("\n")}\n`,
+  });
 }
 
 /**

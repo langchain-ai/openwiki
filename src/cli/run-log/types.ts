@@ -78,6 +78,13 @@ export interface RunRepositoryProgressLogItem extends RunLogItemBase {
    * @default undefined outside generation
    */
   inFlightPages?: string[];
+
+  /**
+   * Normalized paths of pages rolled back after their workers exited.
+   *
+   * @default undefined when no pages were skipped or the run is still generating
+   */
+  skippedPages?: string[];
 }
 
 /**
@@ -129,6 +136,15 @@ export interface RunDebugLogItem extends RunLogItemBase {
   /**
    * Sanitized diagnostic text safe to display in the terminal.
    */
+  content: string;
+}
+
+/** A runner notice retained through subsequent tool calls. */
+export interface RunNoticeLogItem extends RunLogItemBase {
+  /** Discriminator for a persistent notice. */
+  type: "notice";
+
+  /** Plain text shown in the completed run details. */
   content: string;
 }
 
@@ -239,6 +255,7 @@ export interface RunToolLogItem extends RunLogItemBase {
 export type RunLogItem =
   | RunActivityLogItem
   | RunDebugLogItem
+  | RunNoticeLogItem
   | RunRepositoryProgressLogItem
   | RunTextLogItem
   | RunToolLogItem;
