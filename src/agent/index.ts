@@ -146,7 +146,9 @@ import {
   providerUsesStreaming,
   resolveConfiguredMaxOutputTokens,
   resolveConfiguredProvider,
+  OPENAI_COMPATIBLE_HEADERS_ENV_KEY,
   resolveMaxInputTokens,
+  resolveOpenAiCompatibleHeaders,
   resolveOpenAiCompatibleStreamMessages,
   resolveOpenAICompatibleEntraScope,
   resolveOpenRouterMaxTokens,
@@ -1479,15 +1481,25 @@ export function createModel(
   }
 
   const baseURL = resolveProviderBaseUrl(provider);
+  const openAiCompatibleHeaders =
+    provider === "openai-compatible"
+      ? resolveOpenAiCompatibleHeaders()
+      : undefined;
   const configuration =
     provider === "openai-compatible" && !chatOpenAiUsesResponsesApi
       ? {
           ...(baseURL ? { baseURL } : {}),
+          ...(openAiCompatibleHeaders
+            ? { defaultHeaders: openAiCompatibleHeaders }
+            : {}),
           fetch: createOpenAiCompatibleFetch(),
         }
-      : baseURL
+      : baseURL || openAiCompatibleHeaders
         ? {
-            baseURL,
+            ...(baseURL ? { baseURL } : {}),
+            ...(openAiCompatibleHeaders
+              ? { defaultHeaders: openAiCompatibleHeaders }
+              : {}),
           }
         : undefined;
 
@@ -2965,7 +2977,8 @@ export function formatEnvironmentDebugValue(
     key.endsWith("_API_KEY") ||
     key === BEDROCK_AWS_ACCESS_KEY_ID_ENV_KEY ||
     key === BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY ||
-    key === BEDROCK_AWS_SESSION_TOKEN_ENV_KEY
+    key === BEDROCK_AWS_SESSION_TOKEN_ENV_KEY ||
+    key === OPENAI_COMPATIBLE_HEADERS_ENV_KEY
   ) {
     return `set(length=${value.length})`;
   }
