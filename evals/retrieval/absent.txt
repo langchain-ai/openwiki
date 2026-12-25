@@ -1,0 +1,50 @@
+zh|zh|dev|分词词典热替换
+zh|zh|dev|拼音搜索
+zh|zh|dev|摘要机器翻译
+zh|zh|dev|离线地图瓦片
+zh|zh|dev|PDF批注
+zh|zh|dev|向量嵌入维度
+zh|zh|validation|成员邀请邮件
+zh|zh|validation|组织角色继承
+zh|zh|test|增量备份保留期
+zh|zh|test|短信告警
+ko|ko|dev|맞춤법교정
+ko|ko|dev|동의어사전
+ko|ko|dev|음성낭독
+ko|ko|dev|책갈피동기화
+ko|ko|dev|색맹보정
+ko|ko|dev|화면녹화
+ko|ko|validation|팀원초대장
+ko|ko|validation|관리자승인
+ko|ko|test|백업복구
+ko|ko|test|이메일알림
+en|en|dev|lemmatization dictionary
+en|en|dev|phonetic similarity
+en|en|dev|footnote numbering
+en|en|dev|speech synthesis
+en|en|dev|touch gestures
+en|en|dev|thumbnail compression
+en|en|validation|invitation expiry
+en|en|validation|permission inheritance
+en|en|test|snapshot retention
+en|en|test|pager notifications
+ja|ja|dev|類義語辞書
+ja|ja|dev|音声入力
+ja|ja|dev|縦書き
+ja|ja|dev|ふりがな表示
+ja|ja|dev|配色テーマ
+ja|ja|dev|全画面録画
+ja|ja|validation|招待状
+ja|ja|validation|権限委譲
+ja|ja|test|世代別バックアップ
+ja|ja|test|障害通知
+mixed|zh|dev|FTS5同义词库
+mixed|ko|dev|SQLite벡터검색
+mixed|zh|dev|Markdown语音朗读
+mixed|ko|dev|Claim자동번역
+mixed|zh|dev|visualize暗黑主题
+mixed|ko|dev|CDN비용청구
+mixed|zh|validation|workspace邀请链接
+mixed|ko|validation|workspace관리자권한
+mixed|zh|test|GitHub短信提醒
+mixed|ko|test|Claim백업주기
