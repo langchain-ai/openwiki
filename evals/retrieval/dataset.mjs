@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { URL } from "node:url";
 
 export const languages = ["zh", "ko", "en", "ja"];
 const rows = (name, sep = "|") =>

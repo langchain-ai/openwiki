@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import console from "node:console";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import process from "node:process";
 import { parseArgs } from "node:util";
 import { regression } from "./regression.mjs";
 import * as dataset from "./dataset.mjs";

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import console from "node:console";
 import { cases } from "./dataset.mjs";
 import { regression } from "./regression.mjs";
 import { score, summary } from "./score.mjs";
