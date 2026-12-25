@@ -383,11 +383,6 @@ interface SearchUnit {
   sourcePaths: string[];
 
   /**
-   * Compact relevant block shown before a full read.
-   */
-  excerpt: string;
-
-  /**
    * Identity of the repository wiki that supplied this section.
    */
   wiki: string;
@@ -421,11 +416,6 @@ interface SearchPageContext {
    * Normalized repository source paths used for ranking boosts.
    */
   sourcePaths: string[];
-
-  /**
-   * Normalized query terms used to choose the compact excerpt.
-   */
-  terms: readonly string[];
 }
 
 /**
@@ -562,7 +552,7 @@ export async function searchWiki(
     for (const page of await store.discoverPages()) {
       if (!isRetrievableWikiPage(page)) continue;
       const markdown = await store.readMarkdown(page);
-      units.push(...searchUnits(markdown, page, terms, wiki.id));
+      units.push(...searchUnits(markdown, page, wiki.id));
     }
   }
   if (!units.length) {
@@ -665,7 +655,7 @@ async function rankSearchUnits(
       results: ranked
         .slice(0, limit)
         .map(({ rowid }) =>
-          renderSearchResult(units[Number(rowid) - 1], includeWiki),
+          renderSearchResult(units[Number(rowid) - 1], terms, includeWiki),
         ),
     };
   } finally {
@@ -676,19 +666,29 @@ async function rankSearchUnits(
 /**
  * Renders one ranked unit as a compact progressive-disclosure result.
  *
+ * The excerpt is created here, not for every section, because it parses the
+ * section again and only returned results need it.
+ *
  * @param unit - Ranked searchable section.
+ * @param terms - Normalized query terms used for excerpt selection.
  * @param includeWiki - Whether to expose the supplying linked wiki.
  * @returns Public search result containing a read-compatible reference.
  */
 function renderSearchResult(
   unit: SearchUnit,
+  terms: readonly string[],
   includeWiki: boolean,
 ): WikiSearchResult {
   const heading = unit.heading ? `Section: ${unit.heading}` : "";
   const result: WikiSearchResult = {
     kind: "section",
     ref: [unit.ref],
-    content: [unit.title, heading, unit.description, unit.excerpt]
+    content: [
+      unit.title,
+      heading,
+      unit.description,
+      relevantExcerpt(unit.prose, terms),
+    ]
       .filter(Boolean)
       .join("\n"),
   };
@@ -810,14 +810,12 @@ function wikiIdentity(wiki: WikiSearchIdentity): WikiSearchIdentity {
  *
  * @param markdown - Complete wiki page Markdown.
  * @param page - Canonical virtual page path.
- * @param terms - Normalized query terms used for excerpt selection.
  * @param wiki - Identity of the repository wiki supplying the page.
  * @returns Searchable introduction and H2 sections, or a page-level H1 fallback.
  */
 function searchUnits(
   markdown: string,
   page: string,
-  terms: readonly string[],
   wiki: string,
 ): SearchUnit[] {
   const fields = parseFrontmatterFields(markdown) ?? {};
@@ -856,7 +854,6 @@ function searchUnits(
     description,
     identifiers: [relativePage, ...tags, ...sourcePaths].join(" "),
     sourcePaths,
-    terms,
   };
 
   if (sections.length) {
@@ -899,7 +896,6 @@ function createSearchUnit(
     introductionOnly: false,
     identifiers: context.identifiers,
     sourcePaths: context.sourcePaths,
-    excerpt: relevantExcerpt(section.raw, context.terms),
     wiki,
   };
 }
