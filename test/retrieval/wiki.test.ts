@@ -1011,3 +1011,345 @@ describe("repository wiki retrieval", () => {
     ).rejects.toThrow("Unknown section: missing");
   });
 });
+
+describe("multilingual section search", () => {
+  const file = "openwiki/architecture/library.md";
+
+  async function library(...bodies: string[]): Promise<string> {
+    const root = await createRoot();
+    const sections = bodies.map((body, i) => `## Item ${i}\n\n${body}`);
+    await writeFile(
+      path.join(root, file),
+      ["# Library", ...sections].join("\n\n"),
+    );
+    return root;
+  }
+
+  async function refs(root: string, query: string): Promise<string[]> {
+    const { results } = requireSearchResults(await searchWiki(root, { query }));
+    return results.map((result) => result.ref[0]);
+  }
+
+  const indexQuestion = "搜索索引保留多久，为什么这样设计？";
+
+  test.each([1, 5])(
+    "finds both index answers among %i generic question headings",
+    async (count) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# 开发文档",
+          ...Array.from(
+            { length: count },
+            (_, i) => `## 为什么\n\n背景说明 ${i}`,
+          ),
+          "## 索引生命周期\n\n每次搜索新建内存中的索引，查询结束就关闭。",
+          "## 索引时效\n\n索引只供单次调用使用，避免修改后仍搜到旧内容。",
+        ].join("\n\n"),
+      );
+      const hits = await refs(root, indexQuestion);
+      expect(hits[0]).toBe(`${file}#索引生命周期`);
+      expect(hits).toContain(`${file}#索引时效`);
+      expect(hits).toContain(`${file}#为什么`);
+    },
+  );
+
+  test("retains a supporting FAQ alongside the subject despite weak body matches", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Guide",
+        "## 索引生命周期\n\n搜索索引在每次查询结束后关闭。",
+        "## 为什么\n\n每次请求重新读取磁盘资料，防止页面修改后返回陈旧内容。",
+        "## 命令历史\n\n可保留最近执行的命令。",
+        "## 自定义模板\n\n可保留模板中的章节顺序。",
+        "## 项目切换\n\n最近打开的项目可以通过菜单搜索。",
+        "## 术语表\n\n术语索引仅用于导航到对应说明。",
+        "## 备份策略\n\n用户可设置快照保留周期。",
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, indexQuestion);
+    expect(hits.slice(0, 2)).toEqual([
+      `${file}#索引生命周期`,
+      `${file}#为什么`,
+    ]);
+  });
+
+  test("keeps a question heading first when the body covers the topic", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      "# Guide\n\n## 为什么\n\n每次搜索索引都会重新加载。\n\n## 历史\n\n保留最近的记录。",
+    );
+    expect((await refs(root, indexQuestion))[0]).toBe(`${file}#为什么`);
+    expect(await refs(root, "为什么")).toEqual([`${file}#为什么`]);
+  });
+
+  test.each([
+    ["图书借阅管理系统", "借阅管理"],
+    ["图书借阅管理系统", "书"],
+    ["查𠀀书页", "𠀀书"],
+    ["독자는 온라인으로 연장할 수 있습니다.".normalize("NFD"), "온라인"],
+    ["データベースの設定を確認します。".normalize("NFD"), "データベース"],
+    ["使用Redis缓存", "Redis"],
+  ])("finds and reads %s using %s", async (body, query) => {
+    const root = await library(body, "Unrelated text");
+    expect(await refs(root, query)).toEqual([`${file}#item-0`]);
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: ["item-0"],
+    });
+    expect(read.sections[0].content).toContain(body);
+  });
+
+  test.each([
+    ["MySQL", "缓存"],
+    ["readWikiSections", "方法"],
+    ["GitHub", "연결"],
+    ["TypeScript", "設定"],
+    ["IT", "支持"],
+    ["A", "股"],
+  ])("requires the original %s and a CJK match for %s", async (name, term) => {
+    const root = await library(
+      name.toLowerCase() + term,
+      name,
+      term,
+      `other${term}`,
+    );
+    for (const spelling of [name, name.toLowerCase(), name.toUpperCase()]) {
+      expect(await refs(root, spelling + term)).toEqual([`${file}#item-0`]);
+    }
+  });
+
+  test("keeps path matches consistent across mixed identifier spellings", async () => {
+    // The common openwiki/ directory contributes a match even when only
+    // the CJK part appears in a section's body.
+    const root = await library(
+      "openwiki搜索",
+      "OpenWiki",
+      "搜索",
+      "other 搜索",
+    );
+    const hits = await refs(root, "openwiki搜索");
+    expect(hits).toContain(`${file}#item-0`);
+    expect(hits).not.toContain(`${file}#item-1`);
+    expect(await refs(root, "OpenWiki搜索")).toEqual(hits);
+    expect(await refs(root, "OPENWIKI搜索")).toEqual(hits);
+  });
+
+  test.each(["", "\n\n## Setup\n\nInstructions"])(
+    "keeps multiple H1 search units inside their readable ranges with optional subsections: %s",
+    async (subsection) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# Overview\n\nIntro text." + subsection,
+          "# 图书馆\n\n请到窗口办理借阅手续。",
+          "# 图书馆\n\n到期前可以续期。\n\n### Additional notes\n\nReserved.",
+        ].join("\n\n"),
+      );
+      for (const [query, anchor] of [
+        ["借阅", "图书馆"],
+        ["续期", "图书馆-1"],
+      ]) {
+        expect(await refs(root, query)).toEqual([`${file}#${anchor}`]);
+        const read = await readWikiSections(root, {
+          page: file,
+          sections: [anchor],
+        });
+        expect(read.sections[0].content).toContain(query);
+        expect(read.sections[0].content).not.toContain("Intro text.");
+      }
+      expect(await refs(root, "Intro")).toEqual([`${file}#overview`]);
+    },
+  );
+
+  test("keeps introductions under their own H1 when both have H2 children", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Guide\n\nWelcome.\n\n## Start\n\nSetup.",
+        "# Reference\n\n图书借阅说明。\n\n## Return\n\n办理归还。",
+      ].join("\n\n"),
+    );
+    expect(await refs(root, "借阅")).toEqual([`${file}#reference`]);
+    expect(await refs(root, "归还")).toEqual([`${file}#return`]);
+  });
+
+  test("allows a matching heading for a usage question but keeps feature terms mandatory", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Reference",
+        "## `parseData()`\n\nConverts the input.",
+        "## Storage\n\nCalls parseData.",
+        "## Other\n\n用法说明。",
+      ].join("\n\n"),
+    );
+    for (const suffix of ["用法", "の使い方", "사용법"]) {
+      expect(await refs(root, "parseData" + suffix)).toEqual([
+        `${file}#parsedata`,
+      ]);
+    }
+    for (const suffix of [
+      "计费",
+      "退款",
+      "报销",
+      "の料金",
+      "가격",
+      "退款用法",
+    ]) {
+      expect(await refs(root, "parseData" + suffix)).toEqual([]);
+    }
+  });
+
+  test("matches dotted I without dropping the first letter", async () => {
+    const root = await library(
+      "İstanbul缓存",
+      "stanbul缓存",
+      "İstanbul",
+      "缓存",
+    );
+    expect(await refs(root, "İstanbul缓存".toLowerCase())).toEqual([
+      `${file}#item-0`,
+    ]);
+    expect(await refs(root, "İstanbul缓存")).toEqual([`${file}#item-0`]);
+  });
+
+  test("keeps mixed and ordinary queries independent across simultaneous calls", async () => {
+    const root = await library(
+      "使用Redis缓存",
+      "Redis",
+      "缓存",
+      "Redis 缓。存",
+    );
+    const [strict, loose, plain] = await Promise.all(
+      ["Redis缓存", "Redis 缓存", "Redis"].map((q) => refs(root, q)),
+    );
+    expect(strict).toEqual([`${file}#item-0`]);
+    expect(loose).toHaveLength(4);
+    expect(plain.sort()).toEqual([0, 1, 3].map((i) => `${file}#item-${i}`));
+  });
+
+  test("indexes exact CJK symbols without matching synthetic prefixes or literal escape keys", async () => {
+    const root = await library(
+      "⽇⽉",
+      "㋐",
+      "⼀",
+      "一",
+      "\uE00000121030012105",
+    );
+    for (const [i, q] of ["⽇⽉", "㋐", "⼀", "一"].entries()) {
+      expect(await refs(root, q)).toEqual([`${file}#item-${i}`]);
+    }
+    expect(await refs(root, "B 缓存")).toEqual([]);
+    expect(await refs(root, "U 缓存")).toEqual([]);
+  });
+
+  test("keeps existing anchors when a multiline or long heading needs a readable alias", async () => {
+    const root = await createRoot();
+    const wrapped = "图书借阅流程\n读者须知\n------------\n\n在线办理。";
+    const long = "长".repeat(501);
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Library",
+        wrapped,
+        "## 图书借阅流程-读者须知\n\nOriginal",
+        "## Section\n\nFirst",
+        "## 🚀\n\nSymbol",
+        `## ${long}\n\n超长标题`,
+        "## Section\n\nSecond",
+      ].join("\n\n"),
+    );
+    expect(await refs(root, "在线办理")).toEqual([`${file}#section-3`]);
+    expect(await refs(root, "超长标题")).toEqual([`${file}#section-4`]);
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: [
+        "图书借阅流程-读者须知",
+        "section",
+        "section-1",
+        "section-2",
+        "section-3",
+        "section-4",
+      ],
+    });
+    expect(read.sections.map((s) => s.content.trim())).toEqual([
+      "## 图书借阅流程-读者须知\n\nOriginal",
+      "## Section\n\nFirst",
+      "## Section\n\nSecond",
+      "## 🚀\n\nSymbol",
+      wrapped,
+      `## ${long}\n\n超长标题`,
+    ]);
+    await expect(
+      readWikiSections(root, {
+        page: file,
+        sections: ["图书借阅流程\n读者须知"],
+      }),
+    ).rejects.toThrow("heading anchors");
+  });
+
+  test("ranks CJK windows by relevance, applies source hints before limiting, and keeps English coverage", async () => {
+    const root = await library(
+      ...Array<string>(6).fill("定时 更新 scheduled update"),
+    );
+    const rare = "openwiki/architecture/rare.md";
+    await writeFile(
+      path.join(root, rare),
+      page({
+        title: "Cache",
+        description: "Storage",
+        source: "src/rare.ts",
+        body: "## 缓存\n\nreplication",
+      }),
+    );
+    // The rare match beats two common windows, while ordinary words still
+    // favor coverage even when their document frequencies are high.
+    expect((await refs(root, "定时 更新 缓存"))[0]).toBe(`${rare}#缓存`);
+    expect((await refs(root, "scheduled update replication"))[0]).toBe(
+      `${file}#item-0`,
+    );
+    await writeFile(
+      path.join(root, "openwiki/architecture/jobs.md"),
+      page({
+        title: "Jobs",
+        description: "Queue",
+        source: "src/jobs.ts",
+        body: "## Schedule\n\n定时",
+      }),
+    );
+    const selected = requireSearchResults(
+      await searchWiki(root, {
+        query: "定时 更新 缓存",
+        paths: ["src/jobs.ts"],
+        limit: 1,
+      }),
+    );
+    expect(selected.results[0].ref).toEqual([
+      "openwiki/architecture/jobs.md#schedule",
+    ]);
+  });
+
+  test("keeps supplementary characters intact at the excerpt boundary", async () => {
+    const body = "借阅" + "甲".repeat(597) + "𠀀" + "乙".repeat(4);
+    const root = await library(body);
+    const { results } = requireSearchResults(
+      await searchWiki(root, { query: "借阅" }),
+    );
+    expect(results[0]?.content.split("\n").at(-1)).toBe(
+      body.slice(0, 599) + "…",
+    );
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: ["item-0"],
+    });
+    expect(read.sections[0].content).toContain(body);
+  });
+});
