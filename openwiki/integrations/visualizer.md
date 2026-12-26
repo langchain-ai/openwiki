@@ -38,10 +38,10 @@ sources:
     resource: repo://test/visualize/visualize-client-lib.test.ts
   - id: openwiki-source-42403648c3f500ce06398039
     resource: repo://tsconfig.client.json
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Interactive Visualizer
@@ -349,3 +349,5 @@ the stylesheet.
 - [OKF output](../concepts/okf-output.md) — the frontmatter shape the graph reads.
 - [CLI reference](../operations/cli-reference.md) — full `openwiki visualize` flags.
 - [Testing overview](../testing/overview.md) — how the visualizer is tested.
+- [Source map](../architecture/source-map.md) — where the visualizer sits in the codebase.
+- [Quickstart](../quickstart.md) — running `openwiki visualize` for the first time.

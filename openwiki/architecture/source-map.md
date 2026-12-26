@@ -114,6 +114,14 @@ sources:
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-2f1e489d53c52a0582582659
     resource: repo://src/platform/fs-errors.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-b27cd664e538236eabb82410
+    resource: repo://src/repository-wiki/ownership.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
+  - id: openwiki-source-964ae6efe5fedf7f60c60d02
+    resource: repo://src/repository-wiki/preparation.ts
   - id: openwiki-source-c923e23504de7a6af7799a24
     resource: repo://src/scheduling/schedules.ts
   - id: openwiki-source-7388b63c6f928737a7109779
@@ -132,10 +140,10 @@ sources:
     resource: repo://src/visualize/server.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Source Map
@@ -343,15 +351,15 @@ mounts the middleware whenever a translation plan exists.
 `repository-runner.ts` owns the native runner's full responsibility set.
 `runNativeRepositoryGeneration` drives the loop — begin the durable run
 (`beginRepositoryRun`), run the bounded planner (`runPlanningAgent`,
-L832–L926), then run every pending page with fresh shell-free workers
-(`runPendingPageAgents` L1020 / `runWorkerLoop` L1113) — emitting
+L850–L953), then run every pending page with fresh shell-free workers
+(`runPendingPageAgents` L1050 / `runWorkerLoop` L1143) — emitting
 `repository_progress` events at each stage (`noop`, `planning`, `generating`,
 `finalizing`); the `generating` event from `emitGeneratingProgress` reports the
 focused page's position plus, when more than one worker is configured, the
-`completedCount` and the `inFlightPages` list. `runPageAgent` (L1491–L1543)
+`completedCount` and the `inFlightPages` list. `runPageAgent` (L1521–L1562)
 captures a `RepositoryPageSnapshot` via `captureRepositoryPageSnapshot` before
 any model work, then runs up to `PAGE_WORKER_ATTEMPT_LIMIT` (2) attempts via
-`runPageWorkerAttempt` (L1545+); a worker that exits without submitting is
+`runPageWorkerAttempt` (L1575+); a worker that exits without submitting is
 reset to the pre-run snapshot with `restoreRepositoryPage` before the retry, and
 if it still fails it calls `skipRepositoryPage` to restore the page and mark it
 `skipped`, collecting the snapshots and passing them to `finishRepositoryRun`
@@ -361,15 +369,15 @@ retrying. Each worker attempt is given an `inspect_claims` tool (backing
 `inspectRepositoryPageClaims`) and a `submit_page` tool (backing the sparse
 `submitRepositoryPage`). The planner and every page worker are grouped into one
 LangSmith thread: `resolveTraceThreadId` (from `config/constants.ts`) supplies
-the shared `configurable.thread_id` passed to `streamWorkerTools` (L1697);
-`PLANNER_AGENT_NAME` (L924) names the planner trace and `workerAgentName(page)`
-(L932) names each page-worker trace, so a run's thread reads as one planner and
-one worker per page. `parseWorkerToolEvent` (L1737) normalizes DeepAgents
+the shared `configurable.thread_id` passed to `streamWorkerTools` (L1729);
+`PLANNER_AGENT_NAME` (L956) names the planner trace and `workerAgentName(page)`
+(L966) names each page-worker trace, so a run's thread reads as one planner and
+one worker per page. `parseWorkerToolEvent` (L1769) normalizes DeepAgents
 `tools`-stream chunks into bounded tool lifecycle events (dropping worker
 narration and any tool outside `WORKER_TOOL_NAMES`).
 
 The planner and page-worker middleware stacks each compose OpenWiki
-middlewares. `createWorkerToolCallRecoveryMiddleware` (L162) recovers a worker
+middlewares. `createWorkerToolCallRecoveryMiddleware` (L174) recovers a worker
 turn that would otherwise exit silently before its completion tool succeeds:
 LangGraph's default router treats an empty `tool_calls` array as a finished
 turn, so the middleware inspects each model response for a turn that ended in
@@ -378,8 +386,8 @@ a `hasCompleted` callback), a response that stopped at the output-token limit,
 or a response carrying only unparseable (invalid) tool calls, and retries in
 place up to `MAX_INCOMPLETE_TOOL_CALL_RETRIES` (2) times with a concise
 correction prompt (never echoing truncated arguments). `createTranscriptBoundingMiddleware`
-(L491) fits a worker's transcript within an estimated prompt budget before it
-reaches the provider — `boundTranscriptMessages` (L427) estimates the prompt
+(L489) fits a worker's transcript within an estimated prompt budget before it
+reaches the provider — `boundTranscriptMessages` (L444) estimates the prompt
 size in characters and, when it exceeds the budget, cuts earlier tool results
 in batched passes: it replays the transcript request by request, and once an
 estimate exceeds the budget it cuts `ToolMessage` results oldest first until
@@ -388,23 +396,23 @@ leaving results after the latest assistant message (the current turn)
 untouched; the cut set only extends forward, which keeps provider prompt
 caching effective, and stored agent state keeps every tool result in full.
 The middleware is mounted only when a `maxInputTokens` budget is configured
-(`transcriptBoundingMiddleware`, L495), so a worker keeps every earlier tool
-result by default. `NO_DELEGATION_MIDDLEWARE` (L122) strips the general-purpose `task`
+(`transcriptBoundingMiddleware`, L512), so a worker keeps every earlier tool
+result by default. `NO_DELEGATION_MIDDLEWARE` (L134) strips the general-purpose `task`
 tool that DeepAgents 1.12 adds even with empty subagents, so the non-delegating
 repository workers keep a bounded tool surface; inside its `wrapModelCall`,
-`coerceRepositoryWorkerModelResponse` (L517) normalizes OpenAI-compatible
+`coerceRepositoryWorkerModelResponse` (L529) normalizes OpenAI-compatible
 streaming aggregates that arrived without `role: "assistant"` (for example
 reasoning-only first deltas) back to `AIMessage`/`AIMessageChunk` with parsed
 tool calls before LangChain validates the `wrapModelCall` response.
 
 Each page worker also runs under a per-attempt **page-model-call budget**
-(`PageModelCallBudget`, L1299), a `BaseCallbackHandler` that counts every model
+(`PageModelCallBudget`, L1329), a `BaseCallbackHandler` that counts every model
 start — including in-turn recovery and DeepAgents' own summarization calls —
 against the resolved `OPENWIKI_MAX_PAGE_MODEL_CALLS` limit
 (`resolveMaxPageModelCalls` in `config/constants.ts`, default
 `DEFAULT_MAX_PAGE_MODEL_CALLS` of 100), throwing once it is exhausted so a
 runaway worker ends as a skipped page rather than looping forever. Its
-`pageMiddleware` (mounted in the worker's stack at L1633) enforces **seed
+`pageMiddleware` (mounted in the worker's stack at L1661) enforces **seed
 coverage**: on the first `submit_page` call it checks that every seed path
 assigned to the page has been read (matching `read_file` reads against the
 `seedPaths`), and if any seed path is unread it rejects the submission with the
@@ -416,7 +424,7 @@ and, once the budget falls low, narrows the allowed tool set from the full
 surface to `DRAFT_PAGE_TOOLS` (read-only verification) and finally
 `FINISH_PAGE_TOOLS` (submit-only), appending reminders that tell the worker to
 stop searching and write from verified evidence. The budget is threaded from
-`runNativeRepositoryGeneration` (L744) through the pool into each
+`runNativeRepositoryGeneration` through the pool into each
 `runPageAgent`/`runPageWorkerAttempt` call, and registers itself as a callback
 on the worker stream so its count covers every model call in the attempt.
 
@@ -574,6 +582,22 @@ workspace get/set/clear operations. The `cli/link.tsx` command and the
 `retrieval/` and `integrations/core/retrieval-tools.ts` surfaces all depend on
 it.
 
+### repository-wiki — wiki directory resolution, paths, and ownership
+
+Owns the physical layout of a repository's wiki: which directory holds it, how
+paths under it resolve, and what marks a directory as OpenWiki-owned. Principal
+entry: `src/repository-wiki/paths.ts` (`DEFAULT_REPOSITORY_WIKI_DIRECTORY`
+`openwiki`, `resolveRepositoryWikiRoot`, `normalizeRepositoryWikiDirectory`),
+which the generation lifecycle, onboarding, and integrations all import as the
+single source of the `RepositoryWikiPaths` policy threaded through every run.
+`config.ts` reads the per-repository `.openwiki.json` override
+(`prepareRepositoryWikiLocation`, called by `session-manager.ts` `begin` and
+the native runner) and exposes `resolveRepositoryWikiLocation`;
+`preparation.ts` stages a directory for an `init`/`update`; `ownership.ts`
+classifies a directory's ownership (managed markers such as `.last-update.json`,
+`.page-manifest.json`, and the `.claims` directory) and guards unsafe paths
+(`assertRepositoryWikiPathSafe`).
+
 ### cli — command parsing and terminal UI
 
 Owns the executable entrypoint and terminal experience. `src/cli/cli.tsx` is the
@@ -718,7 +742,7 @@ paths from its own Git. `src/integrations/mcp/server.ts` exposes OpenWiki
 over MCP: `createOpenWikiMcpServer` registers each transport-neutral tool with an
 `McpServer` and bounds transport-visible errors (mapping `HostIntegrationError` to
 a safe MCP error, swallowing unknown exceptions), advertising an `INSTRUCTIONS`
-preamble (L11–L49) that incorporates `CLAIMS_RECONCILIATION_GUIDANCE` from
+preamble (L11–L61) that incorporates `CLAIMS_RECONCILIATION_GUIDANCE` from
 `claims/guidance.ts` so the host model follows the same sparse-reconciliation
 standard as the native page-worker prompt, and carries the begin-view recovery
 guidance — when a `changedPathsTruncated`/`claimIssuesTruncated` flag is true,

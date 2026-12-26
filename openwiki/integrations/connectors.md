@@ -42,6 +42,8 @@ sources:
     resource: repo://src/connectors/tools.ts
   - id: openwiki-source-d66b21ba71e9866a0b433226
     resource: repo://src/connectors/types.ts
+  - id: openwiki-source-85064d6a188fa56bcc282f11
+    resource: repo://src/ingestion/code-mode.ts
   - id: openwiki-source-c6189f89b3f67d0cbf87739f
     resource: repo://src/ingestion/ingestion.ts
   - id: openwiki-source-14d4f389b56575bb7afd1310
@@ -54,10 +56,10 @@ sources:
     resource: repo://test/ingest-all-connectors.test.ts
   - id: openwiki-source-dbb4558a2e1f7159813c79c5
     resource: repo://test/x-connector-stream-isolation.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Source Connectors
@@ -260,6 +262,18 @@ or HTTP. Key safeguards:
   outliers) capped at 20 traces. Per-workspace/per-project failures degrade to
   warnings rather than failing the run.
 
+### Ingestion window
+
+`openwiki_ingest_connector` accepts an optional `windowHours` that bounds how far
+back a time-windowed connector fetches. Each connector normalizes it through the
+same rule — non-numbers and non-finite values resolve to a connector default
+(often "no window"), and finite values are clamped to a 1–168 hour range
+(`Math.max(1, Math.min(168, …))`). The windowed API connectors — `google`/Gmail,
+`x`, `hackernews`, `web-search`, and `langsmith` — translate it into a
+provider-specific `since`/`start_time` query bound; `slack`, `git-repo`, and the
+MCP-backed connectors do not apply a time window. `openwiki_ingest_all_connectors`
+does not expose `windowHours` and runs every connector with its own defaults.
+
 ### Resilient fetching
 
 All direct-API connectors and the HTTP MCP client fetch through
@@ -280,10 +294,11 @@ version:
    need provider-specific auth, scoping, or deterministic API pulls MCP cannot
    express.
 2. Register the connector across the codebase: add the id to
-   `src/connectors/types.ts` and `src/connectors/registry.ts`, add a case to
-   `createConnectorSynthesisGuidance()` in `src/ingestion/ingestion.ts`, extend
-   the `connectorId` schema enums in `src/connectors/tools.ts`, and (for personal
-   connectors) `isKnownConnectorId()` in `src/setup/onboarding.ts`. Implement
+   `src/connectors/types.ts` and `src/connectors/registry.ts`, extend the
+   `connectorId` schema enums in `src/connectors/tools.ts`, add a case to
+   `createConnectorSynthesisGuidance()` in `src/ingestion/code-mode.ts`, and
+   (for personal connectors) `isKnownConnectorId()` in
+   `src/setup/onboarding.ts`. Implement
    `src/connectors/sources/<connector>.ts` exposing a `ConnectorRuntime`.
 3. Write raw dumps under `raw/<run-id>/`, state in `state.json`, config in
    `config.json`; keep secrets in `~/.openwiki/.env` and reference them only by

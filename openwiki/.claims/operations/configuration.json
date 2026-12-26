@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a4b238bf8d1ec52b7cfa3ff641f22cef028714b7302c7c39daf34315eaef1c09",
+  "pageVersion": "sha256:6b33502a0a49ec3c475ed653a6d1d0a31f61886cccb74bb60971349bed21a8ab",
   "claims": [
     {
       "id": "claim_f6ee1be411cc44af8ce963e1af7842d1",
@@ -341,11 +341,11 @@
       "statement": "REASONING_CAPABILITIES declares three transports: responses-reasoning (openai and openai-chatgpt GPT-5.6 models, and openai-compatible when the Responses-API opt-in is set) sent as the Responses reasoning.effort payload; chat-completions-reasoning-effort (NVIDIA NIM nemotron-3-super-120b-a12b, and openai-compatible when reasoning effort is opted in but Responses API is not used) sent as the reasoning_effort kwarg; and gemini-thinking-level (gemini-3.6-flash) sent as the Gemini thinkingLevel option. The agent model constructor applies the chosen transport via responsesReasoningOptions, chatCompletionsReasoningOptions, or geminiThinkingLevelOptions respectively.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1257-L1277",
+          "resource": "repo://src/agent/index.ts#L1345-L1365",
           "version": "repo-lines-v1:sha256:141977e380330a58da68100d6291e16f520bfe560744647fc1fa808cbc71570e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Y2U5OGNjYWFhMzZjYjJkOTAzNTg5Njk0YWY4ZTlkZjhjMGE0NjVmMWE2YTcyMWI1YzY4ZTA2OTIxODc2MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNjhhNGM4ZWEwMmM5OTdkYTcxMjIwMWFiOGVhMjA4YzMxNDQ3MDQ5ZDYyMjgwZTBhYmYyNjEzYTdiYjkxYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzYzA0YzBhNzc4NGJmOGY4ZWI3NmM1MjkyOTQ2MTNlN2NmN2Q3MGI3ZWY3NTEzMTYxYWY2NDdlNWUwNTIxNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YTU2MmEzZTcxMDJkMzU3MGU1ZmI2YTBjNTE2MGY5NDg5OGJhOTA0ZDQwM2Y4NjE0NTI5NzMxNTg5NDRlZDYifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1435-L1436",
+          "resource": "repo://src/agent/index.ts#L1523-L1524",
           "version": "repo-lines-v1:sha256:59d1c856a38e1fc32ec40b560bcd3e00133d900208abdc744a8072ed9b7e016e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU2YzIxNzQzOGI0NmExYjA4NWY5N2Y5YTNhNTEzM2UxZjljOWIwY2QxYzNmYTJjOWFmODRkY2RhODZhNDA5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1MDE2OWNmYzc2NDViMGNlNmJiMTI4M2EwYTRkYTFhMTZkM2FhY2VjOGJhYzhmZDBlN2VlMmViNGE4OTJkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODViNGU5MDNiOWQxNTUxNjM4MTlmZjMwYjRmNWUyOTVjZDE4M2Q4ZjBiOWQ3MDhjZWQ5YWUwZmMyN2M3N2Q1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNhMTAzNzJmNmE1NTA1ZWNlM2Q0YjY0NzFiNDY3ZmIwZjU1ZmEwNmQxNGI0OTk1YmQ0ODg5YzgwYjI2MjA5MiJ9"
         },
         {
@@ -421,7 +421,7 @@
       "statement": "OPENWIKI_PAGE_CONCURRENCY sets how many repository page workers may run at once, accepting an integer from 1 to MAX_PAGE_CONCURRENCY (8) and defaulting to DEFAULT_PAGE_CONCURRENCY (1) when unset; the agent resolves it via resolvePageConcurrency and feeds it to resolveProviderRetryAttempts so the retry default can adapt to concurrency.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L375-L379",
+          "resource": "repo://src/agent/index.ts#L393-L397",
           "version": "repo-lines-v1:sha256:6b856540b52df58e77e68c3b8087e59a5da7d37880f6d460a01aa9659130d50f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzZWMxNDkwYzliYjg4M2U1OTI4YWI0ZmQwZGUzZDc4NzI1MzRlOWZjZDYyODAwZWJlYWM1ZDZjYmRiNjg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJkMTFjYWY0M2U5N2VmMzY5ZTZiZWVkMWEyNjhiZDA1ODM4ZjI5YjlkZDI1NGJmNjliYTY0ODg0MTQ3MjM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcyZTM5NjlkNmI4ODJkYTY0MDlkOWU3YTY0M2I0NDE5M2UyYTM2MDM5MjdjYmNkMjVmY2ZhY2NjNzk5ODFiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4ZGFkMjVhZWJhZmYyYTE1NzZlYzYyNTExZmMwZDZiODE1NWE5Mzg4Yzk5MDAyNDhlOGMzMjE3MmFjMWY4NSJ9"
         },
         {
@@ -489,7 +489,7 @@
           "version": "repo-lines-v1:sha256:989112f43da1fc949b5043170a21f4423c92c94bebf2e3bb76223579f5b7fef4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2YwZDZiNTA1ZTVjMWQzNWVjNGY2ZjM1YzQ1MjM1YWEyOWMyZGJjMDA4Y2ExNWJiNGVhYTA1YzQxZmNhMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YmYwZDM4NzE1ODQ3ZGMwNDdiNzRkNzAyMDI4YjY1NDZlYWMwZTRjZmQ1ZjEwNGI4MzM5YmMzY2M0ZDAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOTViOTgyNjc4MGE0OWNlYTMyZmE3ODQwYmQ2ZGUxY2RlOTFmNmFjZWExNzRiOTFmZDZhYWZhMDE5MzY3YWUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1423-L1426",
+          "resource": "repo://src/agent/index.ts#L1511-L1514",
           "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         }
       ]
@@ -517,7 +517,7 @@
       "statement": "providerUsesEntraId returns true only for the openai-compatible provider in entra-id mode, and providerRequiresApiKey returns false for it; createModel sets the ChatOpenAI apiKey to the Entra token callback when providerUsesEntraId is true, otherwise to the provider's static key, so a stale OPENAI_COMPATIBLE_API_KEY is ignored in Entra mode while the Responses-API and streaming toggles still apply on top of Entra auth.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1423-L1426",
+          "resource": "repo://src/agent/index.ts#L1511-L1514",
           "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         },
         {
@@ -559,11 +559,11 @@
       "statement": "In the agent's environment debug line, base-URL override keys including OPENROUTER_BASE_URL_ENV_KEY are formatted through formatUrlDebugValue, which redacts any embedded username/password, query, and hash from the URL before printing, so overridden endpoints are surfaced without leaking credentials.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L2853-L2875",
+          "resource": "repo://src/agent/index.ts#L2941-L2963",
           "version": "repo-lines-v1:sha256:42261f6a6adb7ae2e4b232aaf653cacc129e294022da9d1776abba734dd41b30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMzg0ZWU2ZTNiZDgxYjAxYjZmMTRlODUwZTk4ZDQwZGI4NGUzYjkzZWQ1YzM3ZDFhOGI2NDMwYzk4MGVhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMzI3MTJlYmFkOGFiMDEzNTBhZTEyNzAwYjk0ZjU3MWRlNjIzMmM3OTE0ODVhMzEyYjNmNWFkYjVhNmMyYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NDUxY2Y2ZDExOGNlYWI1MjYxMTllNzAwN2FlZTgxMWI2MzJkNmFjNWZhODBjMjFlYzU5NDRlOTU3ZWZlNjcifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2911-L2941",
+          "resource": "repo://src/agent/index.ts#L2999-L3029",
           "version": "repo-lines-v1:sha256:8de791b965f97ef72dc0d9f37d4e90020243abf68150acb21cf9f0e5fc7c3425:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlY2IzOTJmOTNmNmYyMmQ0MTQ1MjIyYWY5ZWMxY2U5Y2RlMzVlMGM1NzE5MzdhZDk4NTNmOWYzNzg3M2NhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YTJmY2Q4MmJmZjYwODU2MzlmOWI1MTE2NGI4NDk2NDg5YmZlZWUwODQzMTVhZjM4NGNkMGRhOTQ0NjE4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -573,15 +573,15 @@
       "statement": "OPENWIKI_MAX_INPUT_TOKENS caps the estimated prompt size of repository worker transcripts. resolveMaxInputTokens returns undefined when unset and otherwise requires a positive safe integer (^[1-9]\\d*$), throwing 'Expected a positive integer' for invalid input. resolveRunConfig reads the resolved budget into runConfig.maxInputTokens (emitted on --debug as model.maxInputTokens) and runOpenWikiAgent passes it into runNativeRepositoryGeneration, which threads it to the planner and page workers. transcriptBoundingMiddleware mounts createTranscriptBoundingMiddleware only when a budget is configured (off by default); the middleware estimates prompt chars as maxInputTokens * ESTIMATED_CHARS_PER_TOKEN (4), counting system prompt, message content, and assistant tool-call JSON, and when the estimate exceeds the budget it cuts earlier-turn tool results oldest-first to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) chars plus an omission notice, stopping once the estimate drops back under half the budget (CUT_TARGET_BUDGET_SHARE = 0.5, so a maxInputTokens of 20000 targets 10000 tokens worth of chars), never cutting current-turn results after the latest assistant message and keeping stored state full. In diagnostics the key is non-secret (shown verbatim) and validated by its own getMaxInputTokensWarnings ('invalid input token limit'), distinct from the output-token validators.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L386-L400",
+          "resource": "repo://src/agent/index.ts#L404-L418",
           "version": "repo-lines-v1:sha256:c84133fb6b1349097d1d185d3597d05243debfd1596644035c3ae60eecad4bab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNzVhNTJmNTk4M2I3MDliZjI5MjFjMjM1MzkzOTYwYjNiMGE2YzAwYzgyNjJlM2VhYTBkZjZjYzQzOWE4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZmQwMzJkM2NkNjNjMDVjZjZjMTI2OWU4NGEwOGFmNWQyNWQyYjM2N2M3MTVhNGExMGM4ZWNhZmM3MDZiZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmMWQ3MDQ3OTYwZjRkODdhODFkYzQ2YjAzZDNiOWEwYWViNGZmYTkzNWI5ODNhMGQ1OWE1NjNjZDE2YTk1MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ZTFmMjQzM2EyYTVjNGVlMmU0YjBmMzIyYmJkNzdkMTBiZjlkNDQ3MjBkNzdlZjVmNDQyMWE5M2QzNzRkYWIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L320-L336",
+          "resource": "repo://src/agent/repository-runner.ts#L333-L349",
           "version": "repo-lines-v1:sha256:3e8fb70c476becb382140d26daf6d5408ec0a7a167c332ceb306555e40c81ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiODcxZTM4NjEyZWQ4YWIwMzViYTVlMWI4ZjI3YTlmZDI2MmFkZTVhNjc3Njk4YjkyMGNjMDM5ODZhZDA0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjk3YTM5ZGVlZGI5Y2Q4ZDMwOGQ0NzY2OTk4ZWZmYjNiYTBkMTE2MDAzNzQ1OWM0YzAxYmY1Y2JlMjVkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOTZlOGQzOTlhMjYxNjg3NmY1NzlkZDZhZGNjM2QwMGY2NzBmY2FiYmFkMDFiMDVmMWIwNjJiNDg2MDNhZmYifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L338-L495",
+          "resource": "repo://src/agent/repository-runner.ts#L351-L508",
           "version": "repo-lines-v1:sha256:23582ed5c0f706420ee8b8c0cb82819bfea427cce92e01a446d48d826422d4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZjMWVlOTlkMjJhNjc0NjBmOTk3YjVkOTA2ZGVmZTBhOTUzOGZjOTMxMzY0MzNhY2M0YTRjYWExODIyMzc3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2OWUyMGM5MGFiYjZlN2U0ZmNlZjRmZDYzYWRhNTUzZWU3YTI0OWJmMjZjYjk0OWI4N2Q2ZjM1NWIzZWZiODNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNTFkYzZhYTMzMTI0ZTYxYzcxYTFiYzE3MWQwNTRmNzA2MzA1YTdhMTFhYWVmYmYyMzYzMTgzODhhMDU0OTM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjgwMmJjODIwODRhNTM1NjhjMGJmZDU3ODRmNzczZDQzNGQ3NDBlMzA5MGVkNDcxZjBhOTk1OWNlYzkyODQ5In0"
         },
         {
@@ -611,10 +611,106 @@
           "version": "repo-lines-v1:sha256:f873b9496d8b4071ca28e9ff8835365b01d81106c543de349f69a3b93e8ed0e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NzMwM2ZmNDU3NjBmMWZiNzNkOWQ2ZWNhZDJjOWM2OGYyN2M4ZGEzMTZjMDQ3YWIwMmY1ZWYzZGI2NGQ1YTNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlZTcxMTI3ZjdmNWYxNzE3Yjk2ZTdlOTc2OTBhN2QxODFhNTA3MjM3ZmNhZDE4ODQwYmJiMDkzNDAyMmE5MjBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDhlMDEyMjRiMDk2OTU1ZWI3MzNhOWRmYTlhM2QyZjhjMTcwMTgzNTNlNWUyM2RiYzU4NjkxNWJhZThiMTk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMDczZTMxNDkyNjM0NzA5MzZhODEwYTEwODNiN2JkZjE2MGFjOTJkMjQ5NzM1ZTM3Nzk4ZmM3MWYzZTEzOTI2In0"
         }
       ]
+    },
+    {
+      "id": "claim_a0865dd61a0146c89c466fc9fe37788b",
+      "statement": "A repository can relocate its wiki directory from the default `openwiki` by placing a `.openwiki.json` file at the repository root containing a single JSON object with one field, `wikiDirectory`. This is per-repo configuration read by `readRepositoryWikiConfig`/`readRepositoryWikiConfigSync` and resolved by `resolveRepositoryWikiLocation`, independent of the `~/.openwiki/.env` environment settings.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L197-L211",
+          "version": "repo-lines-v1:sha256:e13d2e80b48b905820336bc84d2c8e8d897c1a16d4acdc3df614bd746696f32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZWMyOThjNzZkN2U5MzY0NTczZjliNWYxYzc1NmM4N2FiNzJkMzVmNGI5N2U2MjYyNDczMmMxNjJjMjFiYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1ZTBjMDFjNjNjZDBlNzMzZmE1M2IxZDQ2OWExNmVjOThmZDg1MDc3Yjk3ZTk1MzIxZmM4MGNmMDU5MjU1NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZmY4ZjJkOTM5MmRiNWY4MzU1N2NkNDc4OTgzNDNiMWEyMTU0MDRjNTNkZmM0ODEzYjNlMDNiNDdiNGM5ZTUifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L20-L26",
+          "version": "repo-lines-v1:sha256:263f6eebf6a6ca3267849581bace36f7f745b9f7643ab5a5394e1f7e0d0534f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM0NzljZWJjNjQ5ZTFmZTg5MDRlMGEyZmJhNGQ5YzZjYTZjZWZhZTlhMzBmMzk2Y2Y2ZDg2ZjU4NmM3ZGZhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UwM2UzZmI1Yzc5NzE2MTIzYjg3ZWRiZmI2OGVjNTM4MTUwNDg0NmExZTI0YTcwZmYwZTMyY2IwNzYyZWRhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQzYzM1MzQ4Y2FiNmJlMjgzODkyZTk5OGZmNzQ3MjYyNGQxNzViMjAwYjc4Yzk3OWVlNGMxZWExMGEyNjAzMCJ9"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L42-L49",
+          "version": "repo-lines-v1:sha256:64215e9e82cf4b7ac65b8938245be21f5953414d8dbe88cc384575f62dc757ef:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGYyYTJmOTk2ZjA4ZTY4MGJkMjkyMTM1YTZmYTQ5NzhiZGEyNmU2MDJkODRmMzNjYjFkNTk0Nzc1ZDQzMDRiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWJmZTY2ZGIxNjU1ZWJjOWQ1ZTNlMTFlNWEwOGI5MTQ0OGQ1ZDdkNWUyNDlhNTU1MmIzYjhmNTc0Mzg2ZTcyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2RiOWI5YTcwN2RkZjEwNzNjMzZhZmI0N2UxZmRiZWM2OTc5NTk5NTgzZmM5Y2VjODNlNDNkYjEyYzQ1MWI0YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_77d4ae339e754f7e966566fd21691e97",
+      "statement": "`normalizeRepositoryWikiDirectory` validates and slash-normalizes the wiki directory: it rejects surrounding whitespace, requires a non-empty repository-relative path (no absolute paths or drive letters), forbids control characters, and disallows empty, dot (`.`), traversal (`..`), or whitespace-padded segments; the `.git` directory is reserved. `resolveRepositoryWikiRoot` then ensures the resolved path stays below the repository root.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L17-L74",
+          "version": "repo-lines-v1:sha256:95bb6033f5f8edda38822bb55feac63e0ca91ab68f41a35de66f31ce5bfa67b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NmMzZDFmNjA4ZGJjOTAxNjI3OGI2N2NkYTdhOGU4ZjlmNGY4YzViMzQ1ZWI0NzFiZDQwMzJhNjEzZDIxNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkY2FhNGVlNzFhOWY5MzdmZmNmMWVlOGNmOWJkMmEzM2ZiYTBkMzhiZGExMjA1ZDQxOTQ3YTQ2MTM0OTZjZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4NDMyODI3ODM2MjQ2YmNmMmI5MDM4Yzc5YTNjNzgyNGUyOWFjMTlhMWVhNmY1ZmFiMWNhOTA4YTgzMjczNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNmQ4OTc5Yjg0YjVhM2VkMWI3ZDk2MWJiYmFjNjg1YzBmY2ViZTA5MTI3MTQzMDA4ZWEzZWJmMTZkNjJjOTkifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L80-L108",
+          "version": "repo-lines-v1:sha256:3f96fe1b1369f147ea20ee666598c853848691e9fbacda6a3a3bacb8eebbd921:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMmEyNTFjNTEwYzgzNmEwNDg4ZTllOWI2MTZlZTQ4ZThmNWVjZDhhODI3ODg5YmZiNjZkMzY4YjMzYTgzYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NTIyMDExMzA5MmViNjM1MmVkODM2YjljMWVlZmMzNTI2M2ZiYjhkOGE1M2NjYWQ0ZDkwZjQ0NzQ2MjU2ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_debb09a483fd455086a0280af226abcf",
+      "statement": "Reading `.openwiki.json` is hardened against symlink tricks: the file is opened with `O_NOFOLLOW`, must be a regular file (never a symbolic link), and is re-checked with `lstat` after the open; a symlink throws `ELOOP` reported as 'cannot be a symbolic link'. The file is capped at `MAX_REPOSITORY_WIKI_CONFIG_BYTES` (16 KiB) and anything larger is rejected before parsing.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L132-L141",
+          "version": "repo-lines-v1:sha256:249fa506aa482380a0279fb01449985d33fce6e7414721698a3ebd5f8add2be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjlhYmYwYmEyZTFiOTFjN2Q4N2EyODM2NDE3MTU1NzU2NjIyYjBlZjljYzEzNmFlYTY4NWU3NGIzYjE4MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOGEwNjQyNmJhYWY4ZTJlYWYxODVkOWE1NDFkMGQ1YTJmY2NiOTU3NjA3NDFlODk3YzYyNzVkNzA5Yzc0NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiY2QyNTNjZTQ0NTRmY2Y1MzgwYWZkMTRiMTdmYTIxMWVmYmJiMjAxZmRiZTVlMmJmMzdhNmEyYmZjMTllMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliYjJkZjEyZjdiYWY4YWMwNmRjNjMzZjU4YzE5YTczNmUzNDdhYmZkNjMyMTMwNjA2ZWIyY2Q5YzUwODJkOGQifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L28-L31",
+          "version": "repo-lines-v1:sha256:71c85c410b367358d71c7f24f64acdbf3a3aa884df1097b5a08a7b3c55766a05:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU5NDJlYjI0NjQwNTU4YTFiNzBkZWNlZjFlY2UzZTkxNGI4MjI4ZjRlNjA5OGVmNzcwZjUyZDc1ZjBiYjM3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ5YTM5ZTAzNzgxZTVkYzM1ODc2MTQ0MzE0NDc5MjVkMjdhOTljNGMxM2QyOTEzYWI0YmIwMmU1OGJlODQ3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI3M2ExOWRiYzIxYTJlZGY3NmFhMGFkYjcwYjkxMjAwYjMxM2I1NGE5Nzc1ZmM0ZmMwZDc5MGM1ZDM5MGE3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdiNmZjZTY3ZTkyOTQyMTlkMDhlZDJhNDVmMDczZDdlNDIzYjhjY2E1NjkxZDA2YTg5OTViZTM0MzFkMmZmOSJ9"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L62-L113",
+          "version": "repo-lines-v1:sha256:41e9a23fe4659354f51ea37a6fd2222e1240c27b4c02fef5dcc24eb29a760f96:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ZTA5OGQ4ZjhhZTY5MDZiZDc4MzdiYzNhZGYxNGEzNTE5NTkwNDE1NzBmMDNlMzM5MjVhOTA3ZTdjNjc2NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MjMwNTA4M2Y1ZThlYmYzODc5ZmFhNDI1MTk4MzAwYzA5OWUyYmJlYWU2YmZmODEwOTY1NjdlNzU3YzJmMWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f2cbe3f9e8944fa8b54cb2d47229850",
+      "statement": "Wiki directory selection combines three sources recorded in `RepositoryWikiLocation.source`: a `.openwiki.json` value (`config`), an explicit requested directory option (`option`), and the default `openwiki` (`default`). If both config and an explicit option are present and differ, `resolveRepositoryWikiLocation` throws a `RepositoryWikiConfigError` ('Moving a repository wiki is not supported') rather than switching directories, so a wiki is pinned to its first location.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L197-L211",
+          "version": "repo-lines-v1:sha256:e13d2e80b48b905820336bc84d2c8e8d897c1a16d4acdc3df614bd746696f32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZWMyOThjNzZkN2U5MzY0NTczZjliNWYxYzc1NmM4N2FiNzJkMzVmNGI5N2U2MjYyNDczMmMxNjJjMjFiYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1ZTBjMDFjNjNjZDBlNzMzZmE1M2IxZDQ2OWExNmVjOThmZDg1MDc3Yjk3ZTk1MzIxZmM4MGNmMDU5MjU1NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZmY4ZjJkOTM5MmRiNWY4MzU1N2NkNDc4OTgzNDNiMWEyMTU0MDRjNTNkZmM0ODEzYjNlMDNiNDdiNGM5ZTUifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L258-L267",
+          "version": "repo-lines-v1:sha256:6d6fccfecefe4a1b69a416b4bdca681ab4306f7ada27499cbb6b5975156276cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzMTFiNDc0NWExOWIxZDYyOTcxMDEzODIzNTVlYzNjYzg2ZTBkNmYwYmIxMTk5NjA3MzVhYjM1MDlmNDk3NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmNWViYmM2ZTVlZmExMzc2ZmU2ZmFhMDI4OGY2ZmU0NzYzZTE3ZTg0YzM0YTczNDdiY2RiOTdkYjVmMDFmODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_175aee8c40b14b2c8fc793771127e526",
+      "statement": "`persistRepositoryWikiConfig` saves a custom wiki selection atomically via `writeTextAtomic`, but is a no-op when the directory is the default `openwiki` or when a non-matching config already exists, so it never overwrites or moves an existing wiki.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L228-L251",
+          "version": "repo-lines-v1:sha256:cf730122fbe9020df25d9ca9a87bb55b02af86c027f21f425256634189411292:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMDRkOGM1OWVjMzJlZDc5MzUyZmJhM2VmNWY0MTE2NTZkZjAzZWM1ZGVkYmNjMGE5NzI4MjViZDI1OTkyNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NDI0YTA3ZDk0ZGFmZjRkNmQxZjZjZTg4ZGE5NTg5YTIxYzZhZWRkMWJiMjI2YTNmNTIzNTEzYWE1MWViODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZDMxNDgyMTJmNjFiZmU0OTEyYTA4MGUyMTk3MjM1MjdkOWFlZjE5OTBkOTg2ZGE4YWJkN2Y4NzllMTI4MjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75867a915f31465e885004676c2acc0a",
+      "statement": "The agent resolves the wiki location once per run in repository output mode via `resolveRepositoryWikiLocation` and threads the resolved directory through `RepositoryWikiPaths`, which canonicalizes page paths beneath `/<wikiDirectory>/` and exposes the `quickstart.md` and `INSTRUCTIONS.md` locations. Local-wiki output mode ignores `.openwiki.json` and always uses the default directory.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/index.ts#L188-L199",
+          "version": "repo-lines-v1:sha256:7ac3339012a1df824838a611f8a8dbc9967b440bac01ed5a74461f65273e4d26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZDdkZDA2NzQ4ZDcwOGYyNWNjMmViYTNmZWYzOWQwM2E4OWVlZTg4N2VhMmUyYTYzODgyODU3NjkyZWRmODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NjQzYWE2MTIwNjI5OTVlZGUxNzFkNGJhMzk5NzJkZjZjZWZmOGUwNjQ3MTg3YTkxMzgyOWZjM2IwMGM2OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0ZGM1NGZmYTA3OTRkOGY4NjZjYjNkYTZkMWU2ZTEwOGQyZjcxODc3MWUwZjIyY2RmNDExZjVmODM1ODM1NGUifQ"
+        },
+        {
+          "resource": "repo://src/agent/index.ts#L41-L48",
+          "version": "repo-lines-v1:sha256:278af8cabbc528ff6f4ae950d935c8f2533e8acde2c7b4e6c2d291a07cd57dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ0MzYwMmMxYjE3OGJmMzIzMmM0YjRiMTE2MDAzY2MxYmRmZWUzOTdkMGY4NGRhNDJiNjY1MWI5ZTg4MTM5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTgyMDA5NjRhOTc4NjM1NTIyYjJhYjA5MGM2NTA2NWQ4ZWY4ZTg1YzQ3MzBiYjJlYjA0NjBkMzRjNjc3ZGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTZkNDQ3NTU3NjE4YWM2YTA3OTRhOGJjY2FiZGEzMDY4ZWM5ODNiOTdmM2M4YTdmZjNhMTliMjFjOGFiYzYyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2U4MDE4Yzc5OWY3ZmZkZWRmMmE5Mzk4ZjY3OGYyZDAyNzY3MGI5MzQ1YzlkYjE0MjZiY2RlYmUzODhlZmFjYyJ9"
+        },
+        {
+          "resource": "repo://src/agent/index.ts#L469-L476",
+          "version": "repo-lines-v1:sha256:f1da30a1cad2e1143acf0b8ab58f9039c4266d86e42a27ee25cb135bb03e31c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZkN2U5YmFjYzI0N2NjYWMyZDFjZDM2Zjc0YWQyYzIwNTU1YzI4MzIwN2NlOGQ4YWU4NzJlZDBhOWFiYTBlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U0ZmEzOTI0ODZmMmQ0MTk3NDk4NTdlM2Q5ZTI4MGM2ZTg3MGJhZDA4NDU3NGE2NzcxZDk3MjlkMDg5ZDIxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFkMGMxY2JkM2QxZWRhNmRlMDY5MDk3Y2YwYWM5ZDAzMDgxOTI2YzVhZWM3ZWUxYjM5YmIxNzdkOWM3Mjg1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE3Njc0MTgxOWQ3NjA5ZGZmMTBlMDc2YWEwYjM1ZGJjMTA0MTczMTMxMTM1MzI1MmNiYWNhNTZjMTNiZWFkZiJ9"
+        },
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L117-L132",
+          "version": "repo-lines-v1:sha256:2c10caa9d3afc846d6cf262b52ea433f53332abf6b4281595b248dd0287f833d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNDVjMTE0ZWEwYTBmNWU0NjYxZjRiYWEwZmJkNDk4ZjY2YzcyYjVmNTkyYzExZWVlMGQ4NGFkNWMwYjQ2NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZjlhNmYzMDYwYmQ2NjUwYTljOTg0N2IwYzA4NDcyZDkyYzIxZmVkNmU1NWFmNzExZjRiNmU5NjY2NmM3NDMifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-26T08:04:48.429Z"
   }
 }

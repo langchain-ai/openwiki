@@ -12,10 +12,10 @@ sources:
     resource: repo://src/agent/index.ts
   - id: openwiki-source-8bf337d8927152d7d30230b4
     resource: repo://src/agent/prompt.ts
+  - id: openwiki-source-73e36256f612bf9dbe62d127
+    resource: repo://src/agent/translation-middleware.ts
   - id: openwiki-source-5d1891104d4c886504a5cc7d
     resource: repo://src/agent/types.ts
-  - id: openwiki-source-69abc6f0f641147820a274bc
-    resource: repo://src/agent/utils.ts
   - id: openwiki-source-5f52dc71fb07ef4892914c46
     resource: repo://src/cli/app/app.tsx
   - id: openwiki-source-3fc16f0371ced4d94330f06c
@@ -40,8 +40,8 @@ sources:
     resource: repo://src/integrations/mcp/server.ts
 generated: { by: "openwiki/0.7.3", at: "2026-11-04T08:06:10.698Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-04T08:06:10.698Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Code vs Personal Modes

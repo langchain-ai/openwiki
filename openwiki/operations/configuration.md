@@ -1,7 +1,7 @@
 ---
 type: operations-reference
 title: Configuration and Environment
-description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, and the preserve-layout and prompt-budget settings.
+description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, the preserve-layout and prompt-budget settings, and the per-repo .openwiki.json configurable wiki directory.
 tags:
   [
     configuration,
@@ -12,6 +12,7 @@ tags:
     reasoning,
     entra-id,
     prompt-budget,
+    wiki-directory,
     operations,
   ]
 sources:
@@ -35,6 +36,10 @@ sources:
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-27fbd70857f0fae28185fe91
     resource: repo://src/platform/windows-acl.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
   - id: openwiki-source-c35800ddf00768a1fa848d13
     resource: repo://src/setup/credentials/persistence.ts
   - id: openwiki-source-76702f01df0808033c14cf17
@@ -45,10 +50,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Configuration and Environment
@@ -445,6 +450,72 @@ when a previous `lastUpdate` layout fingerprint exists) the run's
 their existing content and placement. A value that is neither `true` nor
 `false` throws "must be true or false.", so an invalid toggle fails closed
 rather than silently regenerating the wiki.
+
+## Configurable wiki directory
+
+By default a repository run writes its wiki to a directory named `openwiki` at
+the repository root. A repository can relocate it by adding a
+`.openwiki.json` file at the root — a small JSON document that names an
+alternative repository-relative directory. This is per-repository configuration,
+read by `readRepositoryWikiConfig`/`readRepositoryWikiConfigSync` and resolved by
+`resolveRepositoryWikiLocation` (and the synchronous
+`resolveRepositoryWikiLocationSync`); it is independent of the
+`~/.openwiki/.env` environment settings above.
+
+The file must contain exactly one JSON object with one field,
+`wikiDirectory` — any other shape (extra keys, arrays, non-objects, or a
+non-string value) is rejected as a `RepositoryWikiConfigError`. The directory
+value is validated and slash-normalized by `normalizeRepositoryWikiDirectory`:
+backslashes are converted to forward slashes, it must be non-empty and
+repository-relative (no absolute paths, no drive letters), must contain no
+control characters, and each segment must be non-empty, non-dot, non-traversal,
+unpadded — so `.`, `..`, and whitespace-padded segments are forbidden. The `.git`
+directory is reserved and cannot be chosen. `resolveRepositoryWikiRoot` then
+ensures the resolved path stays below the repository root, refusing anything
+that escapes it.
+
+Reading is hardened against symlink tricks: the file is opened with
+`O_NOFOLLOW`, must be a regular file (never a symbolic link), and is re-checked
+with `lstat` after the open so a pathname replacement cannot redirect the
+parsed content. A symlink throws `ELOOP` and is reported as
+"cannot be a symbolic link". The file is capped at
+`MAX_REPOSITORY_WIKI_CONFIG_BYTES` (16 KiB); anything larger is rejected before
+parsing.
+
+Selection precedence combines three sources, recorded in the
+`RepositoryWikiLocation.source` field:
+
+```mermaid
+flowchart TD
+  R["resolveRepositoryWikiLocation"] --> RC["read .openwiki.json"]
+  R --> OPT{"explicit requestedDirectory option?"}
+  RC --> CONFLICT{"both set and differ?"}
+  CONFLICT -- yes --> X["RepositoryWikiConfigError: moving a wiki is not supported"]
+  CONFLICT -- no --> DIR["configured ?? requested ?? default 'openwiki'"]
+  OPT -- yes --> DIR
+  OPT -- no --> DIR
+  DIR --> SRC["source = config / option / default"]
+```
+
+How the wiki directory is selected for one repository run.
+
+A `.openwiki.json` value (`source: "config"`) wins over an explicit option
+only when they agree; if both are present and differ, `resolveRepositoryWikiLocation`
+throws a `RepositoryWikiConfigError` ("Moving a repository wiki is not
+supported.") rather than silently switching directories — the wiki is pinned to
+its first location. An explicit option alone is `source: "option"`, and the
+absence of both falls back to `DEFAULT_REPOSITORY_WIKI_DIRECTORY` (`openwiki`,
+`source: "default"`). `persistRepositoryWikiConfig` saves a custom selection
+atomically (via `writeTextAtomic`) but is a no-op when the directory is the
+default or when a non-matching config already exists, so it never overwrites or
+moves an existing wiki.
+
+The agent applies the resolved directory through `RepositoryWikiPaths`, which
+canonicalizes page paths beneath `/<wikiDirectory>/` and exposes the
+`quickstart.md` and `INSTRUCTIONS.md` locations. `runOpenWikiAgent` resolves the
+location once per run (in repository output mode) and threads it through the run
+context; local-wiki output mode ignores `.openwiki.json` and always uses the
+default directory.
 
 ## File-exclusion glob patterns
 

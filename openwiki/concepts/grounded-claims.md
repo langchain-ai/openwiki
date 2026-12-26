@@ -46,10 +46,10 @@ sources:
     resource: repo://src/okf/claim-sources.ts
   - id: openwiki-source-95484b6dcd037757691dcbb2
     resource: repo://src/okf/claims-verification.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Grounded Claims
@@ -261,8 +261,8 @@ and they are retained automatically. A Claim carrying a stale or unresolved
 grounding issue is the exception: it must appear in one of the three explicit
 fields, or reconciliation rejects the submission, so required grounding work
 cannot be skipped. Retraction is delete-like and stays safe across retries: an
-unknown id in `retractedClaimIds` is tolerated when it is no longer owned by the
-session, while unknown `update` / `confirm` ids remain strict.
+unknown id in `retractedClaimIds` is tolerated when it is no longer owned by
+the session, while unknown `update` / `confirm` ids remain strict.
 
 A proposed Claim with an existing id that is unchanged is folded into a
 `confirm`; a changed one becomes a partial `update` carrying only the fields that
