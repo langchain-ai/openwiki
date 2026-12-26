@@ -17,6 +17,33 @@ describe("search query planning", () => {
     expect(plan.excerptTerms).toEqual(["it", "缓存", "mysql", "备份"]);
   });
 
+  test("uses only the original query windows to identify generic question headings", () => {
+    const query = "缓存如何更新？";
+    const plan = planQuery(query, budget);
+    expect(plan.match).toBe(planQuery("缓存如何更新", budget).match);
+    expect(plan.isQuestionOnly?.("如何", "没有相关信息")).toBe(true);
+    expect(plan.isQuestionOnly?.("如何", "更新说明")).toBe(false);
+    expect(plan.isQuestionOnly?.("如何使用", "没有相关信息")).toBe(false);
+    expect(planQuery(query, 1).isQuestionOnly).toBeUndefined();
+  });
+
+  test.each([
+    "为什么？",
+    "十万个为什么",
+    "十万个为什么怎么读？",
+    "如何是什么意思？",
+    "如何 意味？",
+    "中文分词器会过滤掉为什么吗？",
+    "什么值得买怎么接入？",
+    "如何配置Redis？",
+    "为什么ですか？",
+    "如何사용법？",
+    "为什么，怎么？",
+    "帮助更多少年儿童？",
+  ])("does not reinterpret a literal or ambiguous query: %s", (query) => {
+    expect(planQuery(query, budget).isQuestionOnly).toBeUndefined();
+  });
+
   test("reserves space for identifiers when a long run expands past the budget", () => {
     const chars = Array.from(
       { length: WIKI_RETRIEVAL_LIMITS.queryCharacters },

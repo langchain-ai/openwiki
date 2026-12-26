@@ -667,8 +667,12 @@ async function rankSearchUnits(
       );
     });
 
+    const ordered =
+      plan.isQuestionOnly && !paths.length
+        ? balanceQuestionHeadings(ranked, units, plan.isQuestionOnly)
+        : ranked;
     return {
-      results: ranked
+      results: ordered
         .slice(0, limit)
         .map(({ rowid }) =>
           renderSearchResult(units[Number(rowid) - 1], includeWiki),
@@ -677,6 +681,36 @@ async function rankSearchUnits(
   } finally {
     database.close();
   }
+}
+
+/**
+ * Let one bare question heading through per other hit, in BM25 order.
+ * A FAQ may explain the answer without repeating the subject, so preserve
+ * the first one near the top and keep any remaining hits as fallbacks.
+ */
+function balanceQuestionHeadings(
+  rows: RankedSearchRow[],
+  units: SearchUnit[],
+  isQuestionOnly: NonNullable<SearchPlan["isQuestionOnly"]>,
+): RankedSearchRow[] {
+  const ordered: RankedSearchRow[] = [];
+  const pending: RankedSearchRow[] = [];
+  let released = 0;
+  let otherHits = 0;
+  for (const row of rows) {
+    const unit = units[Number(row.rowid) - 1];
+    if (isQuestionOnly(unit.heading, unit.prose)) {
+      pending.push(row);
+    } else {
+      ordered.push(row);
+      otherHits += 1;
+    }
+    if (released < otherHits && released < pending.length) {
+      ordered.push(pending[released]);
+      released += 1;
+    }
+  }
+  return ordered.concat(pending.slice(released));
 }
 
 /**

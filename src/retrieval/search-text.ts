@@ -3,6 +3,8 @@ export interface SearchPlan {
   readonly kind: "words" | "cjk";
   readonly excerptTerms: readonly string[];
   readonly match: string;
+  /** True for a bare interrogative heading without a matching topic in its section. */
+  readonly isQuestionOnly?: (heading: string, prose: string) => boolean;
 }
 
 const STOP_WORDS = new Set(
@@ -107,6 +109,39 @@ function queryTerms(query: string, strict: boolean, budget: number): string[] {
   return meaningful.length ? meaningful : all;
 }
 
+// Only interpret a single question word inside a longer Chinese question.
+// Multiple markers, quoted terms and yes/no questions can refer to the
+// word itself (e.g. 如何是什么意思？). Leave those rankings alone.
+function questionHeadingCheck(
+  query: string,
+  keys: ReadonlySet<string>,
+): SearchPlan["isQuestionOnly"] {
+  if (
+    !/^[\p{Script=Han}，,]+[?？]$/u.test(query) ||
+    /[吗呢][?？]$/u.test(query)
+  )
+    return;
+  const words = query.match(/为什么|什么|怎么|如何|哪个/gu);
+  if (words?.length !== 1) return;
+  const word = words[0];
+  if (query.slice(0, -1).split(/[，,]/u).includes(word)) return;
+
+  // Use only windows admitted by the original query budget.
+  const topic = new Set(keys);
+  for (const key of windows(word, "query")) topic.delete(key);
+  if (!topic.size || topic.size === keys.size) return;
+
+  return (heading, prose) => {
+    if (heading !== word) return false;
+    for (const run of prose.normalize("NFC").match(CJK_RUNS) ?? []) {
+      for (const key of windows(run, "index")) {
+        if (topic.has(key)) return false;
+      }
+    }
+    return true;
+  };
+}
+
 /** Compile one request-local plan, keeping synthetic keys out of the excerpt. */
 export function planQuery(input: string, budget: number): SearchPlan {
   const query = input.normalize("NFC");
@@ -122,6 +157,7 @@ export function planQuery(input: string, budget: number): SearchPlan {
   const clauses = words.map(quoteTerm);
 
   const allowHeading = strict && budget >= 3 && USAGE_QUERY.test(query);
+  let isQuestionOnly: SearchPlan["isQuestionOnly"];
   if (hasCjk) {
     // A single long run can expand well beyond the pre-tokenization limit.
     const keys = new Set<string>();
@@ -132,12 +168,14 @@ export function planQuery(input: string, budget: number): SearchPlan {
         keys.add(key);
       }
     }
+    isQuestionOnly = questionHeadingCheck(query, keys);
     if (keys.size) clauses.push(`(${[...keys].map(quoteTerm).join(" OR ")})`);
   }
   const match = clauses.join(joiner);
   return {
     kind: hasCjk ? "cjk" : "words",
     excerptTerms,
+    isQuestionOnly,
     match: allowHeading
       ? `(${match}) OR heading: ${quoteTerm(words[0])}`
       : match,

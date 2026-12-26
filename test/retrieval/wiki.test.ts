@@ -1030,6 +1030,63 @@ describe("multilingual section search", () => {
     return results.map((result) => result.ref[0]);
   }
 
+  const indexQuestion = "搜索索引保留多久，为什么这样设计？";
+
+  test.each([1, 5])(
+    "finds both index answers among %i generic question headings",
+    async (count) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# 开发文档",
+          ...Array.from(
+            { length: count },
+            (_, i) => `## 为什么\n\n背景说明 ${i}`,
+          ),
+          "## 索引生命周期\n\n每次搜索新建内存中的索引，查询结束就关闭。",
+          "## 索引时效\n\n索引只供单次调用使用，避免修改后仍搜到旧内容。",
+        ].join("\n\n"),
+      );
+      const hits = await refs(root, indexQuestion);
+      expect(hits[0]).toBe(`${file}#索引生命周期`);
+      expect(hits).toContain(`${file}#索引时效`);
+      expect(hits).toContain(`${file}#为什么`);
+    },
+  );
+
+  test("retains a supporting FAQ alongside the subject despite weak body matches", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Guide",
+        "## 索引生命周期\n\n搜索索引在每次查询结束后关闭。",
+        "## 为什么\n\n每次请求重新读取磁盘资料，防止页面修改后返回陈旧内容。",
+        "## 命令历史\n\n可保留最近执行的命令。",
+        "## 自定义模板\n\n可保留模板中的章节顺序。",
+        "## 项目切换\n\n最近打开的项目可以通过菜单搜索。",
+        "## 术语表\n\n术语索引仅用于导航到对应说明。",
+        "## 备份策略\n\n用户可设置快照保留周期。",
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, indexQuestion);
+    expect(hits.slice(0, 2)).toEqual([
+      `${file}#索引生命周期`,
+      `${file}#为什么`,
+    ]);
+  });
+
+  test("keeps a question heading first when the body covers the topic", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      "# Guide\n\n## 为什么\n\n每次搜索索引都会重新加载。\n\n## 历史\n\n保留最近的记录。",
+    );
+    expect((await refs(root, indexQuestion))[0]).toBe(`${file}#为什么`);
+    expect(await refs(root, "为什么")).toEqual([`${file}#为什么`]);
+  });
+
   test.each([
     ["图书借阅管理系统", "借阅管理"],
     ["图书借阅管理系统", "书"],
