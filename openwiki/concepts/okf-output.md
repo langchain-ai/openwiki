@@ -4,11 +4,13 @@ title: Open Knowledge Format Output
 description: How OpenWiki produces OKF v0.3-compliant pages — validated YAML frontmatter, code-owned generation provenance, synchronized directory indexes, and Mermaid diagrams that are validated and degraded before they reach a renderer.
 tags: [okf, frontmatter, provenance, index, mermaid, wiki-finalization]
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 sources:
   - id: openwiki-source-adcadc660c1888613ec50f9a
     resource: repo://src/agent/wiki-finalizer.ts
+  - id: openwiki-source-239b2968fb2bcd073e89cedc
+    resource: repo://src/claims/brains/code/runtime.ts
   - id: openwiki-source-1324a62ac93d0625148b498e
     resource: repo://src/mermaid/dom-shim.ts
   - id: openwiki-source-4fbeebe90bb8c6910ecd1b3d
@@ -17,6 +19,8 @@ sources:
     resource: repo://src/mermaid/validate.ts
   - id: openwiki-source-3fe3d5f6fe125af314c54067
     resource: repo://src/mermaid/wiki.ts
+  - id: openwiki-source-95484b6dcd037757691dcbb2
+    resource: repo://src/okf/claims-verification.ts
   - id: openwiki-source-54432f9303757678a104d85f
     resource: repo://src/okf/frontmatter.ts
   - id: openwiki-source-bed0edb2a7279f0e40a56c2f
@@ -27,7 +31,7 @@ sources:
     resource: repo://src/okf/index-sync.ts
   - id: openwiki-source-4a038504622ac182ad669f20
     resource: repo://src/okf/version.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 ---
 
 # Open Knowledge Format Output
@@ -211,6 +215,38 @@ sequenceDiagram
 
 Provenance is reconciled by comparing pre-run and post-run body hashes.
 
+## Verification provenance
+
+The `verified` stamp records who attested to a page's Claims and when. Like
+`generated`, it is code-owned metadata that a deterministic pass reconciles
+against durable state rather than something the agent authors by hand. The
+projection is driven by the Claims runtime after it finalizes page versions:
+`synchronizeClaimsVerification` receives the active durable verification event
+per page and rewrites each concept's `verified` field through the OKF
+frontmatter writer.
+
+The projector is selective about what it owns. For every participating page it
+reads the current `verified` events, drops only those whose `by` actor belongs
+to the OpenWiki family (matched by the `openwiki/` prefix), and keeps every
+other event — human attestations, CI bot events, and producer extensions —
+untouched. The active event from the run (if any) is appended to that retained
+set; a page with no active durable event simply keeps its retained set. Only
+OpenWiki-owned attestations are ever replaced, so a verifier outside the
+`openwiki/` family is never silently overwritten. The final field is written
+through `setOkfVerified` and re-repaired, so the same byte-preserving setter
+discipline that protects `generated` protects `verified`.
+
+To avoid diff noise, the projector is idempotent and no-op-skipping. When the
+computed event list already equals the existing one and the existing field is
+already in canonical list form, the page is left unchanged; otherwise only the
+`verified` field is re-rendered. It also repairs frontmatter before reading
+(`repairOkfFrontmatter`) so malformed producer YAML is normalized while
+projecting. If a page's Claims sidecar hash refresh fails after the stamp is
+written, `rollbackClaimsVerification` restores the exact pre-projection Markdown
+captured for that page, so a stale version cannot persist alongside a fresh
+stamp. See [grounded claims](grounded-claims.md) for the Claims lifecycle this
+projection closes.
+
 ## Index synchronization
 
 `synchronizeWikiIndexes` renders an `index.md` for every directory in the wiki.
@@ -318,8 +354,9 @@ comment), and length-caps the result.
 
 `validateWikiMermaid` drives this across the whole generated wiki. It walks the
 wiki through the backend virtual filesystem (rooted at `/` for `local-wiki`
-output and `/openwiki` for `code` output), scans every non-reserved Markdown
-file, degrades invalid fences in place, and reports how many files were scanned,
-how many fences were checked, how many were degraded, and which files were
-rewritten. Files with no failing fences are left byte-for-byte unchanged, and a
-missing wiki root yields an empty scan rather than an error.
+output and at the configured repository wiki root — `/openwiki` by default — for
+`repository` output), scans every non-reserved Markdown file, degrades invalid
+fences in place, and reports how many files were scanned, how many fences were
+checked, how many were degraded, and which files were rewritten. Files with no
+failing fences are left byte-for-byte unchanged, and a missing wiki root yields
+an empty scan rather than an error.

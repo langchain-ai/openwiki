@@ -41,8 +41,8 @@ sources:
     resource: repo://test/scheduling/schedules.test.ts
 generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # CI Scheduling and Self-Update

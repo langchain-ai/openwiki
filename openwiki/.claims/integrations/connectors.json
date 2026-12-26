@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ad0cc7f2147d733aa872b829bc752242e7c9c932d98bcad27266e04a4fdbc46e",
+  "pageVersion": "sha256:054a4b0b13daa9cc3aa37f1fb7704ee33ddf1f1322b5bfdd92edc5317450b7e1",
   "claims": [
     {
       "id": "claim_877c98c88bd841fdb1bcd9de28cb0448",
@@ -95,7 +95,7 @@
       "statement": "createOpenWikiConnectorTools returns an empty tool array for repository (code) output mode, so codebase-documentation runs are never handed connector ingestion tools; the connector tools are wired into the agent from this factory.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L518-L518",
+          "resource": "repo://src/agent/index.ts#L556-L556",
           "version": "repo-lines-v1:sha256:7b5743d70b3818e4683d8c4a49f98fba193f8f0c964753a5a2635c123cfa65bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1NzQzZDcwYjM4MThlNDY4M2Q4YzRhNDlmOThmYmExOTNmOGYwYzk2NDc1M2E1YTI2MzVjMTIzY2ZhNjViYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1NzQzZDcwYjM4MThlNDY4M2Q4YzRhNDlmOThmYmExOTNmOGYwYzk2NDc1M2E1YTI2MzVjMTIzY2ZhNjViYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgyMzA5ODFkNzcyYWI2NmIxNzYyMzQ1OTk0NTYxNGFmNjQwMGIwOTg0ODJlNTZmYWViMTA2NTBjZWM3MmMyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQwZTJlZGRiOTE5ZDllM2RkMTczOTVhNDlhZWI0NDdlMTMwNWQzZTdjNzQ2ODU2NTk1MjM5NTgzMmM1NTU0MCJ9"
         },
         {
@@ -417,7 +417,7 @@
           "version": "repo-lines-v1:sha256:96fbc3d6d065657f4157c1de8cd546460974bebeda5a7f2933dbce8264bf81f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI2N2Q1ZjZmYzA3Mjk2MDNjNDQ5NmMyNjNmYTkwZmVjMTAwYWIwYjg1ODhkMmRkYjkxNzI3OTY1MzBlNTQwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM1ZTNiZmEyM2Q0N2Q4MTE5NWMxMjEwYjJkMWE0MGY0YTIyZTQwNjY1NzlhNzNmZjBjM2YyZmFhNmMyMTFmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFiYTU3MTk0ODk0MDVjZjc1ZGYyYTQ4OWNkMjMzZTg0YzM5NTE1MzhlNGE4Y2U3OWI2M2I4M2U3MzJiNTQ4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM0OGVjNzgxOGRkMjlhODUyODZhNzAwZjJkNTExNzRjYjQyNTkyYjMyMDlhNDVhYmJkZmY3MTk2MjgyMGZmYyJ9"
         },
         {
-          "resource": "repo://src/setup/onboarding.ts#L459-L459",
+          "resource": "repo://src/setup/onboarding.ts#L583-L583",
           "version": "repo-lines-v1:sha256:853b64ec3ca14301d4fdf82c7a2b594a14099ee0aa0466dc7c1bc3e5e8202680:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIwNDBlMDk1YTk0ZTJhZGE3NGU0MjFmMzcxODc1MWE5MWE4MTBiZmQ2NmY0OGY0ZTkzOWM3Yjc0ODBlYjY3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmViZTdmNGQ2YzlkNDQ2YTA2YjVkMDU0MDljN2Y4MDA0ZmNkZmRlYTc2YzQ1NTU0ZTZmYzRhY2Y5ZjI4OTgxOCJ9"
         }
       ]
@@ -473,10 +473,70 @@
           "version": "repo-lines-v1:sha256:a2d5f79b669a762fd36446c4bdb8662288890b78d92ecd21746756bddad2dbb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxY2FiZGRkZTk3MjhkMzdmMWJhM2I1MDU4NTM3OGU3ZTZiMTZlYzU2ZDk5MDhmZWRmZDk4ZWEyM2Y5YzdlMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMDZkMzhiZmVkZTBjYmQwZmM4ZGNmODRiZjgxYTc3NDUwMzkwZmM5MzZkODUwZWUwM2NlNjNmMzY2ZDBhMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f6631679f26f4342a4a4dab13a280ce2",
+      "statement": "openwiki_ingest_connector accepts an optional windowHours bounding how far back a time-windowed connector fetches; each connector normalizes it by clamping finite values to a 1-168 hour range (Math.max(1, Math.min(168, ...))), with non-numbers/non-finite values resolving to a connector default. The windowed API connectors (google/Gmail, x, hackernews, web-search, langsmith) translate it into a provider-specific since/start_time bound; slack, git-repo, and the MCP-backed connectors do not apply a time window, and openwiki_ingest_all_connectors does not expose windowHours.",
+      "evidence": [
+        {
+          "resource": "repo://src/connectors/sources/gmail.ts#L351-L382",
+          "version": "repo-lines-v1:sha256:1625ef05b23d2b85772a4bef036a93cc07b3e9daf0845281424de8bf227f0c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNWRkODlhOWMwNmRlYTQ4MTIxNDI3NzA3MjM1ZGUzZjY1MDg4MWNjM2I3NDhhMjljNTRiNjc1ZTVkYjgxM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYTliNDNkZjAxMGU3NmJkZGRmZGUxMTZjN2Y0MDliODc5MzVkZTA1MDVkMTQyZDQxYjk4Mzg5Mzg2YzA0YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZGEzZTFmM2QwNWVlZjRkYmY4NDczMTI3ZjI0MDNlYmY1OWM5NGVlZjdiYzNhYWU1NDMzZjJlNjdmNWY0NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2N2Q5NTA2NGU0NjU0MzUzMWRmNWUyNDdmNzY0MWU0NjEzMjhkNzk5ZTI0OTM4MDhkNGQyNTQ0YWFjZTM1OWQifQ"
+        },
+        {
+          "resource": "repo://src/connectors/sources/hackernews.ts#L389-L394",
+          "version": "repo-lines-v1:sha256:675118683a16658270337968bb8b5238a8ef04401b329bea46f2b13592112e2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDEyNWZhNDRhYjBiNDljZGRiYWMwYWExYmZmZTJlNzQ2ZmRlZjAzN2ZkMzMzMTU1OWIwNDM3ZTc4MjJkNWJhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JhOWI0M2RmMDEwZTc2YmRkZGZkZTExNmM3ZjQwOWI4NzkzNWRlMDUwNWQxNDJkNDFiOTgzODkzODZjMDRhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhmYzQyZGYwZTE2NWZlOTM2NmU0OGIxYmE5ODI0YjhhZTZhMGVkNTRlYzBlNjExOTU1NmJmZmE1ZTIwNmNlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlNTQyMWMyNDA2ZjNlZDYwN2NmYWQ4NGNkMDhkMzk2MjA3YTIyZjFkMjU0ZTcwOTBlYWVkMzMxMWE5ZjBkZSJ9"
+        },
+        {
+          "resource": "repo://src/connectors/sources/langsmith/index.ts#L162-L164",
+          "version": "repo-lines-v1:sha256:09a71107ffe4dabf842e47317d1a7cada2de6cb5d242b5f0018aa14bfd065a46:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVlMzEwNWNiZTBjNWE1MTRhZmY2MzVkMmRiN2UyYWMyNTMyM2FiNGYxZWMwYzdhZmZiYjVmYjcyMGQwY2ZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFiYTA1ZTMzOGY3NmIxODM3ODYxYjQ1YzM0OWQ5N2JkZWQ5N2ZjYTEzYjEwYzM2ZDNmZjMwMjU1YjJiMjExYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQ4YzkyYTA0ZDQyOWRkYWE5MzcyNjFhNDdkZTIwNWY4OGUwOTg0YzY1MmIyZTA5ZTZmM2FjY2Q0ZmIxNjMyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzU4ZmRmYWJhZWIyNzY2NjEwY2JhZmM5YmU3NWJjN2EwZDFhYjBhNmI1Yjg4ODFkNWQzNjNmNTAwMmU3M2RmMiJ9"
+        },
+        {
+          "resource": "repo://src/connectors/sources/web-search.ts#L213-L218",
+          "version": "repo-lines-v1:sha256:675118683a16658270337968bb8b5238a8ef04401b329bea46f2b13592112e2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDEyNWZhNDRhYjBiNDljZGRiYWMwYWExYmZmZTJlNzQ2ZmRlZjAzN2ZkMzMzMTU1OWIwNDM3ZTc4MjJkNWJhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JhOWI0M2RmMDEwZTc2YmRkZGZkZTExNmM3ZjQwOWI4NzkzNWRlMDUwNWQxNDJkNDFiOTgzODkzODZjMDRhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWFjZTZmMmQzYmNlZmEwMTQxM2I3MjQzYTcyZDcwYTc1NzI0NjNlZmE3NDdlYzJmZjdjZmU0YzRmNjYzOGY1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlNTQyMWMyNDA2ZjNlZDYwN2NmYWQ4NGNkMDhkMzk2MjA3YTIyZjFkMjU0ZTcwOTBlYWVkMzMxMWE5ZjBkZSJ9"
+        },
+        {
+          "resource": "repo://src/connectors/sources/x.ts#L352-L368",
+          "version": "repo-lines-v1:sha256:183ceb63e33a4f5d566c20299302437062b79afa492db94773c637e9f873bab2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNWRkODlhOWMwNmRlYTQ4MTIxNDI3NzA3MjM1ZGUzZjY1MDg4MWNjM2I3NDhhMjljNTRiNjc1ZTVkYjgxM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYTliNDNkZjAxMGU3NmJkZGRmZGUxMTZjN2Y0MDliODc5MzVkZTA1MDVkMTQyZDQxYjk4Mzg5Mzg2YzA0YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNTE5NzY1ZDYwZjVlZTdhZGI4ODMwZDQ2YzA3NzA5MmZjNWE5ODU0MTUyNjdiNDczZTUxNDBjMzRmNTRkY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzMGZmMDg2MTA0ZWJjYjQwZGQzMzMxMGFhMDVmY2FjMmQyNjdjYWZmNDE4MDcwOGFjMjRlZGMzYzlhYmMyODcifQ"
+        },
+        {
+          "resource": "repo://src/connectors/tools.ts#L122-L131",
+          "version": "repo-lines-v1:sha256:40201adaf9e0ffb290b71a9f4de688f0f49d416a8ffce0e85c370767f26c3b4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2RjZDQwNjA5MjhmMTIyZDRkNmI5YTRkMmYwZDJiNzQ3M2I1MTc1ZDJmNjdjNjIyYjAxYzNmNTUxNzg3YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNzUzM2I0NTk5MTNhZDYyYjExZTgyZjJjNzgyNzQzYjFhZjZhYzkwZDIyOTg4OWE5YTI4MjI1ZDYxMDE2ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZDhiMzdiOTIwOTU5YTE5Mzk0YTMxNDUwNTMzZTliMzE1MTZlZDY0ZmUwOTBhNTllMmNiYWEyNzY0OWY3NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZmFhYjdkYTdiYmFhMDFjYjViMDFjZDc4MjgwYTc0MmJiNWRkMjZjMjJlODk4NjEzMjEyZTk5YmZmYTEwYTYifQ"
+        },
+        {
+          "resource": "repo://src/connectors/tools.ts#L488-L493",
+          "version": "repo-lines-v1:sha256:50ec54daca137c9f0eaae45b75bc5ce2f8a1d5282a7405a10cd0573aecf16fe5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3Y2ZhZWMyNWYyNTZlNzllODEwNWQ0Y2JiMTk2ZjYyZWE4YzA0MjgyMTZiMzMyM2VhN2I2OTE5MDY4YTI0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmNiMjVhMTIyYjQ0MjIxYTYyMzRlYzY2MGE3YjVmYjdmOWJkZTdiM2I5ZTJiM2M1NTlhMGQ5NmZhYzczOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE4ODcwYTgwNDA5ZjhjNGM5OTQ4MDdhZjgyNTljYzA0YmQwYzVjYTJlOWYxYzNiMTNkZWYxMGIxNjI3ODZkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQyNzkyZDUyZDhjY2I1ZjEyMmM3ODQ2MzYxMWYxYTBlN2Y4NjA4NzIwYjM0MDk5OGFjNjg4Y2M5MGYxNTgzOCJ9"
+        },
+        {
+          "resource": "repo://src/connectors/types.ts#L28-L38",
+          "version": "repo-lines-v1:sha256:3c3a5a9936b85538b62ba48345a521b9bf79ead9bcaefe003b75b2b96d7615b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjNlZGE5YTQ2ZmVlMTNhZDJmMjRkNWUwZTU3YmI1MWQxZGI1MjJlZDI2Y2I4ZDc3NzExZDlhNjJjMzEzMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzYyOGUwMmU1ODQwNzUzOTRmNTZiZGNlNWY3MWY1Mjg5NzAzZGFhNWY0MmVjYzBhMjliMGI1NWFlMmMzYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MzM0NTEzNjkzZjFmOGI3MjI3MGY4MjZiMWYxNDNiMzViZWJiOTUyMzRhNTUwNGQ3NzUxZDEzYTdlZTNkYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZTNkMWQ5OTYzNjNjMjY5NjY5OWE0NTgwODhmZWNiNTdlNmUwNDJhMGRjOTQ0NmQ3N2I5NGU1M2NhMDkzYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_131c19229cd54a69842370d469e7c1b1",
+      "statement": "Adding a connector requires adding a case to createConnectorSynthesisGuidance() in src/ingestion/code-mode.ts (which drives code-mode connector ingestion), and registering isKnownConnectorId() in src/setup/onboarding.ts for personal connectors; it also requires adding the id to src/connectors/types.ts and src/connectors/registry.ts and extending the connectorId schema enums in src/connectors/tools.ts.",
+      "evidence": [
+        {
+          "resource": "repo://src/connectors/registry.ts#L19-L40",
+          "version": "repo-lines-v1:sha256:d68607cbac33e05667cf5949d359754bd6eda1bf9f636ddcaaadd31cc30ad50e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTg2NTdlZjkwOGJiMDc1NjgzMWYyOTRmODg2Y2RmMTc0NjZmZDQ3OWViZWFlNjMyODI4Mzk5NWFkMDBlZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZjQyNGYzOTk5YmMxNWE2NmI4M2JlNjRlYmVhOTFiNzM3MzdjN2JlNTMyYzQwMTEzYmNkYzhhMjFhNjNiN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYjVhNzdkZWZjOGRjNzBlMmU4NDJkNmMzZmZmYjE3ZmEzNWQzNzdiM2FlYjA0ZGRiN2YwOWQ0YzEzYmM3ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMmIxMWZmZjQwYTBiMTVmNWE0Y2E3MDQ2ZjA5NGNiMjM4N2RkZTQ2ZTM0M2I5MTRjMDZjNzg5YTZiNDcwZWEifQ"
+        },
+        {
+          "resource": "repo://src/connectors/tools.ts#L104-L135",
+          "version": "repo-lines-v1:sha256:0e7b12ec8577670e48c0747c9b308a998ef958e70ab88d36af2c98edab5f75ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOGJmYWZiOTlhYTI1M2ZjMzZmNDRmYzNmNzc4ZDBkMjliMDlhODNiNWEzM2U2ZTA3MDMwNzA5NmE2ZGI2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YzQwYjNmNzJiZjVlMzU3MDNmMjg5YTczZDk0YzYzOTA1YThhMTA3YmI5ZGRiNTg1YzcxZmQyY2JiMGNjM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzNDVjMzI3MGJkM2NlYzQ5OTFkYmZlMzA0YzA3MzVkYTQ2MzBmYjM4YmJlYzFjZWE5OTdlYTBlNmRkMzZiMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5Mzk4MDg2YmM1ODdmNDA1ODYwYzJlZGE1ODhiMjQwNDY3ZTg2ZjBiM2Y1ZWMyOTRjYzU0ZGFhNmU4NDE3OTEifQ"
+        },
+        {
+          "resource": "repo://src/ingestion/code-mode.ts#L188-L209",
+          "version": "repo-lines-v1:sha256:e6e708263bf1ad1efe8033b8e75797db5000c4970c5618b8f1c631f386bec75f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NzM3ZmJkMGFmMzJjZDFiZWIwNjdiNWM5NDgxN2MwYmZjZDIxNzBiYWMyN2EyMTlmZjEzNWNlOTM0MWE2MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxOWUxZTIwNjI5NWZiYjA5ZDc4ZmVjZmEzYzU0YjA3MmI2MTc5M2JkNTE1YmY2Y2VkNmYyMjA5MjExMjBmOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YjdiNzU4ZDA4MGIxYzZiYTIzM2ViNzM5NzUzYjg2NWFjZjQ0YTBjYjU2OWNhNzI0ZGE4MjU1NjI2N2EzMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDI4OTgwNGQyMDA1NTIzNTQ4NTNhNDMwOTA1MzJjN2Y3YTgyM2UyYjZjNGM0MmRhYWM2MTljZTgyY2Y3MTQifQ"
+        },
+        {
+          "resource": "repo://src/setup/onboarding.ts#L583-L583",
+          "version": "repo-lines-v1:sha256:853b64ec3ca14301d4fdf82c7a2b594a14099ee0aa0466dc7c1bc3e5e8202680:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzYjY0ZWMzY2ExNDMwMWQ0ZmRmODJjN2EyYjU5NGExNDA5OWVlMGFhMDQ2NmRjN2MxYmMzZTVlODIwMjY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQyMmY3YzJlNGZhMjUxOTAxYjYwODZmNjg5MGNjNDYyMzNlODc4OGI5Yjg2ZGZlODNhNGYwNmVmNjFmYjdmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmViZTdmNGQ2YzlkNDQ2YTA2YjVkMDU0MDljN2Y4MDA0ZmNkZmRlYTc2YzQ1NTU0ZTZmYzRhY2Y5ZjI4OTgxOCJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.0",
-    "at": "2026-12-19T08:04:23.900Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-26T08:04:48.429Z"
   }
 }

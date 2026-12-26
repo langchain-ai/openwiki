@@ -54,10 +54,10 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-619574be5673e1bc96e66fd0
     resource: repo://test/gitlab-example-security.test.ts
-generated: { by: "openwiki/0.10.1", at: "2026-12-20T08:04:43.886Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-20T08:04:43.886Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # OpenWiki Quickstart
@@ -73,7 +73,7 @@ matches your task. Read this first, then follow the links below.
 
 ## What OpenWiki is
 
-OpenWiki is published as the `openwiki` npm package (v0.10.1), a Node.js
+OpenWiki is published as the `openwiki` npm package (v0.11.0), a Node.js
 (>=22.22.0) CLI whose binary resolves to `dist/cli/cli.js`. Its purpose, per the
 package manifest, is "a CLI that uses a DeepAgents documentation agent to
 generate and maintain an OpenWiki for a codebase." The runtime is a DeepAgents

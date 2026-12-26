@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:26536a4f9877adeb94de3a14b9a9d4a0948b1c30e7a70d4bca78bcdc7b798a97",
+  "pageVersion": "sha256:d1ac73421af67768d86b341e71e2922c8122c976cbe69a0b31c68bda896ae34d",
   "claims": [
     {
       "id": "claim_cecbf09a48a44444b2ef62cbac04bd3b",
       "statement": "The `openwiki visualize` command runs in two modes from one entrypoint: a live loopback HTTP server, or a static export selected by `--export`; `runVisualizeCommand` dispatches to `exportStaticVisualizer` when an export directory is set and otherwise to `runVisualizeServer`.",
       "evidence": [
         {
-          "resource": "repo://src/cli/runners.ts#L63-L91",
+          "resource": "repo://src/cli/runners.ts#L68-L96",
           "version": "repo-lines-v1:sha256:fade2ae620024cb614bfd49bf8507c5735a0a4cec3ab97e5bb2f801662032487:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMmVjM2ZlNmM5NDRlY2NjNDc0YTE4NTEwNTZkMTQ2ZDkxNTE3ODEwMjY2MzNiZTc1NjM4OGMxOGU0ODJiMzcifQ"
         }
       ]
@@ -17,7 +17,7 @@
       "statement": "The visualize CLI parser defaults the wiki path to `openwiki`, defaults `--port` to 4321 (validated to 1024-65535), opens the browser unless `--no-open` is given, and rejects combining `--export` with `--port` or `--no-open`.",
       "evidence": [
         {
-          "resource": "repo://src/cli/commands.ts#L400-L496",
+          "resource": "repo://src/cli/commands.ts#L402-L498",
           "version": "repo-lines-v1:sha256:bd5742440e7f2c255170b0d79802b27c82ac22aed14eaf4075d9a2f8519fc682:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MmJlMzI0Mjk5NWQyZjAyNTdlMDdhOWZjODNkOTBkYTkyY2ZkNjg4YjE5OWNlYmUxOGIyMDRhOTFmYTQ0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODNjZWVmMmQ4ODIxM2NlZDE3YTFjNTY1OTg4YzhkOGJiYmYzNzA5YzY1OWI1ZGI0MGFhNzZjZGJlOWMzNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZWVmZGQ1MTEzZDk5MDU2ZjFlMTlkZTFiN2Q1YmVkZTZlMGEzMDFmOWU4ZjdiZTRlYWQzZjhmOGRhODY2YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0MjE1MzdiODIzMTc5MDYxYmQzZDZjYmJlYjM2NDljYjYyZDRkMzE2OGI3ZGJhOTY4M2EwYzgzNzRkMzI3MjcifQ"
         }
       ]
@@ -327,11 +327,11 @@
       "statement": "The client is compiled separately via tsconfig.client.json (with DOM libs) as part of the build pipeline, which runs both TypeScript compilations through the locally pinned typescript7 binary (`node ./node_modules/typescript7/bin/tsc -p tsconfig.json && node ./node_modules/typescript7/bin/tsc -p tsconfig.client.json && node scripts/copy-visualize-assets.cjs`).",
       "evidence": [
         {
-          "resource": "repo://package.json#L128-L128",
+          "resource": "repo://package.json#L130-L130",
           "version": "repo-lines-v1:sha256:0827caf9422fa5bf6b45936a9710715a9ec82862d613bc8976359ab1cc9d23fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgyN2NhZjk0MjJmYTViZjZiNDU5MzZhOTcxMDcxNWE5ZWM4Mjg2MmQ2MTNiYzg5NzYzNTlhYjFjYzlkMjNmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgyN2NhZjk0MjJmYTViZjZiNDU5MzZhOTcxMDcxNWE5ZWM4Mjg2MmQ2MTNiYzg5NzYzNTlhYjFjYzlkMjNmYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U1MDAxYzFkODVmOTVlMDA4YTE1NGFjOGUyYmNlZjFmZDY4NTIzNTViZDA2ZjQ3NmQwYWVjM2ZkZTc2OWFjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI1MDAzYjBmMWUxZGViM2FiNDcxNjNiNGMyNTg1MTcxYzEwNDkxNWE3Yzg5NWQ3NWI4NDJlOTRjZWU5MTE1NCJ9"
         },
         {
-          "resource": "repo://package.json#L48-L48",
+          "resource": "repo://package.json#L49-L49",
           "version": "repo-lines-v1:sha256:0c86a5bae67106838a0c07436d27640151fffbe216ca5b9a8323709b998f2c3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NmE1YmFlNjcxMDY4MzhhMGMwNzQzNmQyNzY0MDE1MWZmZmJlMjE2Y2E1YjlhODMyMzcwOWI5OThmMmMzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NmE1YmFlNjcxMDY4MzhhMGMwNzQzNmQyNzY0MDE1MWZmZmJlMjE2Y2E1YjlhODMyMzcwOWI5OThmMmMzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTEyNDdhZDdlNjU0NDE1OGVmZDE0NGRmNTNjYzBhODc4MGVjYjA3OGQ4ZTNmNWIxODJmZDE4NWE0NzdjY2ZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM0NDZjMjU1NmNmZWU4MjRlZWI0YTlhYWQ0MmQyZjgxNjYxY2I5MTY2NThjOWRjMjRiNjBkM2NiOTUwZmRhYiJ9"
         },
         {
@@ -454,7 +454,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-06T08:06:02.348Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-26T08:04:48.429Z"
   }
 }

@@ -30,10 +30,10 @@ sources:
     resource: repo://src/platform/language.ts
   - id: openwiki-source-f5f9f9512cc2874a9127f6e1
     resource: repo://test/cli/diagnostics/error-diagnostics.test.ts
-generated: { by: "openwiki/0.7.3", at: "2026-11-04T08:06:10.698Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-04T08:06:10.698Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # CLI Commands and Flags
@@ -111,9 +111,14 @@ BCP-47 value is rejected with a parse error (`{ kind: "error", exitCode: 1 }`)
 whose message names the offending value and suggests a BCP-47 code such as
 `ko`, `zh-CN`, or `pt-BR`, so a typo can never quietly produce an English wiki. `--modelId`/`--model-id` (with
 `=value` and space-separated forms) is normalized and validated against
-`isValidModelId`. `--telemetry-file` records a run-event sink path. `--debug`
-sets `OPENWIKI_DEBUG` at parse time, and the developer-only `--dry-run` is
-rejected as an unknown option outside development mode
+`isValidModelId`. `--wiki-dir` (or `--wiki-dir=<directory>`, at most once)
+selects a repository-relative wiki directory; it is normalized via
+`normalizeRepositoryWikiDirectory`, and is only valid for `--init`/`--update`
+runs in `code` mode — supplying it for `chat` or in `personal` mode is a parse
+error (`--wiki-dir requires --init or --update.`, `--wiki-dir is only supported
+for repository code mode.`). `--telemetry-file` records a run-event sink path.
+`--debug` sets `OPENWIKI_DEBUG` at parse time, and the developer-only
+`--dry-run` is rejected as an unknown option outside development mode
 (`NODE_ENV=development` or `OPENWIKI_DEV=1`). Remaining positional words are
 joined into the user message.
 
@@ -130,8 +135,11 @@ positional word (`openwiki code ...`), a positional mode word in the first slot
 even when flags precede it (`openwiki --print code --update`), or the `--mode`
 flag (`--mode code` or `--mode=code`). An explicit `--mode` that conflicts with
 an already-selected non-default mode is a parse error (`resolveExplicitMode`).
-When no mode is given, `parseRunCommand` defaults to `personal` for interactive
-chat but promotes to `code` for `init`/`update` runs that did not select a mode.
+When no mode is selected, `parseRunCommand` defaults to `code` (the default
+mode passed when `parseCommand` falls through to `parseRunCommand`) and
+explicitly promotes `init`/`update` runs that did not select a mode to `code`
+as well, since documentation generation targets the repository. A user must
+opt into `personal` explicitly to target the local wiki directory.
 Mode determines the run's working directory and output target:
 `getRunModeCwd`/`getRunModeOutputMode` map `code` to the current repository and
 `repository` output, and `personal` to the local wiki directory and `local-wiki`
@@ -173,9 +181,14 @@ fields. The final list is deduped by `label:value`.
 
 Interactive chat with no message still requires a TTY: `resolveStartupCommand`
 converts such a run into an error telling the user to pass a message or use
-`--init`/`--update`. `resolveStartupCommand` also fails non-interactive runs when
-the configured provider's credentials are missing, with a narrow exception for a
-clean `update` that can be skipped before credentials are needed.
+`--init`/`--update`. It also rejects a run whose `userMessage` is present but
+whitespace-only (`User message cannot be empty.`), and fails non-interactive
+runs when the configured provider's credentials are missing, with a narrow
+exception for a clean `update` that can be skipped before credentials are
+needed. For OAuth providers the credential check requires a complete ChatGPT
+OAuth token set; for non-OAuth providers it requires the provider's API-key env
+variable; external-CLI-auth providers are resolved from the host's credentials
+before the check.
 
 `runPrintCommand` and the interactive `App` share the same run machinery: both
 resolve mode-specific cwd/output, wrap the run in `withRunTelemetry`, perform

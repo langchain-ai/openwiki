@@ -6,8 +6,6 @@ tags: [onboarding, setup, credentials, code-mode, openwiki-home, configuration]
 sources:
   - id: openwiki-source-a34c01da72fb3c9bee4f3cb9
     resource: repo://src/agent/openwiki-ignore.ts
-  - id: openwiki-source-106c72a9cb6dd904077fc747
-    resource: repo://src/cli/runners.ts
   - id: openwiki-source-d80f123259efa4712b198b63
     resource: repo://src/cli/startup.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
@@ -32,12 +30,10 @@ sources:
     resource: repo://src/setup/credentials/use-init-setup.ts
   - id: openwiki-source-14d4f389b56575bb7afd1310
     resource: repo://src/setup/onboarding.ts
-  - id: openwiki-source-224b03172757408e1b558fa7
-    resource: repo://test/ingestion/code-mode.test.ts
 generated: { by: "openwiki/0.8.0", at: "2026-11-05T08:06:42.707Z" }
 verified:
-  - by: openwiki/0.8.0
-    at: 2026-11-05T08:06:42.707Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Onboarding and Setup

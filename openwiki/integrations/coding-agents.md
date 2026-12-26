@@ -60,10 +60,10 @@ sources:
     resource: repo://src/integrations/pi/openwiki.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-26T08:04:48.429Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2026-12-26T08:04:48.429Z
 ---
 
 # Coding-Agent Integrations (IBM Bob/Codex/Claude/OpenCode/Cursor/Kiro/Oh My Pi/Antigravity/Copilot)
@@ -142,14 +142,18 @@ In order, the six lifecycle tools are: `openwiki_begin`,
 `openwiki_submit_page`, and `openwiki_finish`.
 
 - **`openwiki_begin`** — Starts or resumes a run for an absolute Git root in
-  mode `init` or `update`, with optional `language` and `force`. It validates the
-  optional `language` via `resolveLanguage` and rejects an unrecognized BCP-47
-  value with `invalid_input` before any run state is created, so a rejected
-  request leaves nothing to clean up and can simply be retried with a real code.
-  It then resolves the root, calls `beginRepositoryRun`, and either records the
-  active run or returns a proven update **no-op** (`status=noop`) without an
-  active run. A clean update returns no-op so the host reports "no update
-  required" and stops. For an active run the begin result is **bounded** by
+  mode `init` or `update`, with optional `wikiDirectory`, `language`, and
+  `force`. `wikiDirectory` is passed only when the user explicitly requests a
+  repository-relative wiki location; the returned `wikiDirectory` is then
+  authoritative for every later path. It validates the optional `language` via
+  `resolveLanguage` and rejects an unrecognized BCP-47 value with
+  `invalid_input` before any run state is created, so a rejected request leaves
+  nothing to clean up and can simply be retried with a real code. It then
+  resolves the root, prepares the wiki location (rejecting a `wikiDirectory`
+  that conflicts with an active run's directory with `invalid_state`), calls
+  `beginRepositoryRun`, and either records the active run or returns a proven
+  update **no-op** (`status=noop`) without an active run. A clean update returns
+  no-op so the host reports "no update required" and stops. For an active run the begin result is **bounded** by
   `toHostActiveBeginView` (`src/integrations/core/begin-view.ts`): `changedPaths`
   is capped at `HOST_BEGIN_PATH_LIMIT` (200) and `claimIssues` at
   `HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), each carrying exact
@@ -256,18 +260,20 @@ several invariants:
   so unexpected exception detail never leaks through the transport.
 
 The begin result is the one place the host-visible view diverges from the
-in-process planner's view. `HostSessionManager.begin` passes an active run
-through `toHostActiveBeginView` (`src/integrations/core/begin-view.ts`), the
-**begin-view bounding layer** that sits between `beginRepositoryRun` and the
-host. It bounds the begin lists for host transports while keeping exact totals:
-`changedPaths` is capped at `HOST_BEGIN_PATH_LIMIT` (200) and `claimIssues` at
-`HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), each `pageUpdateWindow`'s paths at an equal
-share of the path limit, with `changedPathCount`/`claimIssueCount` totals and
+in-process planner's view. After resolving the root, validating the language,
+and preparing the wiki location, `HostSessionManager.begin` passes an active
+run through `toHostActiveBeginView` (`src/integrations/core/begin-view.ts`),
+the **begin-view bounding layer** that sits between `beginRepositoryRun` and
+the host. It bounds the begin lists for host transports while keeping exact
+totals: `changedPaths` is capped at `HOST_BEGIN_PATH_LIMIT` (200) and
+`claimIssues` at `HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), each `pageUpdateWindow`'s
+paths at an equal share of the path limit, with
+`changedPathCount`/`claimIssueCount` totals and
 `changedPathsTruncated`/`claimIssuesTruncated` flags, plus a `claimIssuePages`
 list of every page with a Claims issue. The no-op view is returned unchanged.
 Planning and page jobs read the run's own state, so the host loses no required
-work: omitted paths come from its own Git, and each page's Claims come back from
-`openwiki_next_page`.
+work: omitted paths come from its own Git, and each page's Claims come back
+from `openwiki_next_page`.
 
 `HostSessionManager.create` validates the host identity against a lowercase
 `[a-z0-9-]{1,64}` pattern (`isValidHostId`) and derives the metadata model
@@ -289,9 +295,9 @@ without exposing the offending path.
 
 The repository-generation core accepts an optional `planningContext` (user and
 connector context) for planning and replanning, but `HostSessionManager.begin`
-does not forward one — it passes only `root`, `mode`, `language`, `force`, and
-actor identities. Host-driven runs therefore run without connector context in
-this path today.
+does not forward one — it passes `root`, `mode`, the prepared `wikiLocation`,
+`language`, `force`, and actor identities, but no planning context.
+Host-driven runs therefore run without connector context in this path today.
 
 ## The MCP transport
 
