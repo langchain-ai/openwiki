@@ -10,7 +10,8 @@ export type HostTargetId =
   | "kiro"
   | "omp"
   | "antigravity"
-  | "copilot";
+  | "copilot"
+  | "atomcode";
 
 /**
  * Current managed installation states exposed to callers.

@@ -71,6 +71,7 @@ describe("runIntegrationsCommand", () => {
       .mockResolvedValueOnce("not-installed")
       .mockResolvedValueOnce("not-installed")
       .mockResolvedValueOnce("not-installed")
+      .mockResolvedValueOnce("not-installed")
       .mockResolvedValueOnce("not-installed");
 
     await runIntegrationsCommand({
@@ -92,9 +93,10 @@ describe("runIntegrationsCommand", () => {
         "kiro\tnot-installed\tKiro\n" +
         "omp\tnot-installed\tOh My Pi\n" +
         "antigravity\tnot-installed\tAntigravity CLI\n" +
-        "copilot\tnot-installed\tGitHub Copilot CLI\n",
+        "copilot\tnot-installed\tGitHub Copilot CLI\n" +
+        "atomcode\tnot-installed\tAtomCode\n",
     );
-    expect(getHostIntegrationStatus).toHaveBeenCalledTimes(9);
+    expect(getHostIntegrationStatus).toHaveBeenCalledTimes(10);
     expect(getHostIntegrationStatus).toHaveBeenCalledWith(
       expect.objectContaining({ id: "codex" }),
       { scope: "user", root: os.homedir() },
