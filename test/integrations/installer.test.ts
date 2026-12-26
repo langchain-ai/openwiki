@@ -514,6 +514,17 @@ describe("host integration registry", () => {
           mcpConfig: { kind: "json", relativePath: ".github/mcp.json" },
         },
       },
+      atomcode: {
+        producerActor: "atomcode",
+        user: {
+          skillDirectory: ".atomcode/skills/openwiki",
+          mcpConfig: { kind: "json", relativePath: ".atomcode/mcp.json" },
+        },
+        project: {
+          skillDirectory: ".atomcode/skills/openwiki",
+          mcpConfig: { kind: "json", relativePath: ".mcp.json" },
+        },
+      },
     });
     expect(getHostTarget("codex")).toBe(HOST_TARGETS.codex);
     expect(getHostTarget("unsupported")).toBeUndefined();
@@ -527,6 +538,7 @@ describe("host integration registry", () => {
       "omp",
       "antigravity",
       "copilot",
+      "atomcode",
     ]);
     expect(HOST_TARGETS.bob.user.skillDirectory).toBe(
       HOST_TARGETS.codex.user.skillDirectory,
@@ -1107,6 +1119,37 @@ describe("shared skill directories", () => {
       "installed",
     );
   });
+});
+
+describe("shared project MCP config", () => {
+  test.each([
+    { owner: HOST_TARGETS.claude, other: HOST_TARGETS.atomcode },
+    { owner: HOST_TARGETS.atomcode, other: HOST_TARGETS.claude },
+  ])(
+    "$other.displayName cannot replace or remove the $owner.displayName entry",
+    async ({ owner, other }) => {
+      const root = await createProject();
+      const options = projectOptions(root);
+      const installer = new HostIntegrationInstaller();
+      expect(configPath(root, owner)).toBe(configPath(root, other));
+      await installer.install(owner, options);
+      const before = await readFile(configPath(root, owner), "utf8");
+
+      await expect(installer.install(other, options)).rejects.toMatchObject({
+        code: "conflict",
+      });
+      await expect(
+        installer.install(other, { ...options, force: true }),
+      ).rejects.toMatchObject({ code: "conflict" });
+      await expect(installer.uninstall(other, options)).rejects.toMatchObject({
+        code: "conflict",
+      });
+
+      expect(await readFile(configPath(root, owner), "utf8")).toBe(before);
+      await expect(access(skillPath(root, other))).rejects.toThrow();
+      await expect(installer.status(owner, options)).resolves.toBe("installed");
+    },
+  );
 });
 
 describe("project integration root resolution", () => {

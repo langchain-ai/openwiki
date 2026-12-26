@@ -154,6 +154,25 @@ export const HOST_TARGETS = {
     documentationUrl:
       "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
   },
+  atomcode: {
+    id: "atomcode",
+    displayName: "AtomCode",
+    producerActor: "atomcode",
+    // User scope targets AtomCode's default home (~/.atomcode). An
+    // ATOMCODE_HOME override uses another directory; use --project there.
+    user: {
+      skillDirectory: ".atomcode/skills/openwiki",
+      mcpConfig: { kind: "json", relativePath: ".atomcode/mcp.json" },
+    },
+    // AtomCode's only project MCP config is .mcp.json, which Claude Code also
+    // reads. The --host argument tells the two managed entries apart, so
+    // neither host replaces or removes the other's.
+    project: {
+      skillDirectory: ".atomcode/skills/openwiki",
+      mcpConfig: { kind: "json", relativePath: ".mcp.json" },
+    },
+    documentationUrl: "https://atomcode.atomgit.com/docs/en/mcp.html",
+  },
 } as const satisfies Record<HostTargetId, HostTarget>;
 
 /**
