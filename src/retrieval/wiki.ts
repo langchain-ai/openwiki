@@ -17,6 +17,7 @@ import {
   normalizeSearchText,
   planQuery,
   quoteTerm,
+  type QuestionEvidence,
   type SearchPlan,
 } from "./search-text.js";
 
@@ -338,6 +339,9 @@ export class WikiRetrievalError extends Error {
  * Searchable representation of one authored wiki section.
  */
 interface SearchUnit {
+  /** Enclosing H1, for disambiguating short FAQ headings only. */
+  parentHeading: string;
+
   /**
    * Exact repository-relative page-and-heading reference.
    */
@@ -481,6 +485,9 @@ interface LocatedHeading {
  * One FTS result row ordered by SQLite's BM25 score.
  */
 type RankedSearchRow = {
+  /** The section itself connects the subject to the requested action. */
+  priority?: number;
+
   /**
    * One-based row identifier matching the search-unit array.
    */
@@ -635,11 +642,35 @@ async function rankSearchUnits(
 
     database.exec("COMMIT");
 
-    const ranked = database
-      .prepare(
-        "SELECT rowid, bm25(units, 8, 4, 6, 1, 3) AS score FROM units WHERE units MATCH ? ORDER BY score, rowid",
-      )
-      .all(plan.match) as RankedSearchRow[];
+    const rank = database.prepare(
+      "SELECT rowid, bm25(units, 8, 4, 6, 1, 3) AS score FROM units WHERE units MATCH ?",
+    );
+    const ranked = rank.all(plan.match) as RankedSearchRow[];
+    const questionOnly = new Set<RankedSearchRow>();
+    if (plan.isQuestionOnly && !paths.length) {
+      const scores = new Map<number | bigint, number>();
+      if (plan.topic) {
+        for (const row of rank.all(plan.topic.match) as RankedSearchRow[]) {
+          scores.set(row.rowid, row.score);
+        }
+      }
+      const candidates = [];
+      for (const row of ranked) {
+        const unit = units[Number(row.rowid) - 1];
+        if (plan.isQuestionOnly(unit.heading, unit.prose)) {
+          questionOnly.add(row);
+        } else if (plan.topic) {
+          candidates.push({
+            row,
+            subject: scores.get(row.rowid) ?? 0,
+            evidence: plan.topic.inspect(unit),
+          });
+        }
+      }
+      // A short FAQ may have only the enclosing H1 as subject evidence.
+      if (scores.size || candidates.some(({ evidence }) => evidence.supported))
+        rankQuestions(candidates);
+    }
     // Overlapping CJK windows are correlated. Counting each one as a
     // distinct query word would outrank BM25 and over-reward long runs.
     const coverage = new Map<number, number>();
@@ -662,15 +693,15 @@ async function rankSearchUnits(
       return (
         pathScores[rightId - 1] - pathScores[leftId - 1] ||
         (coverage.get(rightId) ?? 0) - (coverage.get(leftId) ?? 0) ||
+        (right.priority ?? 0) - (left.priority ?? 0) ||
         left.score - right.score ||
         leftId - rightId
       );
     });
 
-    const ordered =
-      plan.isQuestionOnly && !paths.length
-        ? balanceQuestionHeadings(ranked, units, plan.isQuestionOnly)
-        : ranked;
+    const ordered = questionOnly.size
+      ? balanceQuestionHeadings(ranked, questionOnly)
+      : ranked;
     return {
       results: ordered
         .slice(0, limit)
@@ -684,22 +715,73 @@ async function rankSearchUnits(
 }
 
 /**
+ * Calibrate the question component only when comparable FAQ headings
+ * have supporting context. Keep unrelated question words as fallbacks.
+ */
+function rankQuestions(
+  candidates: readonly {
+    row: RankedSearchRow;
+    subject: number;
+    evidence: QuestionEvidence;
+  }[],
+): void {
+  let headings = 0;
+  let supported = false;
+  let connected = false;
+  let bestQuestion = 0;
+  let bestGuide = 0;
+  let exactSubject = false;
+  for (const { evidence } of candidates) {
+    exactSubject ||= evidence.namesSubject;
+    if (!evidence.asks) {
+      bestGuide = Math.max(bestGuide, evidence.overlap);
+      continue;
+    }
+    headings++;
+    supported ||= evidence.supported;
+    connected ||= evidence.connected;
+    bestQuestion = Math.max(bestQuestion, evidence.overlap);
+  }
+
+  const compete = headings > 1 && supported && connected && bestQuestion > 0;
+  const best = Math.max(bestQuestion, bestGuide);
+  for (const { row, subject, evidence } of candidates) {
+    // A shared fragment such as 微信 must not beat a stronger 企业微信 match
+    // solely because it occurs in a question heading.
+    if (
+      compete &&
+      bestQuestion >= bestGuide &&
+      evidence.connected &&
+      (!exactSubject || evidence.namesSubject)
+    )
+      row.priority = 1;
+    const keep =
+      compete && evidence.asks
+        ? evidence.overlap / best
+        : Number(evidence.supported);
+    if (keep === 1 || subject === row.score) continue;
+    // BM25 is additive. Keep the full topic score, retaining between a
+    // quarter and all of the marker and boundary contributions.
+    const weight = 0.25 + 0.75 * keep;
+    row.score = weight * row.score + (1 - weight) * subject;
+  }
+}
+
+/**
  * Let one bare question heading through per other hit, in BM25 order.
  * A FAQ may explain the answer without repeating the subject, so preserve
  * the first one near the top and keep any remaining hits as fallbacks.
  */
 function balanceQuestionHeadings(
   rows: RankedSearchRow[],
-  units: SearchUnit[],
-  isQuestionOnly: NonNullable<SearchPlan["isQuestionOnly"]>,
+  questionOnly: ReadonlySet<RankedSearchRow>,
 ): RankedSearchRow[] {
   const ordered: RankedSearchRow[] = [];
   const pending: RankedSearchRow[] = [];
   let released = 0;
   let otherHits = 0;
   for (const row of rows) {
-    const unit = units[Number(row.rowid) - 1];
-    if (isQuestionOnly(unit.heading, unit.prose)) {
+    if (questionOnly.has(row)) {
       pending.push(row);
     } else {
       ordered.push(row);
@@ -882,8 +964,10 @@ function searchUnits(
   };
 
   const units: SearchUnit[] = [];
+  let parentHeading = "";
   for (const section of headings) {
     if (section.depth === 1) {
+      parentHeading = section.heading.normalize("NFC");
       // Never assign the entire page to its first H1. Reads stop at the next
       // H1, so search must use the same boundaries even on pages without H2s.
       if (section.introduction === undefined) {
@@ -904,7 +988,7 @@ function searchUnits(
         section.heading.trim(),
       )
     ) {
-      units.push(createSearchUnit(section, context, wiki));
+      units.push(createSearchUnit(section, context, wiki, parentHeading));
     }
   }
   return units;
@@ -916,14 +1000,17 @@ function searchUnits(
  * @param section - Parsed heading section.
  * @param context - Metadata shared by the page.
  * @param wiki - Identity of the repository wiki supplying the section.
+ * @param parentHeading - Owning H1 for a subsection.
  * @returns Searchable section representation.
  */
 function createSearchUnit(
   section: ParsedHeadingSection,
   context: SearchPageContext,
   wiki: string,
+  parentHeading = "",
 ): SearchUnit {
   return {
+    parentHeading,
     ref: `${context.relativePage}#${section.anchor}`,
     title: context.title,
     description: context.description,

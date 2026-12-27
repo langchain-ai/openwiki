@@ -1032,6 +1032,163 @@ describe("multilingual section search", () => {
 
   const indexQuestion = "搜索索引保留多久，为什么这样设计？";
 
+  test.each([
+    [
+      "企业微信怎么删除聊天记录？",
+      "企业微信聊天记录删除",
+      "进入企业微信，选择聊天记录，点击删除。",
+      "企业微信怎么删除好友？",
+      "在通讯录选择好友。",
+    ],
+    [
+      "钉钉群聊怎么导出历史消息？",
+      "历史消息导出",
+      "进入钉钉群聊，选择历史消息，点击导出。",
+      "怎么导出微信群聊图片？",
+      "长按图片后保存。",
+    ],
+    [
+      "企业微信怎么导出聊天记录？",
+      "聊天记录导出",
+      "选择企业微信中的聊天记录，点击导出。",
+      "怎么分享名片？",
+      "登录个人微信后，打开名片. 导出二维码。",
+    ],
+    [
+      "订单为什么自动取消？",
+      "订单自动取消的原因",
+      "订单超时未付款会自动取消。",
+      "订单为什么自动续费？",
+      "已开通会员。",
+    ],
+  ])(
+    "keeps a more specific guide ahead of a partial FAQ for %s",
+    async (query, heading, answer, other, body) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# 使用指南",
+          "## " + heading + "\n\n" + answer,
+          "## " + other + "\n\n" + body,
+          query.includes("为什么")
+            ? "## 为什么要实名？\n\n保障安全。"
+            : "## 怎么修改头像？\n\n进入个人中心。",
+        ].join("\n\n"),
+      );
+      expect((await refs(root, query))[0]).toBe(file + "#" + heading);
+    },
+  );
+
+  test("does not transfer support between unrelated questions", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 草稿自动保存\n\n避免断电导致草稿丢失。",
+        "## 游戏为什么自动保存？\n\n游戏在通关后记录进度。",
+        "## 为什么会闪退？\n\n检查草稿格式。",
+        "## 网络\n\n连接状态。",
+        "## 登录\n\n选择账号。",
+        "## 设置\n\n显示选项。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "草稿为什么自动保存？"))[0]).toBe(
+      file + "#草稿自动保存",
+    );
+  });
+
+  test("checks an abbreviated heading against its own product page", async () => {
+    const root = await createRoot();
+    const faq = (title: string, question: string, answer: string) =>
+      [
+        "---",
+        "title: " + title,
+        "---",
+        "# " + title,
+        "",
+        "## " + question,
+        "",
+        answer,
+      ].join("\n");
+    await writeFile(
+      path.join(root, file),
+      faq("企业微信", "怎么导出聊天记录？", "管理员在会话存档中点击导出。"),
+    );
+    await writeFile(
+      path.join(root, "openwiki/architecture/personal.md"),
+      faq("个人微信", "怎么导出个人微信聊天记录？", "点击导出。"),
+    );
+    expect((await refs(root, "企业微信怎么导出聊天记录？"))[0]).toBe(
+      file + "#怎么导出聊天记录",
+    );
+  });
+
+  test("does not let a partial product name outrank an exact guide just for asking a question", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 指南",
+        "## 企业微信聊天记录导出\n\n选择企业微信中的聊天记录，点击导出。",
+        "## 怎么导出个人微信聊天记录？\n\n请联系管理员。",
+        "## 怎么导出邮件记录？\n\n请联系管理员。",
+        ...["简介", "设置", "登录", "分享", "使用", "详细", "安全", "网络"].map(
+          (h) => "## " + h + "\n\n说明。",
+        ),
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "企业微信怎么导出聊天记录？");
+    expect(hits[0]).toBe(file + "#企业微信聊天记录导出");
+    expect(hits).toContain(file + "#怎么导出个人微信聊天记录");
+  });
+
+  test("uses only the enclosing H1 to clarify a short FAQ without indexing it in each child", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 系统日志",
+        "## 怎么读\n\n逐行查看。",
+        "# 能力台账",
+        "## 怎么读\n\n逐行查看。",
+        "## 使用指南\n\n按列对照。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "能力台账怎么读？"))[0]).toBe(file + "#怎么读-1");
+    expect(await refs(root, "能力台账")).toEqual([]);
+  });
+
+  test("prefers the subject to an unrelated long question without losing fallback hits", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 客户端为什么要重启\n\n更新后重新加载动态库。",
+        "## 冷启动\n\n缓存预热可以降低首次请求的延迟。",
+        "## 页面布局\n\n从左侧打开菜单。",
+        "## 格式\n\n表格文件。",
+        "## 快捷键\n\n按回车确认。",
+        "## 路径\n\n选择输出目录。",
+      ].join("\n\n"),
+    );
+    const query = "缓存为什么要预热？";
+    const hits = await refs(root, query);
+    expect(hits).toEqual([`${file}#冷启动`, `${file}#客户端为什么要重启`]);
+    const first = requireSearchResults(
+      await searchWiki(root, { query, limit: 1 }),
+    );
+    expect(first.results.map((r) => r.ref[0])).toEqual(hits.slice(0, 1));
+    const hinted = requireSearchResults(
+      await searchWiki(root, { query, paths: ["src/client.ts"] }),
+    );
+    expect(hinted.results.map((r) => r.ref[0])).toEqual(
+      await refs(root, query.slice(0, -1)),
+    );
+  });
+
   test.each([1, 5])(
     "finds both index answers among %i generic question headings",
     async (count) => {
@@ -1075,6 +1232,65 @@ describe("multilingual section search", () => {
       `${file}#索引生命周期`,
       `${file}#为什么`,
     ]);
+  });
+
+  test("does not discount a bare FAQ twice when its answer omits the subject", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 为什么\n\n防止休眠时未写入磁盘的内容丢失。",
+        "## 保存位置\n\n更改附件存放的目录。",
+        "## 自动播放\n\n进入页面后播放视频。",
+        "## 草稿箱\n\n点击铅笔图标打开编辑器。",
+        "## 草稿列表\n\n按名称排列。",
+        "## 同步设置\n\n选择是否同步阅读进度。",
+        "## 打印设置\n\n设置纸张大小。",
+        "## 页边距\n\n调整侧边留白。",
+        "## 键盘\n\n编辑快捷键。",
+        "## 安装\n\n打开软件包。",
+        "## 版本\n\n显示版本号。",
+        "## 分享\n\n复制链接。",
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "草稿为什么自动保存？");
+    expect(hits.slice(0, 2)).toContain(`${file}#为什么`);
+  });
+
+  test("keeps the matching question ahead of other products with the same wording", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 应用指南",
+        "## 什么值得买\n\n可在个人中心绑定银行卡。",
+        ...["视频平台", "外卖平台", "打车平台", "票务平台", "音乐平台"].map(
+          (name) => "## " + name + "支持哪些支付方式\n\n只支持余额。",
+        ),
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "什么值得买支持哪些支付方式？");
+    expect(hits[0]).toBe(file + "#什么值得买");
+  });
+
+  test("keeps the reason for cancellation ahead of post-cancellation actions", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 订单帮助",
+        "## 为什么\n\n下单后十五分钟内未付款，系统会自动取消订单。",
+        ...["退款", "恢复", "评价", "删除", "查看"].map(
+          (action) => "## 被取消的订单如何" + action + "\n\n请前往订单列表。",
+        ),
+        "## 为什么要注册\n\n方便识别用户。",
+        "## 为什么不能修改地址\n\n已经发货。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "订单为什么会被取消？"))[0]).toBe(
+      file + "#为什么",
+    );
   });
 
   test("keeps a question heading first when the body covers the topic", async () => {

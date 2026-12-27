@@ -62,6 +62,112 @@ queries. The standalone regression split adds 18 probes adapted from
 [its follow-up examples](https://github.com/langchain-ai/openwiki/issues/1280#issuecomment-8047567429).
 Each probe searches an isolated single-section page. This measures recall only.
 
+## Chinese question headings
+
+Run this separate suite to measure how often a generic question heading
+outranks evidence. It leaves the 570-query suite and 18 issue probes intact.
+
+```sh
+node --import tsx evals/retrieval/run.mjs --split headings --out /tmp/headings.json
+node --import tsx evals/retrieval/run.mjs --split headings --reverse
+```
+
+The 30 Chinese questions run in four environments. Each adds the same nine
+notes with identical bodies, filenames and page titles. Only their section
+headings change.
+
+| Form    | Competing headings                                                            |
+| ------- | ----------------------------------------------------------------------------- |
+| neutral | Short topic labels                                                            |
+| bare    | Standalone question words such as 为什么                                      |
+| long    | Full headings with question words at the start, in the middle or near the end |
+| mixed   | Seven long headings and two standalone words                                  |
+
+The mixed layout follows [the contributor's observation](https://github.com/langchain-ai/openwiki/issues/1280#issuecomment-8087933815).
+The fixtures are authored examples, not the contributor's Qwen Code sample.
+An additional ten control queries search a separate FAQ where question
+headings or names such as 十万个为什么 are the correct evidence.
+Two more groups each have their own page and six new questions. The
+`topic` group tests unrelated long headings that share the interrogative
+or part of the phrase. The `faq` group covers genuine question headings,
+an implicit subject, a literal name and quoted or ambiguous queries.
+
+Compare `report.forms` across environments. For each `task`, compare the
+ordered references and evidence in `rows`. The headings suite adds `firstHit`
+for a supporting section at rank one. `complete5` requires **all** supporting
+sections in the first five. Check the controls separately to catch losses
+from filtering question words. Check individual ranks too. A valid answer
+can slip from second to fifth without changing either headline metric.
+There are 142 runs across 52 tasks, so the
+overall macro score gives each original question the same weight as one
+control. A ranking miss is a measurement, not a broken fixture.
+
+## Chinese question regressions
+
+Run the six isolated scenarios in both section orders. Each uses four
+phrasings. The 24 runs include literal names, single-character topics,
+a setup question competing with troubleshooting, and two variants of
+a cancellation FAQ. Each answer must rank first. The runner writes the
+requested JSON before checking ranks so failures can be inspected.
+
+```sh
+node --import tsx evals/retrieval/run.mjs --split questions --out /tmp/questions.json
+node --import tsx evals/retrieval/run.mjs --split questions --reverse
+```
+
+Four additional questions target two real design sections in a local
+[Qwen Code checkout](https://github.com/QwenLM/qwen-code/tree/165a77199976d1eaa028bc61650bb60abc80550e).
+This optional check needs the listed revision and reads only the files
+named in `qwen-files.txt`. The list fixes the order of the 170 documents
+in the second distractor sample. The script checks their combined digest,
+adds the same five Chinese fixture pages, reads the expected sections and
+compares their ranks with eafcc25. It also checks that the default result
+list is the prefix of the first twenty hits.
+
+```sh
+node --import tsx evals/retrieval/qwen.mjs /path/to/qwen-code
+```
+
+Keep these targeted regressions separate from the general benchmark.
+They were selected to reproduce failures and cannot estimate their frequency.
+
+## Chinese question context
+
+Two opt-in splits cover cases where a partial topic match or page title can
+promote the wrong section. Run both section orders. Each run writes its JSON
+before reporting ranking failures. A nonzero exit on a known failing snapshot
+is expected. Keep the original `questions` checks as a separate regression gate.
+
+```sh
+node --import tsx evals/retrieval/run.mjs --split context --out /tmp/context.json
+node --import tsx evals/retrieval/run.mjs --split context --reverse --out /tmp/context-reverse.json
+node --import tsx evals/retrieval/run.mjs --split context-mixed --out /tmp/context-mixed.json
+node --import tsx evals/retrieval/run.mjs --split context-mixed --reverse --out /tmp/context-mixed-reverse.json
+```
+
+- `context` requires rank one on 17 phrasings across six isolated scenarios.
+  These include five competing titles that share a question fragment, different
+  services that all handle orders, and a backup FAQ whose shared
+  title fits the query even when its individual sections do not.
+- `context-mixed` adds a competing page to each of eight scenarios, including
+  two cancellation FAQs from `questions`. Its 19 queries require a top-five
+  hit. The extra page can change term frequencies and the relevance of other
+  sections. Inspect individual ranks before accepting a change.
+- Both splits read every section and compare the default references with the
+  prefix of a 20-result search. `rows[].rank20` gives the one-based rank of
+  the expected section or `null` if the section is missing from those results.
+
+The optional real-document check uses the same Qwen Code revision as above.
+It covers five phrasings targeting three sections, including two short headings
+that rely on their parent page for context. The manifests `qwen-context-2.txt`
+and `qwen-context-4.txt` preserve the paths and order of two additional
+170-document samples. Each sample has its own digest and temporary wiki.
+Run the original four checks as well.
+
+```sh
+node --import tsx evals/retrieval/qwen.mjs /path/to/qwen-code --context
+```
+
 ## Editing fixtures
 
 - `sources.tsv` maps a two-digit task ID to a topic, split and source location.
