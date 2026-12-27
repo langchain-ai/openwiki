@@ -963,10 +963,13 @@ async function prepareCheckpointDirectory(filePath: string): Promise<void> {
 
 // SqliteSaver.put() only ever inserts new checkpoint rows; nothing in the
 // checkpointer itself prunes older ones. A chat session reuses the same
-// thread_id for every turn, so the sqlite file grows by a full state
-// snapshot on every graph step for as long as the session runs. OpenWiki
-// never resumes a chat turn from anything but the latest checkpoint, so
-// history beyond that is pure waste and safe to discard here.
+// thread_id for every turn, so the sqlite file grows on every graph step for
+// as long as the session runs. OpenWiki never resumes a chat turn from
+// anything but the latest checkpoint, but that one rarely holds the messages:
+// deepagents saves a full copy only every 50 updates and just the new messages
+// in between. So everything back to the last full copy has to stay, and only
+// what is older is safe to discard here. The CROSS JOIN makes SQLite find each
+// parent by its key; a plain join scans the whole thread for every one.
 export function pruneCheckpointHistory(
   checkpointer: SqliteSaver,
   threadId: string,
@@ -974,21 +977,27 @@ export function pruneCheckpointHistory(
   const prune = checkpointer.db.transaction((id: string) => {
     checkpointer.db
       .prepare(
-        `DELETE FROM checkpoints
+        `WITH RECURSIVE needed AS (
+           SELECT checkpoint_ns, MAX(checkpoint_id) AS checkpoint_id
+           FROM checkpoints
+           WHERE thread_id = ?
+           GROUP BY checkpoint_ns
+           UNION
+           SELECT checkpoint_ns, parent_checkpoint_id
+           FROM needed CROSS JOIN checkpoints USING (checkpoint_ns, checkpoint_id)
+           WHERE thread_id = ?
+             AND parent_checkpoint_id IS NOT NULL
+             AND json_type(
+               CAST(checkpoint AS TEXT), '$.channel_values.messages'
+             ) IS NULL
+         )
+         DELETE FROM checkpoints
          WHERE thread_id = ?
            AND (checkpoint_ns, checkpoint_id) NOT IN (
-             SELECT checkpoint_ns, checkpoint_id FROM (
-               SELECT checkpoint_ns, checkpoint_id,
-                      ROW_NUMBER() OVER (
-                        PARTITION BY checkpoint_ns ORDER BY checkpoint_id DESC
-                      ) AS rank
-               FROM checkpoints
-               WHERE thread_id = ?
-             )
-             WHERE rank = 1
+             SELECT checkpoint_ns, checkpoint_id FROM needed
            )`,
       )
-      .run(id, id);
+      .run(id, id, id);
 
     checkpointer.db
       .prepare(
