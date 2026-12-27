@@ -632,6 +632,14 @@ OPENWIKI_MODEL_ID=claude-sonnet-4-6
 ```
 
 ```bash
+# TrustedRouter (model IDs are listed at https://api.trustedrouter.com/v1/models)
+OPENWIKI_PROVIDER=openai-compatible
+OPENAI_COMPATIBLE_API_KEY=your-trustedrouter-key
+OPENAI_COMPATIBLE_BASE_URL=https://api.trustedrouter.com/v1
+OPENWIKI_MODEL_ID=anthropic/claude-sonnet-5.5
+```
+
+```bash
 # Ollama, after `ollama serve` and `ollama pull llama3.2`
 OPENWIKI_PROVIDER=openai-compatible
 OPENAI_COMPATIBLE_API_KEY=ollama
