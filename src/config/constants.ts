@@ -10,6 +10,7 @@ export const COPILOT_API_KEY_ENV_KEY = "COPILOT_API_KEY";
 export const COPILOT_BASE_URL_ENV_KEY = "COPILOT_BASE_URL";
 export const FIREWORKS_API_KEY_ENV_KEY = "FIREWORKS_API_KEY";
 export const FIREWORKS_BASE_URL_ENV_KEY = "FIREWORKS_BASE_URL";
+export const GREENPT_API_KEY_ENV_KEY = "GREENPT_API_KEY";
 export const MISTRAL_API_KEY_ENV_KEY = "MISTRAL_API_KEY";
 export const MISTRAL_BASE_URL_ENV_KEY = "MISTRAL_BASE_URL";
 export const NEBIUS_API_KEY_ENV_KEY = "NEBIUS_API_KEY";
@@ -152,6 +153,7 @@ export type OpenWikiProvider =
   | "gemini"
   | "gemini-enterprise"
   | "mistral"
+  | "greenpt"
   | "nebius"
   | "nvidia"
   | "openai"
@@ -294,6 +296,7 @@ export const SELECTABLE_OPENWIKI_PROVIDERS = [
   "bedrock",
   "fireworks",
   "baseten",
+  "greenpt",
   "nebius",
   "nvidia",
   "mistral",
@@ -382,6 +385,15 @@ export const PROVIDER_CONFIGS: Record<OpenWikiProvider, ProviderConfig> = {
       { id: "mistral-small-2603", label: "Mistral Small 4" },
       { id: "mistral-large-4", label: "Mistral Large 4" },
       { id: "codestral-2508", label: "Codestral" },
+    ],
+  },
+  greenpt: {
+    apiKeyEnvKey: GREENPT_API_KEY_ENV_KEY,
+    baseURL: "https://api.greenpt.ai/v1",
+    label: "GreenPT (EU)",
+    modelOptions: [
+      { id: "deepseek-v4.1-flash-1214", label: "DeepSeek V4.1 Flash 1214" },
+      { id: "glm-5.4", label: "GLM-5.4" },
     ],
   },
   nebius: {
@@ -1029,7 +1041,9 @@ export function resolveConfiguredProvider(
                             BEDROCK_AWS_SECRET_ACCESS_KEY_ENV_KEY,
                           )
                         ? "bedrock"
-                        : DEFAULT_PROVIDER)
+                        : hasNonEmptyEnvValue(env, GREENPT_API_KEY_ENV_KEY)
+                          ? "greenpt"
+                          : DEFAULT_PROVIDER)
   );
 }
 

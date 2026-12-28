@@ -970,6 +970,7 @@ export function getProviderArticle(provider: OpenWikiProvider): "a" | "an" {
     provider === "gemini" ||
     provider === "gemini-enterprise" ||
     provider === "mistral" ||
+    provider === "greenpt" ||
     provider === "nebius"
     ? "a"
     : "an";

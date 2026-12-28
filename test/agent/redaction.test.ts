@@ -135,6 +135,19 @@ describe("sanitizeDiagnosticText", () => {
     expect(result).toContain("[REDACTED:COPILOT_API_KEY]");
   });
 
+  test("redacts the GreenPT API key in diagnostics", () => {
+    const saved = process.env.GREENPT_API_KEY;
+    try {
+      process.env.GREENPT_API_KEY = "greenpt-test-only";
+      expect(sanitizeDiagnosticText("failed: greenpt-test-only")).toBe(
+        "failed: [REDACTED:GREENPT_API_KEY]",
+      );
+    } finally {
+      if (saved === undefined) delete process.env.GREENPT_API_KEY;
+      else process.env.GREENPT_API_KEY = saved;
+    }
+  });
+
   test("redacts the Nebius API key when set in the environment", () => {
     process.env.NEBIUS_API_KEY = "nebius-secret-value-12345";
 

@@ -516,6 +516,7 @@ OpenWiki supports fifteen providers. The onboarding default is OpenAI with `gpt-
 | **AWS Bedrock**                                              | IAM credentials                         |
 | **GitHub Copilot**                                           | GitHub CLI session                      |
 | **OpenRouter**                                               | `OPENROUTER_API_KEY`                    |
+| **[GreenPT (EU)](https://docs.greenpt.ai/models)**           | `GREENPT_API_KEY`                       |
 | **Nebius / Fireworks / Baseten / NVIDIA NIM / Mistral**      | Provider API key                        |
 | **OpenAI-compatible** (LiteLLM, Ollama, LM Studio, gateways) | Base URL + key                          |
 
