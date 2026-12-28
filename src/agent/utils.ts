@@ -175,15 +175,15 @@ export async function getUpdateNoopStatus(
     return { shouldSkip: false, reason: "missing current git head" };
   }
 
-  const status = await runGit(cwd, [
+  const status = await runGitLines(cwd, [
     "status",
     "--short",
     "--untracked-files=all",
   ]);
+  if (status === undefined) {
+    return { shouldSkip: false, reason: "cannot read worktree status" };
+  }
   const meaningfulStatus = status
-    .split("\n")
-    .map((line) => line.trimEnd())
-    .filter(Boolean)
     .filter((line) => !isUpdateMetadataStatusLine(line, wikiPaths))
     .filter((line) => !lineReferencesIgnoredPath(line, openWikiIgnore));
 
@@ -192,18 +192,21 @@ export async function getUpdateNoopStatus(
   }
 
   if (head !== lastUpdate.gitHead) {
-    const committedPaths = await getChangedPathsSinceLastUpdate(
-      cwd,
-      lastUpdate.gitHead,
-    );
+    const committedPaths = await runGitLines(cwd, [
+      "diff",
+      "--name-only",
+      `${lastUpdate.gitHead}..HEAD`,
+    ]);
 
     if (
-      committedPaths.length === 0 ||
-      committedPaths.some(
-        (changedPath) =>
-          !isOpenWikiPath(changedPath, wikiPaths) &&
-          !openWikiIgnore.ignores(changedPath),
-      )
+      !committedPaths?.length ||
+      committedPaths
+        .map(normalizeGitPath)
+        .some(
+          (changedPath) =>
+            !isOpenWikiPath(changedPath, wikiPaths) &&
+            !openWikiIgnore.ignores(changedPath),
+        )
     ) {
       return { shouldSkip: false, reason: "git head changed" };
     }
@@ -944,15 +947,9 @@ const GIT_OBJECT_ID_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
  * (for example a repository with no commits yet) or Git cannot be read.
  */
 async function getGitHead(cwd: string): Promise<string | undefined> {
-  // `runGit` merges stderr into its result, so a failed lookup would surface
-  // git's error text as the "commit id". `--verify --quiet` prints nothing and
-  // exits non-zero when HEAD is unborn; the id check rejects anything else.
-  const [head] = await runGitLines(cwd, [
-    "rev-parse",
-    "--verify",
-    "--quiet",
-    "HEAD",
-  ]);
+  const head = (
+    await runGitLines(cwd, ["rev-parse", "--verify", "--quiet", "HEAD"])
+  )?.[0];
 
   return head !== undefined && GIT_OBJECT_ID_PATTERN.test(head)
     ? head
@@ -960,36 +957,8 @@ async function getGitHead(cwd: string): Promise<string | undefined> {
 }
 
 /**
- * Runs git commands without failing the whole run for normal git command errors.
- */
-async function runGit(cwd: string, args: string[]): Promise<string> {
-  try {
-    const { stdout, stderr } = await execFileAsync(
-      "git",
-      ["--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: 1024 * 1024,
-      },
-    );
-
-    return [stdout.trim(), stderr.trim()].filter(Boolean).join("\n").trim();
-  } catch (error) {
-    if (isExecError(error)) {
-      return [error.stdout?.trim(), error.stderr?.trim()]
-        .filter(Boolean)
-        .join("\n")
-        .trim();
-    }
-
-    throw error;
-  }
-}
-
-/**
  * Matches the two-character status field `git status --short` puts in front of
- * each path. The field is only one character wide on the first line of a
- * trimmed run, because `runGit` strips the leading space of an unstaged-only
+ * each path. Trimming can remove the leading space of an unstaged-only
  * status such as " M openwiki/.last-update.json".
  */
 const GIT_STATUS_LINE_PATTERN = /^[ !?ACDMRTU]{1,2} (.+)$/u;
@@ -1022,9 +991,8 @@ function isUpdateMetadataStatusLine(
  * Returns whether a recorded baseline names a commit this clone can read.
  *
  * A shallow clone or rewritten history can leave a page's recorded baseline
- * missing, and a missing baseline makes its changed paths unknowable. Callers
- * that make lifecycle decisions from changed paths must check this first,
- * because `getRepositoryChangedPaths` treats unreadable history as "no paths".
+ * missing. Even a readable commit requires a successful changed-path lookup
+ * before its checkpoint can advance.
  *
  * @param cwd - Repository root.
  * @param gitHead - Recorded baseline commit id.
@@ -1049,58 +1017,46 @@ export async function isReadableGitCommit(
 }
 
 /**
- * Returns best-effort repository-relative paths for planner context.
- *
- * Unlike the source fingerprint, history lookup failures intentionally produce
- * an empty list and do not weaken lifecycle correctness.
+ * Collects repository-relative paths and tracks whether every Git query
+ * succeeded. Partial paths can inform planning but cannot prove coverage.
  *
  * @param cwd - Absolute Git repository root.
  * @param openWikiIgnore - Ignore rules loaded for this run.
  * @param baseGitHead - Optional historical baseline for committed changes.
  * @param wikiPaths - Actual repository wiki path policy.
- * @returns Visible repository paths that changed after the baseline.
+ * @returns Visible changes and whether the path inventory is complete.
  */
 export async function getRepositoryChangedPaths(
   cwd: string,
   openWikiIgnore: OpenWikiIgnore,
   baseGitHead?: string,
   wikiPaths: RepositoryWikiPaths = DEFAULT_AGENT_WIKI_PATHS,
-): Promise<string[]> {
-  const paths = new Set<string>();
-
-  if (baseGitHead) {
-    for (const candidate of await runGitLines(cwd, [
-      "diff",
-      "--name-only",
-      `${baseGitHead}..HEAD`,
-    ])) {
-      paths.add(normalizeGitPath(candidate));
-    }
-  }
-
-  // Staged + unstaged tracked changes relative to HEAD.
-  for (const candidate of await runGitLines(cwd, [
-    "diff",
-    "--name-only",
-    "HEAD",
-  ])) {
-    paths.add(normalizeGitPath(candidate));
-  }
-
-  // Untracked files.
-  for (const candidate of await runGitLines(cwd, [
+): Promise<{ paths: string[]; complete: boolean }> {
+  const committed = baseGitHead
+    ? await runGitLines(cwd, ["diff", "--name-only", `${baseGitHead}..HEAD`])
+    : [];
+  const tracked = await runGitLines(cwd, ["diff", "--name-only", "HEAD"]);
+  const untracked = await runGitLines(cwd, [
     "ls-files",
     "--others",
     "--exclude-standard",
-  ])) {
-    paths.add(normalizeGitPath(candidate));
+  ]);
+  const paths = new Set<string>();
+  for (const group of [committed, tracked, untracked]) {
+    for (const candidate of group ?? []) paths.add(normalizeGitPath(candidate));
   }
 
-  return [...paths]
-    .filter(Boolean)
-    .filter((candidate) => !isOpenWikiPath(candidate, wikiPaths))
-    .filter((candidate) => !openWikiIgnore.ignores(candidate))
-    .sort(compareFingerprintStrings);
+  return {
+    paths: [...paths]
+      .filter(Boolean)
+      .filter((candidate) => !isOpenWikiPath(candidate, wikiPaths))
+      .filter((candidate) => !openWikiIgnore.ignores(candidate))
+      .sort(compareFingerprintStrings),
+    complete:
+      committed !== undefined &&
+      tracked !== undefined &&
+      untracked !== undefined,
+  };
 }
 
 /**
@@ -1226,9 +1182,12 @@ function truncateCodePoints(value: string, limit: number): string {
 }
 
 /**
- * Runs a best-effort Git query and returns its non-empty output lines.
+ * Returns non-empty lines, or undefined if Git failed or its output was truncated.
  */
-async function runGitLines(cwd: string, args: string[]): Promise<string[]> {
+async function runGitLines(
+  cwd: string,
+  args: string[],
+): Promise<string[] | undefined> {
   try {
     const { stdout } = await execFileAsync("git", ["--no-pager", ...args], {
       cwd,
@@ -1239,22 +1198,8 @@ async function runGitLines(cwd: string, args: string[]): Promise<string[]> {
       .map((line) => line.trim())
       .filter(Boolean);
   } catch {
-    // Changed-path context is planner assistance, not a correctness boundary.
-    // Claims preflight and the planner still run when history cannot be read.
-    return [];
+    return undefined;
   }
-}
-
-async function getChangedPathsSinceLastUpdate(
-  cwd: string,
-  gitHead: string,
-): Promise<string[]> {
-  const diff = await runGit(cwd, ["diff", "--name-only", `${gitHead}..HEAD`]);
-
-  return diff
-    .split("\n")
-    .map((line) => normalizeGitPath(line))
-    .filter(Boolean);
 }
 
 /**
@@ -1327,10 +1272,4 @@ function splitGitPaths(pathsText: string): string[] {
   }
 
   return [pathsText];
-}
-
-function isExecError(
-  error: unknown,
-): error is Error & { stdout?: string; stderr?: string } {
-  return error instanceof Error && ("stdout" in error || "stderr" in error);
 }

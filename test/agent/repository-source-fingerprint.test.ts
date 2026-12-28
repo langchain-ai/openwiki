@@ -495,11 +495,24 @@ describe("getRepositoryChangedPaths", () => {
       baseGitHead,
     );
 
-    expect(changed).toEqual([
+    expect(changed.complete).toBe(true);
+    expect(changed.paths).toEqual([
       ".openwikiignore",
       "committed.ts",
       "src/tracked.ts",
       "visible.txt",
     ]);
+  });
+
+  test("keeps worktree hints when the historical diff fails", async () => {
+    await writeFile(path.join(repositoryRoot, "local.ts"), "export {}\n");
+
+    const changed = await getRepositoryChangedPaths(
+      repositoryRoot,
+      await OpenWikiIgnore.load(repositoryRoot),
+      "0".repeat(40),
+    );
+
+    expect(changed).toEqual({ complete: false, paths: ["local.ts"] });
   });
 });

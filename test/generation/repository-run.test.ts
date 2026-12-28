@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
   mkdir,
@@ -1339,6 +1339,41 @@ describe("beginRepositoryRun", () => {
     const { pages } = await readRepositoryPageManifest(root);
     expect(pages["/openwiki/quickstart.md"]?.gitHead).toBe(currentHead);
     expect(pages["/openwiki/architecture.md"]?.gitHead).toBe(oldBaseline);
+  });
+
+  test("keeps a readable page baseline when Git's path output exceeds the buffer", async () => {
+    const root = await createRepository();
+    const page = "/openwiki/quickstart.md";
+    // Make a diff larger than 1 MiB without writing thousands of files.
+    const blob = await git(root, ["rev-parse", "HEAD:README.md"]);
+    const tree = execFileSync("git", ["mktree"], {
+      cwd: root,
+      encoding: "utf8",
+      input: Array.from(
+        { length: 5000 },
+        (_, i) => `100644 blob ${blob}\t${"a".repeat(210)}-${i}.ts\n`,
+      ).join(""),
+    }).trim();
+    const baseline = await git(root, ["commit-tree", tree, "-m", "large tree"]);
+    await recordRepositoryPageCompletion(root, page, { gitHead: baseline });
+
+    // The last successful run already points to HEAD. A no-op must not
+    // overwrite the older page checkpoint after the failed lookup.
+    const result = await beginRepositoryRun({
+      root,
+      mode: "update",
+      actor: ACTOR,
+    });
+
+    expect((await readRepositoryPageManifest(root)).pages[page]?.gitHead).toBe(
+      baseline,
+    );
+    expect(result.view).toMatchObject({
+      status: "active",
+      pageUpdateWindows: [
+        { baseGitHead: baseline, pages: [page], fullReview: true },
+      ],
+    });
   });
 
   test("does not fast-forward a page whose baseline is missing from a shallow clone", async () => {
