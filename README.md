@@ -113,7 +113,7 @@ On Windows, install with a Node.js package manager (`npm install -g openwiki` or
 
 Host-driven runs currently support repository code wikis, not personal brains. They use repository source and tests; connector-sourced context, including LangSmith, is not yet supported.
 
-The coding agent investigates the repository, plans the wiki, and writes each assigned page sequentially with its native repository tools. OpenWiki owns the durable queue, Claims validation and persistence, source-drift handling, and deterministic finalization of Claims, indexes, provenance, setup files, and metadata.
+The coding agent investigates the repository, plans the wiki, and writes pages sequentially by default. A coordinating MCP host can opt into [parallel drafts](#parallel-mcp-drafts). OpenWiki owns the durable queue, Claims validation and persistence, source-drift handling, and deterministic finalization of Claims, indexes, provenance, setup files, and metadata.
 
 The MCP generation lifecycle is `openwiki_begin → openwiki_submit_plan → openwiki_next_page → openwiki_submit_page → … → openwiki_finish`, with optional on-demand `openwiki_inspect_page_claims`. The host submits only sparse Claim decisions for each page: OpenWiki retains current unaffected Claims, applies explicit confirmations, revisions, additions, or retractions, and refuses to finish until the final state is durable.
 
@@ -304,6 +304,33 @@ OpenWiki runs in one of two modes. Bare `openwiki`, `openwiki --init`, and `open
 
 By default the CLI stays open after a run so you can send follow-up messages. Add `-p` / `--print` for a one-shot, non-interactive run that prints the final output and exits. `--init` and `--update` auto-exit on success in an interactive terminal, so the same command works one-shot or interactively.
 
+### Parallel MCP drafts
+
+Ask a host that supports concurrent, read-only research to update the wiki with
+four parallel drafts. The host supplies the workers. Use a single parent,
+a single MCP connection and one writer for the checkout. Keep the default
+sequential mode for older servers and hosts without a draft coordinator.
+
+1. Check that `tools/list` advertises `pageConcurrency` on `openwiki_begin`.
+   Pass `pageConcurrency: 4` at begin (2–8). Plan as usual.
+2. Call `openwiki_next_page` with `runId` and a distinct `workerId` per slot.
+   Pass the full job, including its instructions, and the run language to
+   the read-only writer. Check the draft against the page purpose. Keep the returned
+   `leaseId` in the parent. A slot owns at most one job for five minutes.
+3. Forward the complete `markdown` (up to 1,048,576 UTF-16 code units),
+   sparse Claim decisions, `runId`, `jobId`, `workerId` and `leaseId` to
+   `openwiki_submit_page`. The server writes the assigned path. Never write
+   a leased page directly. Retry an unacknowledged submission unchanged.
+4. Refill each free slot. `waiting` means another slot still has work.
+   Quickstart waits for all other pages. Finish once after `complete`.
+
+To renew or abandon work, pass the same worker ID and either
+`renewLeaseId` or `releaseLeaseId` to `openwiki_next_page` with the run ID.
+Renew before `expiresAt`. Discard expired drafts and reacquire. A server
+restart cancels leases and preserves committed pages. Resume via begin and
+honor any request to replan. Never run another coordinator or the native
+writer on the same checkout at the same time.
+
 ### Parallel page workers
 
 Native repository `init` and `update` runs can document several pages at once:
@@ -312,7 +339,7 @@ Native repository `init` and `update` runs can document several pages at once:
 OPENWIKI_PAGE_CONCURRENCY=4 openwiki --update
 ```
 
-Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to `4` and watch your provider's rate limits. Coding-agent integrations use their host's sequential page lifecycle; this setting controls the native CLI's workers.
+Concurrency defaults to `1` and accepts values from `1` to `8`. Start at `2` to `4` and watch your provider's rate limits. This setting controls native CLI workers. Coding-agent hosts negotiate concurrency separately when beginning an MCP run.
 
 <details>
 <summary><b>Worker ordering, rate limits, and retries</b></summary>
@@ -382,7 +409,7 @@ OpenWiki separates repository research and writing from the bookkeeping that kee
 
 ### OpenWiki architecture
 
-Repository generation follows an ordered queue of independently durable page jobs. Native CLI runs can process eligible pages concurrently; coding-agent integrations consume the queue sequentially. The configured wiki directory's `.run.json` checkpoints the active run and its progress. A page advances only after its Markdown, Claims, verification, and `.page-manifest.json` entry are durable, preserving completed work and page-specific source baselines across interruptions and future runs.
+Repository generation follows an ordered queue of independently durable page jobs. Native CLI runs can process eligible pages concurrently; coding-agent integrations default to sequential consumption and can opt in to leased drafts. The configured wiki directory's `.run.json` checkpoints the active run and its progress. A page advances only after its Markdown, Claims, verification, and `.page-manifest.json` entry are durable, preserving completed work and page-specific source baselines across interruptions and future runs.
 
 <div align="center">
   <img alt="OpenWiki resumable generation architecture, from the active page queue through page-level durability and future runs." src="./static/openwiki-architecture.png" width="880">

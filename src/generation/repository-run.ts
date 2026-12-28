@@ -1399,6 +1399,30 @@ export async function restoreRepositoryPage(
 }
 
 /**
+ * Restore a rejected draft and discard transient Claim decisions. The caller
+ * must hold exclusive access to the run while the session is rebuilt.
+ */
+export async function rollbackRepositoryPage(
+  run: ActiveRepositoryRun,
+  snapshot: RepositoryPageSnapshot,
+): Promise<void> {
+  await restoreRepositoryPage(run, snapshot);
+
+  const claimsRuntime = await prepareClaimsRuntime(
+    run.state.mode,
+    "repository",
+    run.root,
+    run.ignore,
+    () => undefined,
+    { resumeInit: run.state.mode === "init", wikiPaths: run.wikiPaths },
+  );
+  if (!claimsRuntime) {
+    throw new Error("Repository Claims runtime was not restored.");
+  }
+  run.claimsRuntime = claimsRuntime;
+}
+
+/**
  * Rolls a failed page worker back without advancing its pending checkpoint.
  *
  * The restore, Claims runtime rebuild, and checkpoint write run under the run
@@ -1427,20 +1451,7 @@ export async function skipRepositoryPage(
       );
     }
 
-    await restoreRepositoryPage(run, snapshot);
-
-    const claimsRuntime = await prepareClaimsRuntime(
-      run.state.mode,
-      "repository",
-      run.root,
-      run.ignore,
-      () => undefined,
-      { resumeInit: run.state.mode === "init", wikiPaths: run.wikiPaths },
-    );
-    if (!claimsRuntime) {
-      throw new Error("Repository Claims runtime was not restored.");
-    }
-    run.claimsRuntime = claimsRuntime;
+    await rollbackRepositoryPage(run, snapshot);
 
     await writeLastUpdateMetadata(
       run.state.mode,

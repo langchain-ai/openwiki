@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_PAGE_CONCURRENCY } from "../../config/constants.js";
 
 const HOST_ID_PATTERN = /^[a-z0-9-]{1,64}$/u;
 const CanonicalString = z.string().trim().min(1);
@@ -56,6 +57,9 @@ export interface BeginRequest {
    * Whether update no-op detection must be bypassed.
    */
   force?: boolean;
+
+  /** Maximum simultaneous page leases for a single coordinating host. */
+  pageConcurrency?: number;
 }
 
 /**
@@ -82,11 +86,20 @@ export const BeginInput: z.ZodType<BeginRequest> = z
       'BCP-47 code, e.g. "ko" (not "Korean").',
     ).optional(),
     force: z.boolean().optional(),
+    pageConcurrency: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_PAGE_CONCURRENCY)
+      .describe(
+        "Opt in to host-managed parallel drafts on one connection. Omit for sequential writes.",
+      )
+      .optional(),
   })
   .strict();
 
 /**
- * Strict run-identity schema shared by next/finish operations.
+ * Strict run-identity schema for finish.
  */
 export const RunInput: z.ZodType<RunRequest> = z
   .object({
@@ -125,7 +138,14 @@ export const SubmitPlanInput = z
 /**
  * Strict MCP schema for `openwiki_next_page`.
  */
-export const NextPageInput = RunInput;
+export const NextPageInput = z
+  .object({
+    runId: z.string().uuid(),
+    workerId: CanonicalString.max(64).optional(),
+    renewLeaseId: z.string().uuid().optional(),
+    releaseLeaseId: z.string().uuid().optional(),
+  })
+  .strict();
 
 /**
  * Strict MCP schema for inspecting a pending page job's Claims on demand.
@@ -155,6 +175,16 @@ export const SubmitPageInput = z
   .object({
     runId: z.string().uuid(),
     jobId: z.string().uuid(),
+    workerId: CanonicalString.max(64).optional(),
+    leaseId: z.string().uuid().optional(),
+    markdown: z
+      .string()
+      .min(1)
+      .max(1_048_576)
+      .describe(
+        "Complete Markdown for a leased page only. The server owns the path.",
+      )
+      .optional(),
     confirmedClaimIds: z.array(CanonicalString).optional(),
     claims: z.array(ProposedPageClaimInput).optional(),
     retractedClaimIds: z.array(CanonicalString).optional(),

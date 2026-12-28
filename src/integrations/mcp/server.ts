@@ -44,9 +44,18 @@ page with a Claims issue; OpenWiki adds those pages to the plan and
 openwiki_next_page lists the Claims that need attention. Then call
 openwiki_submit_plan with final canonical page paths below the returned
 wikiDirectory and page-relevant global instructions.
-Then repeatedly call openwiki_next_page. For each pending job, research exactly
+By default repeatedly call openwiki_next_page. For each pending job, research exactly
 that page's topic, write exactly the actual job.path with native host tools, and
 call openwiki_submit_page with only its sparse Claim decisions.
+If the user requests parallel drafts and the host supports them, opt in with
+pageConcurrency=2..8 on openwiki_begin. Only the parent uses this connection.
+Use distinct workerId values on openwiki_next_page. Forward the complete job
+including instructions and the run language to each writer. Leased workers research
+concurrently and return drafts without writing files. Submit the complete
+markdown and sparse Claim decisions with runId, jobId, workerId and leaseId.
+Refill free slots. Waiting means jobs remain in flight. To renew before
+expiresAt or abandon work, call openwiki_next_page with runId, workerId and
+renewLeaseId or releaseLeaseId. Discard expired drafts. Reclaim after restart.
 Current issue-free Claims are retained automatically. Call
 openwiki_inspect_page_claims only before intentionally revising or removing
 otherwise-current page content whose Claim ids are not in the pending job. Do

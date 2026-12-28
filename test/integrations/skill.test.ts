@@ -117,6 +117,22 @@ describe("canonical OpenWiki host skill", () => {
     expect(skill).toContain("sourceChanged: true");
   });
 
+  test("keeps leased drafts read-only and owned by one parent", async () => {
+    const skill = await readFile(SKILL_PATH, "utf8");
+    expect(section(skill, "Required sequence")).toContain("pageConcurrency");
+    const parallel = section(skill, "Parallel drafts");
+    for (const term of [
+      "workerId",
+      "leaseId",
+      "renewLeaseId",
+      "releaseLeaseId",
+      "waiting",
+      "must never write files",
+      "original MCP connection",
+    ])
+      expect(parallel).toContain(term);
+  });
+
   test("passes a wiki directory only for an explicit user selection", async () => {
     const skill = await readFile(SKILL_PATH, "utf8");
     const required = section(skill, "Required sequence");

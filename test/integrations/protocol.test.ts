@@ -34,7 +34,20 @@ describe("OpenWiki host protocol", () => {
     expect(() =>
       BeginInput.parse({ root: "/tmp", mode: "init", extra: true }),
     ).toThrow();
-    expect(RunInput).toBe(NextPageInput);
+    expect(NextPageInput.parse({ runId: RUN_ID })).toEqual({ runId: RUN_ID });
+    expect(() => NextPageInput.parse({ runId: RUN_ID, extra: true })).toThrow();
+    for (const pageConcurrency of [0, 9, 1.5, "4"]) {
+      expect(() =>
+        BeginInput.parse({ root: "/tmp", mode: "init", pageConcurrency }),
+      ).toThrow();
+    }
+    expect(() =>
+      SubmitPageInput.parse({
+        runId: RUN_ID,
+        jobId: JOB_ID,
+        markdown: "x".repeat(1_048_577),
+      }),
+    ).toThrow();
     expect(() => RunInput.parse({ runId: "not-a-uuid" })).toThrow();
     expect(() => RunInput.parse({ runId: RUN_ID, extra: true })).toThrow();
   });
