@@ -33,10 +33,17 @@ type WebSearchConfig = {
 
 type TavilySearchResult = {
   answer?: string;
+  error?: string;
   images?: unknown[];
   query?: string;
   results?: unknown[];
 };
+
+/**
+ * Start of the message `TavilySearch` reports when a search ran but matched
+ * nothing.
+ */
+const TAVILY_NO_RESULTS_PREFIX = "No search results found";
 
 const definition: ConnectorDefinition = {
   backend: "direct-api",
@@ -132,10 +139,36 @@ async function ingest(
 
   const results = [];
   for (const query of queries) {
-    results.push({
-      query,
-      response: (await tool.invoke({ query })) as TavilySearchResult,
-    });
+    const response = (await tool.invoke({ query })) as TavilySearchResult;
+    const failure = getSearchFailure(response);
+    if (failure !== undefined) {
+      warnings.push(`${query}: ${failure}`);
+      continue;
+    }
+    results.push({ query, response });
+  }
+
+  if (results.length === 0) {
+    await writeConnectorState(
+      "web-search",
+      updateStateWithRun(state, {
+        at: new Date().toISOString(),
+        rawFiles,
+        runId,
+        status: "error",
+        warnings,
+      }),
+    );
+
+    return {
+      connectorId: "web-search",
+      message: `Tavily search failed for ${formatQueryCount(queries.length)}. ${warnings[0]}`,
+      rawFiles,
+      runId,
+      statePath: `${openWikiConnectorsDisplayPath}/web-search/state.json`,
+      status: "error",
+      warnings,
+    };
   }
 
   rawFiles.push(
@@ -165,15 +198,30 @@ async function ingest(
 
   return {
     connectorId: "web-search",
-    message: `Fetched Tavily results for ${queries.length} web search quer${
-      queries.length === 1 ? "y" : "ies"
-    }.`,
+    message: `Fetched Tavily results for ${formatQueryCount(results.length)}.`,
     rawFiles,
     runId,
     statePath: `${openWikiConnectorsDisplayPath}/web-search/state.json`,
     status: "success",
     warnings,
   };
+}
+
+/**
+ * Returns the error of a failed search, or undefined when the search ran.
+ *
+ * `TavilySearch` returns `{ error }` instead of throwing, both for real
+ * failures (rejected key, exceeded quota, network error) and for a search
+ * without matches. Only the former is a failure.
+ */
+function getSearchFailure(response: TavilySearchResult): string | undefined {
+  return response.error?.startsWith(TAVILY_NO_RESULTS_PREFIX)
+    ? undefined
+    : response.error;
+}
+
+function formatQueryCount(count: number): string {
+  return `${count} web search quer${count === 1 ? "y" : "ies"}`;
 }
 
 function normalizeSearchDepth(

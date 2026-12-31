@@ -88,6 +88,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.resetModules();
+  vi.unstubAllGlobals();
   restoreEnv("HOME", originalHome);
   restoreEnv("USERPROFILE", originalUserProfile);
   restoreEnv(OPENWIKI_TAVILY_API_KEY_ENV_KEY, originalApiKey);
@@ -288,5 +289,116 @@ describe("web-search connector query execution", () => {
       await readFile(result.rawFiles[0] ?? "", "utf8"),
     ) as WebSearchDump;
     expect(dump.timeRange).toBe("day");
+  });
+});
+
+describe("web-search connector failed queries", () => {
+  // Delegates to the real TavilySearch over a stubbed fetch, because the tool
+  // returns its failures as `{ error }` instead of throwing them.
+  async function useRealTavily(
+    respond: (query: string) => Response,
+  ): Promise<void> {
+    const actual =
+      await vi.importActual<typeof import("@langchain/tavily")>(
+        "@langchain/tavily",
+      );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: { body: string }) => {
+        const { query } = JSON.parse(init.body) as { query: string };
+        return Promise.resolve(respond(query));
+      }),
+    );
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const tool = new actual.TavilySearch({ tavilyApiKey: "tvly-key" });
+    tavily.invoke.mockImplementation(((input: { query: string }) =>
+      tool.invoke(input)) as never);
+  }
+
+  function unauthorized(): Response {
+    return Response.json(
+      { detail: { error: "Unauthorized: invalid API key." } },
+      { status: 401 },
+    );
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("reports an error when every query fails", async () => {
+    const home = await createTempHome();
+    await writeWebSearchConfig(home, {
+      enabled: true,
+      queries: ["openwiki", "langchain"],
+    });
+    process.env[OPENWIKI_TAVILY_API_KEY_ENV_KEY] = "tvly-key";
+    await useRealTavily(unauthorized);
+    const connector = await loadWebSearchConnector(home);
+
+    const result = await connector.ingest();
+
+    expect(result.status).toBe("error");
+    expect(result.rawFiles).toEqual([]);
+    expect(result.warnings).toEqual([
+      "openwiki: Error 401: Unauthorized: invalid API key.",
+      "langchain: Error 401: Unauthorized: invalid API key.",
+    ]);
+    expect(result.message).toBe(
+      "Tavily search failed for 2 web search queries. openwiki: Error 401: Unauthorized: invalid API key.",
+    );
+
+    const state = JSON.parse(
+      await readFile(
+        path.join(home, ".openwiki", "connectors", "web-search", "state.json"),
+        "utf8",
+      ),
+    ) as ConnectorStateDump;
+    expect(state.runs[0]).toMatchObject({ rawFiles: [], status: "error" });
+  });
+
+  test("keeps successful queries and warns about failed ones", async () => {
+    const home = await createTempHome();
+    await writeWebSearchConfig(home, {
+      enabled: true,
+      queries: ["openwiki", "langchain"],
+    });
+    process.env[OPENWIKI_TAVILY_API_KEY_ENV_KEY] = "tvly-key";
+    await useRealTavily((query) =>
+      query === "openwiki"
+        ? unauthorized()
+        : Response.json({ results: [{ title: "hit" }] }),
+    );
+    const connector = await loadWebSearchConnector(home);
+
+    const result = await connector.ingest();
+
+    expect(result.status).toBe("success");
+    expect(result.message).toBe(
+      "Fetched Tavily results for 1 web search query.",
+    );
+    expect(result.warnings).toEqual([
+      "openwiki: Error 401: Unauthorized: invalid API key.",
+    ]);
+    const dump = JSON.parse(
+      await readFile(result.rawFiles[0] ?? "", "utf8"),
+    ) as WebSearchDump;
+    expect(dump.results).toEqual([
+      { query: "langchain", response: { results: [{ title: "hit" }] } },
+    ]);
+  });
+
+  test("does not treat a search without matches as a failure", async () => {
+    const home = await createTempHome();
+    await writeWebSearchConfig(home, { enabled: true, queries: ["openwiki"] });
+    process.env[OPENWIKI_TAVILY_API_KEY_ENV_KEY] = "tvly-key";
+    await useRealTavily(() => Response.json({ results: [] }));
+    const connector = await loadWebSearchConnector(home);
+
+    const result = await connector.ingest();
+
+    expect(result.status).toBe("success");
+    expect(result.warnings).toEqual([]);
+    expect(result.rawFiles).toHaveLength(1);
   });
 });
