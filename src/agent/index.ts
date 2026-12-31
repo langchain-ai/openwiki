@@ -961,34 +961,138 @@ async function prepareCheckpointDirectory(filePath: string): Promise<void> {
   await chmodIfExists(checkpointDir, 0o700);
 }
 
+interface StoredCheckpointRow {
+  checkpoint_ns: string;
+  checkpoint_id: string;
+  parent_checkpoint_id: string | null;
+  checkpoint: string | Buffer;
+  metadata: string | Buffer;
+}
+
+function parseCheckpointJsonRecord(
+  raw: string | Buffer | null | undefined,
+): Record<string, unknown> | null {
+  if (raw == null) return null;
+  try {
+    const text = typeof raw === "string" ? raw : raw.toString("utf8");
+    const parsed: unknown = JSON.parse(text);
+    return parsed !== null &&
+      typeof parsed === "object" &&
+      !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function extractDeltaChannels(
+  metadata: Record<string, unknown> | null,
+): string[] {
+  const counters = metadata?.counters_since_delta_snapshot;
+  if (
+    counters === null ||
+    typeof counters !== "object" ||
+    Array.isArray(counters)
+  ) {
+    return [];
+  }
+  return Object.keys(counters);
+}
+
+function extractChannelValues(
+  checkpoint: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const values = checkpoint?.channel_values;
+  if (values === null || typeof values !== "object" || Array.isArray(values)) {
+    return {};
+  }
+  return values as Record<string, unknown>;
+}
+
 // SqliteSaver.put() only ever inserts new checkpoint rows; nothing in the
 // checkpointer itself prunes older ones. A chat session reuses the same
-// thread_id for every turn, so the sqlite file grows by a full state
-// snapshot on every graph step for as long as the session runs. OpenWiki
-// never resumes a chat turn from anything but the latest checkpoint, so
-// history beyond that is pure waste and safe to discard here.
+// thread_id for every turn, so the sqlite file grows on every graph step for
+// as long as the session runs. OpenWiki never resumes a chat turn from
+// anything but the latest checkpoint, EXCEPT that DeltaChannel channels (such
+// as `messages` in deepagents 1.17+) omit their value from non-snapshot
+// checkpoints and reconstruct state by walking `parent_checkpoint_id` back to
+// the nearest ancestor whose `channel_values` holds a snapshot (or the thread
+// root). Keep the latest checkpoint per namespace plus the exact ancestor chain
+// needed to reconstruct every unresolved delta channel, and prune everything
+// strictly older than the last full snapshot.
 export function pruneCheckpointHistory(
   checkpointer: SqliteSaver,
   threadId: string,
 ): void {
   const prune = checkpointer.db.transaction((id: string) => {
-    checkpointer.db
+    const rows = checkpointer.db
       .prepare(
-        `DELETE FROM checkpoints
+        `SELECT checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata
+         FROM checkpoints
          WHERE thread_id = ?
-           AND (checkpoint_ns, checkpoint_id) NOT IN (
-             SELECT checkpoint_ns, checkpoint_id FROM (
-               SELECT checkpoint_ns, checkpoint_id,
-                      ROW_NUMBER() OVER (
-                        PARTITION BY checkpoint_ns ORDER BY checkpoint_id DESC
-                      ) AS rank
-               FROM checkpoints
-               WHERE thread_id = ?
-             )
-             WHERE rank = 1
-           )`,
+         ORDER BY checkpoint_ns ASC, checkpoint_id DESC`,
       )
-      .run(id, id);
+      .all(id) as StoredCheckpointRow[];
+
+    if (rows.length === 0) {
+      return;
+    }
+
+    const byNs = new Map<string, StoredCheckpointRow[]>();
+    for (const row of rows) {
+      let list = byNs.get(row.checkpoint_ns);
+      if (!list) {
+        list = [];
+        byNs.set(row.checkpoint_ns, list);
+      }
+      list.push(row);
+    }
+
+    const deleteCheckpoint = checkpointer.db.prepare(
+      `DELETE FROM checkpoints
+       WHERE thread_id = ? AND checkpoint_ns = ? AND checkpoint_id = ?`,
+    );
+
+    for (const [ns, nsRows] of byNs) {
+      const byId = new Map(nsRows.map((row) => [row.checkpoint_id, row]));
+      const latest = nsRows[0];
+      const keep = new Set<string>([latest.checkpoint_id]);
+
+      const latestMeta = parseCheckpointJsonRecord(latest.metadata);
+      const latestCheckpoint = parseCheckpointJsonRecord(latest.checkpoint);
+      const deltaChannels = extractDeltaChannels(latestMeta);
+      const latestValues = extractChannelValues(latestCheckpoint);
+      const unresolved = new Set(
+        deltaChannels.filter(
+          (ch) => !Object.prototype.hasOwnProperty.call(latestValues, ch),
+        ),
+      );
+
+      let cursor: StoredCheckpointRow | undefined = latest;
+      while (unresolved.size > 0 && cursor?.parent_checkpoint_id) {
+        const parent = byId.get(cursor.parent_checkpoint_id);
+        if (!parent || keep.has(parent.checkpoint_id)) {
+          break;
+        }
+        keep.add(parent.checkpoint_id);
+        const parentValues = extractChannelValues(
+          parseCheckpointJsonRecord(parent.checkpoint),
+        );
+        for (const ch of Array.from(unresolved)) {
+          if (Object.prototype.hasOwnProperty.call(parentValues, ch)) {
+            unresolved.delete(ch);
+          }
+        }
+        cursor = parent;
+      }
+
+      for (const row of nsRows) {
+        if (!keep.has(row.checkpoint_id)) {
+          deleteCheckpoint.run(id, ns, row.checkpoint_id);
+        }
+      }
+    }
 
     checkpointer.db
       .prepare(
