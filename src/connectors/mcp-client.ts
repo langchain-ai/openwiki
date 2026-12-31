@@ -876,7 +876,7 @@ async function resolveTemplateEnvReferences(
   for (const match of envRefs) {
     const envKey = match[1];
     const envValue = await resolveHeaderEnvReference(envKey);
-    resolvedValue = resolvedValue.replace(match[0], envValue);
+    resolvedValue = resolvedValue.replace(match[0], () => envValue);
   }
 
   return resolvedValue;

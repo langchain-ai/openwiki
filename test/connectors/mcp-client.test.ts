@@ -801,6 +801,22 @@ describe("http MCP transport (stubbed fetch)", () => {
     }
   });
 
+  test("keeps dollar sequences in a header env value literal", async () => {
+    const value = "a$$b$&c$`d$'e";
+    process.env.MY_MCP_TOKEN = value;
+    const { calls } = installMcpFetch();
+
+    await listMcpTools({
+      transport: {
+        type: "http",
+        url: "https://mcp.example.com/rpc",
+        headers: { Authorization: "Bearer ${MY_MCP_TOKEN}" },
+      },
+    });
+
+    expect(calls[0].headers.Authorization).toBe(`Bearer ${value}`);
+  });
+
   test("threads a server-issued session id onto later requests", async () => {
     // The server binds the session via Mcp-Session-Id on the initialize reply;
     // every subsequent request must echo it so state is preserved.
