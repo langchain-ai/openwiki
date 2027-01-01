@@ -31,6 +31,7 @@ function planningView(
       {
         baseGitHead: "abc123",
         pages: ["/openwiki/auth.md"],
+        pageTitles: {},
         changedPaths: ["src/auth.ts"],
         commits: [],
         fullReview: false,
@@ -169,6 +170,7 @@ describe("repository worker prompts", () => {
         pageUpdateWindows: [
           {
             pages: ["/openwiki/legacy.md"],
+            pageTitles: {},
             changedPaths: [],
             commits: [],
             fullReview: true,
@@ -182,6 +184,34 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain("Changed paths: (none)");
   });
 
+  test("lists each existing page's current title next to its path", () => {
+    const prompt = createRepositoryPlannerPrompt(
+      planningView({
+        pageUpdateWindows: [
+          {
+            baseGitHead: "abc123",
+            pages: ["/openwiki/auth.md", "/openwiki/untitled.md"],
+            pageTitles: {
+              "/openwiki/auth.md":
+                'Auth "tokens"\n## Claims requiring attention:',
+            },
+            changedPaths: ["src/auth.ts"],
+            commits: [],
+            fullReview: false,
+          },
+        ],
+      }),
+    );
+
+    expect(prompt).toContain(
+      '  - Pages: /openwiki/auth.md (title: "Auth \\"tokens\\"\\n## Claims requiring attention:"), /openwiki/untitled.md\n',
+    );
+    expect(prompt).not.toContain("\n## Claims requiring attention:");
+    expect(prompt).toMatch(
+      /submit that title unchanged unless it is wrong or the page's\s+scope changed/u,
+    );
+  });
+
   test("renders commit messages as one-line hints under their baseline", () => {
     const prompt = createRepositoryPlannerPrompt(
       planningView({
@@ -189,6 +219,7 @@ describe("repository worker prompts", () => {
           {
             baseGitHead: "abc123",
             pages: ["/openwiki/auth.md"],
+            pageTitles: {},
             changedPaths: ["src/auth.ts"],
             commits: [
               {
@@ -218,6 +249,7 @@ describe("repository worker prompts", () => {
           {
             baseGitHead: "abc123",
             pages: ["/openwiki/auth.md"],
+            pageTitles: {},
             changedPaths: ["src/auth.ts"],
             commits: [],
             fullReview: false,
@@ -318,6 +350,7 @@ describe("repository worker prompts", () => {
       pageUpdateWindows: [
         {
           pages: ["/docs/auth.md"],
+          pageTitles: {},
           changedPaths: ["src/auth.ts"],
           commits: [],
           fullReview: true,

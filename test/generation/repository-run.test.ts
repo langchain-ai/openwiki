@@ -1618,6 +1618,53 @@ describe("beginRepositoryRun", () => {
     ).resolves.toMatchObject({ status: "interrupted" });
   });
 
+  test("gives update windows each existing page's current title", async () => {
+    const root = await createRepository(["guide.md", "untitled.md"]);
+    await writeWikiPage(
+      root,
+      "guide.md",
+      validPage("Operator Guide").replace(
+        "title: Operator Guide",
+        "title: '  Operator Guide  '",
+      ),
+    );
+    await writeWikiPage(
+      root,
+      "untitled.md",
+      "---\ntype: Guide\n---\n\n# Untitled\n",
+    );
+    await writeFile(
+      path.join(root, "README.md"),
+      "# Repository\n\nChanged for the update.\n",
+      "utf8",
+    );
+    await git(root, ["add", "-A"]);
+    await git(root, ["commit", "--quiet", "-m", "change source"]);
+
+    const result = await beginRepositoryRun({
+      root,
+      mode: "update",
+      actor: ACTOR,
+      now: () => new Date(STARTED_AT),
+    });
+
+    if (result.view.status !== "active") {
+      throw new Error("Expected an active update.");
+    }
+    const windows = result.view.pageUpdateWindows;
+    expect(windows.flatMap(({ pages }) => pages).sort()).toEqual([
+      "/openwiki/guide.md",
+      "/openwiki/quickstart.md",
+      "/openwiki/untitled.md",
+    ]);
+    expect(
+      Object.assign({}, ...windows.map(({ pageTitles }) => pageTitles)),
+    ).toEqual({
+      "/openwiki/guide.md": "Operator Guide",
+      "/openwiki/quickstart.md": "Quickstart",
+    });
+  });
+
   test("preserves mixed page baselines in a fresh checkout after partial progress", async () => {
     const root = await createRepository(["second.md"]);
     const baselineHead = await git(root, ["rev-parse", "HEAD"]);
@@ -1700,6 +1747,7 @@ describe("beginRepositoryRun", () => {
     expect(currentWindow).toEqual({
       baseGitHead: partialMergeHead,
       pages: ["/openwiki/second.md"],
+      pageTitles: { "/openwiki/second.md": "Second" },
       changedPaths: [],
       commits: [],
       fullReview: false,
@@ -1707,6 +1755,7 @@ describe("beginRepositoryRun", () => {
     expect(pendingWindow).toEqual({
       baseGitHead: baselineHead,
       pages: ["/openwiki/quickstart.md"],
+      pageTitles: { "/openwiki/quickstart.md": "Quickstart" },
       changedPaths: ["README.md"],
       commits: [expect.objectContaining({ subject: "change source" })],
       fullReview: false,

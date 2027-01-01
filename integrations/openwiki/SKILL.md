@@ -99,6 +99,9 @@ for the single page OpenWiki assigns you.
    - for update, never delete `/<wikiDirectory>/quickstart.md`; if the update adds,
      deletes, moves, or materially regroups wiki pages, include quickstart so its
      task-routing map is refreshed;
+   - for update, give each scheduled existing page its current title from
+     `pageUpdateWindows[].pageTitles` unless that title is wrong or the page's
+     scope changed;
    - an update with no required page edits or deletions may submit `pages: []`;
    - for a deliberately focused update, set `deferUnplannedClaimIssues: true`
      on `openwiki_submit_plan` to leave unrelated stale Claim pages for a later

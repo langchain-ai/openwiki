@@ -41,6 +41,7 @@ import { resolvePreserveLayout } from "../config/constants.js";
 import { ensureCodeModeRepoSetup } from "../ingestion/code-mode.js";
 import {
   parseFrontmatterFields,
+  readFrontmatterField,
   repairPersistedFile,
 } from "../okf/frontmatter.js";
 import {
@@ -187,6 +188,13 @@ export interface RepositoryPageUpdateWindow {
    * Canonical pages that share this baseline.
    */
   pages: string[];
+
+  /**
+   * Current front-matter titles of `pages`, keyed by canonical page path.
+   *
+   * Pages without a readable, non-empty title are absent.
+   */
+  pageTitles: Record<string, string>;
 
   /**
    * Visible repository paths changed after the shared baseline.
@@ -1024,6 +1032,7 @@ async function toActiveBeginView(
       ? await getRepositoryPageUpdateWindows(
           run.root,
           run.ignore,
+          run.backend,
           run.state.initialPages,
           run.wikiPaths,
         )
@@ -1059,6 +1068,7 @@ async function toActiveBeginView(
  *
  * @param root - Absolute repository root.
  * @param ignore - Active repository read boundary.
+ * @param backend - Confined backend used to read current page titles.
  * @param pages - Factual pages present when the run began.
  * @param wikiPaths - Canonical actual-path policy for the active run.
  * @returns Stable baseline cohorts with their visible changed paths.
@@ -1066,6 +1076,7 @@ async function toActiveBeginView(
 async function getRepositoryPageUpdateWindows(
   root: string,
   ignore: OpenWikiIgnore,
+  backend: OpenWikiLocalShellBackend,
   pages: readonly string[],
   wikiPaths: RepositoryWikiPaths,
 ): Promise<RepositoryPageUpdateWindow[]> {
@@ -1083,9 +1094,18 @@ async function getRepositoryPageUpdateWindows(
   for (const baseline of baselines) {
     const fullReview =
       baseline.length === 0 || !(await isReadableGitCommit(root, baseline));
+    const windowPages = [...(pagesByBaseline.get(baseline) ?? [])].sort(
+      compareCodeUnits,
+    );
+    const pageTitles: Record<string, string> = {};
+    for (const page of windowPages) {
+      const title = await readRepositoryPageTitle(backend, page);
+      if (title) pageTitles[page] = title;
+    }
     windows.push({
       ...(baseline ? { baseGitHead: baseline } : {}),
-      pages: [...(pagesByBaseline.get(baseline) ?? [])].sort(compareCodeUnits),
+      pages: windowPages,
+      pageTitles,
       changedPaths: await getRepositoryChangedPaths(
         root,
         ignore,
@@ -1099,6 +1119,28 @@ async function getRepositoryPageUpdateWindows(
     });
   }
   return windows;
+}
+
+/**
+ * Reads one existing page's current front-matter title for update planning.
+ *
+ * @param backend - Confined backend for the active run.
+ * @param page - Canonical factual page path.
+ * @returns Trimmed title, or undefined when the page or its title is unusable.
+ */
+async function readRepositoryPageTitle(
+  backend: OpenWikiLocalShellBackend,
+  page: string,
+): Promise<string | undefined> {
+  try {
+    const read = await backend.readRaw(page);
+    const content = read.data?.content;
+    if (read.error || typeof content !== "string") return undefined;
+    return readFrontmatterField(content, "title")?.trim() || undefined;
+  } catch {
+    // A missing title only costs the planner a hint; never fail the run.
+    return undefined;
+  }
 }
 
 /**
