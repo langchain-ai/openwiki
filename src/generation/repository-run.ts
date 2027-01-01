@@ -537,8 +537,9 @@ export async function beginRepositoryRun(
         wikiPaths,
       );
     }
-    if (input.mode === "update") {
-      await fastForwardUnchangedRepositoryPageCoverage(
+    const hasCompleteBaselineCoverage =
+      input.mode !== "update" ||
+      (await fastForwardUnchangedRepositoryPageCoverage(
         input.root,
         ignore,
         initialPages,
@@ -547,15 +548,7 @@ export async function beginRepositoryRun(
           ...(source.gitHead ? { gitHead: source.gitHead } : {}),
         },
         wikiPaths,
-      );
-    }
-    const seededManifest =
-      input.mode === "update"
-        ? await readRepositoryPageManifest(input.root, wikiPaths)
-        : undefined;
-    const hasCompleteBaselineCoverage =
-      input.mode !== "update" ||
-      initialPages.every((page) => seededManifest?.pages[page] !== undefined);
+      ));
 
     // Claims validation precedes update no-op detection. A clean Git status
     // cannot hide stale or unresolved grounding state.
@@ -1081,17 +1074,18 @@ async function getRepositoryPageUpdateWindows(
   const windows: RepositoryPageUpdateWindow[] = [];
   const baselines = [...pagesByBaseline.keys()].sort(compareCodeUnits);
   for (const baseline of baselines) {
-    const fullReview =
-      baseline.length === 0 || !(await isReadableGitCommit(root, baseline));
+    const readable = await isReadableGitCommit(root, baseline);
+    const changes = await getRepositoryChangedPaths(
+      root,
+      ignore,
+      readable ? baseline : undefined,
+      wikiPaths,
+    );
+    const fullReview = !readable || !changes.complete;
     windows.push({
       ...(baseline ? { baseGitHead: baseline } : {}),
       pages: [...(pagesByBaseline.get(baseline) ?? [])].sort(compareCodeUnits),
-      changedPaths: await getRepositoryChangedPaths(
-        root,
-        ignore,
-        baseline || undefined,
-        wikiPaths,
-      ),
+      changedPaths: changes.paths,
       commits: fullReview
         ? []
         : await getRepositoryCommitContext(root, ignore, baseline, wikiPaths),
@@ -1109,6 +1103,8 @@ async function getRepositoryPageUpdateWindows(
  * @param pages - Factual pages present when the run began.
  * @param source - Current source checkpoint to fast-forward to.
  * @param wikiPaths - Canonical actual-path policy for the active run.
+ * @returns Whether every page has a baseline and all required path queries
+ * succeeded. A repository-wide no-op would otherwise overwrite unknown coverage.
  */
 async function fastForwardUnchangedRepositoryPageCoverage(
   root: string,
@@ -1116,30 +1112,33 @@ async function fastForwardUnchangedRepositoryPageCoverage(
   pages: readonly string[],
   source: RepositorySourceCheckpoint,
   wikiPaths: RepositoryWikiPaths,
-): Promise<void> {
-  if (!source.gitHead) return;
+): Promise<boolean> {
+  if (!source.gitHead) return false;
 
   const manifest = await readRepositoryPageManifest(root, wikiPaths);
+  let complete = true;
   // Pages usually share a baseline, and every Git lookup starts a process.
   const unchangedByBaseline = new Map<string, boolean>();
   for (const page of [...pages].sort(compareCodeUnits)) {
     const entry = manifest.pages[page];
-    if (!entry?.gitHead || entry.gitHead === source.gitHead) continue;
+    if (!entry?.gitHead) {
+      complete = false;
+      continue;
+    }
+    if (entry.gitHead === source.gitHead) continue;
 
     let unchanged = unchangedByBaseline.get(entry.gitHead);
     if (unchanged === undefined) {
-      // An unreadable baseline (shallow clone, rewritten history) hides which
-      // paths changed, so the page keeps its checkpoint and gets reviewed.
-      unchanged =
-        (await isReadableGitCommit(root, entry.gitHead)) &&
-        (
-          await getRepositoryChangedPaths(
+      const changes = (await isReadableGitCommit(root, entry.gitHead))
+        ? await getRepositoryChangedPaths(
             root,
             ignore,
             entry.gitHead,
             wikiPaths,
           )
-        ).length === 0;
+        : undefined;
+      if (!changes?.complete) complete = false;
+      unchanged = changes?.complete === true && changes.paths.length === 0;
       unchangedByBaseline.set(entry.gitHead, unchanged);
     }
     if (!unchanged) continue;
@@ -1153,6 +1152,7 @@ async function fastForwardUnchangedRepositoryPageCoverage(
       wikiPaths,
     );
   }
+  return complete;
 }
 
 /**
