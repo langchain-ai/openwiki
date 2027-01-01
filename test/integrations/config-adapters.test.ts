@@ -53,6 +53,10 @@ const COPILOT_ENTRY: HostMcpServerCommand = {
   command: "openwiki",
   args: ["mcp", "--host", "copilot"],
 };
+const ATOMCODE_ENTRY: HostMcpServerCommand = {
+  command: "openwiki",
+  args: ["mcp", "--host", "atomcode"],
+};
 const OMP_ENTRY: HostMcpServerCommand = {
   command: "openwiki",
   args: ["mcp", "--host", "omp"],
@@ -261,6 +265,30 @@ describe("JSON MCP config ownership", () => {
     await expect(uninstallJsonMcpEntry(filePath, COPILOT_ENTRY)).resolves.toBe(
       true,
     );
+  });
+
+  test("round-trips an AtomCode entry in .atomcode/mcp.json", async () => {
+    const root = await createRoot();
+    const filePath = path.join(root, ".atomcode", "mcp.json");
+    await mkdir(path.dirname(filePath), { recursive: true });
+    await writeFile(
+      filePath,
+      `${JSON.stringify({ mcpServers: { other: { command: "other" } } })}\n`,
+      "utf8",
+    );
+
+    await expect(installJsonMcpEntry(filePath, ATOMCODE_ENTRY)).resolves.toBe(
+      true,
+    );
+    expect(JSON.parse(await readFile(filePath, "utf8"))).toMatchObject({
+      mcpServers: { other: { command: "other" }, openwiki: ATOMCODE_ENTRY },
+    });
+    await expect(uninstallJsonMcpEntry(filePath, ATOMCODE_ENTRY)).resolves.toBe(
+      true,
+    );
+    expect(JSON.parse(await readFile(filePath, "utf8"))).toEqual({
+      mcpServers: { other: { command: "other" } },
+    });
   });
 
   test("round-trips a Kiro entry in .kiro/settings/mcp.json", async () => {

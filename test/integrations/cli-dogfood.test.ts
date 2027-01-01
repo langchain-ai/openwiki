@@ -92,7 +92,8 @@ describe("host integration CLI dogfood", () => {
         "kiro\tnot-installed\tKiro\n" +
         "omp\tnot-installed\tOh My Pi\n" +
         "antigravity\tnot-installed\tAntigravity CLI\n" +
-        "copilot\tnot-installed\tGitHub Copilot CLI\n",
+        "copilot\tnot-installed\tGitHub Copilot CLI\n" +
+        "atomcode\tnot-installed\tAtomCode\n",
     );
 
     stdout = [];
