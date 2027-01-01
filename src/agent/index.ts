@@ -747,6 +747,9 @@ async function runOpenWikiAgentCore(
         },
         streamMode: [...streamModes],
         subgraphs: true,
+        // Nothing resumes a run halfway, and a killed process would leave every
+        // saved step in the database.
+        durability: "exit",
       }),
     { errorClass: "build_error", errorDetail: "stream_open" },
   );
@@ -963,8 +966,8 @@ async function prepareCheckpointDirectory(filePath: string): Promise<void> {
 
 // SqliteSaver.put() only ever inserts new checkpoint rows; nothing in the
 // checkpointer itself prunes older ones. A chat session reuses the same
-// thread_id for every turn, so the sqlite file grows by a full state
-// snapshot on every graph step for as long as the session runs. OpenWiki
+// thread_id for every turn, so without this the sqlite file would grow with
+// every answer for as long as the session runs. OpenWiki
 // never resumes a chat turn from anything but the latest checkpoint, so
 // history beyond that is pure waste and safe to discard here.
 export function pruneCheckpointHistory(
