@@ -117,6 +117,32 @@ cache?
     expect(rules.ignores("cache")).toBe(false);
   });
 
+  test("directory-only rules never match a file that shares the directory name", () => {
+    const rules = OpenWikiIgnore.parse(`
+build/
+/docs/api/
+`);
+
+    // A file named like the directory is not the directory, at any depth.
+    expect(rules.ignores("build")).toBe(false);
+    expect(rules.ignores("src/build")).toBe(false);
+    expect(rules.ignores("docs/api")).toBe(false);
+
+    // The directory entry itself and everything beneath it stay excluded.
+    expect(rules.ignores("src/build", true)).toBe(true);
+    expect(rules.ignores("src/build/out.js")).toBe(true);
+    expect(rules.ignores("docs/api", true)).toBe(true);
+    expect(rules.ignores("docs/api/index.md")).toBe(true);
+
+    // A negated directory rule must not re-include a same-named file.
+    const negated = OpenWikiIgnore.parse(`
+*
+!keep/
+`);
+    expect(negated.ignores("src/keep")).toBe(true);
+    expect(negated.ignores("src/keep", true)).toBe(false);
+  });
+
   test("compile yields no rule for a pattern that is empty after stripping markers", () => {
     // A lone anchor, negation, or blank collapses to nothing and must not compile
     // into a rule that would match everything.
