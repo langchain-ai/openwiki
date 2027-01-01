@@ -1011,3 +1011,561 @@ describe("repository wiki retrieval", () => {
     ).rejects.toThrow("Unknown section: missing");
   });
 });
+
+describe("multilingual section search", () => {
+  const file = "openwiki/architecture/library.md";
+
+  async function library(...bodies: string[]): Promise<string> {
+    const root = await createRoot();
+    const sections = bodies.map((body, i) => `## Item ${i}\n\n${body}`);
+    await writeFile(
+      path.join(root, file),
+      ["# Library", ...sections].join("\n\n"),
+    );
+    return root;
+  }
+
+  async function refs(root: string, query: string): Promise<string[]> {
+    const { results } = requireSearchResults(await searchWiki(root, { query }));
+    return results.map((result) => result.ref[0]);
+  }
+
+  const indexQuestion = "搜索索引保留多久，为什么这样设计？";
+
+  test.each([
+    [
+      "企业微信怎么删除聊天记录？",
+      "企业微信聊天记录删除",
+      "进入企业微信，选择聊天记录，点击删除。",
+      "企业微信怎么删除好友？",
+      "在通讯录选择好友。",
+    ],
+    [
+      "钉钉群聊怎么导出历史消息？",
+      "历史消息导出",
+      "进入钉钉群聊，选择历史消息，点击导出。",
+      "怎么导出微信群聊图片？",
+      "长按图片后保存。",
+    ],
+    [
+      "企业微信怎么导出聊天记录？",
+      "聊天记录导出",
+      "选择企业微信中的聊天记录，点击导出。",
+      "怎么分享名片？",
+      "登录个人微信后，打开名片. 导出二维码。",
+    ],
+    [
+      "订单为什么自动取消？",
+      "订单自动取消的原因",
+      "订单超时未付款会自动取消。",
+      "订单为什么自动续费？",
+      "已开通会员。",
+    ],
+  ])(
+    "keeps a more specific guide ahead of a partial FAQ for %s",
+    async (query, heading, answer, other, body) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# 使用指南",
+          "## " + heading + "\n\n" + answer,
+          "## " + other + "\n\n" + body,
+          query.includes("为什么")
+            ? "## 为什么要实名？\n\n保障安全。"
+            : "## 怎么修改头像？\n\n进入个人中心。",
+        ].join("\n\n"),
+      );
+      expect((await refs(root, query))[0]).toBe(file + "#" + heading);
+    },
+  );
+
+  test("does not transfer support between unrelated questions", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 草稿自动保存\n\n避免断电导致草稿丢失。",
+        "## 游戏为什么自动保存？\n\n游戏在通关后记录进度。",
+        "## 为什么会闪退？\n\n检查草稿格式。",
+        "## 网络\n\n连接状态。",
+        "## 登录\n\n选择账号。",
+        "## 设置\n\n显示选项。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "草稿为什么自动保存？"))[0]).toBe(
+      file + "#草稿自动保存",
+    );
+  });
+
+  test("checks an abbreviated heading against its own product page", async () => {
+    const root = await createRoot();
+    const faq = (title: string, question: string, answer: string) =>
+      [
+        "---",
+        "title: " + title,
+        "---",
+        "# " + title,
+        "",
+        "## " + question,
+        "",
+        answer,
+      ].join("\n");
+    await writeFile(
+      path.join(root, file),
+      faq("企业微信", "怎么导出聊天记录？", "管理员在会话存档中点击导出。"),
+    );
+    await writeFile(
+      path.join(root, "openwiki/architecture/personal.md"),
+      faq("个人微信", "怎么导出个人微信聊天记录？", "点击导出。"),
+    );
+    expect((await refs(root, "企业微信怎么导出聊天记录？"))[0]).toBe(
+      file + "#怎么导出聊天记录",
+    );
+  });
+
+  test("does not let a partial product name outrank an exact guide just for asking a question", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 指南",
+        "## 企业微信聊天记录导出\n\n选择企业微信中的聊天记录，点击导出。",
+        "## 怎么导出个人微信聊天记录？\n\n请联系管理员。",
+        "## 怎么导出邮件记录？\n\n请联系管理员。",
+        ...["简介", "设置", "登录", "分享", "使用", "详细", "安全", "网络"].map(
+          (h) => "## " + h + "\n\n说明。",
+        ),
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "企业微信怎么导出聊天记录？");
+    expect(hits[0]).toBe(file + "#企业微信聊天记录导出");
+    expect(hits).toContain(file + "#怎么导出个人微信聊天记录");
+  });
+
+  test("uses only the enclosing H1 to clarify a short FAQ without indexing it in each child", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 系统日志",
+        "## 怎么读\n\n逐行查看。",
+        "# 能力台账",
+        "## 怎么读\n\n逐行查看。",
+        "## 使用指南\n\n按列对照。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "能力台账怎么读？"))[0]).toBe(file + "#怎么读-1");
+    expect(await refs(root, "能力台账")).toEqual([]);
+  });
+
+  test("prefers the subject to an unrelated long question without losing fallback hits", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 客户端为什么要重启\n\n更新后重新加载动态库。",
+        "## 冷启动\n\n缓存预热可以降低首次请求的延迟。",
+        "## 页面布局\n\n从左侧打开菜单。",
+        "## 格式\n\n表格文件。",
+        "## 快捷键\n\n按回车确认。",
+        "## 路径\n\n选择输出目录。",
+      ].join("\n\n"),
+    );
+    const query = "缓存为什么要预热？";
+    const hits = await refs(root, query);
+    expect(hits).toEqual([`${file}#冷启动`, `${file}#客户端为什么要重启`]);
+    const first = requireSearchResults(
+      await searchWiki(root, { query, limit: 1 }),
+    );
+    expect(first.results.map((r) => r.ref[0])).toEqual(hits.slice(0, 1));
+    const hinted = requireSearchResults(
+      await searchWiki(root, { query, paths: ["src/client.ts"] }),
+    );
+    expect(hinted.results.map((r) => r.ref[0])).toEqual(
+      await refs(root, query.slice(0, -1)),
+    );
+  });
+
+  test.each([1, 5])(
+    "finds both index answers among %i generic question headings",
+    async (count) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# 开发文档",
+          ...Array.from(
+            { length: count },
+            (_, i) => `## 为什么\n\n背景说明 ${i}`,
+          ),
+          "## 索引生命周期\n\n每次搜索新建内存中的索引，查询结束就关闭。",
+          "## 索引时效\n\n索引只供单次调用使用，避免修改后仍搜到旧内容。",
+        ].join("\n\n"),
+      );
+      const hits = await refs(root, indexQuestion);
+      expect(hits[0]).toBe(`${file}#索引生命周期`);
+      expect(hits).toContain(`${file}#索引时效`);
+      expect(hits).toContain(`${file}#为什么`);
+    },
+  );
+
+  test("retains a supporting FAQ alongside the subject despite weak body matches", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Guide",
+        "## 索引生命周期\n\n搜索索引在每次查询结束后关闭。",
+        "## 为什么\n\n每次请求重新读取磁盘资料，防止页面修改后返回陈旧内容。",
+        "## 命令历史\n\n可保留最近执行的命令。",
+        "## 自定义模板\n\n可保留模板中的章节顺序。",
+        "## 项目切换\n\n最近打开的项目可以通过菜单搜索。",
+        "## 术语表\n\n术语索引仅用于导航到对应说明。",
+        "## 备份策略\n\n用户可设置快照保留周期。",
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, indexQuestion);
+    expect(hits.slice(0, 2)).toEqual([
+      `${file}#索引生命周期`,
+      `${file}#为什么`,
+    ]);
+  });
+
+  test("does not discount a bare FAQ twice when its answer omits the subject", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 使用指南",
+        "## 为什么\n\n防止休眠时未写入磁盘的内容丢失。",
+        "## 保存位置\n\n更改附件存放的目录。",
+        "## 自动播放\n\n进入页面后播放视频。",
+        "## 草稿箱\n\n点击铅笔图标打开编辑器。",
+        "## 草稿列表\n\n按名称排列。",
+        "## 同步设置\n\n选择是否同步阅读进度。",
+        "## 打印设置\n\n设置纸张大小。",
+        "## 页边距\n\n调整侧边留白。",
+        "## 键盘\n\n编辑快捷键。",
+        "## 安装\n\n打开软件包。",
+        "## 版本\n\n显示版本号。",
+        "## 分享\n\n复制链接。",
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "草稿为什么自动保存？");
+    expect(hits.slice(0, 2)).toContain(`${file}#为什么`);
+  });
+
+  test("keeps the matching question ahead of other products with the same wording", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 应用指南",
+        "## 什么值得买\n\n可在个人中心绑定银行卡。",
+        ...["视频平台", "外卖平台", "打车平台", "票务平台", "音乐平台"].map(
+          (name) => "## " + name + "支持哪些支付方式\n\n只支持余额。",
+        ),
+      ].join("\n\n"),
+    );
+    const hits = await refs(root, "什么值得买支持哪些支付方式？");
+    expect(hits[0]).toBe(file + "#什么值得买");
+  });
+
+  test("keeps the reason for cancellation ahead of post-cancellation actions", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# 订单帮助",
+        "## 为什么\n\n下单后十五分钟内未付款，系统会自动取消订单。",
+        ...["退款", "恢复", "评价", "删除", "查看"].map(
+          (action) => "## 被取消的订单如何" + action + "\n\n请前往订单列表。",
+        ),
+        "## 为什么要注册\n\n方便识别用户。",
+        "## 为什么不能修改地址\n\n已经发货。",
+      ].join("\n\n"),
+    );
+    expect((await refs(root, "订单为什么会被取消？"))[0]).toBe(
+      file + "#为什么",
+    );
+  });
+
+  test("keeps a question heading first when the body covers the topic", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      "# Guide\n\n## 为什么\n\n每次搜索索引都会重新加载。\n\n## 历史\n\n保留最近的记录。",
+    );
+    expect((await refs(root, indexQuestion))[0]).toBe(`${file}#为什么`);
+    expect(await refs(root, "为什么")).toEqual([`${file}#为什么`]);
+  });
+
+  test.each([
+    ["图书借阅管理系统", "借阅管理"],
+    ["图书借阅管理系统", "书"],
+    ["查𠀀书页", "𠀀书"],
+    ["독자는 온라인으로 연장할 수 있습니다.".normalize("NFD"), "온라인"],
+    ["データベースの設定を確認します。".normalize("NFD"), "データベース"],
+    ["使用Redis缓存", "Redis"],
+  ])("finds and reads %s using %s", async (body, query) => {
+    const root = await library(body, "Unrelated text");
+    expect(await refs(root, query)).toEqual([`${file}#item-0`]);
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: ["item-0"],
+    });
+    expect(read.sections[0].content).toContain(body);
+  });
+
+  test.each([
+    ["MySQL", "缓存"],
+    ["readWikiSections", "方法"],
+    ["GitHub", "연결"],
+    ["TypeScript", "設定"],
+    ["IT", "支持"],
+    ["A", "股"],
+  ])("requires the original %s and a CJK match for %s", async (name, term) => {
+    const root = await library(
+      name.toLowerCase() + term,
+      name,
+      term,
+      `other${term}`,
+    );
+    for (const spelling of [name, name.toLowerCase(), name.toUpperCase()]) {
+      expect(await refs(root, spelling + term)).toEqual([`${file}#item-0`]);
+    }
+  });
+
+  test("keeps path matches consistent across mixed identifier spellings", async () => {
+    // The common openwiki/ directory contributes a match even when only
+    // the CJK part appears in a section's body.
+    const root = await library(
+      "openwiki搜索",
+      "OpenWiki",
+      "搜索",
+      "other 搜索",
+    );
+    const hits = await refs(root, "openwiki搜索");
+    expect(hits).toContain(`${file}#item-0`);
+    expect(hits).not.toContain(`${file}#item-1`);
+    expect(await refs(root, "OpenWiki搜索")).toEqual(hits);
+    expect(await refs(root, "OPENWIKI搜索")).toEqual(hits);
+  });
+
+  test.each(["", "\n\n## Setup\n\nInstructions"])(
+    "keeps multiple H1 search units inside their readable ranges with optional subsections: %s",
+    async (subsection) => {
+      const root = await createRoot();
+      await writeFile(
+        path.join(root, file),
+        [
+          "# Overview\n\nIntro text." + subsection,
+          "# 图书馆\n\n请到窗口办理借阅手续。",
+          "# 图书馆\n\n到期前可以续期。\n\n### Additional notes\n\nReserved.",
+        ].join("\n\n"),
+      );
+      for (const [query, anchor] of [
+        ["借阅", "图书馆"],
+        ["续期", "图书馆-1"],
+      ]) {
+        expect(await refs(root, query)).toEqual([`${file}#${anchor}`]);
+        const read = await readWikiSections(root, {
+          page: file,
+          sections: [anchor],
+        });
+        expect(read.sections[0].content).toContain(query);
+        expect(read.sections[0].content).not.toContain("Intro text.");
+      }
+      expect(await refs(root, "Intro")).toEqual([`${file}#overview`]);
+    },
+  );
+
+  test("keeps introductions under their own H1 when both have H2 children", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Guide\n\nWelcome.\n\n## Start\n\nSetup.",
+        "# Reference\n\n图书借阅说明。\n\n## Return\n\n办理归还。",
+      ].join("\n\n"),
+    );
+    expect(await refs(root, "借阅")).toEqual([`${file}#reference`]);
+    expect(await refs(root, "归还")).toEqual([`${file}#return`]);
+  });
+
+  test("allows a matching heading for a usage question but keeps feature terms mandatory", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Reference",
+        "## `parseData()`\n\nConverts the input.",
+        "## Storage\n\nCalls parseData.",
+        "## Other\n\n用法说明。",
+      ].join("\n\n"),
+    );
+    for (const suffix of ["用法", "の使い方", "사용법"]) {
+      expect(await refs(root, "parseData" + suffix)).toEqual([
+        `${file}#parsedata`,
+      ]);
+    }
+    for (const suffix of [
+      "计费",
+      "退款",
+      "报销",
+      "の料金",
+      "가격",
+      "退款用法",
+    ]) {
+      expect(await refs(root, "parseData" + suffix)).toEqual([]);
+    }
+  });
+
+  test("matches dotted I without dropping the first letter", async () => {
+    const root = await library(
+      "İstanbul缓存",
+      "stanbul缓存",
+      "İstanbul",
+      "缓存",
+    );
+    expect(await refs(root, "İstanbul缓存".toLowerCase())).toEqual([
+      `${file}#item-0`,
+    ]);
+    expect(await refs(root, "İstanbul缓存")).toEqual([`${file}#item-0`]);
+  });
+
+  test("keeps mixed and ordinary queries independent across simultaneous calls", async () => {
+    const root = await library(
+      "使用Redis缓存",
+      "Redis",
+      "缓存",
+      "Redis 缓。存",
+    );
+    const [strict, loose, plain] = await Promise.all(
+      ["Redis缓存", "Redis 缓存", "Redis"].map((q) => refs(root, q)),
+    );
+    expect(strict).toEqual([`${file}#item-0`]);
+    expect(loose).toHaveLength(4);
+    expect(plain.sort()).toEqual([0, 1, 3].map((i) => `${file}#item-${i}`));
+  });
+
+  test("indexes exact CJK symbols without matching synthetic prefixes or literal escape keys", async () => {
+    const root = await library(
+      "⽇⽉",
+      "㋐",
+      "⼀",
+      "一",
+      "\uE00000121030012105",
+    );
+    for (const [i, q] of ["⽇⽉", "㋐", "⼀", "一"].entries()) {
+      expect(await refs(root, q)).toEqual([`${file}#item-${i}`]);
+    }
+    expect(await refs(root, "B 缓存")).toEqual([]);
+    expect(await refs(root, "U 缓存")).toEqual([]);
+  });
+
+  test("keeps existing anchors when a multiline or long heading needs a readable alias", async () => {
+    const root = await createRoot();
+    const wrapped = "图书借阅流程\n读者须知\n------------\n\n在线办理。";
+    const long = "长".repeat(501);
+    await writeFile(
+      path.join(root, file),
+      [
+        "# Library",
+        wrapped,
+        "## 图书借阅流程-读者须知\n\nOriginal",
+        "## Section\n\nFirst",
+        "## 🚀\n\nSymbol",
+        `## ${long}\n\n超长标题`,
+        "## Section\n\nSecond",
+      ].join("\n\n"),
+    );
+    expect(await refs(root, "在线办理")).toEqual([`${file}#section-3`]);
+    expect(await refs(root, "超长标题")).toEqual([`${file}#section-4`]);
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: [
+        "图书借阅流程-读者须知",
+        "section",
+        "section-1",
+        "section-2",
+        "section-3",
+        "section-4",
+      ],
+    });
+    expect(read.sections.map((s) => s.content.trim())).toEqual([
+      "## 图书借阅流程-读者须知\n\nOriginal",
+      "## Section\n\nFirst",
+      "## Section\n\nSecond",
+      "## 🚀\n\nSymbol",
+      wrapped,
+      `## ${long}\n\n超长标题`,
+    ]);
+    await expect(
+      readWikiSections(root, {
+        page: file,
+        sections: ["图书借阅流程\n读者须知"],
+      }),
+    ).rejects.toThrow("heading anchors");
+  });
+
+  test("ranks CJK windows by relevance, applies source hints before limiting, and keeps English coverage", async () => {
+    const root = await library(
+      ...Array<string>(6).fill("定时 更新 scheduled update"),
+    );
+    const rare = "openwiki/architecture/rare.md";
+    await writeFile(
+      path.join(root, rare),
+      page({
+        title: "Cache",
+        description: "Storage",
+        source: "src/rare.ts",
+        body: "## 缓存\n\nreplication",
+      }),
+    );
+    // The rare match beats two common windows, while ordinary words still
+    // favor coverage even when their document frequencies are high.
+    expect((await refs(root, "定时 更新 缓存"))[0]).toBe(`${rare}#缓存`);
+    expect((await refs(root, "scheduled update replication"))[0]).toBe(
+      `${file}#item-0`,
+    );
+    await writeFile(
+      path.join(root, "openwiki/architecture/jobs.md"),
+      page({
+        title: "Jobs",
+        description: "Queue",
+        source: "src/jobs.ts",
+        body: "## Schedule\n\n定时",
+      }),
+    );
+    const selected = requireSearchResults(
+      await searchWiki(root, {
+        query: "定时 更新 缓存",
+        paths: ["src/jobs.ts"],
+        limit: 1,
+      }),
+    );
+    expect(selected.results[0].ref).toEqual([
+      "openwiki/architecture/jobs.md#schedule",
+    ]);
+  });
+
+  test("keeps supplementary characters intact at the excerpt boundary", async () => {
+    const body = "借阅" + "甲".repeat(597) + "𠀀" + "乙".repeat(4);
+    const root = await library(body);
+    const { results } = requireSearchResults(
+      await searchWiki(root, { query: "借阅" }),
+    );
+    expect(results[0]?.content.split("\n").at(-1)).toBe(
+      body.slice(0, 599) + "…",
+    );
+    const read = await readWikiSections(root, {
+      page: file,
+      sections: ["item-0"],
+    });
+    expect(read.sections[0].content).toContain(body);
+  });
+});

@@ -12,6 +12,14 @@ import {
   type WikiWorkspaceSummary,
 } from "../linking/wiki-workspaces.js";
 import { RepositoryWikiPaths } from "../repository-wiki/paths.js";
+import {
+  indexText,
+  normalizeSearchText,
+  planQuery,
+  quoteTerm,
+  type QuestionEvidence,
+  type SearchPlan,
+} from "./search-text.js";
 
 /**
  * Shared request and response bounds for repository wiki retrieval.
@@ -81,19 +89,8 @@ export const WIKI_RETRIEVAL_LIMITS = Object.freeze({
   workspaceReferenceCharacters: 80,
 });
 
-/**
- * Low-signal English terms omitted when a query has more specific words.
- */
-const STOP_WORDS = new Set(
-  "a an and are as at be by can do does for from how i in is it of on or our that the their this to was we what when where which why with your".split(
-    " ",
-  ),
-);
-
-/**
- * Readable anchor for the heading whose GitHub slug is empty, such as `## 🚀`.
- */
-const SYMBOL_ONLY_HEADING_ANCHOR = "section";
+/** Base alias for headings whose normal slug cannot be read back. */
+const FALLBACK_ANCHOR = "section";
 
 /**
  * Search controls shared by direct callers and the MCP adapter.
@@ -342,6 +339,9 @@ export class WikiRetrievalError extends Error {
  * Searchable representation of one authored wiki section.
  */
 interface SearchUnit {
+  /** Enclosing H1, for disambiguating short FAQ headings only. */
+  parentHeading: string;
+
   /**
    * Exact repository-relative page-and-heading reference.
    */
@@ -432,6 +432,9 @@ interface SearchPageContext {
  * One parsed Markdown heading and its complete descendant-bounded section.
  */
 interface ParsedHeadingSection {
+  /** Prose before the first child H2. Absent when this H1 has no H2. */
+  introduction?: string;
+
   /**
    * GitHub-compatible heading anchor, including duplicate suffixes.
    */
@@ -482,6 +485,9 @@ interface LocatedHeading {
  * One FTS result row ordered by SQLite's BM25 score.
  */
 type RankedSearchRow = {
+  /** The section itself connects the subject to the requested action. */
+  priority?: number;
+
   /**
    * One-based row identifier matching the search-unit array.
    */
@@ -542,8 +548,8 @@ export async function searchWiki(
 
   const scope = await resolveWikiSearchScope(root, request.workspace?.trim());
   if (scope.status === "workspace_required") return scope;
-  const terms = queryTerms(query);
-  if (!terms.length) {
+  const plan = planQuery(query, WIKI_RETRIEVAL_LIMITS.queryTerms);
+  if (!plan.match) {
     return scope.workspace
       ? {
           results: [],
@@ -562,7 +568,7 @@ export async function searchWiki(
     for (const page of await store.discoverPages()) {
       if (!isRetrievableWikiPage(page)) continue;
       const markdown = await store.readMarkdown(page);
-      units.push(...searchUnits(markdown, page, terms, wiki.id));
+      units.push(...searchUnits(markdown, page, plan.excerptTerms, wiki.id));
     }
   }
   if (!units.length) {
@@ -577,7 +583,7 @@ export async function searchWiki(
 
   const response = await rankSearchUnits(
     units,
-    terms,
+    plan,
     paths,
     limit,
     scope.workspace !== undefined,
@@ -598,7 +604,7 @@ export async function searchWiki(
  * produced it. Query terms are normalized words and remain bound SQL data.
  *
  * @param units - Searchable page sections.
- * @param terms - Normalized query terms.
+ * @param plan - Bound MATCH expression and corresponding field encoding.
  * @param paths - Normalized repository source hints.
  * @param limit - Maximum number of results to return.
  * @param includeWiki - Whether public results need linked wiki identities.
@@ -606,7 +612,7 @@ export async function searchWiki(
  */
 async function rankSearchUnits(
   units: SearchUnit[],
-  terms: readonly string[],
+  plan: SearchPlan,
   paths: readonly string[],
   limit: number,
   includeWiki: boolean,
@@ -620,32 +626,63 @@ async function rankSearchUnits(
     const insert = database.prepare(
       "INSERT INTO units(rowid, title, description, heading, prose, identifiers) VALUES (?, ?, ?, ?, ?, ?)",
     );
+    // Flush the FTS segment once per index. Closing this request's private
+    // database also rolls back an unfinished transaction if a write fails.
+    database.exec("BEGIN");
     units.forEach((unit, index) =>
       insert.run(
         index + 1,
-        unit.introductionOnly ? "" : normalizeSearchText(unit.title),
-        unit.introductionOnly ? "" : normalizeSearchText(unit.description),
-        normalizeSearchText(unit.heading),
-        normalizeSearchText(unit.prose),
-        unit.introductionOnly ? "" : normalizeSearchText(unit.identifiers),
+        unit.introductionOnly ? "" : indexText(unit.title, plan.kind),
+        unit.introductionOnly ? "" : indexText(unit.description, plan.kind),
+        indexText(unit.heading, plan.kind),
+        indexText(unit.prose, plan.kind),
+        unit.introductionOnly ? "" : indexText(unit.identifiers, plan.kind),
       ),
     );
 
-    // Only normalized word terms reach MATCH, and each is quoted as data.
-    const match = terms.map((term) => `"${term}"`).join(" OR ");
-    const ranked = database
-      .prepare(
-        "SELECT rowid, bm25(units, 8, 4, 6, 1, 3) AS score FROM units WHERE units MATCH ? ORDER BY score, rowid",
-      )
-      .all(match) as RankedSearchRow[];
-    const matchingRows = database.prepare(
-      "SELECT rowid FROM units WHERE units MATCH ?",
+    database.exec("COMMIT");
+
+    const rank = database.prepare(
+      "SELECT rowid, bm25(units, 8, 4, 6, 1, 3) AS score FROM units WHERE units MATCH ?",
     );
+    const ranked = rank.all(plan.match) as RankedSearchRow[];
+    const questionOnly = new Set<RankedSearchRow>();
+    if (plan.isQuestionOnly && !paths.length) {
+      const scores = new Map<number | bigint, number>();
+      if (plan.topic) {
+        for (const row of rank.all(plan.topic.match) as RankedSearchRow[]) {
+          scores.set(row.rowid, row.score);
+        }
+      }
+      const candidates = [];
+      for (const row of ranked) {
+        const unit = units[Number(row.rowid) - 1];
+        if (plan.isQuestionOnly(unit.heading, unit.prose)) {
+          questionOnly.add(row);
+        } else if (plan.topic) {
+          candidates.push({
+            row,
+            subject: scores.get(row.rowid) ?? 0,
+            evidence: plan.topic.inspect(unit),
+          });
+        }
+      }
+      // A short FAQ may have only the enclosing H1 as subject evidence.
+      if (scores.size || candidates.some(({ evidence }) => evidence.supported))
+        rankQuestions(candidates);
+    }
+    // Overlapping CJK windows are correlated. Counting each one as a
+    // distinct query word would outrank BM25 and over-reward long runs.
     const coverage = new Map<number, number>();
-    for (const term of terms) {
-      for (const row of matchingRows.all(`"${term}"`)) {
-        const rowid = Number(row.rowid);
-        coverage.set(rowid, (coverage.get(rowid) ?? 0) + 1);
+    if (plan.kind === "words") {
+      const matchingRows = database.prepare(
+        "SELECT rowid FROM units WHERE units MATCH ?",
+      );
+      for (const term of plan.excerptTerms) {
+        for (const row of matchingRows.all(quoteTerm(term))) {
+          const rowid = Number(row.rowid);
+          coverage.set(rowid, (coverage.get(rowid) ?? 0) + 1);
+        }
       }
     }
     const pathScores = units.map((unit) => pathMatchCount(unit, paths));
@@ -656,13 +693,17 @@ async function rankSearchUnits(
       return (
         pathScores[rightId - 1] - pathScores[leftId - 1] ||
         (coverage.get(rightId) ?? 0) - (coverage.get(leftId) ?? 0) ||
+        (right.priority ?? 0) - (left.priority ?? 0) ||
         left.score - right.score ||
         leftId - rightId
       );
     });
 
+    const ordered = questionOnly.size
+      ? balanceQuestionHeadings(ranked, questionOnly)
+      : ranked;
     return {
-      results: ranked
+      results: ordered
         .slice(0, limit)
         .map(({ rowid }) =>
           renderSearchResult(units[Number(rowid) - 1], includeWiki),
@@ -671,6 +712,87 @@ async function rankSearchUnits(
   } finally {
     database.close();
   }
+}
+
+/**
+ * Calibrate the question component only when comparable FAQ headings
+ * have supporting context. Keep unrelated question words as fallbacks.
+ */
+function rankQuestions(
+  candidates: readonly {
+    row: RankedSearchRow;
+    subject: number;
+    evidence: QuestionEvidence;
+  }[],
+): void {
+  let headings = 0;
+  let supported = false;
+  let connected = false;
+  let bestQuestion = 0;
+  let bestGuide = 0;
+  let exactSubject = false;
+  for (const { evidence } of candidates) {
+    exactSubject ||= evidence.namesSubject;
+    if (!evidence.asks) {
+      bestGuide = Math.max(bestGuide, evidence.overlap);
+      continue;
+    }
+    headings++;
+    supported ||= evidence.supported;
+    connected ||= evidence.connected;
+    bestQuestion = Math.max(bestQuestion, evidence.overlap);
+  }
+
+  const compete = headings > 1 && supported && connected && bestQuestion > 0;
+  const best = Math.max(bestQuestion, bestGuide);
+  for (const { row, subject, evidence } of candidates) {
+    // A shared fragment such as 微信 must not beat a stronger 企业微信 match
+    // solely because it occurs in a question heading.
+    if (
+      compete &&
+      bestQuestion >= bestGuide &&
+      evidence.connected &&
+      (!exactSubject || evidence.namesSubject)
+    )
+      row.priority = 1;
+    const keep =
+      compete && evidence.asks
+        ? evidence.overlap / best
+        : Number(evidence.supported);
+    if (keep === 1 || subject === row.score) continue;
+    // BM25 is additive. Keep the full topic score, retaining between a
+    // quarter and all of the marker and boundary contributions.
+    const weight = 0.25 + 0.75 * keep;
+    row.score = weight * row.score + (1 - weight) * subject;
+  }
+}
+
+/**
+ * Let one bare question heading through per other hit, in BM25 order.
+ * A FAQ may explain the answer without repeating the subject, so preserve
+ * the first one near the top and keep any remaining hits as fallbacks.
+ */
+function balanceQuestionHeadings(
+  rows: RankedSearchRow[],
+  questionOnly: ReadonlySet<RankedSearchRow>,
+): RankedSearchRow[] {
+  const ordered: RankedSearchRow[] = [];
+  const pending: RankedSearchRow[] = [];
+  let released = 0;
+  let otherHits = 0;
+  for (const row of rows) {
+    if (questionOnly.has(row)) {
+      pending.push(row);
+    } else {
+      ordered.push(row);
+      otherHits += 1;
+    }
+    if (released < otherHits && released < pending.length) {
+      ordered.push(pending[released]);
+      released += 1;
+    }
+  }
+  return ordered.concat(pending.slice(released));
 }
 
 /**
@@ -812,7 +934,7 @@ function wikiIdentity(wiki: WikiSearchIdentity): WikiSearchIdentity {
  * @param page - Canonical virtual page path.
  * @param terms - Normalized query terms used for excerpt selection.
  * @param wiki - Identity of the repository wiki supplying the page.
- * @returns Searchable introduction and H2 sections, or a page-level H1 fallback.
+ * @returns Searchable H2 sections and the introductions or standalone H1s that own them.
  */
 function searchUnits(
   markdown: string,
@@ -832,24 +954,6 @@ function searchUnits(
   const sourcePaths = sourceResources(fields).map(repositoryPathFromResource);
   const tokens = marked.lexer(body);
   const headings = headingSections(tokens);
-  const sections = headings.filter(
-    ({ depth, heading }) =>
-      depth === 2 &&
-      !/^(related (pages|reading|links)|see also|navigation)$/iu.test(
-        heading.trim(),
-      ),
-  );
-  const firstH1 = headings.find(({ depth }) => depth === 1);
-  const pageTokens = firstH1 ? marked.lexer(firstH1.raw) : [];
-  const introductionTokens = pageTokens.slice(
-    0,
-    firstLevelTwoIndex(pageTokens),
-  );
-  const introduction = introductionTokens
-    .filter((token) => token.type !== "heading")
-    .map((token) => token.raw)
-    .join("");
-
   const context: SearchPageContext = {
     relativePage,
     title,
@@ -859,22 +963,35 @@ function searchUnits(
     terms,
   };
 
-  if (sections.length) {
-    const units = sections.map((section) =>
-      createSearchUnit(section, context, wiki),
-    );
-    if (firstH1 && introduction.trim()) {
-      units.unshift({
-        ...createSearchUnit({ ...firstH1, raw: introduction }, context, wiki),
-        introductionOnly: true,
-      });
+  const units: SearchUnit[] = [];
+  let parentHeading = "";
+  for (const section of headings) {
+    if (section.depth === 1) {
+      parentHeading = section.heading.normalize("NFC");
+      // Never assign the entire page to its first H1. Reads stop at the next
+      // H1, so search must use the same boundaries even on pages without H2s.
+      if (section.introduction === undefined) {
+        units.push(createSearchUnit(section, context, wiki));
+      } else if (section.introduction) {
+        units.push({
+          ...createSearchUnit(
+            { ...section, raw: section.introduction },
+            context,
+            wiki,
+          ),
+          introductionOnly: true,
+        });
+      }
+    } else if (
+      section.depth === 2 &&
+      !/^(related (pages|reading|links)|see also|navigation)$/iu.test(
+        section.heading.trim(),
+      )
+    ) {
+      units.push(createSearchUnit(section, context, wiki, parentHeading));
     }
-    return units;
   }
-  if (firstH1) {
-    return [createSearchUnit({ ...firstH1, raw: body }, context, wiki)];
-  }
-  return [];
+  return units;
 }
 
 /**
@@ -883,14 +1000,17 @@ function searchUnits(
  * @param section - Parsed heading section.
  * @param context - Metadata shared by the page.
  * @param wiki - Identity of the repository wiki supplying the section.
+ * @param parentHeading - Owning H1 for a subsection.
  * @returns Searchable section representation.
  */
 function createSearchUnit(
   section: ParsedHeadingSection,
   context: SearchPageContext,
   wiki: string,
+  parentHeading = "",
 ): SearchUnit {
   return {
+    parentHeading,
     ref: `${context.relativePage}#${section.anchor}`,
     title: context.title,
     description: context.description,
@@ -939,29 +1059,46 @@ function headingSections(tokens: Token[]): ParsedHeadingSection[] {
       index,
     });
   }
-  // A symbol-only heading slugs to "", which read rejects; alias it without displacing any GitHub anchor.
-  const unaddressable = headings.find(({ anchor }) => !anchor);
-  if (unaddressable) {
-    let fallback = SYMBOL_ONLY_HEADING_ANCHOR;
-    for (let suffix = 1; taken.has(fallback); suffix += 1) {
-      fallback = `${SYMBOL_ONLY_HEADING_ANCHOR}-${suffix}`;
-    }
-    unaddressable.anchor = fallback;
+  // Reserve all existing slugs first, including the historical alias for
+  // an empty slug. A repaired multiline heading must not steal a valid ref.
+  let next = 0;
+  function assignAlias(heading: LocatedHeading): void {
+    let alias: string;
+    do {
+      alias = next ? `${FALLBACK_ANCHOR}-${next}` : FALLBACK_ANCHOR;
+      next++;
+    } while (taken.has(alias));
+    taken.add(alias);
+    heading.anchor = alias;
+  }
+  const empty = headings.find(({ anchor }) => !anchor);
+  if (empty) assignAlias(empty);
+  for (const heading of headings) {
+    if (!readableAnchor(heading.anchor)) assignAlias(heading);
   }
   return headings.map((heading) => {
     let end = heading.index + 1;
+    let firstH2: number | undefined;
     while (end < tokens.length) {
       const next = tokens[end];
-      if (
-        next?.type === "heading" &&
-        (next as Tokens.Heading).depth <= heading.depth
-      ) {
-        break;
+      if (next?.type === "heading") {
+        const depth = (next as Tokens.Heading).depth;
+        if (depth <= heading.depth) break;
+        if (depth === 2) firstH2 ??= end;
       }
       end += 1;
     }
     return {
       anchor: heading.anchor,
+      introduction:
+        firstH2 === undefined
+          ? undefined
+          : tokens
+              .slice(heading.index + 1, firstH2)
+              .filter((token) => token.type !== "heading")
+              .map((token) => token.raw)
+              .join("")
+              .trim(),
       depth: heading.depth,
       heading: heading.heading,
       raw: tokens
@@ -974,24 +1111,10 @@ function headingSections(tokens: Token[]): ParsedHeadingSection[] {
 }
 
 /**
- * Finds the first H2 token that begins independently searchable content.
- *
- * @param tokens - Tokenized Markdown page body.
- * @returns H2 token index, or the token count when no H2 exists.
- */
-function firstLevelTwoIndex(tokens: Token[]): number {
-  const index = tokens.findIndex(
-    (token) =>
-      token.type === "heading" && (token as Tokens.Heading).depth === 2,
-  );
-  return index === -1 ? tokens.length : index;
-}
-
-/**
  * Selects and compacts the section block matching the most query terms.
  *
  * @param raw - Complete raw section Markdown.
- * @param terms - Normalized query terms.
+ * @param terms - Readable query terms before CJK window encoding.
  * @returns Bounded plain-text excerpt.
  */
 function relevantExcerpt(raw: string, terms: readonly string[]): string {
@@ -999,16 +1122,16 @@ function relevantExcerpt(raw: string, terms: readonly string[]): string {
     .lexer(raw)
     .filter((token) => token.type !== "heading" && token.raw.trim());
   const best = blocks
-    .map((block, index) => ({
-      block,
-      index,
-      score: terms.reduce(
-        (score, term) =>
-          score +
-          (normalizeSearchText(block.raw).toLowerCase().includes(term) ? 1 : 0),
+    .map((block, index) => {
+      const text = normalizeSearchText(
+        block.raw.normalize("NFC"),
+      ).toLowerCase();
+      const score = terms.reduce(
+        (sum, term) => sum + Number(text.includes(term)),
         0,
-      ),
-    }))
+      );
+      return { block, index, score };
+    })
     .sort(
       (left, right) => right.score - left.score || left.index - right.index,
     )[0]?.block.raw;
@@ -1025,43 +1148,12 @@ function relevantExcerpt(raw: string, terms: readonly string[]): string {
     WIKI_RETRIEVAL_LIMITS.excerptCharacters + 1,
   );
   const boundary = shortened.lastIndexOf(" ");
-  return `${shortened.slice(
-    0,
-    boundary > 0 ? boundary : WIKI_RETRIEVAL_LIMITS.excerptCharacters,
-  )}…`;
-}
-
-/**
- * Extracts distinct bounded search terms while dropping low-signal words.
- *
- * Stop words remain usable when a query contains no more specific terms.
- *
- * @param query - Validated natural-language search query.
- * @returns Normalized terms safe to quote as FTS data.
- */
-function queryTerms(query: string): string[] {
-  const all = [
-    ...new Set(
-      normalizeSearchText(query)
-        .toLowerCase()
-        .match(/[\p{L}\p{N}_]+/gu) ?? [],
-    ),
-  ].slice(0, WIKI_RETRIEVAL_LIMITS.queryTerms);
-  const meaningful = all.filter((term) => !STOP_WORDS.has(term));
-  return meaningful.length ? meaningful : all;
-}
-
-/**
- * Retains exact text while adding searchable camel-case and path components.
- *
- * @param text - Raw title, prose, or identifier text.
- * @returns Text containing both original and split token forms.
- */
-function normalizeSearchText(text: string): string {
-  return `${text} ${text
-    .replace(/([\p{Ll}\d])([\p{Lu}])/gu, "$1 $2")
-    .replace(/([\p{Lu}])([\p{Lu}][\p{Ll}])/gu, "$1 $2")
-    .replace(/[_./:#-]+/gu, " ")}`;
+  const cut = boundary > 0 ? boundary : WIKI_RETRIEVAL_LIMITS.excerptCharacters;
+  // Keep the UTF-16 budget without emitting half of a supplementary character.
+  const splitsPair =
+    /[\uD800-\uDBFF]/.test(compact[cut - 1]) &&
+    /[\uDC00-\uDFFF]/.test(compact[cut]);
+  return `${compact.slice(0, splitsPair ? cut - 1 : cut)}…`;
 }
 
 /**
@@ -1176,6 +1268,18 @@ function pathMatchCount(
   ).length;
 }
 
+/** A generated anchor must survive the read API unchanged. */
+function readableAnchor(value: string): boolean {
+  return (
+    value.length > 0 &&
+    value === value.trim() &&
+    value.length <= WIKI_RETRIEVAL_LIMITS.sectionAnchorCharacters &&
+    !value.includes("#") &&
+    !value.includes("/") &&
+    ![...value].some((character) => character < " ")
+  );
+}
+
 /**
  * Normalizes one heading anchor selected from a search reference.
  *
@@ -1185,13 +1289,7 @@ function pathMatchCount(
  */
 function normalizeSectionAnchor(value: string): string {
   const normalized = value.trim().replace(/^#/u, "");
-  if (
-    !normalized ||
-    normalized.length > WIKI_RETRIEVAL_LIMITS.sectionAnchorCharacters ||
-    normalized.includes("#") ||
-    normalized.includes("/") ||
-    [...normalized].some((character) => character < " ")
-  ) {
+  if (!readableAnchor(normalized)) {
     throw new WikiRetrievalError(
       "Sections must be heading anchors without a page path.",
     );

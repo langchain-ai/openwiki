@@ -1,0 +1,20 @@
+01|zh|limit 参数|limit 搜索 条数|搜索limit默认和最大分别是多少？|不填limit会给多少，最多能拿几条？
+02|ko|porter unicode61|FTS5 토크나이저|FTS5에서 어떤 분석기를 사용하나요?|SQLite의 문서 단어 분리 설정을 알고 싶어요
+03|zh|paths 提示|BM25 路径 优先|paths会把不匹配的文档排除吗？|指定文件之后其他候选还能进Top结果吗？
+06|ko|FTS5 색인|Markdown 색인 최신성|FTS5는 언제 닫히고 왜 그렇게 하나요?|Markdown을 고친 뒤 낡은 색인을 어떻게 피하나요?
+07|zh|openwiki_read 要求|openwiki_read 锚点 上限|openwiki_read能传几个章节？|一次read能给空列表或者二十一个引用吗？
+08|ko|openwiki_read는|openwiki_read 반환 순서|openwiki_read에서 섹션 순서는 어떻게 정하나요?|read를 호출할 때 마지막 부분을 먼저 받을 수 있나요?
+09|zh|数字后缀 -1|heading 锚点 冲突|重复heading的slug遇到冲突怎么编号？|同名标题的anchor被占用了会怎样？
+12|ko|includeProvenance 값|Claim 출처 최신성|Claim의 출처를 받는 옵션과 한계는 무엇인가요?|API로 근거를 가져오면 내용도 검증된 건가요?
+13|zh|设置 OPENWIKI_CONFIG_DIR|OPENWIKI_CONFIG_DIR 注册表|workspace注册信息放在哪，怎么改？|能用环境变量重定向link的存储位置吗？
+14|ko|workspace_required가|workspace_required 선택|workspace_required가 뜨는 이유는 뭔가요?|여러 workspace에 속한 경우 어느 그룹을 먼저 물어보나요?
+15|zh|workspace clear|workspace 清除 活动|如何清掉保存的workspace选择？|CLI里怎么取消默认组？
+18|ko|openwiki_list_wikis로|openwiki_list_workspaces 구성원|wiki 소속과 workspace 구성원은 어떤 도구로 찾나요?|MCP에서 한 저장소와 같은 그룹에 든 다른 저장소를 나열하려면요?
+19|zh|环回地址 127.0.0.1|visualize 监听 地址|visualize默认绑定哪个IP？|局域网里的同事能打开我的graph预览吗？
+20|ko|visualize에|visualize 브라우저 실행|visualize에서 브라우저를 열지 않으려면요?|CLI로 그래프만 실행하는 옵션은 무엇인가요?
+21|zh|--export docs/site|visualize 静态 导出|怎么用visualize导出静态文件？|GitHub Pages发布图谱需要哪个命令？
+24|ko|graph.json을|graph.json 로컬 갱신|로컬과 export 모드에서 파일 수정이 바로 보이나요?|live reload가 두 뷰어에서 어떻게 다른가요?
+25|zh|INSTRUCTIONS.md 指定|INSTRUCTIONS.md 范围|生成Wiki时优先级写在哪才不会被覆盖？|想让每次run都沿用同一套要求怎么办？
+26|ko|.openwikiignore를|.openwikiignore 경로|어디에 glob 패턴을 넣어 폴더를 제외하나요?|CLI가 소스 디렉터리 하나를 읽지 않게 하려면요?
+27|zh|Claim 的版本化|Claim 证据 文件|Claim的依据存在哪个目录？|Markdown旁边的证据文件在哪里？
+30|ko|Markdown을|Markdown 변경 실행 기록|변경이 없는 update에서 생략하는 작업과 기록 파일은 무엇인가요?|모델을 안 부른 run도 어디에 흔적을 남기나요?

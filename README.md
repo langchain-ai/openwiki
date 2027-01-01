@@ -132,6 +132,8 @@ relevant sections.
 
 `openwiki_search` finds compact, ranked results; `openwiki_read` retrieves the complete sections your agent selects. Agents are guided to use retrieval for concrete questions, read relevant sections, and stop once grounded. It is optional context, not a routine step at the start of every task.
 
+Search can match Chinese, Japanese, and Korean keywords inside continuous text. For example, `借阅` matches `图书借阅管理系统`, and `Redis` matches `使用Redis缓存`. Use `Redis缓存` to require both terms or `Redis 缓存` to find sections matching either term. Usage queries such as `parseData用法`, `parseDataの使い方`, and `parseData사용법` can also match a section that names `parseData` in its heading.
+
 These tools are local, read-only, and model-free: they do not start a generation run or make their own model calls. `openwiki_list_workspaces` and `openwiki_list_wikis` provide discovery when repositories are linked.
 
 ## Create wiki workspaces
