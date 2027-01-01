@@ -688,12 +688,6 @@ async function runOpenWikiAgentCore(
       ? `checkpointer=${formatUrlDebugValue(checkpointTarget.connString)}`
       : "checkpointer=memory",
   );
-  prunePersistentCheckpointHistory(
-    checkpointTarget,
-    checkpointer,
-    undefined,
-    options,
-  );
   const agent = inStageSync(
     "build",
     () =>
@@ -753,6 +747,9 @@ async function runOpenWikiAgentCore(
         },
         streamMode: [...streamModes],
         subgraphs: true,
+        // Nothing resumes a run halfway, and a killed process would leave every
+        // saved step in the database.
+        durability: "exit",
       }),
     { errorClass: "build_error", errorDetail: "stream_open" },
   );
@@ -967,109 +964,56 @@ async function prepareCheckpointDirectory(filePath: string): Promise<void> {
   await chmodIfExists(checkpointDir, 0o700);
 }
 
-function hasCheckpointTables(checkpointer: SqliteSaver): boolean {
-  return (
-    checkpointer.db
-      .prepare(
-        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'checkpoints'",
-      )
-      .get() !== undefined
-  );
-}
-
 // SqliteSaver.put() only ever inserts new checkpoint rows; nothing in the
 // checkpointer itself prunes older ones. A chat session reuses the same
-// thread_id for every turn, so the sqlite file grows by a full state
-// snapshot on every graph step for as long as the session runs. OpenWiki
+// thread_id for every turn, so without this the sqlite file would grow with
+// every answer for as long as the session runs. OpenWiki
 // never resumes a chat turn from anything but the latest checkpoint, so
 // history beyond that is pure waste and safe to discard here.
-//
-// When threadId is provided, prunes only checkpoints for that thread. When
-// omitted, prunes across all threads to reclaim rows left behind by killed
-// or crashed runs (issue #1029).
 export function pruneCheckpointHistory(
   checkpointer: SqliteSaver,
-  threadId?: string,
+  threadId: string,
 ): void {
-  if (!hasCheckpointTables(checkpointer)) {
-    return;
-  }
-
-  if (threadId !== undefined) {
-    const prune = checkpointer.db.transaction((id: string) => {
-      checkpointer.db
-        .prepare(
-          `DELETE FROM checkpoints
-           WHERE thread_id = ?
-             AND (checkpoint_ns, checkpoint_id) NOT IN (
-               SELECT checkpoint_ns, checkpoint_id FROM (
-                 SELECT checkpoint_ns, checkpoint_id,
-                        ROW_NUMBER() OVER (
-                          PARTITION BY checkpoint_ns ORDER BY checkpoint_id DESC
-                        ) AS rank
-                 FROM checkpoints
-                 WHERE thread_id = ?
-               )
-               WHERE rank = 1
-             )`,
-        )
-        .run(id, id);
-
-      checkpointer.db
-        .prepare(
-          `DELETE FROM writes
-           WHERE thread_id = ?
-             AND (checkpoint_ns, checkpoint_id) NOT IN (
-               SELECT checkpoint_ns, checkpoint_id FROM checkpoints WHERE thread_id = ?
-               UNION
-               SELECT checkpoint_ns, parent_checkpoint_id FROM checkpoints
-               WHERE thread_id = ? AND parent_checkpoint_id IS NOT NULL
-             )`,
-        )
-        .run(id, id, id);
-    });
-
-    prune(threadId);
-    return;
-  }
-
-  const pruneAll = checkpointer.db.transaction(() => {
+  const prune = checkpointer.db.transaction((id: string) => {
     checkpointer.db
       .prepare(
         `DELETE FROM checkpoints
-         WHERE (thread_id, checkpoint_ns, checkpoint_id) NOT IN (
-           SELECT thread_id, checkpoint_ns, checkpoint_id FROM (
-             SELECT thread_id, checkpoint_ns, checkpoint_id,
-                    ROW_NUMBER() OVER (
-                      PARTITION BY thread_id, checkpoint_ns ORDER BY checkpoint_id DESC
-                    ) AS rank
-             FROM checkpoints
-           )
-           WHERE rank = 1
-         )`,
+         WHERE thread_id = ?
+           AND (checkpoint_ns, checkpoint_id) NOT IN (
+             SELECT checkpoint_ns, checkpoint_id FROM (
+               SELECT checkpoint_ns, checkpoint_id,
+                      ROW_NUMBER() OVER (
+                        PARTITION BY checkpoint_ns ORDER BY checkpoint_id DESC
+                      ) AS rank
+               FROM checkpoints
+               WHERE thread_id = ?
+             )
+             WHERE rank = 1
+           )`,
       )
-      .run();
+      .run(id, id);
 
     checkpointer.db
       .prepare(
         `DELETE FROM writes
-         WHERE (thread_id, checkpoint_ns, checkpoint_id) NOT IN (
-           SELECT thread_id, checkpoint_ns, checkpoint_id FROM checkpoints
-           UNION
-           SELECT thread_id, checkpoint_ns, parent_checkpoint_id FROM checkpoints
-           WHERE parent_checkpoint_id IS NOT NULL
-         )`,
+         WHERE thread_id = ?
+           AND (checkpoint_ns, checkpoint_id) NOT IN (
+             SELECT checkpoint_ns, checkpoint_id FROM checkpoints WHERE thread_id = ?
+             UNION
+             SELECT checkpoint_ns, parent_checkpoint_id FROM checkpoints
+             WHERE thread_id = ? AND parent_checkpoint_id IS NOT NULL
+           )`,
       )
-      .run();
+      .run(id, id, id);
   });
 
-  pruneAll();
+  prune(threadId);
 }
 
 function prunePersistentCheckpointHistory(
   checkpointTarget: CheckpointTarget,
   checkpointer: SqliteSaver,
-  threadId: string | undefined,
+  threadId: string,
   options: OpenWikiRunOptions,
 ): void {
   if (!checkpointTarget.persistent) {
@@ -1078,10 +1022,7 @@ function prunePersistentCheckpointHistory(
 
   try {
     pruneCheckpointHistory(checkpointer, threadId);
-    emitDebug(
-      options,
-      threadId ? "checkpoint.pruned" : "checkpoint.pruned mode=all",
-    );
+    emitDebug(options, "checkpoint.pruned");
   } catch {
     emitDebug(options, "checkpoint.pruneFailed");
   }
