@@ -103,6 +103,7 @@ describe("formatEnv", () => {
     const formatted = formatEnv({
       ZZZ_CUSTOM: "z",
       AAA_CUSTOM: "a",
+      GREENPT_API_KEY: "g",
       NEBIUS_API_KEY: "n",
       OPENWIKI_PROVIDER_RETRY_ATTEMPTS: "3",
       OPENWIKI_PROVIDER: "anthropic",
@@ -118,6 +119,7 @@ describe("formatEnv", () => {
     // GOOGLE_CLOUD_PROJECT before PROVIDER), and the two unknown keys follow,
     // sorted.
     expect(keys).toEqual([
+      "GREENPT_API_KEY",
       "NEBIUS_API_KEY",
       "ANTHROPIC_API_KEY",
       "GOOGLE_CLOUD_PROJECT",

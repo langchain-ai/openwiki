@@ -142,6 +142,29 @@ describe("normalizeProvider / isValidProvider", () => {
   });
 });
 
+describe("GreenPT", () => {
+  test("selects the EU endpoint and exposes the two bare model IDs", () => {
+    expect(resolveConfiguredProvider({ GREENPT_API_KEY: "test" })).toBe(
+      "greenpt",
+    );
+    expect(
+      resolveConfiguredProvider({
+        GREENPT_API_KEY: "test",
+        OPENWIKI_PROVIDER: "anthropic",
+      }),
+    ).toBe("anthropic");
+    expect(getMissingProviderEnvKey("greenpt", {})).toBe("GREENPT_API_KEY");
+    expect(resolveProviderBaseUrl("greenpt", {})).toBe(
+      "https://api.greenpt.ai/v1",
+    );
+    expect(getDefaultModelId("greenpt")).toBe("deepseek-v4.1-flash-1214");
+    expect(getProviderModelOptions("greenpt").map(({ id }) => id)).toEqual([
+      "deepseek-v4.1-flash-1214",
+      "glm-5.4",
+    ]);
+  });
+});
+
 describe("resolveConfiguredProvider", () => {
   test("honors an explicit OPENWIKI_PROVIDER", () => {
     expect(resolveConfiguredProvider({ OPENWIKI_PROVIDER: "anthropic" })).toBe(
