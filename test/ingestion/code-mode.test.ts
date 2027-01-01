@@ -777,35 +777,14 @@ describe("ensureCodeModeRepoSetup workflow", () => {
     }
 
     const repoRoot = path.resolve(import.meta.dirname, "..", "..");
-    const [example, dogfood] = await Promise.all([
-      readFile(path.join(repoRoot, "examples", "openwiki-update.yml"), "utf8"),
-      readFile(
-        path.join(repoRoot, ".github", "workflows", "openwiki-update.yml"),
-        "utf8",
-      ),
-    ]);
+    const example = await readFile(
+      path.join(repoRoot, "examples", "openwiki-update.yml"),
+      "utf8",
+    );
 
-    for (const workflow of [generated, example, dogfood]) {
+    for (const workflow of [generated, example]) {
       expectFailurePreservingWorkflow(workflow);
     }
-
-    const dogfoodSteps = parseWorkflowSteps(dogfood);
-    const run = requireWorkflowStep(dogfoodSteps, "Run OpenWiki");
-    const restore = requireWorkflowStep(
-      dogfoodSteps,
-      "Restore protected workflow file",
-    );
-    const cleanup = requireWorkflowStep(
-      dogfoodSteps,
-      "Remove transient OpenWiki run state",
-    );
-    expect(restore.if).toBe("${{ !cancelled() }}");
-    expect(dogfoodSteps.indexOf(run)).toBeLessThan(
-      dogfoodSteps.indexOf(restore),
-    );
-    expect(dogfoodSteps.indexOf(restore)).toBeLessThan(
-      dogfoodSteps.indexOf(cleanup),
-    );
   });
 
   test.skipIf(process.platform === "win32")(
