@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -16,6 +17,14 @@ import type { ChatResult } from "@langchain/core/outputs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { OpenWikiLocalShellBackend } from "../../src/agent/docs-only-backend.ts";
 import { runNativeRepositoryGeneration } from "../../src/agent/repository-runner.ts";
+import type { RepositoryGenerationProgressEvent } from "../../src/agent/types.ts";
+import { appendRunLogEvent } from "../../src/cli/run-log/reducer.ts";
+import {
+  findRunSummary,
+  formatRunCompletionTitle,
+} from "../../src/cli/run-log/summary.ts";
+import type { RunLogItem } from "../../src/cli/run-log/types.ts";
+import { prepareRepositoryWikiLocation } from "../../src/repository-wiki/preparation.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -181,15 +190,30 @@ describe("repository worker recovery against ReactAgent", () => {
       new AIMessage({ content: "Page submitted.", tool_calls: [] }),
     ]);
 
+    let finalizing: RepositoryGenerationProgressEvent | undefined;
     const result = await runNativeRepositoryGeneration({
       root,
       mode: "init",
       language: "en",
       modelId: "scripted-model",
       model,
+      onEvent: (event) => {
+        if (
+          event.type === "repository_progress" &&
+          event.stage === "finalizing"
+        ) {
+          finalizing = event;
+        }
+      },
     });
 
     expect(result).toEqual({ skipped: false });
+    expect(finalizing).toEqual({
+      type: "repository_progress",
+      stage: "finalizing",
+      resumed: false,
+      pageCount: 1,
+    });
     expect(model.recordedMessages).toHaveLength(9);
     expect(model.recordedMessages[6]?.at(-1)?.text).toContain(
       "without calling submit_page",
@@ -227,6 +251,131 @@ describe("repository worker recovery against ReactAgent", () => {
       },
       id,
     );
+
+  test.each([
+    {
+      requestedDirectory: undefined,
+      submitQuickstart: false,
+      title: "Generated 0 OpenWiki pages in 3s (3 skipped)",
+    },
+    {
+      requestedDirectory: "docs/wiki",
+      submitQuickstart: true,
+      title: "Generated 1 OpenWiki page in 3s (2 skipped)",
+    },
+  ])(
+    "reports '$title' after rolling back drafts",
+    async ({ requestedDirectory, submitQuickstart, title }) => {
+      vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "10");
+      const root = await createTempGitRepo();
+      tempDirs.push(root);
+      const { location } = await prepareRepositoryWikiLocation(root, {
+        mode: "init",
+        requestedDirectory,
+      });
+      const quickstart = `/${location.directory}/quickstart.md`;
+      const topicPages = [
+        `/${location.directory}/draft guide.md`,
+        `/${location.directory}/worker_notes.md`,
+      ];
+      const pages = [...topicPages, quickstart];
+      const skippedPages = submitQuickstart ? topicPages : pages;
+      const writeDraft = (filePath: string, id: string) =>
+        call(
+          "write_file",
+          {
+            file_path: filePath,
+            content:
+              "---\ntitle: Worker draft\ndescription: Fixture page\ntype: guide\n---\n\n# Worker draft\n",
+          },
+          id,
+        );
+      const abandonDrafts = skippedPages.flatMap((filePath, index) => [
+        writeDraft(filePath, `draft-${index}-1`),
+        new AIMessage("Leaving this draft unsubmitted."),
+        writeDraft(filePath, `draft-${index}-2`),
+        new AIMessage("Leaving this draft unsubmitted again."),
+      ]);
+      const model = new ScriptedToolCallingModel([
+        call("submit_plan", {
+          pages: pages.map((filePath) => ({
+            path: filePath,
+            title: path.basename(filePath),
+            purpose: "Document this repository.",
+          })),
+        }),
+        new AIMessage("Plan accepted."),
+        ...abandonDrafts,
+        ...(submitQuickstart
+          ? [
+              writeDraft(quickstart, "write-quickstart"),
+              submit("submit-quickstart"),
+              new AIMessage("Page submitted."),
+            ]
+          : []),
+      ]);
+
+      let log: RunLogItem[] = [];
+      let draftsBeforeFinalizing: string[] | undefined;
+      const observedWrites: string[] = [];
+      const ref = { current: 0 };
+      await runNativeRepositoryGeneration({
+        root,
+        mode: "init",
+        wikiLocation: location,
+        modelId: "scripted-model",
+        model,
+        onEvent: (event) => {
+          if (
+            event.type === "tool_end" &&
+            event.name === "write_file" &&
+            event.status === "finished" &&
+            event.page &&
+            existsSync(path.join(root, event.page))
+          ) {
+            observedWrites.push(event.page);
+          }
+          if (
+            event.type === "repository_progress" &&
+            event.stage === "finalizing"
+          ) {
+            draftsBeforeFinalizing = findRunSummary(log)?.writtenPaths;
+          }
+          log = appendRunLogEvent(log, event, ref, location.directory);
+        },
+      });
+
+      expect(observedWrites).toEqual([
+        ...skippedPages.flatMap((filePath) => [filePath, filePath]),
+        ...(submitQuickstart ? [quickstart] : []),
+      ]);
+      expect(draftsBeforeFinalizing).toEqual(
+        pages.map((filePath) => filePath.slice(1)),
+      );
+      expect(findRunSummary(log)?.writtenPaths).toEqual(
+        submitQuickstart ? [quickstart.slice(1)] : [],
+      );
+      expect(
+        log.find((item) => item.type === "repository_progress")?.skippedPages,
+      ).toEqual(skippedPages.map((filePath) => filePath.slice(1)));
+      expect(formatRunCompletionTitle("init", log, 3_000)).toBe(title);
+      const notices = log.filter((item) => item.type === "notice");
+      expect(notices).toHaveLength(skippedPages.length);
+      for (const [index, filePath] of skippedPages.entries()) {
+        expect(notices[index]?.content).toContain(
+          `${filePath} was restored after its worker exited without submitting.`,
+        );
+        await expect(readFile(path.join(root, filePath))).rejects.toMatchObject(
+          { code: "ENOENT" },
+        );
+      }
+      if (submitQuickstart) {
+        expect(await readFile(path.join(root, quickstart), "utf8")).toContain(
+          "# Worker draft",
+        );
+      }
+    },
+  );
 
   async function runResearch(
     research: AIMessage[],

@@ -1,5 +1,6 @@
 import type { OpenWikiCommand } from "../../agent/types.js";
 import { formatCount } from "../format.js";
+import { findRepositoryProgress } from "./progress.js";
 import type { RunLogItem, RunToolLogItem } from "./types.js";
 
 /**
@@ -133,18 +134,20 @@ export function formatRunCompletionTitle(
   }
 
   const pageCount = findRunSummary(log)?.writtenPaths?.length ?? 0;
+  const skippedCount = findRepositoryProgress(log)?.skippedPages?.length ?? 0;
+  const skippedSuffix = skippedCount > 0 ? ` (${skippedCount} skipped)` : "";
   const duration = formatRunDuration(durationMs);
 
-  if (command === "update" && pageCount === 0) {
+  if (command === "update" && pageCount === 0 && skippedCount === 0) {
     return `OpenWiki is up to date in ${duration}`;
   }
 
   if (command === "update") {
-    return `Updated ${formatCount(pageCount, "OpenWiki page", "OpenWiki pages")} in ${duration}`;
+    return `Updated ${formatCount(pageCount, "OpenWiki page", "OpenWiki pages")} in ${duration}${skippedSuffix}`;
   }
 
   if (command === "init") {
-    return `Generated ${formatCount(pageCount, "OpenWiki page", "OpenWiki pages")} in ${duration}`;
+    return `Generated ${formatCount(pageCount, "OpenWiki page", "OpenWiki pages")} in ${duration}${skippedSuffix}`;
   }
 
   return `Completed openwiki ${command} in ${duration}`;

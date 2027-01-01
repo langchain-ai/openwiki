@@ -128,6 +128,7 @@ export function RunView({
 }: RunViewProps) {
   const summary = findRunSummary(log);
   const repositoryProgress = findRepositoryProgress(log);
+  const incomplete = Boolean(repositoryProgress?.skippedPages?.length);
   const activities = log.filter((item) => item.type === "activity");
   const debugItems = log.filter((item) => item.type === "debug");
 
@@ -137,14 +138,24 @@ export function RunView({
         compact
         modelId={modelId}
         showLogo={false}
-        subtitle={done ? "Run complete" : "Agent running"}
+        subtitle={
+          done
+            ? incomplete
+              ? "Run incomplete"
+              : "Run complete"
+            : "Agent running"
+        }
       />
       {message ? <PromptBlock message={message} /> : null}
       <Box flexDirection="column" marginBottom={1}>
         <Text>
           {done ? (
             <>
-              <Text color="green">✓ </Text>
+              {incomplete ? (
+                <Text color="yellow">! </Text>
+              ) : (
+                <Text color="green">✓ </Text>
+              )}
               <Text bold>
                 {formatRunCompletionTitle(command, log, durationMs)}
               </Text>
@@ -238,8 +249,8 @@ interface CompletedRunDetailsProps {
 }
 
 /**
- * Renders written pages, aggregate counts, diagnostics, and the final assistant
- * response for a completed run.
+ * Renders written pages, aggregate counts, diagnostics, notices, and the final
+ * assistant response for a completed run.
  */
 export function CompletedRunDetails({
   command,
@@ -249,6 +260,7 @@ export function CompletedRunDetails({
   const repositoryProgress = findRepositoryProgress(log);
   const assistantText = log.find((item) => item.type === "text");
   const debugItems = log.filter((item) => item.type === "debug");
+  const notices = log.filter((item) => item.type === "notice");
   const writtenPaths = summary?.writtenPaths ?? [];
   const visiblePaths = writtenPaths.slice(0, MAX_COMPLETED_PATHS);
   const hiddenPathCount = writtenPaths.length - visiblePaths.length;
@@ -281,10 +293,31 @@ export function CompletedRunDetails({
           </Text>
         </Box>
       ) : null}
+      {notices.length > 0 ? (
+        <Box
+          flexDirection="column"
+          marginTop={
+            summaryText ||
+            writtenPaths.length > 0 ||
+            debugItems.length > 0 ||
+            repositoryProgress?.stage === "noop"
+              ? 1
+              : 0
+          }
+        >
+          {notices.map((item) => (
+            <Text color="yellow" key={item.id}>
+              {item.content}
+            </Text>
+          ))}
+        </Box>
+      ) : null}
       {assistantText ? (
         <Box
           flexDirection="column"
-          marginTop={summaryText || writtenPaths.length > 0 ? 1 : 0}
+          marginTop={
+            summaryText || writtenPaths.length > 0 || notices.length > 0 ? 1 : 0
+          }
         >
           <MarkdownText markdown={assistantText.content.trim()} />
         </Box>

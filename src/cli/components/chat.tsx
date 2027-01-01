@@ -52,6 +52,7 @@ import type {
   SlashCommandOption,
 } from "../input/types.js";
 import { formatCwd } from "../format.js";
+import { findRepositoryProgress } from "../run-log/progress.js";
 import { formatRunCompletionTitle } from "../run-log/summary.js";
 import { InputCursor, MenuRow, PromptBlock } from "./primitives.js";
 import { CompletedRunDetails } from "./run-view.js";
@@ -71,7 +72,11 @@ export function ChatHistory({ runs }: { runs: CompletedRun[] }) {
         <Box flexDirection="column" key={run.id} marginBottom={1}>
           {run.message ? <PromptBlock message={run.message} /> : null}
           <Text>
-            <Text color="green">✓ </Text>
+            {findRepositoryProgress(run.log)?.skippedPages?.length ? (
+              <Text color="yellow">! </Text>
+            ) : (
+              <Text color="green">✓ </Text>
+            )}
             <Text bold>
               {formatRunCompletionTitle(run.command, run.log, run.durationMs)}
             </Text>{" "}

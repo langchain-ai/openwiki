@@ -190,6 +190,55 @@ describe("RunView", () => {
     unmount();
   });
 
+  test.each([
+    ["init", [], "Generated 0 OpenWiki pages in 3s (2 skipped)"],
+    ["update", ["docs/kept.md"], "Updated 1 OpenWiki page in 3s (2 skipped)"],
+  ] as const)(
+    "renders an incomplete %s with every rollback notice",
+    (command, writtenPaths, title) => {
+      const skippedPages = ["docs/_setup_ guide.md", "docs/quickstart.md"];
+      const warnings = [
+        `/${skippedPages[0]} was rolled back.`,
+        `/${skippedPages[1]} was skipped (OPENWIKI_MAX_PAGE_MODEL_CALLS).`,
+      ];
+      const log: RunLogItem[] = [
+        {
+          id: 1,
+          type: "repository_progress",
+          stage: "finalizing",
+          skippedPages,
+        },
+        {
+          id: 2,
+          type: "tool",
+          status: "done",
+          content: "3 writes",
+          writeCount: 3,
+          writtenPaths: [...writtenPaths],
+        },
+        { id: 3, type: "notice", content: warnings[0] },
+        { id: 4, type: "notice", content: warnings[1] },
+      ];
+
+      const { lastFrame, unmount } = render(
+        <RunView command={command} done durationMs={3_000} log={log} />,
+      );
+      const frame = plain(lastFrame());
+      const lines = frame.split("\n").map((line) => line.trim());
+
+      expect(frame).toContain("Run incomplete");
+      expect(frame).toContain(`! ${title}`);
+      expect(frame).not.toContain("✓");
+      for (const path of writtenPaths) expect(lines).toContain(path);
+      for (const path of skippedPages) expect(lines).not.toContain(path);
+      const firstWarningIndex = lines.indexOf(warnings[0]);
+      expect(firstWarningIndex).toBeGreaterThan(0);
+      expect(lines[firstWarningIndex - 1]).toBe("");
+      expect(lines[firstWarningIndex + 1]).toBe(warnings[1]);
+      unmount();
+    },
+  );
+
   test("shows a stable preparation state while a live run has no activity", () => {
     const { lastFrame, unmount } = render(
       <RunView command="update" log={[]} />,

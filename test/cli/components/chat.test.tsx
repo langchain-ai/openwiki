@@ -68,9 +68,40 @@ describe("ChatHistory", () => {
     const frame = plain(lastFrame());
 
     expect(frame).toContain("seed the wiki");
-    expect(frame).toContain("Generated 5 OpenWiki pages in 2s");
+    expect(frame).toContain("✓ Generated 5 OpenWiki pages in 2s");
     expect(frame).toContain("· opus (effort: max)");
     expect(frame).toContain("Wrote 5 pages.");
+  });
+
+  test("shows the incomplete marker and rollback notice in scrollback", () => {
+    const runs: CompletedRun[] = [
+      {
+        id: 2,
+        command: "update",
+        durationMs: 1_000,
+        log: [
+          {
+            id: 1,
+            type: "repository_progress",
+            stage: "finalizing",
+            skippedPages: ["openwiki/_guide_.md"],
+          },
+          {
+            id: 2,
+            type: "notice",
+            content: "/openwiki/_guide_.md was restored.",
+          },
+        ],
+        message: null,
+        reasoningEffort: null,
+        result: { command: "update", model: "sonnet" },
+      },
+    ];
+
+    const frame = plain(render(<ChatHistory runs={runs} />).lastFrame());
+
+    expect(frame).toContain("! Updated 0 OpenWiki pages in 1s (1 skipped)");
+    expect(frame).toContain("/openwiki/_guide_.md was restored.");
   });
 
   test("shows a placeholder when a run captured no output", () => {

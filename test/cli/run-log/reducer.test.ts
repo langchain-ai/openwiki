@@ -77,6 +77,48 @@ describe("appendRunLogEvent text handling", () => {
 
     expect(log.some((item) => item.type === "text")).toBe(false);
   });
+
+  test("keeps each persistent notice through later tool starts", () => {
+    const ref = idRef();
+    const events: OpenWikiRunEvent[] = [
+      {
+        type: "text",
+        source: "main",
+        persistent: true,
+        text: " /openwiki/a_b.md was skipped.\n",
+      },
+      { type: "text", text: "Checking the next page." },
+      { type: "tool_start", id: "next", name: "ls", call: "ls", input: {} },
+      {
+        type: "text",
+        source: "main",
+        persistent: true,
+        text: "OPENWIKI_MAX_PAGE_MODEL_CALLS reached.",
+      },
+      {
+        type: "text",
+        source: "subgraph",
+        persistent: true,
+        text: "Hidden worker text",
+      },
+      { type: "text", source: "main", persistent: true, text: " \n\t " },
+      { type: "text", text: "Retrying." },
+      { type: "tool_start", id: "retry", name: "ls", call: "ls", input: {} },
+    ];
+    const log = events.reduce<RunLogItem[]>(
+      (items, event) => appendRunLogEvent(items, event, ref),
+      [],
+    );
+
+    expect(log.filter((item) => item.type !== "tool")).toEqual([
+      { id: 0, type: "notice", content: "/openwiki/a_b.md was skipped." },
+      {
+        id: 3,
+        type: "notice",
+        content: "OPENWIKI_MAX_PAGE_MODEL_CALLS reached.",
+      },
+    ]);
+  });
 });
 
 describe("appendRunLogEvent repository progress", () => {
@@ -167,6 +209,96 @@ describe("appendRunLogEvent repository progress", () => {
       expect(log).toContainEqual(expect.objectContaining({ stage }));
     }
     expect(ref.current).toBe(1);
+  });
+
+  test.each([
+    { wikiDirectory: "openwiki", keptPages: [] },
+    { wikiDirectory: "docs", keptPages: ["docs/kept.md"] },
+  ])(
+    "removes rolled-back writes under $wikiDirectory",
+    ({ wikiDirectory, keptPages }) => {
+      const ref = idRef();
+      const skippedPages = [
+        `${wikiDirectory}/worker draft.md`,
+        `${wikiDirectory}/retry.md`,
+      ];
+      const paths = [...skippedPages, ...keptPages];
+      let log: RunLogItem[] = [];
+
+      for (const [index, path] of paths.entries()) {
+        const id = `write-${index}`;
+        const name = index === 1 ? "edit_file" : "write_file";
+        log = appendRunLogEvent(
+          log,
+          {
+            type: "tool_start",
+            id,
+            name,
+            call: name,
+            input: { path: `/${path}` },
+          },
+          ref,
+          wikiDirectory,
+        );
+        log = appendRunLogEvent(
+          log,
+          {
+            type: "tool_end",
+            id,
+            name,
+            status: "finished",
+          },
+          ref,
+          wikiDirectory,
+        );
+      }
+
+      expect(log.find((item) => item.type === "tool")?.writtenPaths).toEqual(
+        paths,
+      );
+      log = appendRunLogEvent(
+        log,
+        {
+          type: "repository_progress",
+          stage: "finalizing",
+          skippedPages: [
+            `/${skippedPages[0]}`,
+            `./${skippedPages[1]}`,
+            skippedPages[0].replaceAll("/", "\\"),
+          ],
+        },
+        ref,
+        wikiDirectory,
+      );
+
+      expect(log.find((item) => item.type === "tool")?.writtenPaths).toEqual(
+        keptPages,
+      );
+      expect(
+        log.find((item) => item.type === "repository_progress")?.skippedPages,
+      ).toEqual(skippedPages);
+    },
+  );
+
+  test("records skipped pages even when their workers produced no tool activity", () => {
+    const log = appendRunLogEvent(
+      [],
+      {
+        type: "repository_progress",
+        stage: "finalizing",
+        skippedPages: ["/openwiki/quickstart.md"],
+      },
+      idRef(),
+    );
+
+    expect(log).toEqual([
+      {
+        id: 0,
+        type: "repository_progress",
+        stage: "finalizing",
+        skippedPages: ["openwiki/quickstart.md"],
+      },
+    ]);
   });
 });
 

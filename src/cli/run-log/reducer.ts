@@ -1,6 +1,11 @@
 import type React from "react";
 import type { OpenWikiRunEvent } from "../../agent/types.js";
-import { getToolPathActivities, isOpenWikiPagePath } from "./activity.js";
+import {
+  getToolPathActivities,
+  isOpenWikiPagePath,
+  normalizeActivityPath,
+} from "./activity.js";
+import { findRepositoryProgress } from "./progress.js";
 import { findRunSummary, formatRunCounts } from "./summary.js";
 import { countToolTargets } from "./tool-input.js";
 import type { RunLogItem, RunToolLogItem } from "./types.js";
@@ -27,7 +32,12 @@ export function appendRunLogEvent(
   wikiDirectory?: string,
 ): RunLogItem[] {
   if (event.type === "repository_progress") {
-    const existing = log.find((item) => item.type === "repository_progress");
+    const existing = findRepositoryProgress(log);
+    const skippedPages = new Set(
+      event.skippedPages
+        ?.map(normalizeActivityPath)
+        .filter((path) => path !== null),
+    );
     const progress: RunLogItem = {
       id: existing?.id ?? nextLogId.current++,
       type: "repository_progress",
@@ -42,18 +52,34 @@ export function appendRunLogEvent(
       ...(event.inFlightPages === undefined
         ? {}
         : { inFlightPages: [...event.inFlightPages] }),
+      ...(skippedPages.size > 0 ? { skippedPages: [...skippedPages] } : {}),
     };
 
-    return existing
-      ? log.map((item) =>
-          item.type === "repository_progress" ? progress : item,
-        )
-      : [progress, ...log];
+    const updated = log.map((item) => {
+      if (item.type === "repository_progress") return progress;
+      if (skippedPages.size > 0 && item.type === "tool" && item.writtenPaths) {
+        return {
+          ...item,
+          writtenPaths: item.writtenPaths.filter(
+            (path) => !skippedPages.has(path),
+          ),
+        };
+      }
+      return item;
+    });
+    return existing ? updated : [progress, ...updated];
   }
 
   if (event.type === "text") {
     if (event.source === "subgraph" || event.text.length === 0) {
       return log;
+    }
+
+    if (event.persistent) {
+      const content = event.text.trim();
+      return content
+        ? [...log, { id: nextLogId.current++, type: "notice", content }]
+        : log;
     }
 
     return appendAssistantText(log, event.text, nextLogId);
