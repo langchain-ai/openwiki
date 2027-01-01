@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import React from "react";
 import { render } from "ink";
 import { installCrashGuard } from "../agent/crash-guard.js";
 import { loadOpenWikiEnv } from "../config/env.js";

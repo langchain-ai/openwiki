@@ -53,6 +53,7 @@ import {
   resolveProviderLocation,
   resolveProviderRegion,
   resolvePageConcurrency,
+  resolveMaxPageModelCalls,
   resolveTraceThreadId,
   resolveProviderRetryAttempts,
   resolveStreamIdleTimeout,
@@ -246,6 +247,11 @@ describe("resolveProviderBaseUrl", () => {
         COPILOT_BASE_URL: "https://tenant.ghe.com/api/copilot",
       }),
     ).toBe("https://tenant.ghe.com/api/copilot");
+    expect(
+      resolveProviderBaseUrl("openrouter", {
+        OPENROUTER_BASE_URL: "https://us.openrouter.ai/api/v1",
+      }),
+    ).toBe("https://us.openrouter.ai/api/v1");
   });
 
   test("prefers hosted OpenAI-compatible provider base URL overrides", () => {
@@ -295,6 +301,9 @@ describe("resolveProviderBaseUrl", () => {
     expect(
       resolveProviderBaseUrl("mistral", { [MISTRAL_BASE_URL_ENV_KEY]: "   " }),
     ).toBe("https://api.mistral.ai/v1");
+    expect(
+      resolveProviderBaseUrl("openrouter", { OPENROUTER_BASE_URL: "   " }),
+    ).toBe("https://openrouter.ai/api/v1");
   });
 
   test("returns undefined for a provider with no default and no override", () => {
@@ -320,6 +329,26 @@ describe("resolveTraceThreadId", () => {
       resolveTraceThreadId("run-1", { OPENWIKI_TRACE_THREAD_ID: "   " }),
     ).toBe("run-1");
   });
+});
+
+describe("resolveMaxPageModelCalls", () => {
+  test("defaults to 100 calls and accepts a positive override", () => {
+    expect(resolveMaxPageModelCalls({})).toBe(100);
+    expect(
+      resolveMaxPageModelCalls({ OPENWIKI_MAX_PAGE_MODEL_CALLS: " 20 " }),
+    ).toBe(20);
+  });
+
+  test.each(["", "0", "-1", "2.5", "10abc", "9007199254740992"])(
+    "rejects %j",
+    (value) => {
+      expect(() =>
+        resolveMaxPageModelCalls({ OPENWIKI_MAX_PAGE_MODEL_CALLS: value }),
+      ).toThrow(
+        "Invalid OPENWIKI_MAX_PAGE_MODEL_CALLS. Expected a positive integer.",
+      );
+    },
+  );
 });
 
 describe("resolvePageConcurrency", () => {

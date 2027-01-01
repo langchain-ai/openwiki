@@ -45,6 +45,7 @@ const FIXED_ERROR_DETAILS: Readonly<
     "provenance_snapshot",
     "mermaid",
     "index_sync",
+    "link_normalization",
     "link_validation",
     "claims_sources",
     "generated_provenance",

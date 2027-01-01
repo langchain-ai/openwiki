@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 const chatOpenAiCalls: unknown[] = [];
 
 vi.mock("@langchain/openai", () => ({
+  ChatOpenAICompletions: class {},
   ChatOpenAI: vi.fn(function ChatOpenAIMock(options: unknown) {
     chatOpenAiCalls.push(options);
     return {};

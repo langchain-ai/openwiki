@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Text, useInput } from "ink";
 import type { OpenWikiCommand } from "../../agent/types.js";
 import { openWikiEnvDisplayPath } from "../../config/openwiki-home.js";

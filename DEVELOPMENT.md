@@ -1,5 +1,22 @@
 # Development
 
+## Updating runtime dependencies
+
+Keep `@langchain/*`, `langchain`, `deepagents`, and `langsmith` at exact
+versions. Update them with `pnpm add --save-exact`, check `pnpm peers check`,
+and commit `package.json` and `pnpm-lock.yaml` together.
+
+`pnpm-lock.yaml` is the source of truth. npm ignores it, so `prepack` makes a
+hoisted production install from the frozen lock offline, runs `npm shrinkwrap`
+in that temporary directory, and restores the registry URLs and integrity hashes
+from the locked packages. Run `pnpm install --frozen-lockfile` before packing to
+populate the store. `postpack` removes the generated `npm-shrinkwrap.json` from
+the checkout, not the tarball.
+
+The shrinkwrap targets npm registry installs. Installing a local `.tgz` directly
+can bypass it because npm lacks the registry's shrinkwrap metadata. Other package
+managers may also resolve transitive dependencies independently.
+
 ## Run Against Another Local Repo
 
 Prerequisites:

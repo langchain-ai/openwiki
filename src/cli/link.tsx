@@ -1,5 +1,4 @@
 import path from "node:path";
-import React from "react";
 import { render } from "ink";
 import { resolveRepositoryRoot } from "../integrations/core/repository-root.js";
 import {

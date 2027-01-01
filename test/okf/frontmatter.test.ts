@@ -2,6 +2,7 @@ import type { BackendProtocolV2 } from "deepagents";
 import { describe, expect, test, vi } from "vitest";
 import {
   deriveMinimalFrontmatter,
+  isCurrentOkfStatus,
   normalizeConceptContent,
   parseFrontmatterFields,
   readFrontmatterField,
@@ -231,6 +232,11 @@ describe("repairOkfFrontmatter", () => {
       expected: { tags: ["docs", "api"] },
     },
     {
+      field: "scalar tags",
+      yaml: "type: Guide\ntags: sales, orders",
+      expected: { tags: ["sales, orders"] },
+    },
+    {
       field: "generated",
       yaml: "type: Guide\ngenerated: {at: 2026-08-20T00:00:00Z}",
       absent: "generated",
@@ -250,8 +256,20 @@ describe("repairOkfFrontmatter", () => {
       },
     },
     {
+      field: "single-mapping sources",
+      yaml: "type: Guide\nsources: {id: good, resource: repo://README.md}",
+      expected: {
+        sources: [{ id: "good", resource: "repo://README.md" }],
+      },
+    },
+    {
+      field: "single-mapping sources without resource",
+      yaml: "type: Guide\nsources: {id: missing-resource}",
+      absent: "sources",
+    },
+    {
       field: "status",
-      yaml: "type: Guide\nstatus: reviewed",
+      yaml: 'type: Guide\nstatus: "  "',
       absent: "status",
     },
     {
@@ -271,6 +289,67 @@ describe("repairOkfFrontmatter", () => {
     });
     if (fixture.absent) expect(fields).not.toHaveProperty(fixture.absent);
     expect(repaired.content).toContain("# Page\n\nAuthored body.\n");
+    expect(validateOkfFrontmatter(repaired.content)).toEqual({ valid: true });
+  });
+
+  test.each([
+    { field: "date-only stale_after", yaml: 'stale_after: "2026-12-31"' },
+    {
+      field: "date-only generated.at",
+      yaml: "generated: {by: openwiki/0.3.0, at: 2026-06-30}",
+    },
+    {
+      field: "date-only verified.at",
+      yaml: 'verified: {by: human:reviewer, at: "2026-06-30"}',
+    },
+    { field: "unrecognized status", yaml: "status: reviewed" },
+    {
+      field: "superseded_by",
+      yaml: "status: deprecated\nsuperseded_by: /metrics/gross-margin.md",
+    },
+    {
+      field: "list superseded_by",
+      yaml: "status: deprecated\nsuperseded_by: [/a.md, /b.md]",
+    },
+    {
+      field: "bare verified event without at",
+      yaml: 'verified: {by: "human:alice", x-acme-ticket: OPS-1}',
+    },
+    {
+      field: "listed verified event without at",
+      yaml: "verified:\n  - by: human:alice\n    x-acme-ticket: OPS-1\n  - {by: process:nightly, at: 2026-08-20T00:00:00Z}",
+    },
+    {
+      field: "quoted-key verified event without at",
+      yaml: '"verified": {by: "human:alice"}',
+    },
+    {
+      field: "lowercase RFC 3339 date-time",
+      yaml: "stale_after: 2026-09-23t00:00:00z",
+    },
+  ])("keeps OKF v0.3 $field metadata byte-for-byte", ({ yaml }) => {
+    const content = `---\ntype: Guide\n${yaml}\nproducer_extension: keep\n---\n\n# Page\n\nAuthored body.\n`;
+
+    expect(validateOkfFrontmatter(content)).toEqual({ valid: true });
+    expect(repairOkfFrontmatter(content, PATH)).toEqual({
+      changed: false,
+      content,
+    });
+  });
+
+  test("keeps at-less verification events and superseded_by while repairing a sibling", () => {
+    const content =
+      "---\ntype: Guide\nverified:\n  - by: human:alice\n    x-acme-ticket: OPS-1\nsuperseded_by: [/a.md]\nstale_after: someday\n---\n\n# Page\n";
+    const repaired = repairOkfFrontmatter(content, PATH);
+    const fields = parseFrontmatterFields(repaired.content);
+
+    expect(repaired.changed).toBe(true);
+    expect(fields).toEqual({
+      type: "Guide",
+      verified: [{ by: "human:alice", "x-acme-ticket": "OPS-1" }],
+      superseded_by: ["/a.md"],
+    });
+    expect(repaired.content).toContain("superseded_by: [/a.md]\n");
     expect(validateOkfFrontmatter(repaired.content)).toEqual({ valid: true });
   });
 
@@ -302,6 +381,40 @@ describe("repairOkfFrontmatter", () => {
       tags: ["docs"],
     });
     expect(repaired.content).not.toContain("openwiki_generated");
+    expect(validateOkfFrontmatter(repaired.content)).toEqual({ valid: true });
+  });
+});
+
+describe("OKF status repair and currency", () => {
+  // Repair removes only absent-equivalent values (§11.2 rule 1), which search
+  // reads as current, so repairing a page never changes whether search hides it.
+  test.each([
+    { yaml: undefined, kept: false, current: true },
+    { yaml: "status: null", kept: false, current: true },
+    { yaml: 'status: ""', kept: false, current: true },
+    { yaml: 'status: "  "', kept: false, current: true },
+    { yaml: "status: []", kept: false, current: true },
+    { yaml: "status: draft", kept: true, current: true },
+    { yaml: "status: stable", kept: true, current: true },
+    { yaml: "status: deprecated", kept: true, current: false },
+    { yaml: "status: reviewed", kept: true, current: false },
+    { yaml: "status: Stable", kept: true, current: false },
+    { yaml: "status: true", kept: true, current: false },
+    { yaml: "status: 1", kept: true, current: false },
+    { yaml: "status: [deprecated]", kept: true, current: false },
+    { yaml: "status: {a: 1}", kept: true, current: false },
+  ])("$yaml is kept: $kept, current: $current", ({ yaml, kept, current }) => {
+    const content = `---\ntype: Guide\n${yaml ? `${yaml}\n` : ""}producer_extension: keep\n---\n\n# Page\n`;
+    const original = parseFrontmatterFields(content);
+    const repaired = repairOkfFrontmatter(content, PATH);
+    const fields = parseFrontmatterFields(repaired.content);
+
+    expect(isCurrentOkfStatus(original?.status)).toBe(current);
+    expect(Object.hasOwn(fields ?? {}, "status")).toBe(kept);
+    expect(isCurrentOkfStatus(fields?.status)).toBe(current);
+    if (kept) expect(repaired.content).toBe(content);
+    if (!kept) expect(current).toBe(true);
+    expect(fields).toMatchObject({ producer_extension: "keep" });
     expect(validateOkfFrontmatter(repaired.content)).toEqual({ valid: true });
   });
 });
@@ -749,7 +862,7 @@ describe("validatePersistedFile", () => {
 describe("repairPersistedFile", () => {
   test("writes and re-validates a deterministic repair", async () => {
     let content =
-      "---\ntype: Guide\nstatus: reviewed\n---\n\n# Page\n\nBody.\n";
+      "---\ntype: Guide\nstale_after: someday\n---\n\n# Page\n\nBody.\n";
     const backend = {
       readRaw: vi.fn(() => ({
         data: {
@@ -768,7 +881,7 @@ describe("repairPersistedFile", () => {
     await expect(
       repairPersistedFile(backend, "/openwiki/page.md"),
     ).resolves.toEqual({ changed: true, validation: { valid: true } });
-    expect(content).not.toContain("status:");
+    expect(content).not.toContain("stale_after:");
     expect(content).toContain("# Page\n\nBody.\n");
   });
 });

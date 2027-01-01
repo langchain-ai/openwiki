@@ -324,6 +324,48 @@ describe("createModel Anthropic output-token limit", () => {
 });
 
 describe("createModel OpenAI-compatible transport selection", () => {
+  test.each([undefined, null, "assistant", "user"])(
+    "only treats assistant or roleless non-streaming tool calls as executable (role: %s)",
+    async (role) => {
+      vi.stubEnv("OPENAI_COMPATIBLE_API_KEY", "test-compatible-key");
+      vi.stubEnv("OPENAI_COMPATIBLE_BASE_URL", "https://gateway.example/v1");
+      vi.stubEnv(OPENAI_COMPATIBLE_USE_RESPONSES_API_KEY, "false");
+      vi.stubEnv(OPENAI_COMPATIBLE_STREAMING_KEY, "false");
+      const call = {
+        id: "call_page",
+        type: "function",
+        function: { name: "submit_page", arguments: '{"claims":[]}' },
+      };
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(
+        Response.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          model: "local-model",
+          choices: [
+            {
+              index: 0,
+              message: { role, content: null, tool_calls: [call] },
+              finish_reason: "tool_calls",
+            },
+          ],
+        }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      try {
+        const model = createModel("openai-compatible", "local-model", 0);
+        const result = await model.invoke("Submit the page.");
+        expect(result.tool_calls).toMatchObject(
+          role === "user"
+            ? []
+            : [{ id: "call_page", name: "submit_page", args: { claims: [] } }],
+        );
+      } finally {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
   test("normalizes redundant OpenAI-compatible content array wrappers before Chat Completions", async () => {
     const savedApiKey = process.env.OPENAI_COMPATIBLE_API_KEY;
     const savedBaseUrl = process.env.OPENAI_COMPATIBLE_BASE_URL;
@@ -861,6 +903,36 @@ describe("createModel openrouter output-token cap", () => {
     expect(() => createModel("openrouter", "z-ai/glm-4.7-flash", 0)).toThrow(
       /OPENWIKI_OPENROUTER_MAX_TOKENS/u,
     );
+  });
+});
+
+describe("createModel openrouter base URL", () => {
+  beforeEach(() => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("uses the default OpenRouter endpoint when no override is set", () => {
+    vi.stubEnv("OPENROUTER_BASE_URL", undefined);
+
+    const model = createModel("openrouter", "z-ai/glm-4.7-flash", 0) as {
+      baseURL?: string;
+    };
+
+    expect(model.baseURL).toBe("https://openrouter.ai/api/v1");
+  });
+
+  test("passes OPENROUTER_BASE_URL through to ChatOpenRouter", () => {
+    vi.stubEnv("OPENROUTER_BASE_URL", "https://us.openrouter.ai/api/v1");
+
+    const model = createModel("openrouter", "z-ai/glm-4.7-flash", 0) as {
+      baseURL?: string;
+    };
+
+    expect(model.baseURL).toBe("https://us.openrouter.ai/api/v1");
   });
 });
 

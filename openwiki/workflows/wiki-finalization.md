@@ -18,14 +18,16 @@ sources:
     resource: repo://src/generation/run-state.ts
   - id: openwiki-source-9bac7069736f3ea19ed36748
     resource: repo://src/okf/claim-sources.ts
+  - id: openwiki-source-54432f9303757678a104d85f
+    resource: repo://src/okf/frontmatter.ts
   - id: openwiki-source-bed0edb2a7279f0e40a56c2f
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-06T08:06:02.348Z" }
+generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-06T08:06:02.348Z
+  - by: openwiki/0.10.0
+    at: 2026-12-19T08:04:23.900Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -63,9 +65,9 @@ resumed run finalizes against the same pre-authoring bytes it started with.
 ## Finalization pipeline
 
 `finalizeWikiArtifacts` first rejects an empty producer actor, then runs its
-operations in a fixed internal order: `"mermaid"`, `"index_sync"`,
-`"link_validation"`, an optional `"claims_sources"`, and finally
-`"generated_provenance"`.
+operations in a fixed internal order: `"mermaid"`, `"index_sync"`, a
+repository-only `"link_normalization"`, `"link_validation"`, an optional
+`"claims_sources"`, and finally `"generated_provenance"`.
 
 ```mermaid
 sequenceDiagram
@@ -73,18 +75,20 @@ sequenceDiagram
     participant Fin as finalizeWikiArtifacts
     participant Mermaid as validateWikiMermaid
     participant Index as synchronizeWikiIndexes
+    participant Norm as normalizeRepositoryWikiLinks
     participant LinkVal as validateWikiInternalLinks
     participant Claims as synchronizeClaimSources
     participant Prov as finalizeGeneratedProvenance
     Caller->>Caller: validate skipped jobs match snapshots
     Caller->>Caller: skippedPages = skipped job paths ∪ deferredClaimPages
-    Caller->>Caller: hasRepositorySourceChanged before finish
+    Caller->>Caller: createRepositorySourceSnapshot before finish
     Caller->>Caller: build producerActorsByPage from manifest
     Caller->>Caller: apply deletions and reconcile deleted claims
     Caller->>Caller: wrap index_sync to capture frontmatter report
     Caller->>Fin: prepared baseline, at, producerActor, producerActorsByPage, claimSources (minus skippedPages)
     Fin->>Mermaid: validate fenced diagrams
     Fin->>Index: rebuild directory indexes
+    Fin->>Norm: rewrite repo-root links to page-relative (repository mode)
     Fin->>LinkVal: stamp broken internal links
     Fin->>Claims: project Claims evidence into OKF sources
     Fin->>Prov: reconcile generated stamps vs baseline
@@ -92,13 +96,13 @@ sequenceDiagram
     Caller->>Caller: finalize Claims with excludedPages=skippedPages
     Caller->>Caller: assertRepositoryClaimsDurable (excludes skippedPages)
     Caller->>Caller: replaceRepositoryPageManifest (regenerated / preserveSource / preserve skippedPages)
-    Caller->>Caller: hasRepositorySourceChanged again
+    Caller->>Caller: createRepositorySourceSnapshot again (unless already drifted)
     Caller->>Caller: write interrupted or complete metadata
     Caller->>Caller: remove .run.json last
     Caller->>Caller: emit frontmatter report advisory
 ```
 
-Whole-run finish sequence. `finalizeWikiArtifacts` runs the five ordered
+Whole-run finish sequence. `finalizeWikiArtifacts` runs the ordered
 deterministic operations shown in the middle; `finishRepositoryRun` brackets it
 with skipped-page validation, Markdown restore, Claims finalization, the
 whole-run durability proof, manifest rebuild, and metadata. The caller wraps
@@ -107,11 +111,14 @@ the `index_sync` operation so it can capture the `WikiFrontmatterReport`
 non-fatal advisory after the run is complete.
 
 The order matters. Mermaid and index synchronization can rewrite page and index
-bytes; link validation then runs over the final structure, including the
-freshly regenerated indexes. Claims-source projection and generated-provenance
-reconciliation both read page bodies, so they run last, after all other body
-edits have settled. Because index synchronization may add or change links,
-link validation is placed after it so it sees the final set of hrefs.
+bytes; in `repository` mode, `link_normalization` then rewrites any
+repository-root-absolute Markdown destinations to page-relative paths before
+links are checked, and link validation runs over the final structure,
+including the freshly regenerated indexes. Claims-source projection and
+generated-provenance reconciliation both read page bodies, so they run last,
+after all other body edits have settled. Because index synchronization may add
+or change links, link normalization and validation are both placed after it so
+they see the final set of hrefs.
 
 `"claims_sources"` only runs when the caller passes `claimSources`; the
 repository run supplies the session's per-page evidence resources (filtered to
@@ -124,9 +131,25 @@ prior OKF `sources` projection), while a personal-mode run may omit it.
 rebuilds its `index.md` from the directory's entries. Each file link uses the
 page's front-matter `title` (falling back to the basename) and `description`;
 subdirectory links point at the child directory. Links are sorted by href and an
-index is only rewritten when its rendered content actually changed. Only the
-bundle-root index carries the `okf_version: "0.2"` marker. `index.md`, `log.md`,
-and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+index is only rewritten when its rendered content actually changed. `index.md`,
+`log.md`, and `INSTRUCTIONS.md` are reserved and never treated as concepts.
+
+Only the bundle-root `index.md` carries the OKF marker. Per SPEC §8.1 a
+regenerating producer must keep the existing root front matter rather than
+discard it, so `renderRootFrontmatter` does not write a fresh block when a
+parseable one already exists. Its first choice is a *line edit* — it runs the
+block through `setFrontmatterField("okf_version", OKF_VERSION)`, which replaces
+or appends only that one `okf_version` line and preserves every other key,
+value, and line byte-for-byte (the same line-preserving helper the translation
+middleware uses for `openwiki_translation_pending`). Bundle metadata such as
+`title`, `description`, `license`, and producer extension keys therefore
+survives a regenerating run. When a layout defeats the line edit (a quoted key,
+an alias, a flow-style or indented root), it falls back to re-serializing the
+parsed mapping with every key and value preserved but its layout, anchors, and
+YAML comments not. A missing or unparseable block is replaced with a fresh one
+holding just `okf_version: "0.3"` (the current `OKF_VERSION`). Subdirectory
+indexes carry no front matter at all. See [OKF Output](../concepts/okf-output.md)
+for the validator/repairer internals this builds on.
 
 `synchronizeWikiIndexes` also returns a `WikiFrontmatterReport` — two
 report-only signal lists that *do not* affect the OKF repair it feeds. It
@@ -171,6 +194,30 @@ since generated provenance is optional trust metadata. For changed pages, only
 terminal line endings are canonicalized; prose wrapping, indentation, and every
 other producer-authored Markdown choice remain untouched.
 
+## Page-relative link normalization
+
+Before links are validated, a repository-mode run rewrites every
+repository-root-absolute Markdown destination to a path *relative to the page
+that links it*. `normalizeRepositoryWikiLinks`
+(`src/agent/wiki-link-validator.ts`) walks every Markdown file under `/openwiki`
+— concept pages *and* regenerated `index.md` files — and, for each inline link
+whose destination is an absolute path (a leading `/`, or a `repo://`-prefixed
+source locator stripped to `/`), replaces it with the `posix.relative` path from
+the source file's own directory. A link to the repository root itself becomes
+`./`. Only the path segment is rewritten; anchors and trailing slashes are
+preserved, and links already relative or external are left untouched. Edits
+are applied right-to-left within each line so earlier
+destination offsets stay valid, and a file is rewritten only when its content
+actually changes.
+
+This is why link normalization sits between `index_sync` and
+`link_validation` in the pipeline. Index synchronization may emit fresh
+root-absolute destinations (its directory links point at child directories), and
+those destinations must be page-relative before the validator flags
+root-absolute hrefs as broken. The normalization pass is repository-only: in
+`local-wiki` mode the backend root already *is* the wiki root, so there is no
+separate repository root to rewrite away.
+
 ## Link-validation invariants
 
 `validateWikiInternalLinks` (`src/agent/wiki-link-validator.ts`) checks relative
@@ -195,6 +242,10 @@ The validator enforces these invariants on generated pages:
   a link is broken only when its target genuinely does not exist. Paths are
   resolved leading-slash-absolute from the virtual filesystem root or relative
   to the source file, then normalized and required to stay under the repo root.
+  A relative path whose `..` segments climb above the backend root is flagged
+  with *"climbs above the … root"* (resolved by `resolveRepoLinkPath` before the
+  existence check, so excess `..` segments survive normalization), and an
+  unresolvable path yields *"cannot be resolved"*.
 - **Root-absolute links are flagged in `repository` mode but tolerated in
   `local-wiki` mode.** In `repository` mode a leading-slash path (e.g.
   `/openwiki/foo.md`) is flagged outright, *before* existence is even checked,
@@ -263,8 +314,9 @@ At finish, the sequence is:
    verification rather than being re-proved against bytes this run did not
    regenerate.
 3. **Record the pre-finish source state and build per-page producers.**
-   `hasRepositorySourceChanged` recomputes the model-visible repository source
-   fingerprint and compares it against the planned fingerprint, capturing
+   `createRepositorySourceSnapshot` recomputes the model-visible repository source
+   fingerprint; `finishRepositoryRun` compares it against the planned
+   `run.state.sourceFingerprint` and captures the boolean
    `sourceChangedBeforeFinish` before any finalization runs. This is a *recording*
    check, not a gate: it never throws. `finishRepositoryRun` then reads the page
    manifest and builds `producerActorsByPage`, mapping each page completed in this
@@ -273,10 +325,18 @@ At finish, the sequence is:
 4. **Apply deletions and reconcile deleted Claims.** Abandoned generated pages
    and the plan's explicit `deletePages` are removed, and
    `reconcileDeletedClaimPages` records deletions for any sidecar whose Markdown
-   page no longer exists. All three deletion paths tolerate a not-found backend
-   error via `isNotFoundBackendError` (which matches both the `"file_not_found"`
-   code and the human-readable `"not found"` string), so deleting a page that no
-   longer exists on disk does not abort finalization.
+   page no longer exists. The two backend-deletion helpers
+   (`applyAbandonedGeneratedPageDeletions` and `applyPlannedDeletions`) tolerate
+   a not-found backend error via `isNotFoundBackendError`, so deleting a page
+   that no longer exists on disk does not abort finalization.
+   `reconcileDeletedClaimPages` performs no backend delete itself — it only
+   records Claim-session deletions for orphaned sidecars — so it needs no
+   not-found tolerance. `isNotFoundBackendError` matches the standard
+   `"file_not_found"` code, the human-readable `"not found"` string, and
+   filesystem-backend ENOENT messages (via the anchored `ENOENT_ERROR_PATTERN`,
+   which matches `ENOENT:` only at the start of the message or right after a
+   `'<path>':` prefix, so a page whose name contains "enoent" never matches);
+   the ENOENT arm covers a missing file _or_ a missing parent directory.
 5. **Run `finalizeWikiArtifacts`** against the rehydrated pre-authoring
    baseline, the run timestamp, the producer actor, the per-page producer-actor
    map, and the session's per-page evidence resources. The repository run wraps
@@ -336,13 +396,17 @@ At finish, the sequence is:
    full review; every other page is restamped with the current run's source
    checkpoint. The net effect is that untouched pages keep their prior source
    coverage while every retained entry still matches the final durable bytes.
-10. **Recompute source drift after finalization.** `hasRepositorySourceChanged`
-    runs a second time; the final `sourceChanged` is
-    `sourceChangedBeforeFinish || <changed after finalization>`. Source drift
-    does **not** fail or re-plan the run — the run still completes, but records
-    `"interrupted"` metadata (below) and returns `{ status: "complete",
-    sourceChanged: true }` so the native runner can surface a message telling the
-    user to run `openwiki --update` to reconcile the drifted source.
+10. **Recompute source drift after finalization.** When
+    `sourceChangedBeforeFinish` was already true the run skips the second snapshot
+    entirely (its checkpoint would not be advanced anyway); otherwise
+    `createRepositorySourceSnapshot` runs a second time and the final
+    `sourceChanged` is `sourceChangedBeforeFinish || (<changed after finalization>)`,
+    where the second check compares the new snapshot's fingerprint against
+    `run.state.sourceFingerprint`. Source drift does **not** fail or re-plan the
+    run — the run still completes, but records `"interrupted"` metadata (below)
+    and returns `{ status: "complete", sourceChanged: true }` so the native
+    runner can surface a message telling the user to run `openwiki --update` to
+    reconcile the drifted source.
 11. **Write run metadata.** When any pages were skipped **or** the source
     drifted, `writeLastUpdateMetadata` records `"interrupted"` (no content
     snapshot, so the next update's no-op check will not skip a retry). Otherwise
@@ -358,12 +422,13 @@ At finish, the sequence is:
     source-changed notice. It is deliberately last and outside the durability
     gates because it changes nothing this run persisted.
 
-The **source fingerprint is checked twice** — before finalization and again
-after the durability proof — so a run cannot finalize against one source state
-while the model-visible source has since drifted without that drift being
-recorded. The run always completes; drift is reported through the return value
-and the `"interrupted"` checkpoint rather than by re-planning. Any earlier
-failure leaves the run state on disk, so `begin()` can reconstruct and retry.
+The **source fingerprint is checked up to twice** — before finalization, and
+again after the durability proof unless the pre-finish check already detected
+drift — so a run cannot finalize against one source state while the
+model-visible source has since drifted without that drift being recorded. The
+run always completes; drift is reported through the return value and the
+`"interrupted"` checkpoint rather than by re-planning. Any earlier failure
+leaves the run state on disk, so `begin()` can reconstruct and retry.
 
 ## Related
 

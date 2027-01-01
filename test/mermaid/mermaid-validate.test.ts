@@ -91,6 +91,20 @@ describe("degradeInvalidMermaidFences", () => {
     expect(result.content).toContain("fetch(a; b)");
   });
 
+  test("keeps one well-formed comment when the parser error echoes `--->`", async () => {
+    const markdown = mermaidFence("sequenceDiagram\n  Alice--->Bob: hi");
+
+    const result = await degradeInvalidMermaidFences(markdown);
+
+    expect(result.degraded).toBe(1);
+    const comment = result.content.split("\n")[0] ?? "";
+    expect(comment.startsWith("<!-- openwiki:")).toBe(true);
+    expect(comment.endsWith(" -->")).toBe(true);
+    // The only `-->` is the closing delimiter, and no `--` precedes it.
+    expect(comment.indexOf("-->")).toBe(comment.length - 3);
+    expect(comment.slice(4, -3)).not.toContain("--");
+  });
+
   test("produces output that itself passes validation", async () => {
     const markdown = mermaidFence(BROKEN_RESERVED_END);
 
@@ -117,6 +131,18 @@ describe("sanitizeMermaidError", () => {
 
     expect(result).not.toContain("--");
     expect(result).toContain("bad - token - here");
+  });
+
+  test("collapses longer hyphen runs so none re-form `--` or `-->`", () => {
+    const three = sanitizeMermaidError(new Error("got 'A --->B' here"));
+    expect(three).not.toContain("--");
+    expect(three).not.toContain("-->");
+
+    const four = sanitizeMermaidError(new Error("A ---- B"));
+    expect(four).toBe("A - B");
+
+    const five = sanitizeMermaidError(new Error("A -----> B"));
+    expect(five).toBe("A -> B");
   });
 
   test("redacts an environment secret that appears in the error", () => {

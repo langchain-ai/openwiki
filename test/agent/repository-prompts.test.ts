@@ -5,6 +5,7 @@ import {
   type RepositoryPageWorkerJob,
 } from "../../src/agent/repository-prompts.ts";
 import type { ActiveBeginView } from "../../src/generation/repository-run.ts";
+import { RepositoryWikiPaths } from "../../src/repository-wiki/paths.ts";
 
 /**
  * Builds a complete active planning view with focused per-test overrides.
@@ -86,6 +87,18 @@ function pageJob(
 }
 
 describe("repository worker prompts", () => {
+  test("lists the original paths even after init cleared the wiki", () => {
+    const lockedPagePaths = [
+      "/openwiki/guide/auth.md",
+      "/openwiki/quickstart.md",
+    ];
+    const prompt = createRepositoryPlannerPrompt(
+      planningView({ mode: "init", lockedPagePaths }),
+    );
+    expect(prompt).toContain(JSON.stringify(lockedPagePaths));
+    expect(prompt).toContain("Init must regenerate every listed page");
+  });
+
   test("preserves actual user and connector planning context", () => {
     const prompt = createRepositoryPlannerPrompt(
       planningView(),
@@ -230,11 +243,16 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain("currently owns 7 Claim(s)");
     expect(prompt).toContain("Write only /openwiki/auth.md");
     expect(prompt).toContain("Repository files are at the filesystem root");
-    expect(prompt).toContain("use hrefs relative to this");
-    expect(prompt).toContain("not Markdown link destinations");
+    expect(prompt).toContain("by their repository-root path");
     expect(prompt).toContain(
-      "[Model Providers](../concepts/model-providers.md)",
+      "[Model Providers](/openwiki/concepts/model-providers.md)",
     );
+    expect(prompt).toContain(
+      "[Repository runner](/src/agent/repository-runner.ts)",
+    );
+    expect(prompt).toContain("Do not compute ../ paths yourself.");
+    expect(prompt).not.toContain("count directories");
+    expect(prompt).not.toContain("../../src/agent/repository-runner.ts");
     expect(prompt).toContain("only the sparse Claim decisions");
     expect(prompt).toContain("inspect_claims");
     expect(prompt).toContain("retained automatically");
@@ -244,14 +262,39 @@ describe("repository worker prompts", () => {
     expect(prompt).toContain(
       "final page body and reconciled Claim set must agree",
     );
-    expect(prompt).toContain("repo://src/agent/index.ts");
+    expect(prompt).toContain("repo://src/agent/index.ts#L40-L82");
+    expect(prompt).not.toContain("repo://src/agent/index.ts or");
+    expect(prompt).toContain(
+      "new or revised Claim MUST cite the supporting lines",
+    );
+    expect(prompt).toContain("cite the lines containing each value");
+    expect(prompt).toContain("a separate line range for each source");
+    expect(prompt).toContain("cite several ranges");
     expect(prompt).toMatch(
       /a bare path such\s+as src\/agent\/index\.ts is invalid/u,
     );
-    expect(prompt).toContain("callers,");
-    expect(prompt).toContain(
+    const instructions = prompt.replace(/\s+/gu, " ");
+    expect(instructions).toContain(
+      "Draft the page as soon as you have verified evidence",
+    );
+    expect(instructions).toContain("research one uncovered seed path or gap");
+    expect(instructions).toContain(
+      "Extend or correct the page with what you verified and repeat",
+    );
+    expect(instructions).toContain(
+      "beyond the seed paths only when it materially changes this page",
+    );
+    expect(instructions).toContain(
       "Do not turn the page into a source-file inventory",
     );
+    expect(instructions).toContain(
+      "Finish when every seed path is reflected on the page or deliberately left out",
+    );
+    expect(instructions).toContain("the required Claims are resolved");
+    expect(instructions).toContain(
+      "Reread the page once, restructure it as a single coherent document",
+    );
+    expect(instructions).not.toContain("Stop researching once you can explain");
     expect(prompt).not.toContain("execute");
   });
 
@@ -267,5 +310,39 @@ describe("repository worker prompts", () => {
     expect(
       createRepositoryPagePrompt(allPages[1], allPages, "en"),
     ).not.toContain("The complete planned page map is:");
+  });
+
+  test("renders only actual configured paths for planner and page workers", () => {
+    const wikiPaths = new RepositoryWikiPaths("docs");
+    const view = planningView({
+      pageUpdateWindows: [
+        {
+          pages: ["/docs/auth.md"],
+          changedPaths: ["src/auth.ts"],
+          commits: [],
+          fullReview: true,
+        },
+      ],
+      claimIssues: [],
+    });
+    const job = pageJob({
+      path: "/docs/quickstart.md",
+      relatedPages: ["/docs/auth.md"],
+    });
+    const pages = [job, pageJob({ path: "/docs/auth.md" })];
+
+    const planner = createRepositoryPlannerPrompt(
+      view,
+      "Document /docs/auth.md.",
+      wikiPaths,
+    );
+    const worker = createRepositoryPagePrompt(job, pages, "en", wikiPaths);
+
+    expect(planner).toContain("below /docs/");
+    expect(planner).toContain("/docs/quickstart.md");
+    expect(worker).toContain("You own exactly /docs/quickstart.md");
+    expect(worker).toContain('"path": "/docs/auth.md"');
+    expect(planner).not.toContain("/openwiki/");
+    expect(worker).not.toContain("/openwiki/");
   });
 });

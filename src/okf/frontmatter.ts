@@ -3,8 +3,8 @@ import { parse, stringify } from "yaml";
 
 /**
  * OKF fields that, when present, must be non-empty string values. `timestamp`
- * is the field OKF v0.2 supersedes with `generated.at`; it stays tolerated
- * because consumers may fall back to it on v0.1 pages (SPEC §13.1).
+ * is the v0.1 field that `generated.at` replaced; it stays tolerated because
+ * consumers may fall back to it on v0.1 pages (SPEC Appendix B.1).
  */
 const OKF_STRING_FIELDS = [
   "type",
@@ -21,17 +21,25 @@ const OKF_OPTIONAL_STRING_FIELDS = [
 ] as const;
 
 /**
- * Lifecycle states defined by OKF v0.2 §5.4; an absent `status` means stable.
+ * Lifecycle states OKF v0.3 §5.4 treats as current knowledge. `deprecated` and
+ * any value outside the defined vocabulary are not current.
  */
-const OKF_STATUS_VALUES = ["draft", "stable", "deprecated"];
+const OKF_CURRENT_STATUS_VALUES = ["draft", "stable"];
 
 /**
- * Matches the ISO 8601 datetime shape OKF requires for timestamp-valued keys.
- * A trailing `Z` or numeric offset is mandatory so freshness comparisons never
- * depend on a consumer's local timezone.
+ * Matches the RFC 3339 `date-time` form OKF accepts for timestamp-valued keys,
+ * including its case-insensitive `T` and `Z`. A trailing `Z` or numeric offset
+ * is mandatory so freshness comparisons never depend on a consumer's local
+ * timezone.
  */
 const ISO_DATETIME_WITH_OFFSET =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-](\d{2}):(\d{2}))$/u;
+  /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:[Zz]|[+-](\d{2}):(\d{2}))$/u;
+
+/**
+ * Matches the date-only `YYYY-MM-DD` form OKF v0.3 §5 also accepts for
+ * timestamp-valued keys, meaning the start of that day in UTC.
+ */
+const ISO_FULL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 
 /**
  * Extension field flagging front matter OpenWiki derived deterministically.
@@ -183,7 +191,7 @@ export function validateOkfFrontmatter(content: string): FrontmatterValidation {
 }
 
 /**
- * Validates the optional OKF v0.2 provenance, trust, and lifecycle families
+ * Validates the optional OKF v0.3 provenance, trust, and lifecycle families
  * (SPEC §5) when present. Only the shape OKF specifies is checked; extra keys
  * inside entries stay tolerated so producer extensions survive round trips.
  */
@@ -195,7 +203,7 @@ function validateTrustFamilies(
     issues.push(
       issue(
         "invalid_generated",
-        "Field `generated` must be a mapping with a non-empty string `by` (actor) and an optional `at` ISO 8601 datetime with an explicit UTC offset.",
+        "Field `generated` must be a mapping with a non-empty string `by` (actor) and an optional `at` timestamp: an ISO 8601 datetime with an explicit UTC offset or a `YYYY-MM-DD` date.",
       ),
     );
   }
@@ -208,7 +216,7 @@ function validateTrustFamilies(
       issues.push(
         issue(
           "invalid_verified",
-          "Field `verified` must be a `{by, at}` mapping or a YAML list of them, each with a non-empty string `by` (actor) and any `at` value as an ISO 8601 datetime with an explicit UTC offset.",
+          "Field `verified` must be a `{by, at}` mapping or a YAML list of them, each with a non-empty string `by` (actor) and any `at` value as a timestamp: an ISO 8601 datetime with an explicit UTC offset or a `YYYY-MM-DD` date.",
         ),
       );
     }
@@ -227,48 +235,101 @@ function validateTrustFamilies(
       ),
     );
   }
-  if (
-    Object.hasOwn(fields, "status") &&
-    (typeof fields.status !== "string" ||
-      !OKF_STATUS_VALUES.includes(fields.status))
-  ) {
+  // §11.2 rule 4: a status outside the vocabulary is kept; readers treat it as
+  // not current through isCurrentOkfStatus.
+  if (Object.hasOwn(fields, "status") && isAbsentEquivalent(fields.status)) {
     issues.push(
       issue(
         "invalid_status",
-        "Field `status` must be one of `draft`, `stable`, or `deprecated`.",
+        "Field `status` must not be null, blank, or an empty list; omit it to mean `stable`.",
       ),
     );
   }
   if (
     Object.hasOwn(fields, "stale_after") &&
-    (typeof fields.stale_after !== "string" ||
-      !isIsoDateTimeWithOffset(fields.stale_after))
+    !isOkfTimestamp(fields.stale_after)
   ) {
     issues.push(
       issue(
         "invalid_stale_after",
-        "Field `stale_after` must be an ISO 8601 datetime with an explicit UTC offset.",
+        "Field `stale_after` must be an ISO 8601 datetime with an explicit UTC offset or a `YYYY-MM-DD` date.",
       ),
     );
   }
 }
 
 /**
- * Narrows a value to an OKF `{by, at}` event: a mapping whose `by` is a
- * non-empty actor string and whose `at`, when present, is an absolute ISO 8601
- * datetime.
+ * Reports whether a concept's `status` leaves it current (OKF §5.4). An absent,
+ * null, blank, or empty-list value means `stable` (§11.2 rule 1); any value
+ * outside `draft` and `stable`, including an unrecognized one, marks the
+ * concept as not current.
+ *
+ * @param value - Parsed `status` front-matter value.
+ * @returns Whether consumers filtering to current knowledge keep the concept.
+ */
+export function isCurrentOkfStatus(value: unknown): boolean {
+  return (
+    value === undefined ||
+    isAbsentEquivalent(value) ||
+    (typeof value === "string" && OKF_CURRENT_STATUS_VALUES.includes(value))
+  );
+}
+
+/**
+ * Reports whether a value means the same as an absent key under OKF §11.2
+ * rule 1: null, a blank string, or an empty list. Repair removes exactly these
+ * `status` values, so it never changes what {@link isCurrentOkfStatus} reports.
+ */
+function isAbsentEquivalent(value: unknown): boolean {
+  return (
+    value === null ||
+    (typeof value === "string" && value.trim() === "") ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
+
+/**
+ * Narrows a value to an OKF `{by, at}` event (SPEC §5.2): a mapping whose `by`
+ * is a non-empty actor string and whose `at`, when present, is an OKF
+ * timestamp. `at` stays optional on `verified` events too: §11.2 rule 3 lets
+ * consumers ignore such an event, which is no reason for repair to delete it.
  */
 function isActorEvent(value: unknown): boolean {
   return (
     isRecord(value) &&
     isNonEmptyString(value.by) &&
-    (!Object.hasOwn(value, "at") ||
-      (isNonEmptyString(value.at) && isIsoDateTimeWithOffset(value.at)))
+    (!Object.hasOwn(value, "at") || isOkfTimestamp(value.at))
   );
 }
 
 /**
- * Validates an ISO 8601 datetime with a required UTC offset and real calendar
+ * Reports whether a value is an OKF v0.3 timestamp (SPEC §5): an RFC 3339
+ * datetime with an explicit UTC offset, or a `YYYY-MM-DD` date.
+ */
+function isOkfTimestamp(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (isIsoDateTimeWithOffset(value) || isIsoFullDate(value))
+  );
+}
+
+/**
+ * Validates a `YYYY-MM-DD` date with real calendar components.
+ */
+function isIsoFullDate(value: string): boolean {
+  const match = ISO_FULL_DATE.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return (
+    month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month)
+  );
+}
+
+/**
+ * Validates an RFC 3339 datetime with a required UTC offset and real calendar
  * components rather than accepting regex-shaped but impossible timestamps.
  */
 function isIsoDateTimeWithOffset(value: string): boolean {
@@ -296,7 +357,8 @@ function isIsoDateTimeWithOffset(value: string): boolean {
     day <= daysInMonth(year, month) &&
     hour <= 23 &&
     minute <= 59 &&
-    second <= 59 &&
+    // RFC 3339 allows second 60 for a leap second.
+    second <= 60 &&
     offsetHour <= 23 &&
     offsetMinute <= 59
   );
@@ -513,7 +575,7 @@ export function setFrontmatterField(
 }
 
 /**
- * Stamps the code-owned OKF `generated` provenance event on a page (SPEC §5.1),
+ * Stamps the code-owned OKF `generated` provenance event on a page (SPEC §5.2),
  * setting or replacing a `generated: { by, at }` flow mapping and preserving
  * every other front-matter line byte-for-byte.
  *
@@ -806,9 +868,12 @@ export function repairOkfFrontmatter(
   }
 
   if (Object.hasOwn(fields, "tags")) {
+    // §11.2 rule 2: a scalar `tags` value is one tag, never split at commas.
     const tags = Array.isArray(fields.tags)
       ? fields.tags.filter(isNonEmptyString)
-      : [];
+      : isNonEmptyString(fields.tags)
+        ? [fields.tags]
+        : [];
     repaired =
       tags.length > 0
         ? setFrontmatterValue(repaired, "tags", tags)
@@ -828,25 +893,24 @@ export function repairOkfFrontmatter(
     repaired = setOkfVerified(repaired, events);
   }
   if (Object.hasOwn(fields, "sources")) {
-    const sources = Array.isArray(fields.sources)
-      ? fields.sources.filter(
-          (source): source is Record<string, unknown> =>
-            isRecord(source) && isNonEmptyString(source.resource),
-        )
-      : [];
+    // §11.2 rule 2: a single source mapping is read as a one-item list.
+    const candidates = Array.isArray(fields.sources)
+      ? fields.sources
+      : isRecord(fields.sources)
+        ? [fields.sources]
+        : [];
+    const sources = candidates.filter(
+      (source): source is Record<string, unknown> =>
+        isRecord(source) && isNonEmptyString(source.resource),
+    );
     repaired = setOkfSources(repaired, sources);
   }
-  if (
-    Object.hasOwn(fields, "status") &&
-    (typeof fields.status !== "string" ||
-      !OKF_STATUS_VALUES.includes(fields.status))
-  ) {
+  if (Object.hasOwn(fields, "status") && isAbsentEquivalent(fields.status)) {
     repaired = removeFrontmatterField(repaired, "status");
   }
   if (
     Object.hasOwn(fields, "stale_after") &&
-    (typeof fields.stale_after !== "string" ||
-      !isIsoDateTimeWithOffset(fields.stale_after))
+    !isOkfTimestamp(fields.stale_after)
   ) {
     repaired = removeFrontmatterField(repaired, "stale_after");
   }

@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Text } from "ink";
 import { formatChatGptAccountFromEnv } from "../../agent/openai-chatgpt-oauth.js";
 import {

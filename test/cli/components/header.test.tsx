@@ -1,4 +1,3 @@
-import React from "react";
 import { render } from "ink-testing-library";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { Header } from "../../../src/cli/components/header.tsx";

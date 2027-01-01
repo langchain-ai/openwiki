@@ -8,22 +8,42 @@ import type {
   RepositoryPageUpdateWindow,
 } from "../generation/repository-run.js";
 import type { PageJob } from "../generation/run-state.js";
+import {
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+  RepositoryWikiPaths,
+} from "../repository-wiki/paths.js";
 
-// Workers see one virtual filesystem; without this, weaker models search only
-// /openwiki/ and cite repository files they never read.
-const REPOSITORY_LAYOUT = `Repository files are at the filesystem root (for example /src/agent/index.ts);
-the wiki lives under /openwiki/. Search and read source outside /openwiki/.`;
+/**
+ * Unchanged repository wiki policy used by compatibility callers.
+ */
+const DEFAULT_REPOSITORY_PROMPT_WIKI_PATHS = new RepositoryWikiPaths(
+  DEFAULT_REPOSITORY_WIKI_DIRECTORY,
+);
+
+/**
+ * Describes the shared virtual filesystem. Workers see one filesystem; without
+ * this, weaker models search only the wiki and cite repository files they never read.
+ *
+ * @param wikiPaths - Actual repository wiki path policy for the run.
+ * @returns Layout guidance naming the configured wiki directory.
+ */
+function repositoryLayout(wikiPaths: RepositoryWikiPaths): string {
+  return `Repository files are at the filesystem root (for example /src/agent/index.ts);
+the wiki lives under ${wikiPaths.canonicalRoot}/. Search and read source outside ${wikiPaths.canonicalRoot}/.`;
+}
 
 /**
  * Builds the bounded planner prompt from the complete active run context.
  *
  * @param view - Durable begin/resume context projected for planning.
  * @param planningContext - Actual user and connector context for this run.
+ * @param wikiPaths - Actual repository wiki path policy for the run.
  * @returns Complete planner system prompt.
  */
 export function createRepositoryPlannerPrompt(
   view: ActiveBeginView,
   planningContext?: string,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_REPOSITORY_PROMPT_WIKI_PATHS,
 ): string {
   const updateContext =
     view.mode === "update"
@@ -45,6 +65,12 @@ ${formatIssues(view.claimIssues)}`
     ? `\nUser and connector planning context:\n${planningContext}\n`
     : "";
 
+  const layout = view.lockedPagePaths
+    ? `The existing layout is locked. Use only these paths for pages and relatedPages:
+${JSON.stringify(view.lockedPagePaths)}
+Init must regenerate every listed page. Update may select a subset. Do not add, move, rename, or delete pages.`
+    : "Reuse existing paths for existing topics. Do not reorganize pages merely to change naming or grouping.";
+
   const scopedUpdateContext =
     view.mode === "update" && planningContext?.trim()
       ? `
@@ -54,7 +80,7 @@ treat that as a hard scoped update mandate. Preserve unrelated page
 framing/theme and the existing information architecture; do not use a narrow
 request as permission for a broad wiki refresh. Schedule only directly requested
 pages/files and genuinely affected cross-references or navigation. Do not refresh
-/openwiki/quickstart.md merely because a scoped update touches other pages;
+${wikiPaths.quickstartPage} merely because a scoped update touches other pages;
 include it when the user explicitly requests it or when the page map, navigation,
 or task-routing links actually change.`
       : "";
@@ -68,15 +94,15 @@ submit_plan directly.
 Design the smallest complete repository-specific information architecture that
 helps a coding agent understand and safely change the system. Organize around
 owned systems, runtime domains, and cross-system workflows rather than mirroring
-the source tree. Use hierarchical paths for meaningful groups such as
-/openwiki/architecture/, /openwiki/concepts/, /openwiki/workflows/,
-/openwiki/operations/, /openwiki/integrations/, and /openwiki/testing/ when the
+the source tree. Use hierarchical paths below ${wikiPaths.canonicalRoot}/ for
+meaningful groups such as architecture/, concepts/, workflows/, operations/,
+integrations/, and testing/ when the
 repository has enough coverage to warrant them. Do not emit a flat dump of
-unrelated top-level pages. Include /openwiki/quickstart.md for init.
+unrelated top-level pages. Include ${wikiPaths.quickstartPage} for init.
 
-${REPOSITORY_LAYOUT}
+${repositoryLayout(wikiPaths)}
 Every page path is a Markdown file such as
-/openwiki/architecture/agent-runtime.md, never a directory.
+${wikiPaths.canonicalRoot}/architecture/agent-runtime.md, never a directory.
 
 Explore before submitting the plan. First map manifests, major directories,
 entrypoints, and public surfaces. Then trace representative end-to-end control
@@ -93,10 +119,11 @@ the resulting wiki is navigable across system boundaries. The quickstart must
 route readers through the hierarchy; generated index pages will provide folder
 navigation and must not be included in the plan.
 
-Init MUST include /openwiki/quickstart.md. Update MUST NOT delete quickstart. If
+Init MUST include ${wikiPaths.quickstartPage}. Update MUST NOT delete quickstart. If
 an update adds, deletes, moves, or materially regroups documentation pages,
-include /openwiki/quickstart.md in the plan so its task-routing map is refreshed.
+include ${wikiPaths.quickstartPage} in the plan so its task-routing map is refreshed.
 An update with no required page edits and no deletions may submit pages: [].
+${layout}
 
 For every page provide a concise purpose and useful seedPaths. seedPaths are
 starting points, not research boundaries. Copy only relevant global constraints
@@ -120,10 +147,14 @@ export type RepositoryPageWorkerJob = PageJob & {
    */
   existing: boolean;
 
-  /** Number of persisted Claims currently owned by the assigned page. */
+  /**
+   * Number of persisted Claims currently owned by the assigned page.
+   */
   existingClaimCount: number;
 
-  /** Stale or unresolved Claims that require an explicit worker decision. */
+  /**
+   * Stale or unresolved Claims that require an explicit worker decision.
+   */
   claimsRequiringAttention: InspectedClaim[];
 };
 
@@ -133,12 +164,14 @@ export type RepositoryPageWorkerJob = PageJob & {
  * @param job - Assigned page and its compact required Claim context.
  * @param allPages - Complete ordered page queue for quickstart navigation.
  * @param language - Resolved output language for generated prose.
+ * @param wikiPaths - Actual repository wiki path policy for the run.
  * @returns Complete page-worker system prompt.
  */
 export function createRepositoryPagePrompt(
   job: RepositoryPageWorkerJob,
   allPages: readonly PageJob[],
   language: string,
+  wikiPaths: RepositoryWikiPaths = DEFAULT_REPOSITORY_PROMPT_WIKI_PATHS,
 ): string {
   return `You own exactly ${job.path}.
 
@@ -153,12 +186,11 @@ Page-specific global instructions:\n${formatList(job.instructions)}
 
 ${job.mode === "update" ? "Read the current page first. Preserve accurate unaffected content; change only what current repository evidence requires.\n" : ""}
 Write wiki prose and human-readable frontmatter values in ${language}. Keep code identifiers, file paths, commands, URLs, API names, and code blocks unchanged when translation would reduce technical accuracy.
-For Markdown links to wiki pages or repository files, use hrefs relative to this
-page's directory. Paths such as /openwiki/quickstart.md are virtual filesystem
-tool paths, not Markdown link destinations; never write root-absolute internal
-hrefs. For example, from /openwiki/architecture/agent-runtime.md, link to
-/openwiki/concepts/model-providers.md as
-[Model Providers](../concepts/model-providers.md).
+Link to wiki pages and repository files by their repository-root path, exactly
+as your file tools show them, for example [Model Providers](${wikiPaths.canonicalRoot}/concepts/model-providers.md)
+or [Repository runner](/src/agent/repository-runner.ts). Add #heading-anchor or
+#L10-L20 when useful. OpenWiki converts these links to paths relative to this
+page during finalization. Do not compute ../ paths yourself.
 
 The page MUST begin with valid OKF concept frontmatter:
 ---
@@ -169,14 +201,22 @@ tags: [<stable English tag>, ...]
 ---
 Do not author generated, verified, sources, timestamp, or OpenWiki control fields; OpenWiki owns those. On update preserve unknown producer-defined frontmatter fields unless they are factually wrong.
 
-${REPOSITORY_LAYOUT}
+${repositoryLayout(wikiPaths)}
 
-Research deeply enough to explain the important responsibilities, entrypoints,
-mechanisms/control flow, relationships, state/lifecycle, invariants/failures,
-extension points, configuration/operations, and focused tests that actually
-matter for this topic. Follow evidence beyond seed paths through callers,
-callees, state owners, integration boundaries, and representative tests when
-required. Do not turn the page into a source-file inventory.
+Start with the seed paths. Draft the page as soon as you have verified evidence
+for its core. Then research one uncovered seed path or gap that could change
+this page or a required Claim. Extend or correct the page with what you verified
+and repeat. Before each search, name the specific gap it fills. Reuse earlier
+results instead of repeating searches.
+
+Follow evidence beyond the seed paths only when it materially changes this page.
+Do not turn the page into a source-file inventory. Summarize, compare, and
+connect sources rather than listing them.
+
+Finish when every seed path is reflected on the page or deliberately left out
+because it does not bear on the page's purpose, and the required Claims are
+resolved. Reread the page once, restructure it as a single coherent document,
+and submit it. Omit unsupported details rather than guessing.
 
 Write only ${job.path}. Do not create, edit, or delete another wiki page. After
 writing it, call submit_page with only the sparse Claim decisions required by
@@ -185,8 +225,8 @@ claims for revised or new propositions, and retractedClaimIds for removed
 propositions. OpenWiki automatically retains the other current Claims. Call
 inspect_claims before intentionally revising or removing otherwise-current page
 content when you need its Claim ids; ordinary focused updates should not call it.
-Every evidence resource MUST be a canonical repository URI such as
-repo://src/agent/index.ts or repo://src/agent/index.ts#L40-L82; a bare path such
+For new or revised Claims, cite each file with a supporting line range, e.g.
+repo://src/agent/index.ts#L40-L82; a bare path such
 as src/agent/index.ts is invalid. If submission validation fails, read the tool
 error, correct the page or Claim payload, and retry; the worker completes after
 one successful submission.
@@ -199,7 +239,7 @@ This page currently owns ${job.existingClaimCount} Claim(s). Claims requiring an
 explicit decision in this job:\n${JSON.stringify(job.claimsRequiringAttention, null, 2)}
 
 ${
-  job.path === "/openwiki/quickstart.md"
+  job.path === wikiPaths.quickstartPage
     ? `The complete planned page map is:\n${JSON.stringify(
         allPages.map(({ path, title, purpose }) => ({ path, title, purpose })),
         null,

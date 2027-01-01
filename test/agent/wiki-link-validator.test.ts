@@ -10,6 +10,7 @@ import {
   stripBrokenLinkStamps,
   validateWikiInternalLinks,
 } from "../../src/agent/wiki-link-validator.ts";
+import { RepositoryWikiPaths } from "../../src/repository-wiki/paths.ts";
 
 async function setupWiki(
   outputMode: "local-wiki" | "repository" = "repository",
@@ -22,6 +23,19 @@ async function setupWiki(
     virtualMode: true,
   });
   return { backend, rootDir };
+}
+
+async function setupFormLink(href: string) {
+  const { backend, rootDir } = await setupWiki();
+  const page = "/openwiki/coverage/forms/ho-4.md";
+  const link = `See [form](${href}).\n`;
+  await mkdir(path.join(rootDir, "forms/HO/MS/HO-4"), { recursive: true });
+  await writeFile(
+    path.join(rootDir, "forms/HO/MS/HO-4/2013-07.md"),
+    "# HO-4\n",
+  );
+  await backend.write(page, link);
+  return { backend, rootDir, page, link };
 }
 
 describe("validateWikiInternalLinks", () => {
@@ -68,6 +82,41 @@ describe("validateWikiInternalLinks", () => {
       "utf8",
     );
     expect(after).toContain('link "/openwiki/cli/usage.md" is root-absolute');
+  });
+
+  test("scans and diagnoses links below the configured repository wiki root", async () => {
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "openwiki-links-"));
+    const wikiPaths = new RepositoryWikiPaths("docs");
+    const backend = new OpenWikiLocalShellBackend({
+      docsOnly: true,
+      outputMode: "repository",
+      rootDir,
+      virtualMode: true,
+      wikiPaths,
+    });
+    await backend.write(
+      "/docs/quickstart.md",
+      "See [missing](./missing.md) and [absolute](/docs/guide.md).\n",
+    );
+    await backend.write("/docs/guide.md", "# Guide\n");
+
+    const report = await validateWikiInternalLinks(
+      backend,
+      "repository",
+      wikiPaths,
+    );
+
+    expect(report).toMatchObject({
+      filesScanned: 2,
+      issuesFound: 2,
+      stampedFiles: ["quickstart.md"],
+    });
+    await expect(
+      readFile(path.join(rootDir, "docs/quickstart.md"), "utf8"),
+    ).resolves.toContain('link "/docs/guide.md" is root-absolute');
+    await expect(
+      readFile(path.join(rootDir, "openwiki/quickstart.md"), "utf8"),
+    ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   test("flags repo-root-absolute links with heading anchors", async () => {
@@ -442,39 +491,69 @@ describe("validateWikiInternalLinks", () => {
     expect(report.issuesFound).toBe(0);
   });
 
-  test("clamps ../-escaping links to the repo root, never the host filesystem", async () => {
-    const { backend, rootDir } = await setupWiki();
-    // The host has a real /etc/passwd. A link with enough `..` to try to reach
-    // it must resolve under the repo root instead: `path.posix.normalize`
-    // clamps the leading `..` at `/`, and the backend maps `/etc/passwd` to
-    // <repoRoot>/etc/passwd — which does not exist here.
-    await backend.write(
-      "/openwiki/page.md",
-      "See [x](../../../../etc/passwd).\n",
+  test.each([
+    "../../../../forms/HO/MS/HO-4/2013-07.md",
+    "../../../../../../forms/x.md",
+    "../../../forms/./../../forms/x.md#L10-L20",
+    "../../../../etc/passwd",
+  ])(
+    "stamps %s before looking up a target above the repository root",
+    async (href) => {
+      const { backend, rootDir, page, link } = await setupFormLink(href);
+      const readRaw = vi.spyOn(backend, "readRaw");
+
+      const report = await validateWikiInternalLinks(backend, "repository");
+
+      expect(report).toMatchObject({
+        issuesFound: 1,
+        stampedFiles: ["coverage/forms/ho-4.md"],
+      });
+      expect(readRaw.mock.calls.map(([file]) => file)).toEqual([page]);
+      const stamp = formatBrokenLinkStamp(
+        href,
+        `link "${href.split("#")[0]}" climbs above the repository root`,
+      );
+      await expect(readFile(path.join(rootDir, page), "utf8")).resolves.toBe(
+        `${stamp}\n${link}`,
+      );
+    },
+  );
+
+  test("accepts a source link that climbs exactly to the repository root", async () => {
+    const { backend } = await setupFormLink(
+      "../../../forms/HO/MS/HO-4/2013-07.md",
     );
-    const readRaw = vi.spyOn(backend, "readRaw");
 
     const report = await validateWikiInternalLinks(backend, "repository");
 
-    // Reported missing even though the *host* /etc/passwd exists, proving the
-    // read was contained to the repo root and never touched the host FS.
-    expect(report.issuesFound).toBe(1);
-    // No read target ever climbs out of the virtual root via a `..` segment.
-    expect(
-      readRaw.mock.calls.every(
-        ([targetPath]) =>
-          typeof targetPath === "string" &&
-          targetPath.startsWith("/") &&
-          !targetPath.includes("/.."),
-      ),
-    ).toBe(true);
+    expect(report.issuesFound).toBe(0);
+  });
 
-    const after = await readFile(
-      path.join(rootDir, "openwiki/page.md"),
-      "utf8",
+  test("flags a missing wiki target that reaches the repository root without escaping", async () => {
+    const { backend, rootDir } = await setupWiki();
+    const page = "/openwiki/state-overlays/colorado.md";
+    await backend.write(page, "See [wind](../../coverage/perils/wind.md).\n");
+    await backend.write("/openwiki/coverage/perils/wind.md", "# Wind\n");
+
+    const report = await validateWikiInternalLinks(backend, "repository");
+
+    expect(report.issuesFound).toBe(1);
+    await expect(readFile(path.join(rootDir, page), "utf8")).resolves.toContain(
+      'file "../../coverage/perils/wind.md" does not exist',
     );
-    expect(after).toContain("openwiki: broken internal link");
-    expect(after).toContain('file "../../../../etc/passwd" does not exist');
+  });
+
+  test("flags relative links above the local wiki root even when the target exists there", async () => {
+    const { backend, rootDir } = await setupWiki("local-wiki");
+    await backend.write("/page.md", "See [guide](../guide.md).\n");
+    await backend.write("/guide.md", "# Guide\n");
+
+    const report = await validateWikiInternalLinks(backend, "local-wiki");
+
+    expect(report.issuesFound).toBe(1);
+    await expect(
+      readFile(path.join(rootDir, "page.md"), "utf8"),
+    ).resolves.toContain('link "../guide.md" climbs above the wiki root');
   });
 
   test("ignores external links and images", async () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Text, useInput, useStdout } from "ink";
 import type { OpenWikiCommand } from "../../agent/types.js";
 import type { CredentialDiagnostic } from "../../config/env.js";

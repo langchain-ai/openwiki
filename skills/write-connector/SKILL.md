@@ -19,9 +19,9 @@ Add a dedicated built-in connector only when you need provider-specific auth, sc
 
 ## Required Shape
 
-- Add the connector to src/connectors/types.ts and src/connectors/registry.ts.
+- Add the connector to src/connectors/types.ts, src/connectors/registry.ts, createConnectorSynthesisGuidance() in src/ingestion/ingestion.ts, the connectorId schema enums in src/connectors/tools.ts, and (for personal connectors) isKnownConnectorId() in src/setup/onboarding.ts.
 - Implement the connector under src/connectors/sources/<connector>.ts.
-- The connector must expose a ConnectorRuntime with id, displayName, description, backend, requiredEnv, supportsAgenticDiscovery, and ingest().
+- The connector must expose a ConnectorRuntime with id, displayName, description, backend, mode ("code" | "personal"), requiredEnv, supportsAgenticDiscovery, and ingest().
 - Ingestion writes raw JSON/manifests under ~/.openwiki/connectors/<id>/raw/<run-id>/.
 - State lives in ~/.openwiki/connectors/<id>/state.json.
 - Config lives in ~/.openwiki/connectors/<id>/config.json.
@@ -39,7 +39,7 @@ Add a dedicated built-in connector only when you need provider-specific auth, sc
 
 ## Ingestion Rules
 
-- Git/local repos should write compact manifests and let the agent inspect the local repo as the source of truth.
+- Git/local repos should write compact manifests (branch, HEAD, status, changed files, recent commits) for the agent to read via openwiki_read_raw_item; direct host repository inspection is unavailable in personal mode (use code mode for source-level inspection).
 - Sources with timestamps should store per-stream cursors.
 - Sources with object metadata should store IDs, last edited timestamps, and content hashes.
 - Sources with pagination should store enough state to continue without refetching everything.

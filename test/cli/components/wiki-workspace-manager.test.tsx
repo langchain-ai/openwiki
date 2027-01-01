@@ -1,4 +1,3 @@
-import React from "react";
 import { render } from "ink-testing-library";
 import { describe, expect, test, vi } from "vitest";
 import { WikiWorkspaceManager } from "../../../src/cli/components/wiki-workspace-manager.tsx";

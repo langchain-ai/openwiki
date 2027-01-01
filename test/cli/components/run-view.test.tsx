@@ -1,4 +1,3 @@
-import React from "react";
 import { render } from "ink-testing-library";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {

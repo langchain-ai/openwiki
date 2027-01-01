@@ -26,6 +26,7 @@ vi.mock("@langchain/anthropic", () => ({
 }));
 
 vi.mock("@langchain/openai", () => ({
+  ChatOpenAICompletions: class {},
   ChatOpenAI: class {
     constructor(options: Record<string, unknown>) {
       chatOpenAIArgs.push(options);

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -29,6 +29,51 @@ interface PackReport {
    */
   files: PackedFile[];
 }
+
+test("ships pinned LangChain packages and the frozen production tree", async () => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), "openwiki-pack-lock-"));
+  try {
+    for (const file of [
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+    ]) {
+      await copyFile(path.join(PACKAGE_ROOT, file), path.join(cwd, file));
+    }
+    await execFileAsync(
+      process.execPath,
+      [path.join(PACKAGE_ROOT, "scripts/pack-shrinkwrap.cjs")],
+      { cwd },
+    );
+    const { stdout } = await execFileAsync(
+      "npm",
+      ["pack", "--dry-run", "--json", "--ignore-scripts"],
+      { cwd },
+    );
+    const [report] = JSON.parse(stdout) as PackReport[];
+    expect(report.files.map((file) => file.path)).toContain(
+      "npm-shrinkwrap.json",
+    );
+
+    const { packages } = JSON.parse(
+      await readFile(path.join(cwd, "npm-shrinkwrap.json"), "utf8"),
+    ) as {
+      packages: Record<
+        string,
+        { version: string; dependencies: Record<string, string> }
+      >;
+    };
+    for (const [name, version] of Object.entries(packages[""].dependencies)) {
+      if (/^(@langchain\/|langchain$|deepagents$|langsmith$)/u.test(name)) {
+        expect(version).toBe(packages[`node_modules/${name}`].version);
+      }
+    }
+    expect(packages["node_modules/@langchain/langgraph"]).toBeDefined();
+    expect(packages["node_modules/vitest"]).toBeUndefined();
+  } finally {
+    await rm(cwd, { force: true, recursive: true });
+  }
+}, 30_000);
 
 describe("published host integration bundle", () => {
   test("packs every canonical skill file and excludes generated installation state", async () => {
