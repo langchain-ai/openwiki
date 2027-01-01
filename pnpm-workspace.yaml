@@ -22,7 +22,7 @@ allowBuilds:
 #           CVE-2026-84961
 overrides:
   "@hono/node-server": 2.1.6
-  brace-expansion: 5.0.12
+  brace-expansion: 5.1.6
   fast-uri: 3.1.9
   hono: 4.13.26
   ip-address: 10.7.4
@@ -30,7 +30,7 @@ overrides:
   js-yaml@4: ^4.3.1
   katex: 0.18.2
   launch-editor: 2.14.2
-  minimatch: 11.0.10
+  minimatch: 11.0.25
   nanoid: 3.3.18
   proxy-addr: 2.0.8
   qs: 6.16.1
@@ -39,7 +39,7 @@ overrides:
   undici: ^7.30.1
   vite: 8.1.6
 minimumReleaseAgeExclude:
-  - "@isaacs/nonrecursive-glob-match@1.0.1"
+  - "@isaacs/nonrecursive-glob-match@1.1.13"
   - "@azure/identity@4.14.1"
   - "@modelcontextprotocol/sdk@1.32.1"
   - "@langchain/core@1.2.4"
@@ -67,7 +67,7 @@ minimumReleaseAgeExclude:
   - "langchain@1.5.3"
   - "nanoid@3.3.18"
   - "launch-editor@2.14.2"
-  - "minimatch@11.0.1"
+  - "minimatch@11.0.25"
   - "node-abi@3.94.0"
   - "picomatch@4.0.5"
   - "qs@6.16.0"
