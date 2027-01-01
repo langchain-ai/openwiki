@@ -1,3 +1,4 @@
+import { seedCurrentCoverage } from "../support/repository-coverage.ts";
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -66,7 +67,7 @@ describe("getUpdateNoopStatus degenerate cases", () => {
 
       expect(await getUpdateNoopStatus(repo)).toEqual({
         shouldSkip: false,
-        reason: "missing previous update git head",
+        reason: "missing verified page coverage",
       });
     } finally {
       await rm(repo, { recursive: true, force: true });
@@ -83,7 +84,7 @@ describe("getUpdateNoopStatus degenerate cases", () => {
 
       expect(await getUpdateNoopStatus(repo)).toEqual({
         shouldSkip: false,
-        reason: "missing previous update git head",
+        reason: "missing verified page coverage",
       });
     } finally {
       await rm(repo, { recursive: true, force: true });
@@ -111,6 +112,7 @@ describe("getUpdateNoopStatus degenerate cases", () => {
         })}\n`,
       );
 
+      await seedCurrentCoverage(repo, "en", wikiPaths);
       await expect(
         getUpdateNoopStatus(repo, new OpenWikiIgnore([]), undefined, wikiPaths),
       ).resolves.toMatchObject({ shouldSkip: true });

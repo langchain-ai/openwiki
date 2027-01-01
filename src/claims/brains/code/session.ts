@@ -472,10 +472,13 @@ export class ClaimSession {
       const state = this.pages.get(page);
       if (!state || !state.persisted || state.deleted || state.dirty) continue;
       try {
+        // Finalization rebinds coverage after deterministic Markdown changes.
+        const coverage = (await store.loadPage(page))?.coverage;
         await store.writePage(page, {
           schemaVersion: CODE_CLAIMS_SCHEMA_VERSION,
           pageVersion: await store.hashPage(page),
           claims: cloneClaims(state.claims),
+          ...(coverage ? { coverage } : {}),
           ...(state.verification
             ? { verification: { ...state.verification } }
             : {}),

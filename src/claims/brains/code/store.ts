@@ -71,15 +71,42 @@ const VerificationSchema = z
   })
   .strict();
 
+const PageVersionSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/u);
+const CoverageSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    pageVersion: PageVersionSchema,
+    gitHead: z.string().min(1).optional(),
+    sourceFingerprint: PageVersionSchema.optional(),
+    contentFingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/u)
+      .optional(),
+    completedBy: CanonicalNonEmptyStringSchema.optional(),
+    completedRunId: z.string().uuid().optional(),
+    run: z
+      .object({
+        command: z.enum(["init", "update"]),
+        model: z.string(),
+        updatedAt: z.string(),
+        language: z.string().optional(),
+        layoutFingerprint: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 /**
  * Runtime validator for one V1 page sidecar.
  */
 const PageClaimsSchema = z
   .object({
     schemaVersion: z.literal(CODE_CLAIMS_SCHEMA_VERSION),
-    pageVersion: z.string().regex(/^sha256:[a-f0-9]{64}$/u),
+    pageVersion: PageVersionSchema,
     claims: z.array(ClaimSchema),
     verification: VerificationSchema.optional(),
+    coverage: CoverageSchema.optional(),
   })
   .strict();
 

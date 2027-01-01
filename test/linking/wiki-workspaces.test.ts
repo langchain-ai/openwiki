@@ -1,3 +1,5 @@
+import { ClaimsStore } from "../../src/claims/brains/code/store.ts";
+import { RepositoryWikiPaths } from "../../src/repository-wiki/paths.ts";
 import {
   lstat,
   mkdir,
@@ -483,6 +485,17 @@ describe("wiki workspaces", () => {
     const storage = await createStorage();
     const defaultWiki = await createWikiRepository(directory, "default");
     const customWiki = await createWikiRepository(directory, "custom", "docs");
+    const store = new ClaimsStore(customWiki, new RepositoryWikiPaths("docs"));
+    const page = "/docs/quickstart.md";
+    const pageVersion = await store.hashPage(page);
+    await store.writePage(page, {
+      schemaVersion: 1,
+      pageVersion,
+      claims: [],
+      verification: { by: "openwiki/test", at: "2026-08-23T12:00:00.000Z" },
+      coverage: { schemaVersion: 1, pageVersion },
+    });
+    await rm(path.join(customWiki, "docs", ".last-update.json"));
     await saveWikiWorkspaces(
       [{ name: "Mixed", roots: [defaultWiki, customWiki] }],
       storage,

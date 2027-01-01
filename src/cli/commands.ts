@@ -208,6 +208,7 @@ export type CliCommand =
       target: CronTarget | null;
     }
   | { kind: "help"; exitCode: 0 }
+  | { kind: "migrate-coverage"; exitCode: 0 }
   | {
       kind: "run";
       exitCode: 0;
@@ -234,6 +235,16 @@ export type OpenWikiRunModeSource = "default" | "option" | "positional";
 export function parseCommand(argv: string[]): CliCommand {
   if (argv[0] === "--help" || argv[0] === "-h") {
     return { kind: "help", exitCode: 0 };
+  }
+
+  if (argv[0] === "migrate-coverage") {
+    return argv.length === 1
+      ? { kind: "migrate-coverage", exitCode: 0 }
+      : {
+          kind: "error",
+          exitCode: 1,
+          message: "Usage: openwiki migrate-coverage",
+        };
   }
 
   if (argv[0] === "integrations") {
@@ -1249,6 +1260,7 @@ export const helpContent: HelpContent = {
     "openwiki [--modelId <model>] [message]",
     "openwiki --update [message]",
     "openwiki link [directory]",
+    "openwiki migrate-coverage",
     "openwiki workspace use <workspace>",
     "openwiki workspace current|clear",
     "openwiki auth <provider>",
@@ -1279,6 +1291,10 @@ export const helpContent: HelpContent = {
       label: "openwiki",
       description:
         "Open the interactive OpenWiki code chat for the current repository.",
+    },
+    {
+      label: "openwiki migrate-coverage",
+      description: "Move legacy repository coverage into Claims sidecars.",
     },
     {
       label: "openwiki link [directory]",

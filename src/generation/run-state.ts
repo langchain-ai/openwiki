@@ -56,7 +56,7 @@ export interface RepositoryRunActor {
   producerActor: string;
 
   /**
-   * Model/host identity written to `.last-update.json`.
+   * Model or host identity recorded in page completion metadata.
    */
   metadataModel: string;
 }
@@ -187,6 +187,9 @@ export interface RepositoryRunState {
    */
   sourceFingerprint: string;
 
+  /** Source content independent of Git HEAD, for checkout freshness checks. */
+  contentFingerprint?: string;
+
   /**
    * Git HEAD paired with `sourceFingerprint` for the active semantic plan.
    *
@@ -205,12 +208,12 @@ export interface RepositoryRunState {
   actor: RepositoryRunActor;
 
   /**
-   * Successful metadata that existed before this run marked itself interrupted.
+   * Page completion summary captured before the active run began.
    */
   previousLastUpdate: UpdateMetadata | null;
 
   /**
-   * Git HEAD recorded by the prior successful repository update.
+   * Shared baseline retained when reading a legacy checkpoint.
    */
   baseGitHead?: string;
 
@@ -220,9 +223,9 @@ export interface RepositoryRunState {
   wikiGoal?: string;
 
   /**
-   * Pre-run OpenWiki content snapshot used for final change detection.
+   * Content snapshot retained when reading a legacy checkpoint.
    */
-  beforeContentSnapshot: string;
+  beforeContentSnapshot?: string;
 
   /**
    * Serialized preparation state required for deterministic finalization.
@@ -309,6 +312,10 @@ const RepositoryRunStateSchema = z
       .strict()
       .optional(),
     sourceFingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/u),
+    contentFingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/u)
+      .optional(),
     targetGitHead: z.string().min(1).optional(),
     planningContext: z.string().min(1).optional(),
     actor: z
@@ -320,7 +327,7 @@ const RepositoryRunStateSchema = z
     previousLastUpdate: UpdateMetadataSchema.nullable(),
     baseGitHead: z.string().min(1).optional(),
     wikiGoal: z.string().optional(),
-    beforeContentSnapshot: z.string(),
+    beforeContentSnapshot: z.string().optional(),
     preparedWiki: PersistedPreparedWikiStateSchema,
     plan: z
       .object({
