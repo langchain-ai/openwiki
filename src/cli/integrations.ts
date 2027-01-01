@@ -4,6 +4,7 @@ import {
   installHostIntegration,
   uninstallHostIntegration,
 } from "../integrations/install/installer.js";
+import { HostIntegrationError } from "../integrations/core/errors.js";
 import {
   getHostTarget,
   listHostTargets,
@@ -30,6 +31,11 @@ export async function runIntegrationsCommand(
           const status = await getHostIntegrationStatus(target, {
             scope: command.scope,
             root,
+          }).catch((error: unknown) => {
+            if (isSymlinkDestinationError(error)) {
+              return "skipped (symbolic link)" as const;
+            }
+            throw error;
           });
           return `${target.id}\t${status}\t${target.displayName}`;
         }),
@@ -78,6 +84,19 @@ export async function runIntegrationsCommand(
     process.stderr.write(`${getErrorMessage(error)}\n`);
     process.exitCode = 1;
   }
+}
+
+/**
+ * Detects the install-time symlink guard failing for one read-only status probe.
+ *
+ * @param error - Failure raised while probing one host's status.
+ * @returns Whether the host should be listed as skipped.
+ */
+function isSymlinkDestinationError(error: unknown): boolean {
+  return (
+    error instanceof HostIntegrationError &&
+    error.message.includes("symbolic links")
+  );
 }
 
 /**

@@ -1,5 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -133,6 +141,35 @@ describe("host integration CLI dogfood", () => {
       force: false,
     });
     expect(stdout.join("")).toContain("codex\tnot-installed\tCodex\n");
+    expect(process.exitCode).toBe(0);
+    expect(stderr.join("")).toBe("");
+  });
+
+  test("keeps listing hosts when a project destination is a symbolic link", async () => {
+    await mkdir(path.join(projectRoot, ".cursor"), { recursive: true });
+    await writeFile(path.join(projectRoot, "mcp.json"), "{}\n", "utf8");
+    await symlink(
+      path.join(projectRoot, "mcp.json"),
+      path.join(projectRoot, ".cursor", "mcp.json"),
+    );
+
+    await runIntegrationsCommand({
+      kind: "integrations",
+      action: "list",
+      exitCode: 0,
+      target: null,
+      scope: "project",
+      projectRoot,
+      force: false,
+    });
+
+    expect(stdout.join("")).toContain(
+      "cursor\tskipped (symbolic link)\tCursor\n",
+    );
+    expect(stdout.join("")).toContain("codex\tnot-installed\tCodex\n");
+    expect(stdout.join("")).toContain(
+      "copilot\tnot-installed\tGitHub Copilot CLI\n",
+    );
     expect(process.exitCode).toBe(0);
     expect(stderr.join("")).toBe("");
   });
