@@ -314,6 +314,32 @@ describe("runIngestCommand", () => {
     expect(process.exitCode).toBe(0);
   });
 
+  test.each([
+    { scheduledOnly: true, expected: "1" },
+    { scheduledOnly: false, expected: undefined },
+  ])(
+    "marks telemetry as scheduled only with --scheduled ($scheduledOnly)",
+    async ({ scheduledOnly, expected }) => {
+      delete process.env.OPENWIKI_SCHEDULED;
+      let seenDuringRun: string | undefined;
+      vi.mocked(runOpenWikiIngestion).mockImplementation(() => {
+        seenDuringRun = process.env.OPENWIKI_SCHEDULED;
+        return Promise.resolve({ results: [] });
+      });
+
+      await runIngestCommand(
+        makeCommand("ingest", {
+          modelId: null,
+          print: true,
+          scheduledOnly,
+          target: "all",
+        }),
+      );
+
+      expect(seenDuringRun).toBe(expected);
+    },
+  );
+
   test("exits 1 when any source errored", async () => {
     vi.mocked(runOpenWikiIngestion).mockResolvedValue({
       results: [{ displayName: "Slack", status: "error", rawFiles: [] }],

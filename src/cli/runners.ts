@@ -165,6 +165,12 @@ async function printCronSchedules(
 export async function runIngestCommand(
   command: Extract<CliCommand, { kind: "ingest" }>,
 ): Promise<void> {
+  // Scheduler-managed runs report under the shared CI telemetry id, so they
+  // never mint an install id or count as installs.
+  if (command.scheduledOnly) {
+    process.env.OPENWIKI_SCHEDULED = "1";
+  }
+
   try {
     const result = await runOpenWikiIngestion(process.cwd(), {
       debug: isDebugMode(),
