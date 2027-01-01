@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { isFileNotFoundError } from "../../../platform/fs-errors.js";
+import { writeTextFileSafely } from "../../../platform/safe-write.js";
 import { resolveRepositoryWikiLocation } from "../../../repository-wiki/config.js";
 import { assertRepositoryWikiPathSafe } from "../../../repository-wiki/ownership.js";
 import {
@@ -239,6 +240,9 @@ export async function writeLangSmithRepoConfig(
     wikiDirectory ?? (await resolveRepositoryWikiLocation(repoRoot)).directory;
   await assertRepositoryWikiPathSafe(repoRoot, directory);
   const filePath = getLangSmithRepoConfigPath(repoRoot, directory);
-  await mkdir(path.dirname(filePath), { recursive: true });
-  await writeFile(filePath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  await writeTextFileSafely(
+    repoRoot,
+    filePath,
+    `${JSON.stringify(config, null, 2)}\n`,
+  );
 }

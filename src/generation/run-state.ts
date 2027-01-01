@@ -1,12 +1,11 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { PersistedPreparedWikiState } from "../agent/wiki-finalizer.js";
 import type { UpdateMetadata } from "../agent/types.js";
 import { normalizeWikiPagePath } from "../claims/brains/code/paths.js";
-import { renameAtomicFile } from "../platform/atomic-rename.js";
 import { isFileNotFoundError } from "../platform/fs-errors.js";
+import { writeTextFileSafely } from "../platform/safe-write.js";
 import {
   DEFAULT_REPOSITORY_WIKI_DIRECTORY,
   RepositoryWikiPaths,
@@ -397,18 +396,7 @@ export async function writeRepositoryRunState(
   RepositoryRunStateSchema.parse(state);
   assertRepositoryRunStatePaths(state, wikiPaths);
   const file = repositoryRunStatePath(root, wikiPaths);
-  await mkdir(path.dirname(file), { recursive: true });
-
-  const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
-  try {
-    await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, {
-      encoding: "utf8",
-      flag: "wx",
-    });
-    await renameAtomicFile(temporary, file);
-  } finally {
-    await rm(temporary, { force: true }).catch(() => undefined);
-  }
+  await writeTextFileSafely(root, file, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 /**

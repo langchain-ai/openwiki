@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { writeTextFileSafely } from "../platform/safe-write.js";
 import {
   ensureOpenWikiHome,
   openWikiHomeDir,
@@ -243,11 +244,12 @@ export async function saveRepositoryWikiInstructions(
     repoRoot,
     wikiLocation.directory,
   );
-  await mkdir(path.dirname(instructionsPath), { recursive: true });
-  await writeFile(instructionsPath, `${wikiGoal.trim()}\n`, {
-    encoding: "utf8",
-    mode: 0o644,
-  });
+  await writeTextFileSafely(
+    repoRoot,
+    instructionsPath,
+    `${wikiGoal.trim()}\n`,
+    { mode: 0o644 },
+  );
 }
 
 /**

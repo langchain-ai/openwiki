@@ -1,4 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile } from "node:fs/promises";
+import { isFileNotFoundError } from "../platform/fs-errors.js";
+import {
+  assertNoSymlinkPath,
+  writeTextFileSafely,
+} from "../platform/safe-write.js";
 import path from "node:path";
 import { buildGraph, type WikiGraph } from "./graph.js";
 import { STATIC_PAGE } from "./page.js";
@@ -51,30 +56,37 @@ export async function exportStaticVisualizer(
     options.assets ? Promise.resolve(options.assets) : loadVisualizerAssets(),
   ]);
 
+  try {
+    const outStat = await lstat(options.outputDir);
+    if (outStat.isSymbolicLink()) {
+      throw new Error(
+        `Refusing to export through symbolic link: ${options.outputDir}`,
+      );
+    }
+  } catch (error) {
+    if (!isFileNotFoundError(error)) {
+      throw error;
+    }
+  }
   await mkdir(options.outputDir, { recursive: true });
-  await Promise.all([
-    writeFile(path.join(options.outputDir, "index.html"), STATIC_PAGE, "utf8"),
-    writeFile(
-      path.join(options.outputDir, "client.js"),
-      assets.clientJs,
-      "utf8",
-    ),
-    writeFile(
-      path.join(options.outputDir, "client-lib.js"),
-      assets.clientLibJs,
-      "utf8",
-    ),
-    writeFile(
-      path.join(options.outputDir, "styles.css"),
-      assets.stylesCss,
-      "utf8",
-    ),
-    writeFile(
+  const files: ReadonlyArray<readonly [string, string]> = [
+    [path.join(options.outputDir, "index.html"), STATIC_PAGE],
+    [path.join(options.outputDir, "client.js"), assets.clientJs],
+    [path.join(options.outputDir, "client-lib.js"), assets.clientLibJs],
+    [path.join(options.outputDir, "styles.css"), assets.stylesCss],
+    [
       path.join(options.outputDir, "graph.json"),
       `${JSON.stringify(graph, null, 2)}\n`,
-      "utf8",
+    ],
+  ];
+  await Promise.all(
+    files.map(([filePath]) => assertNoSymlinkPath(options.outputDir, filePath)),
+  );
+  await Promise.all(
+    files.map(([filePath, content]) =>
+      writeTextFileSafely(options.outputDir, filePath, content),
     ),
-  ]);
+  );
 
   return { outputDir: options.outputDir, graph };
 }
