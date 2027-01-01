@@ -9,6 +9,7 @@ import {
 } from "@langchain/core/language_models/chat_models";
 import {
   AIMessage,
+  AIMessageChunk,
   ToolMessage,
   type BaseMessage,
 } from "@langchain/core/messages";
@@ -38,6 +39,16 @@ class ScriptedToolCallingModel extends BaseChatModel {
       "name" in tool && typeof tool.name === "string" ? [tool.name] : [],
     );
     return this;
+  }
+
+  async invoke(...args: Parameters<BaseChatModel["invoke"]>) {
+    const next = this.responses[this.index];
+    const missingChunkId = AIMessageChunk.isInstance(next) && !next.id;
+    const response = await super.invoke(...args);
+    // Let the worker see an id-less provider chunk even though BaseChatModel
+    // normally supplies a run ID before returning it.
+    if (missingChunkId) response._updateId(undefined);
+    return response;
   }
 
   _generate(messages: BaseMessage[]): Promise<ChatResult> {
@@ -90,116 +101,136 @@ describe("repository worker recovery against ReactAgent", () => {
     );
   });
 
-  test("recovers planner truncation, empty page replies and malformed calls without losing edits", async () => {
-    const root = await createTempGitRepo();
-    tempDirs.push(root);
+  test.each(["provider-message-id", undefined])(
+    "replays only accepted planner and page prompts after reducing chunks with id %s",
+    async (id) => {
+      vi.stubEnv("OPENWIKI_MAX_PAGE_MODEL_CALLS", "8");
+      const root = await createTempGitRepo();
+      tempDirs.push(root);
 
-    const model = new ScriptedToolCallingModel([
-      new AIMessage({
+      const plannerChunk = new AIMessageChunk({
+        id,
         content: "",
-        tool_calls: [],
-        invalid_tool_calls: [
-          {
-            id: "call_plan_truncated",
-            name: "submit_plan",
-            args: '{"pages":[{"path":"/openwiki/quickstart.md"',
-            error: "Unexpected end of JSON input",
-            type: "invalid_tool_call",
-          },
-        ],
-        response_metadata: { stop_reason: "max_tokens" },
-      }),
-      new AIMessage({
+        tool_calls: plan(["README.md"])[1].tool_calls,
+      });
+      const pageChunk = new AIMessageChunk({
+        id,
         content: "",
-        tool_calls: [
-          {
-            id: "call_plan_ok",
-            name: "submit_plan",
-            args: {
-              pages: [
-                {
-                  path: "/openwiki/quickstart.md",
-                  title: "Quickstart",
-                  purpose: "Route new readers to repository entrypoints.",
-                  seedPaths: ["README.md"],
-                },
-              ],
+        tool_calls: call("inspect_claims", {}).tool_calls,
+      });
+      const model = new ScriptedToolCallingModel([
+        new AIMessage({
+          content: "",
+          tool_calls: [],
+          invalid_tool_calls: [
+            {
+              id: "call_plan_truncated",
+              name: "submit_plan",
+              args: '{"pages":[{"path":"/openwiki/quickstart.md"',
+              error: "Unexpected end of JSON input",
+              type: "invalid_tool_call",
             },
-          },
-        ],
-      }),
-      new AIMessage({ content: "Plan accepted.", tool_calls: [] }),
-      call("read_file", { file_path: "/README.md" }),
-      new AIMessage({
-        content: "",
-        tool_calls: [
-          {
-            id: "call_write_quickstart",
-            name: "write_file",
-            args: {
-              file_path: "/openwiki/quickstart.md",
-              content:
-                "---\ntitle: Quickstart\ndescription: Entry guide\ntype: guide\n---\n\n# Quickstart\n\nStart with [README.md](../README.md).\n",
+          ],
+          response_metadata: { stop_reason: "max_tokens" },
+        }),
+        new AIMessage("I have a plan."),
+        plannerChunk,
+        new AIMessage({ content: "Plan accepted.", tool_calls: [] }),
+        call("read_file", { file_path: "/README.md" }),
+        call("write_file", {
+          file_path: page,
+          content:
+            "---\ntitle: Quickstart\ndescription: Entry guide\ntype: guide\n---\n\n# Quickstart\n\nStart with [README.md](../README.md).\n",
+        }),
+        new AIMessage({
+          content: "",
+          response_metadata: { finish_reason: "stop" },
+        }),
+        new AIMessage({
+          content: "",
+          tool_calls: [],
+          invalid_tool_calls: [
+            {
+              id: "call_page_malformed",
+              name: "submit_page",
+              args: '{"claims": [broken]}',
+              error: "Malformed args.",
+              type: "invalid_tool_call",
             },
-          },
-        ],
-      }),
-      new AIMessage({
-        content: "",
-        response_metadata: { finish_reason: "stop" },
-      }),
-      new AIMessage({
-        content: "",
-        tool_calls: [],
-        invalid_tool_calls: [
-          {
-            id: "call_page_malformed",
-            name: "submit_page",
-            args: '{"claims": [broken]}',
-            error: "Malformed args.",
-            type: "invalid_tool_call",
-          },
-        ],
-      }),
-      new AIMessage({
-        content: "",
-        tool_calls: [
-          {
-            id: "call_page_ok",
-            name: "submit_page",
-            args: {
-              claims: [
-                {
-                  statement: "README.md is the repository entry point.",
-                  evidence: [{ resource: "repo://README.md#L1-L3" }],
-                },
-              ],
-            },
-          },
-        ],
-      }),
-      new AIMessage({ content: "Page submitted.", tool_calls: [] }),
-    ]);
+          ],
+        }),
+        pageChunk,
+        new AIMessage({
+          content: "",
+          response_metadata: { stop_reason: "max_tokens" },
+        }),
+        submit("final"),
+        new AIMessage({ content: "Page submitted.", tool_calls: [] }),
+      ]);
 
-    const result = await runNativeRepositoryGeneration({
-      root,
-      mode: "init",
-      language: "en",
-      modelId: "scripted-model",
-      model,
-    });
+      const result = await runNativeRepositoryGeneration({
+        root,
+        mode: "init",
+        language: "en",
+        modelId: "scripted-model",
+        model,
+        maxInputTokens: 100_000,
+      });
 
-    expect(result).toEqual({ skipped: false });
-    expect(model.recordedMessages).toHaveLength(9);
-    expect(model.recordedMessages[6]?.at(-1)?.text).toContain(
-      "without calling submit_page",
-    );
-    const quickstart = await readFile(
-      path.join(root, "openwiki/quickstart.md"),
-      "utf8",
-    );
-    expect(quickstart).toContain("# Quickstart");
-  });
+      expect(result).toEqual({ skipped: false });
+      const messages = model.recordedMessages;
+      expect(messages).toHaveLength(12);
+      const plannerRetry = messages[2];
+      const plannerClose = messages[3];
+      expect(messages[1].at(-1)?.text).toContain("output-token limit");
+      expect(plannerRetry.at(-1)?.text).toContain(
+        "without calling submit_plan",
+      );
+      expect(plannerClose.map(({ text }) => text).join("\n")).not.toContain(
+        "output-token limit",
+      );
+
+      const pageRetry = messages[8];
+      expect(messages[7].at(-2)?.text).toContain("without calling submit_page");
+      expect(pageRetry.at(-2)?.text).toContain("submit_page: Malformed args.");
+      expect(pageRetry.at(-1)?.text).toContain("4 model calls left");
+      for (const turn of messages.slice(9)) {
+        expect(turn.slice(0, pageRetry.length)).toEqual(pageRetry);
+        expect(turn.map(({ text }) => text).join("\n")).not.toContain(
+          "without calling submit_page",
+        );
+        expect(turn.map(({ text }) => text).join("\n")).not.toContain(
+          "5 model calls left",
+        );
+      }
+      const submitRetry = messages[10];
+      expect(submitRetry.at(-2)?.text).toContain("output-token limit");
+      expect(messages[11].slice(0, submitRetry.length)).toEqual(submitRetry);
+
+      for (const [chunk, request, nextRequest] of [
+        [plannerChunk, plannerRetry, plannerClose],
+        [pageChunk, pageRetry, messages[9]],
+      ] as const) {
+        expect(nextRequest.slice(0, request.length)).toEqual(request);
+        const anchor = nextRequest[request.length];
+        expect(AIMessageChunk.isInstance(anchor)).toBe(false);
+        expect(anchor).toMatchObject({
+          type: "ai",
+          id: chunk.id,
+          tool_calls: chunk.tool_calls,
+        });
+        expect(chunk.id).toEqual(
+          id ?? expect.stringMatching(/^[\da-f-]{36}$/u),
+        );
+        expect(chunk.lc_kwargs.id).toBe(chunk.id);
+      }
+      const quickstart = await readFile(
+        path.join(root, "openwiki/quickstart.md"),
+        "utf8",
+      );
+      expect(quickstart).toContain("# Quickstart");
+    },
+  );
 
   const page = "/openwiki/quickstart.md";
   const call = (name: string, args: Record<string, unknown>, id = name) =>
@@ -261,6 +292,7 @@ describe("repository worker recovery against ReactAgent", () => {
     );
     const messages = model.recordedMessages.slice(planning.length);
     return {
+      messages,
       prompts: messages.map((turn) => turn.at(-1)?.text),
       tools: model.recordedTools.slice(planning.length),
       results: messages
@@ -348,10 +380,16 @@ describe("repository worker recovery against ReactAgent", () => {
         call("glob", { pattern: `file${i}` }, `glob_${i}`),
       ),
       26,
-      [],
+      [call("glob", { pattern: "blocked" }, "blocked_glob")],
       ["README.md"],
     );
-    expect(tools[14]).not.toContain("glob");
+    expect(tools[0]).toContain("glob");
+    for (const offered of tools) expect(offered).toEqual(tools[0]);
+    const rejected = results?.find(
+      ({ tool_call_id }) => tool_call_id === "blocked_glob",
+    );
+    expect(rejected?.status).toBe("error");
+    expect(rejected?.text).toContain("glob is unavailable");
     expect(
       results?.find((message) => message.tool_call_id === "final")?.status,
     ).toBe("success");
@@ -493,13 +531,17 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(glob).toHaveBeenCalledTimes(1);
   });
 
-  test("narrows both advertised and executable tools after half a budget without writing", async () => {
+  test("keeps tool definitions and all prior reminders while restricting tool execution", async () => {
     const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
     const read = vi.spyOn(OpenWikiLocalShellBackend.prototype, "read");
-    const { tools, results } = await runResearch(
+    const { messages, prompts, tools, results } = await runResearch(
       [
         ...Array.from({ length: 7 }, (_, i) =>
-          call("glob", { pattern: `file${i}` }, `glob_${i}`),
+          call(
+            "glob",
+            { pattern: i < 3 ? "repeated" : `file${i}` },
+            `glob_${i}`,
+          ),
         ),
         call(
           "write_file",
@@ -516,21 +558,36 @@ describe("repository worker recovery against ReactAgent", () => {
         call("inspect_claims", {}),
       ],
     );
-    const finish = ["edit_file", "inspect_claims", "submit_page", "write_file"];
-    expect(tools[7]).toContain("glob");
-    expect([...tools[8]].sort()).toEqual([...finish, "read_file"].sort());
-    expect(tools[11]).not.toContain("glob");
-    expect([...tools[12]].sort()).toEqual(finish);
-    expect(glob).toHaveBeenCalledTimes(7);
+    expect(tools[0]).toEqual(expect.arrayContaining(["glob", "read_file"]));
+    for (const offered of tools) expect(offered).toEqual(tools[0]);
+    expect(glob).toHaveBeenCalledTimes(5);
     expect(read).toHaveBeenCalledTimes(1);
-    for (const id of ["late_glob", "after_write", "late_read"]) {
-      expect(results).toContainEqual(
-        expect.objectContaining({ tool_call_id: id, status: "error" }),
-      );
+    for (const [id, tool] of [
+      ["late_glob", "glob"],
+      ["after_write", "glob"],
+      ["late_read", "read_file"],
+    ]) {
+      const rejected = results?.find(({ tool_call_id }) => tool_call_id === id);
+      expect(rejected?.status).toBe("error");
+      expect(rejected?.text).toContain(`${tool} is unavailable`);
     }
+    expect(prompts[3]).toContain("You are repeating the same search or read");
+    expect(prompts[8]).toContain("Broad searches are disabled");
+    expect(prompts[11]).toContain("5 model calls left");
+    expect(prompts[12]).toContain("Searches and reads are disabled");
+    for (const [index, next] of messages.slice(1).entries()) {
+      const previous = messages[index];
+      expect(next.slice(0, previous.length)).toEqual(previous);
+      expect(AIMessage.isInstance(next[previous.length])).toBe(true);
+    }
+    expect(messages.at(-1)?.at(-1)).toMatchObject({
+      tool_call_id: "final",
+      status: "success",
+    });
   });
 
   test("keeps discovery available for a worker that drafted early", async () => {
+    const glob = vi.spyOn(OpenWikiLocalShellBackend.prototype, "glob");
     const { tools } = await runResearch(
       [],
       8,
@@ -539,10 +596,11 @@ describe("repository worker recovery against ReactAgent", () => {
       ),
     );
     expect(tools[5]).toContain("glob");
+    expect(glob).toHaveBeenCalledTimes(5);
   });
 
-  test("asks for a write and continued research after 12 distinct lookups", async () => {
-    const { prompts } = await runResearch(
+  test("preserves the write reminder after 12 distinct lookups through page submission", async () => {
+    const { messages, prompts } = await runResearch(
       Array.from({ length: 12 }, (_, i) =>
         call("glob", { pattern: `file${i}.*` }, `glob_${i}`),
       ),
@@ -558,6 +616,19 @@ describe("repository worker recovery against ReactAgent", () => {
     );
     expect(prompts[12]).not.toContain("If ready, call submit_page now");
     expect(prompts[13]).not.toContain("Write what you have verified");
+    expect(messages[13].at(-1)).toMatchObject({
+      type: "tool",
+      name: "write_file",
+    });
+    expect(messages.at(-1)?.at(-1)).toMatchObject({
+      type: "tool",
+      tool_call_id: "final",
+    });
+    for (const [index, next] of messages.slice(13).entries()) {
+      const previous = messages[index + 12];
+      expect(next.slice(0, previous.length)).toEqual(previous);
+      expect(AIMessage.isInstance(next[previous.length])).toBe(true);
+    }
   });
 
   test("prioritizes finishing when the research window ends at tool restriction", async () => {
@@ -679,8 +750,9 @@ describe("repository worker recovery against ReactAgent", () => {
     expect(prompts[4]).toContain("1 model call");
     expect(prompts[5]).toEqual(prompts[3]);
     expect(prompts[6]).toContain("1 model call");
-    expect(model.recordedTools[4]).not.toContain("glob");
-    expect(model.recordedTools[5]).toContain("glob");
+    const pageTools = model.recordedTools.slice(3);
+    expect(pageTools[0]).toContain("glob");
+    for (const offered of pageTools) expect(offered).toEqual(pageTools[0]);
     expect(await readFile(path.join(root, page), "utf8")).toContain(
       "# Quickstart",
     );
