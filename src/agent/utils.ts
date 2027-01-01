@@ -18,7 +18,7 @@ import {
   isFileNotFoundError,
 } from "../platform/fs-errors.js";
 import {
-  getPrimaryLanguageSubtag,
+  isSameWrittenLanguage,
   requireResolvedLanguage,
 } from "../platform/language.js";
 import { readOpenWikiOnboardingConfig } from "../setup/onboarding.js";
@@ -130,9 +130,10 @@ async function readRunWikiGoal(
 /**
  * Decides whether an update can skip its model invocation.
  *
- * An explicit request whose primary language differs from the persisted wiki
- * language is meaningful even on a clean tree, because the translation pass
- * must run before the update agent.
+ * An explicit request for a different written language — one whose primary
+ * subtag or likely script differs from the persisted wiki language, such as
+ * `zh-CN` to `zh-TW` — is meaningful even on a clean tree, because the
+ * translation pass must run before the update agent.
  *
  * Working-tree and committed changes that only touch the configured repository
  * wiki or paths excluded by `openWikiIgnore` do not count as meaningful, so an
@@ -163,8 +164,7 @@ export async function getUpdateNoopStatus(
   const resolvedRequestedLanguage = requireResolvedLanguage(requestedLanguage);
   if (
     resolvedRequestedLanguage !== undefined &&
-    getPrimaryLanguageSubtag(resolvedRequestedLanguage) !==
-      getPrimaryLanguageSubtag(lastUpdate.language)
+    !isSameWrittenLanguage(resolvedRequestedLanguage, lastUpdate.language)
   ) {
     return { shouldSkip: false, reason: "output language changed" };
   }
