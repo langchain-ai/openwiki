@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -36,7 +36,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Enable Socket Firewall
-        uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f
+        uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6
         with:
           mode: firewall-free
 
@@ -92,7 +92,7 @@ jobs:
       - name: Create OpenWiki update pull request
         id: create-pr
         if: ${{ !cancelled() }}
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
           add-paths: ${{ steps.paths.outputs.list }}
           branch: openwiki/update
