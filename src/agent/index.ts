@@ -963,13 +963,14 @@ async function prepareCheckpointDirectory(filePath: string): Promise<void> {
 
 // SqliteSaver.put() only ever inserts new checkpoint rows; nothing in the
 // checkpointer itself prunes older ones. A chat session reuses the same
-// thread_id for every turn, so the sqlite file grows on every graph step for
-// as long as the session runs. OpenWiki never resumes a chat turn from
-// anything but the latest checkpoint, but that one rarely holds the messages:
+// thread_id for every turn, so without this the sqlite file would grow with
+// every answer for as long as the session runs. OpenWiki
+// never resumes a chat turn from anything but the latest checkpoint, so
+// only what that one needs has to stay. It rarely holds the messages itself:
 // deepagents saves a full copy only every 50 updates and just the new messages
-// in between. So everything back to the last full copy has to stay, and only
-// what is older is safe to discard here. The CROSS JOIN makes SQLite find each
-// parent by its key; a plain join scans the whole thread for every one.
+// in between. So everything back to the last full copy stays. The CROSS JOIN
+// makes SQLite find each parent by its key; a plain join scans the whole thread
+// for every one.
 export function pruneCheckpointHistory(
   checkpointer: SqliteSaver,
   threadId: string,
