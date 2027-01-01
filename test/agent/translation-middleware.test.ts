@@ -845,6 +845,59 @@ describe("createWikiTranslationMiddleware beforeAgent", () => {
     ).resolves.toBe("raw translated");
   });
 
+  test.each([
+    ["a markdown fence", "```markdown"],
+    ["a bare fence", "```"],
+    ["a tilde fence", "~~~md"],
+  ])(
+    "removes %s the model wrapped around the whole translated page",
+    async (_kind, opening) => {
+      const { backend, rootDir } = await setup();
+      await backend.write(
+        "/openwiki/page.md",
+        '---\ntitle: "Page"\n---\n# Page\n\n```ts\nrun();\n```\n',
+      );
+      const closing = opening.slice(0, 3);
+      const translated =
+        '---\ntitle: "页面"\n---\n# 页面\n\n```ts\nrun();\n```\n';
+      const { model } = fakeModel(
+        () => `${opening}\n${translated}${closing}\n`,
+      );
+
+      await runBeforeAgent(
+        createWikiTranslationMiddleware(
+          backend,
+          "repository",
+          model,
+          switchTo("zh-CN"),
+        ),
+      );
+
+      await expect(
+        readFile(path.join(rootDir, "openwiki/page.md"), "utf8"),
+      ).resolves.toBe(translated);
+    },
+  );
+
+  test("keeps the fence of a page that is itself one fenced block", async () => {
+    const { backend, rootDir } = await setup();
+    await backend.write("/openwiki/page.md", "```\nhello\n```\n");
+    const { model } = fakeModel(() => "```\n你好\n```\n");
+
+    await runBeforeAgent(
+      createWikiTranslationMiddleware(
+        backend,
+        "repository",
+        model,
+        switchTo("zh-CN"),
+      ),
+    );
+
+    await expect(
+      readFile(path.join(rootDir, "openwiki/page.md"), "utf8"),
+    ).resolves.toBe("```\n你好\n```\n");
+  });
+
   test("renders a language with no display name as its bare tag in the prompt", async () => {
     const { backend } = await setup();
     await backend.write("/openwiki/page.md", "# Page\n\nBody.\n");

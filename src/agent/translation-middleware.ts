@@ -354,7 +354,35 @@ async function translateMarkdown(
       "the model reached its output-token limit before finishing the translation",
     );
   }
-  return extractText(response.content);
+  return unwrapWholeDocumentFence(extractText(response.content), content);
+}
+
+/**
+ * Matches a reply that is one Markdown code fence around the whole document.
+ * Group 1 is the fence and group 2 the document inside it.
+ */
+const WHOLE_DOCUMENT_FENCE =
+  /^\s*(`{3,}|~{3,})[ \t]*(?:markdown|md)?[ \t]*\r?\n([\s\S]*?)\r?\n\1\s*$/iu;
+
+/**
+ * Removes a code fence the model wrapped around the whole translated page.
+ *
+ * Models sometimes return the document as one fenced block even when told not
+ * to. Written as is, the page would show as a code block and its front matter
+ * could no longer be read. A page that is itself one fenced block keeps its
+ * fence.
+ *
+ * @param translated - Raw translated text.
+ * @param original - Page the model was asked to translate.
+ * @returns The translated page without a wrapping fence.
+ */
+function unwrapWholeDocumentFence(
+  translated: string,
+  original: string,
+): string {
+  if (WHOLE_DOCUMENT_FENCE.test(original)) return translated;
+  const match = WHOLE_DOCUMENT_FENCE.exec(translated);
+  return match ? `${match[2]}\n` : translated;
 }
 
 /**
