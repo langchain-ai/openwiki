@@ -153,9 +153,30 @@ const NO_DELEGATION_MIDDLEWARE = createMiddleware({
 const MAX_INCOMPLETE_TOOL_CALL_RETRIES = 2;
 const MAX_INVALID_TOOL_CALL_ERROR_LENGTH = 160;
 
+// Some providers (often behind OpenAI-compatible routers) fail to parse a
+// model's native tool-call syntax and return it as plain assistant text with
+// `finish_reason: "stop"` and no `tool_calls`. Without this check a page worker
+// treats that text as a deliberate final reply and exits without submitting.
+// Markers: DeepSeek DSML and tool▁calls tokens, Hermes/Qwen `<tool_call>`,
+// `<|tool_call|>`-style special tokens, Mistral `[TOOL_CALLS]`, and XML
+// `<function_calls>` / `<invoke name=`.
+const LEAKED_TOOL_CALL_MARKUP =
+  /<｜DSML｜|<｜tool▁calls?▁begin｜>|<tool_call>|<\|tool_calls?(?:_section)?(?:_begin)?\|>|\[TOOL_CALLS\]|<function_calls>|<invoke name=/u;
+
+/**
+ * Whether a response wrote a tool call as text instead of a structured call.
+ *
+ * @param response - The model response to inspect.
+ */
+function containsLeakedToolCallMarkup(response: AIMessage): boolean {
+  return LEAKED_TOOL_CALL_MARKUP.test(response.text);
+}
+
 type IncompleteWorkerResponse = {
   /** The turn ended without a required submission. */
   endedWithoutCompletion: boolean;
+  /** The reply held tool-call syntax as plain text, so no tool ran. */
+  leakedToolCallMarkup: boolean;
   hitOutputLimit: boolean;
   invalidToolCalls: InvalidToolCall[];
   truncatedToolNames: string[];
@@ -235,13 +256,12 @@ function classifyIncompleteWorkerResponse(
     return null;
   }
 
+  const textOnlyTurn = !hitOutputLimit && invalidToolCalls.length === 0;
+  const leakedToolCallMarkup =
+    textOnlyTurn && containsLeakedToolCallMarkup(response);
   const endedWithoutCompletion =
-    !hitOutputLimit && invalidToolCalls.length === 0 && needsReminder(response);
-  if (
-    !hitOutputLimit &&
-    invalidToolCalls.length === 0 &&
-    !endedWithoutCompletion
-  ) {
+    textOnlyTurn && !leakedToolCallMarkup && needsReminder(response);
+  if (textOnlyTurn && !leakedToolCallMarkup && !endedWithoutCompletion) {
     return null;
   }
 
@@ -258,6 +278,7 @@ function classifyIncompleteWorkerResponse(
 
   return {
     endedWithoutCompletion,
+    leakedToolCallMarkup,
     hitOutputLimit,
     invalidToolCalls,
     truncatedToolNames,
@@ -289,6 +310,10 @@ function buildIncompleteToolCallRetryPrompt(
     return `You ended your turn without calling ${completionTool}. Your work is only recorded once ${completionTool} succeeds, so call ${completionTool} now.`;
   }
 
+  if (failure.leakedToolCallMarkup) {
+    return `Your previous reply wrote a tool call as plain text, so no tool ran. Do not write tool-call markup in your reply; make the call through the tool-calling interface instead. Your work is only recorded once ${completionTool} succeeds.`;
+  }
+
   if (failure.hitOutputLimit) {
     const toolList = failure.truncatedToolNames.join(", ");
     const suffix =
@@ -309,6 +334,10 @@ function formatIncompleteWorkerResponseError(
   const workerKind = completionTool === "submit_plan" ? "planning" : "page";
   if (failure.endedWithoutCompletion) {
     return `Repository ${workerKind} worker ended its turn without calling ${completionTool}, even after ${MAX_INCOMPLETE_TOOL_CALL_RETRIES} reminders.`;
+  }
+
+  if (failure.leakedToolCallMarkup) {
+    return `Repository ${workerKind} worker kept writing tool calls as plain text instead of structured tool calls, even after ${MAX_INCOMPLETE_TOOL_CALL_RETRIES} reminders. The model or provider is not returning native tool calls; choose a model with working tool calling.`;
   }
 
   if (failure.hitOutputLimit) {
