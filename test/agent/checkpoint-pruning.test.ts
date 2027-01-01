@@ -78,6 +78,47 @@ describe("pruneCheckpointHistory", () => {
     ]);
   });
 
+  test("keeps every namespace back to its own last full copy of the messages", async () => {
+    const checkpointer = SqliteSaver.fromConnString(":memory:");
+
+    // Trigger the checkpointer's lazy table creation.
+    await checkpointer.getTuple({ configurable: { thread_id: "chat" } });
+
+    const insertCheckpoint = checkpointer.db.prepare(
+      `INSERT INTO checkpoints
+         (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata)
+       VALUES ('chat', ?, ?, ?, 'json', ?, '{}')`,
+    );
+    const fullCopy = '{"channel_values":{"messages":[]}}';
+    const onlyNew = '{"channel_values":{}}';
+
+    // The ids repeat, so a walk that leaves its namespace keeps the wrong rows.
+    insertCheckpoint.run("", "1", null, fullCopy);
+    insertCheckpoint.run("", "2", "1", fullCopy);
+    insertCheckpoint.run("", "3", "2", onlyNew);
+    insertCheckpoint.run("", "4", "3", onlyNew);
+    insertCheckpoint.run("sub:1", "1", null, fullCopy);
+    insertCheckpoint.run("sub:1", "2", "1", onlyNew);
+    insertCheckpoint.run("sub:1", "3", "2", fullCopy);
+    insertCheckpoint.run("sub:1", "4", "3", onlyNew);
+
+    pruneCheckpointHistory(checkpointer, "chat");
+
+    const remaining = checkpointer.db
+      .prepare(
+        "SELECT checkpoint_ns, checkpoint_id FROM checkpoints ORDER BY checkpoint_ns, checkpoint_id",
+      )
+      .raw()
+      .all();
+    expect(remaining).toEqual([
+      ["", "2"],
+      ["", "3"],
+      ["", "4"],
+      ["sub:1", "3"],
+      ["sub:1", "4"],
+    ]);
+  });
+
   test("keeps the messages of a chat that is pruned after every turn", async () => {
     const checkpointer = SqliteSaver.fromConnString(":memory:");
     const agent = createDeepAgent({
