@@ -781,3 +781,236 @@ describe("HostSessionManager", () => {
     ).resolves.toMatchObject({ totalPages: 1 });
   });
 });
+
+describe("opt-in host page leases", () => {
+  async function setup(count = 3, pageConcurrency = 2) {
+    const root = await createRepository();
+    let time = Date.parse(RUN_TIMESTAMP);
+    const manager = HostSessionManager.create({
+      host: "codex",
+      now: () => new Date(time),
+    });
+    const begin = { root, mode: "init" as const, pageConcurrency };
+    const { runId } = (await manager.begin(begin)) as ActiveBeginView;
+    const paths = [
+      ...Array.from({ length: count }, (_, i) => "/openwiki/p" + i + ".md"),
+      "/openwiki/quickstart.md",
+    ];
+    await manager.submitPlan({
+      runId,
+      pages: paths.map((path) => ({
+        path,
+        title: "Page",
+        purpose: "Explain the README",
+        seedPaths: ["README.md"],
+      })),
+    });
+    const next = async (
+      workerId: string,
+      fields: Record<string, string> = {},
+    ) =>
+      manager.nextPage({ runId, workerId, ...fields }) as Promise<{
+        status: string;
+        job: { id: string; path: string };
+        leaseId: string;
+        expiresAt: string;
+      }>;
+    const payload = (
+      workerId: string,
+      page: Awaited<ReturnType<typeof next>>,
+    ) => ({
+      runId,
+      workerId,
+      leaseId: page.leaseId,
+      jobId: page.job.id,
+      markdown: quickstartPage(),
+      claims: [
+        {
+          statement: "The repository is introduced by its README.",
+          evidence: [{ resource: "repo://README.md#L1-L1" }],
+        },
+      ],
+    });
+    return {
+      root,
+      manager,
+      runId,
+      begin,
+      next,
+      payload,
+      advance: (ms: number) => {
+        time += ms;
+      },
+    };
+  }
+
+  test("serializes only dispatch and commits, refills slots and holds quickstart", async () => {
+    const { manager, runId, next, payload } = await setup();
+    const [a, b] = await Promise.all([next("a"), next("b")]);
+    expect(new Set([a.job.id, b.job.id]).size).toBe(2);
+    expect(a.leaseId).not.toBe(b.leaseId);
+    expect(await next("c")).toMatchObject({ status: "waiting" });
+    await expect(next("a")).rejects.toMatchObject({ code: "conflict" });
+    await expect(manager.finish({ runId })).rejects.toMatchObject({
+      code: "invalid_state",
+    });
+    const submitted = payload("b", b);
+    const receipt = await manager.submitPage(submitted);
+    expect(await manager.submitPage(submitted)).toEqual(receipt);
+    await expect(
+      manager.submitPage({ ...submitted, markdown: "other" }),
+    ).rejects.toMatchObject({ code: "conflict" });
+    const c = await next("b");
+    expect(c.job.path).toBe("/openwiki/p2.md");
+    await manager.submitPage(payload("b", c));
+    expect(await next("b")).toMatchObject({ status: "waiting" });
+    await manager.submitPage(payload("a", a));
+    const last = await next("a");
+    expect(last.job.path).toBe("/openwiki/quickstart.md");
+    expect(await next("b")).toMatchObject({ status: "waiting" });
+    await manager.submitPage(payload("a", last));
+    expect(await next("b")).toEqual({ status: "complete" });
+    await expect(manager.finish({ runId })).resolves.toEqual({
+      status: "complete",
+    });
+  });
+
+  test("fences stale, foreign and missing credentials before any write", async () => {
+    const { root, manager, runId, begin, next, payload, advance } =
+      await setup();
+    const a = await next("a");
+    const data = payload("a", a);
+    await expect(manager.begin(begin)).rejects.toMatchObject({
+      code: "conflict",
+    });
+    await expect(manager.nextPage({ runId })).rejects.toMatchObject({
+      code: "invalid_input",
+    });
+    await expect(
+      manager.submitPage({ runId, jobId: a.job.id }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(
+      manager.submitPage({ ...data, workerId: "b" }),
+    ).rejects.toMatchObject({ code: "conflict" });
+    await expect(
+      manager.submitPage({ ...data, jobId: runId }),
+    ).rejects.toMatchObject({ code: "conflict" });
+    advance(240_000);
+    const renewed = await next("a", { renewLeaseId: a.leaseId });
+    expect(Date.parse(renewed.expiresAt)).toBeGreaterThan(
+      Date.parse(a.expiresAt),
+    );
+    advance(90_000);
+    await expect(
+      next("b", { releaseLeaseId: a.leaseId }),
+    ).rejects.toMatchObject({ code: "conflict" });
+    expect(await next("a", { releaseLeaseId: a.leaseId })).toMatchObject({
+      status: "released",
+    });
+    const b = await next("b");
+    expect(b.job.id).toBe(a.job.id);
+    advance(300_000);
+    const c = await next("c");
+    expect(c.job.id).toBe(a.job.id);
+    expect(c.leaseId).not.toBe(a.leaseId);
+    await expect(manager.submitPage(payload("b", b))).rejects.toMatchObject({
+      code: "conflict",
+    });
+    await expect(manager.submitPage(data)).rejects.toMatchObject({
+      code: "conflict",
+    });
+    await expect(readFile(path.join(root, a.job.path))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await manager.submitPage(payload("c", c));
+  });
+
+  test("rolls back a rejected draft, then accepts a correction under the same lease", async () => {
+    const { manager, root, next, payload } = await setup();
+    const a = await next("a");
+    const input = payload("a", a);
+    await expect(
+      manager.submitPage({ ...input, confirmedClaimIds: ["not-owned"] }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(readFile(path.join(root, a.job.path))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await expect(manager.submitPage(input)).resolves.toMatchObject({
+      status: "complete",
+    });
+  });
+
+  test("recovers pending work after restart without accepting a previous lease", async () => {
+    const { manager, runId, begin, next, payload } = await setup(2);
+    const a = await next("a");
+    const b = await next("b");
+    await manager.submitPage(payload("b", b));
+    const resumed = createManager();
+    expect(await resumed.begin(begin)).toMatchObject({
+      runId,
+      resumed: true,
+      completedPages: 1,
+    });
+    await expect(resumed.submitPage(payload("a", a))).rejects.toMatchObject({
+      code: "conflict",
+    });
+    expect(await resumed.nextPage({ runId, workerId: "new" })).toMatchObject({
+      job: { id: a.job.id },
+    });
+  });
+
+  test("refuses direct writes, queue overflow and conflicting host edits", async () => {
+    const { manager, root, runId, next, payload } = await setup();
+    const a = await next("a");
+    const file = path.join(root, a.job.path);
+    await writeFile(file, "Host change");
+    await expect(manager.submitPage(payload("a", a))).rejects.toMatchObject({
+      code: "conflict",
+    });
+    expect(await readFile(file, "utf8")).toBe("Host change");
+    await expect(
+      next("a", { renewLeaseId: a.leaseId, releaseLeaseId: a.leaseId }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    const attempts = await Promise.allSettled(
+      Array.from({ length: 33 }, (_, i) =>
+        manager.nextPage({ runId, workerId: "busy-" + i }),
+      ),
+    );
+    expect(attempts.filter((a) => a.status === "rejected")).toHaveLength(1);
+  });
+
+  test("keeps sequential mode isolated from leased operations", async () => {
+    const { manager, runId } = await setup(1, 1);
+    await expect(
+      manager.nextPage({ runId, workerId: "unexpected" }),
+    ).rejects.toMatchObject({ code: "invalid_state" });
+    const page = (await manager.nextPage({
+      runId,
+    })) as NextRepositoryPageResult;
+    if (page.status !== "pending") throw new Error("Expected pending page");
+    await expect(
+      manager.submitPage({
+        runId,
+        jobId: page.job.id,
+        markdown: "unsolicited",
+      }),
+    ).rejects.toMatchObject({ code: "invalid_state" });
+    expect(await manager.nextPage({ runId })).toEqual(page);
+  });
+
+  test("allows eight concurrent claims and submissions with no lost completion", async () => {
+    const { manager, runId, next, payload } = await setup(8, 8);
+    const jobs = await Promise.all(
+      Array.from({ length: 8 }, (_, i) => next(String(i))),
+    );
+    expect(new Set(jobs.map((j) => j.job.id)).size).toBe(8);
+    await Promise.all(
+      jobs.map((job, i) => manager.submitPage(payload(String(i), job))),
+    );
+    const last = await next("0");
+    await manager.submitPage(payload("0", last));
+    await expect(manager.finish({ runId })).resolves.toMatchObject({
+      status: "complete",
+    });
+  });
+});

@@ -416,3 +416,88 @@ describe("OpenWiki MCP lifecycle smoke test", () => {
     }
   });
 });
+
+test("a single MCP connection can dispatch and commit two independent drafts", async () => {
+  const root = await createRepository();
+  const fixture = await connect(
+    HostSessionManager.create({ host: "opencode" }),
+  );
+  const rpc = async (name: string, input: Record<string, unknown>) => {
+    const reply = await fixture.client.callTool({
+      name: "openwiki_" + name,
+      arguments: input,
+    });
+    if (reply.isError) throw new Error(JSON.stringify(reply.content));
+    return reply.structuredContent;
+  };
+  try {
+    const { runId } = z
+      .object({ runId: z.string(), pageConcurrency: z.literal(2) })
+      .parse(await rpc("begin", { root, mode: "init", pageConcurrency: 2 }));
+    const pages = ["quickstart", "alpha", "beta"].map((title) => ({
+      title,
+      path: "/openwiki/" + title + ".md",
+      purpose: "Explain the README",
+      instructions: ["Preserve the installation example."],
+    }));
+    await rpc("submit_plan", { runId, pages });
+    const take = async (workerId: string) =>
+      z
+        .object({
+          leaseId: z.string(),
+          job: z.object({
+            id: z.string(),
+            path: z.string(),
+            instructions: z.array(z.string()),
+          }),
+        })
+        .parse(await rpc("next_page", { runId, workerId }));
+    const submit = async (
+      workerId: string,
+      job: Awaited<ReturnType<typeof take>>,
+    ) =>
+      rpc("submit_page", {
+        runId,
+        workerId,
+        jobId: job.job.id,
+        leaseId: job.leaseId,
+        markdown:
+          "---\ntitle: Guide\ntype: Guide\ndescription: Repository overview.\n---\n\n# Guide\n\nThe README introduces the repository.\n",
+        claims: [
+          {
+            statement: "The README introduces the repository.",
+            evidence: [{ resource: "repo://README.md#L1-L1" }],
+          },
+        ],
+      });
+    const [a, b] = await Promise.all([take("a"), take("b")]);
+    expect(new Set([a.job.path, b.job.path])).toEqual(
+      new Set(["/openwiki/alpha.md", "/openwiki/beta.md"]),
+    );
+    for (const { job } of [a, b]) {
+      expect(job.instructions).toEqual([
+        "Preserve the installation example.",
+        expect.stringContaining("precedence"),
+        expect.stringContaining("supporting lines"),
+      ]);
+    }
+    // Worker guidance is ephemeral. Resubmitting the plan must be idempotent.
+    await expect(rpc("submit_plan", { runId, pages })).resolves.toMatchObject({
+      status: "accepted",
+    });
+    await expect(submit("b", a)).rejects.toThrow("conflict");
+    await Promise.all([submit("b", b), submit("a", a)]);
+    const q = await take("a");
+    expect(q.job.path).toBe("/openwiki/quickstart.md");
+    await submit("a", q);
+    expect(await rpc("finish", { runId })).toMatchObject({
+      status: "complete",
+    });
+    for (const page of pages)
+      expect(
+        (await new ClaimsStore(root).loadPage(page.path))?.claims,
+      ).toHaveLength(1);
+  } finally {
+    await close(fixture);
+  }
+});
