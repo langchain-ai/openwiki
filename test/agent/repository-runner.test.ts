@@ -1151,6 +1151,42 @@ describe("runNativeRepositoryGeneration", () => {
     expect(contentOf(bounded[12])).toBe("f".repeat(10_000));
   });
 
+  test("skips cuts that save no text and continues to larger results", () => {
+    const messages = [
+      ...toolTurn("short", "A".repeat(2_001)),
+      // The notice for 162 omitted characters is itself 162 characters.
+      ...toolTurn("equal", "B".repeat(2_162)),
+      ...toolTurn("large", "C".repeat(5_000)),
+      ...toolTurn("current", "D".repeat(5_000)),
+    ];
+
+    const bounded = boundTranscriptMessages(messages, { maxInputTokens: 512 });
+
+    expect(bounded[1]).toBe(messages[1]);
+    expect(bounded[3]).toBe(messages[3]);
+    expect(contentOf(bounded[5])).toContain("Omitted 3000 characters");
+    expect(bounded[7]).toBe(messages[7]);
+  });
+
+  test("keeps the original blocks when the notice would lengthen their text", () => {
+    const [call] = toolTurn("a", "");
+    const result = new ToolMessage({
+      tool_call_id: "a",
+      name: "read_file",
+      content: [
+        { type: "text", text: "X".repeat(1_000) },
+        { type: "text", text: "Y".repeat(1_120) },
+      ],
+    });
+
+    const bounded = boundTranscriptMessages(
+      [call, result, new AIMessage("Done.")],
+      { maxInputTokens: 512 },
+    );
+
+    expect(bounded[1]).toBe(result);
+  });
+
   test("never cuts the current turn's tool results", () => {
     const messages = [
       new HumanMessage("Document the page."),

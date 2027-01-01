@@ -398,21 +398,20 @@ function toolResultText(content: ToolMessage["content"]): string {
  * on the message itself, so a message cut on one turn is cut identically on
  * every later turn.
  *
- * @returns The cut message, or `undefined` when the result is already short.
+ * @returns The cut message, or `undefined` when the cut would save no text.
  */
 function cutHistoricalToolResult(
   message: ToolMessage,
 ): ToolMessage | undefined {
   const text = toolResultText(message.content);
-  if (text.length <= DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT)
-    return undefined;
+  const omittedChars = text.length - DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT;
+  if (omittedChars <= 0) return undefined;
+
+  const notice = createHistoricalToolOmissionNotice(omittedChars);
+  if (notice.length >= omittedChars) return undefined;
 
   return new ToolMessage({
-    content:
-      text.slice(0, DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT) +
-      createHistoricalToolOmissionNotice(
-        text.length - DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT,
-      ),
+    content: text.slice(0, DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT) + notice,
     name: message.name,
     tool_call_id: message.tool_call_id,
     additional_kwargs: message.additional_kwargs,
