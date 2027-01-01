@@ -1,7 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { marked } from "marked";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ClaimsStore } from "../../src/claims/brains/code/store.ts";
 import {
   readWikiSections,
@@ -354,6 +355,48 @@ describe("repository wiki retrieval", () => {
     });
     expect(result.results[0]?.content).toContain("exponential backoff");
     expect(result.results[0]?.content).not.toContain("intentionally absent");
+  });
+
+  test("selects excerpts by query and only for returned results", async () => {
+    const root = await createRoot();
+    await writeFile(
+      path.join(root, "openwiki/architecture/payments.md"),
+      page({
+        title: "Payment Runtime",
+        description: "Payment execution.",
+        source: "src/payments/service.ts",
+        body: [
+          "## Retry control",
+          "",
+          "The circuit breaker owns the retry budget.",
+          "",
+          "Exhausted attempts move to the quarantine queue.",
+          "",
+          "## Settlement",
+          "",
+          "Settlement starts after all attempts finish.",
+        ].join("\n"),
+      }),
+      "utf8",
+    );
+    const lexer = vi.spyOn(marked, "lexer");
+    try {
+      const result = requireSearchResults(
+        await searchWiki(root, { query: "quarantine attempts", limit: 1 }),
+      );
+
+      expect(result.results).toHaveLength(1);
+      expect(result.results[0]?.content).toContain("quarantine queue");
+      expect(result.results[0]?.content).not.toContain("circuit breaker");
+      // A page is parsed from its H1. Only an excerpt is parsed from an H2.
+      const sections = lexer.mock.calls
+        .map(([source]) => source)
+        .filter((source) => source.startsWith("## "));
+      expect(sections).toHaveLength(1);
+      expect(sections[0]).toMatch(/^## Retry control/u);
+    } finally {
+      lexer.mockRestore();
+    }
   });
 
   test("creates safe anchors from headings containing nested HTML", async () => {
