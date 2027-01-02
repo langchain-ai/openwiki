@@ -44,10 +44,10 @@ sources:
     resource: repo://test/openai-compatible-responses.test.ts
   - id: openwiki-source-e7994f2fa6622122cd24d360
     resource: repo://test/openai-compatible-streaming.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Model Providers and Credentials
@@ -154,7 +154,12 @@ gateways (Azure OpenAI or a corporate LLM gateway) instead of using a pasted key
 of two `OpenAICompatibleAuthMode` values: `"api-key"` (default, also when the
 variable is blank) or `"entra-id"` (any other value fails closed with a
 validation error). `providerUsesEntraId` is true only when the provider is
-`openai-compatible` and the resolved mode is `"entra-id"`.
+`openai-compatible` and the resolved mode is `"entra-id"`. In the setup wizard,
+these same two modes are offered as labeled choices by
+`OPENAI_COMPATIBLE_AUTH_OPTIONS` in `src/setup/credentials/constants.ts`
+("API key" and "Microsoft Entra ID"); selecting Entra routes the wizard to the
+`entra-scope` step and suppresses the API-key write (see
+[Credential persistence](#credential-persistence-and-env-file)).
 
 In Entra mode the provider needs no `OPENAI_COMPATIBLE_API_KEY`: the API-key
 requirement is bypassed in `getMissingProviderEnvKey` (the `providerUsesEntraId`

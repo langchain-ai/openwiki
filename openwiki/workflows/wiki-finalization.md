@@ -10,6 +10,8 @@ sources:
     resource: repo://src/agent/wiki-finalizer.ts
   - id: openwiki-source-0a92e09462f540e5e005c7e4
     resource: repo://src/agent/wiki-link-validator.ts
+  - id: openwiki-source-2b28ddc861d155a44b3cc432
+    resource: repo://src/claims/brains/code/store.ts
   - id: openwiki-source-674d6e5badef7368ab04f064
     resource: repo://src/generation/page-manifest.ts
   - id: openwiki-source-7c5ecb56558cc061dab24f9d
@@ -24,10 +26,12 @@ sources:
     resource: repo://src/okf/generated-provenance.ts
   - id: openwiki-source-5835357b69a5869be210533b
     resource: repo://src/okf/index-sync.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+  - id: openwiki-source-5027ec27e972cdf8d0384471
+    resource: repo://src/platform/atomic-rename.ts
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Wiki Finalization and Link Integrity
@@ -217,6 +221,19 @@ those destinations must be page-relative before the validator flags
 root-absolute hrefs as broken. The normalization pass is repository-only: in
 `local-wiki` mode the backend root already *is* the wiki root, so there is no
 separate repository root to rewrite away.
+
+The normalization also underpins how authors write repository links during
+generation. Page workers link by repository-root path (a leading `/`) or with a
+`repo://`-prefixed source locator — the same form used in Claims evidence —
+which keeps authoring independent of where the wiki folder sits. At finalization,
+`finalizeWikiArtifacts` converts every such root-absolute destination to a path
+relative to the linking page, so links resolve at any wiki folder depth without
+the author computing `../` paths by hand. The validator then refuses any link
+that escapes the root: `resolveRepoLinkPath` resolves a relative path against
+the source file's directory _before_ normalization and returns an `ABOVE_ROOT`
+sentinel when the joined path still begins with `..`, so a link whose `..`
+segments climb above the repository or wiki root is flagged *"climbs above the
+… root"* rather than being silently truncated.
 
 ## Link-validation invariants
 
@@ -429,6 +446,28 @@ model-visible source has since drifted without that drift being recorded. The
 run always completes; drift is reported through the return value and the
 `"interrupted"` checkpoint rather than by re-planning. Any earlier failure
 leaves the run state on disk, so `begin()` can reconstruct and retry.
+
+## Atomic writes and the Windows rename retry
+
+Finalization's durable guarantees rest on atomic file replacement. Each
+code-owned artifact — the Claims sidecar, the page manifest, `.run.json`,
+the update-metadata file, and the OKF integrations manifest — is written to a
+temporary sibling and then renamed over the destination with
+`renameAtomicFile` (`src/platform/atomic-rename.ts`). A rename is the only
+operation that makes a file appear atomically, so a crash between the temporary
+write and the rename can never leave a half-written artifact that the
+durability proof would mistake for complete.
+
+On Windows the final rename can fail transiently: antivirus scanners, search
+indexers, and other handles can briefly hold the destination, producing
+`EPERM` or `EBUSY`. A raw throw there would skip a page or interrupt the run
+over a lock the process does not actually own. `renameAtomicFile` therefore
+retries those two codes, but only on `win32`, with a small exponential backoff
+(`[10, 20, 40, 80, 160]` ms) and only while an entry remains. Any other
+platform, any other error code, or exhausting the backoff schedule rethrows
+immediately, so a genuinely broken write is never masked as a transient lock.
+The retry lets the atomic write finish without skipping a page or
+interrupting the run.
 
 ## Related
 

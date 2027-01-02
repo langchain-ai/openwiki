@@ -54,8 +54,8 @@ sources:
     resource: repo://test/generation/page-jobs.test.ts
 generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Claims Reconciliation on Update

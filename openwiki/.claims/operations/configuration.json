@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a4b238bf8d1ec52b7cfa3ff641f22cef028714b7302c7c39daf34315eaef1c09",
+  "pageVersion": "sha256:924b94645e14f437632634708e135743f4d78d6a43e7283cf16a03b64b685fcb",
   "claims": [
     {
       "id": "claim_f6ee1be411cc44af8ce963e1af7842d1",
@@ -341,11 +341,11 @@
       "statement": "REASONING_CAPABILITIES declares three transports: responses-reasoning (openai and openai-chatgpt GPT-5.6 models, and openai-compatible when the Responses-API opt-in is set) sent as the Responses reasoning.effort payload; chat-completions-reasoning-effort (NVIDIA NIM nemotron-3-super-120b-a12b, and openai-compatible when reasoning effort is opted in but Responses API is not used) sent as the reasoning_effort kwarg; and gemini-thinking-level (gemini-3.6-flash) sent as the Gemini thinkingLevel option. The agent model constructor applies the chosen transport via responsesReasoningOptions, chatCompletionsReasoningOptions, or geminiThinkingLevelOptions respectively.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1257-L1277",
+          "resource": "repo://src/agent/index.ts#L1345-L1365",
           "version": "repo-lines-v1:sha256:141977e380330a58da68100d6291e16f520bfe560744647fc1fa808cbc71570e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Y2U5OGNjYWFhMzZjYjJkOTAzNTg5Njk0YWY4ZTlkZjhjMGE0NjVmMWE2YTcyMWI1YzY4ZTA2OTIxODc2MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNjhhNGM4ZWEwMmM5OTdkYTcxMjIwMWFiOGVhMjA4YzMxNDQ3MDQ5ZDYyMjgwZTBhYmYyNjEzYTdiYjkxYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzYzA0YzBhNzc4NGJmOGY4ZWI3NmM1MjkyOTQ2MTNlN2NmN2Q3MGI3ZWY3NTEzMTYxYWY2NDdlNWUwNTIxNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YTU2MmEzZTcxMDJkMzU3MGU1ZmI2YTBjNTE2MGY5NDg5OGJhOTA0ZDQwM2Y4NjE0NTI5NzMxNTg5NDRlZDYifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1435-L1436",
+          "resource": "repo://src/agent/index.ts#L1523-L1524",
           "version": "repo-lines-v1:sha256:59d1c856a38e1fc32ec40b560bcd3e00133d900208abdc744a8072ed9b7e016e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU2YzIxNzQzOGI0NmExYjA4NWY5N2Y5YTNhNTEzM2UxZjljOWIwY2QxYzNmYTJjOWFmODRkY2RhODZhNDA5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1MDE2OWNmYzc2NDViMGNlNmJiMTI4M2EwYTRkYTFhMTZkM2FhY2VjOGJhYzhmZDBlN2VlMmViNGE4OTJkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODViNGU5MDNiOWQxNTUxNjM4MTlmZjMwYjRmNWUyOTVjZDE4M2Q4ZjBiOWQ3MDhjZWQ5YWUwZmMyN2M3N2Q1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNhMTAzNzJmNmE1NTA1ZWNlM2Q0YjY0NzFiNDY3ZmIwZjU1ZmEwNmQxNGI0OTk1YmQ0ODg5YzgwYjI2MjA5MiJ9"
         },
         {
@@ -421,7 +421,7 @@
       "statement": "OPENWIKI_PAGE_CONCURRENCY sets how many repository page workers may run at once, accepting an integer from 1 to MAX_PAGE_CONCURRENCY (8) and defaulting to DEFAULT_PAGE_CONCURRENCY (1) when unset; the agent resolves it via resolvePageConcurrency and feeds it to resolveProviderRetryAttempts so the retry default can adapt to concurrency.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L375-L379",
+          "resource": "repo://src/agent/index.ts#L393-L397",
           "version": "repo-lines-v1:sha256:6b856540b52df58e77e68c3b8087e59a5da7d37880f6d460a01aa9659130d50f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzZWMxNDkwYzliYjg4M2U1OTI4YWI0ZmQwZGUzZDc4NzI1MzRlOWZjZDYyODAwZWJlYWM1ZDZjYmRiNjg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjJkMTFjYWY0M2U5N2VmMzY5ZTZiZWVkMWEyNjhiZDA1ODM4ZjI5YjlkZDI1NGJmNjliYTY0ODg0MTQ3MjM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcyZTM5NjlkNmI4ODJkYTY0MDlkOWU3YTY0M2I0NDE5M2UyYTM2MDM5MjdjYmNkMjVmY2ZhY2NjNzk5ODFiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4ZGFkMjVhZWJhZmYyYTE1NzZlYzYyNTExZmMwZDZiODE1NWE5Mzg4Yzk5MDAyNDhlOGMzMjE3MmFjMWY4NSJ9"
         },
         {
@@ -489,7 +489,7 @@
           "version": "repo-lines-v1:sha256:989112f43da1fc949b5043170a21f4423c92c94bebf2e3bb76223579f5b7fef4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2YwZDZiNTA1ZTVjMWQzNWVjNGY2ZjM1YzQ1MjM1YWEyOWMyZGJjMDA4Y2ExNWJiNGVhYTA1YzQxZmNhMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YmYwZDM4NzE1ODQ3ZGMwNDdiNzRkNzAyMDI4YjY1NDZlYWMwZTRjZmQ1ZjEwNGI4MzM5YmMzY2M0ZDAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOTViOTgyNjc4MGE0OWNlYTMyZmE3ODQwYmQ2ZGUxY2RlOTFmNmFjZWExNzRiOTFmZDZhYWZhMDE5MzY3YWUifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L1423-L1426",
+          "resource": "repo://src/agent/index.ts#L1511-L1514",
           "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         }
       ]
@@ -517,7 +517,7 @@
       "statement": "providerUsesEntraId returns true only for the openai-compatible provider in entra-id mode, and providerRequiresApiKey returns false for it; createModel sets the ChatOpenAI apiKey to the Entra token callback when providerUsesEntraId is true, otherwise to the provider's static key, so a stale OPENAI_COMPATIBLE_API_KEY is ignored in Entra mode while the Responses-API and streaming toggles still apply on top of Entra auth.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L1423-L1426",
+          "resource": "repo://src/agent/index.ts#L1511-L1514",
           "version": "repo-lines-v1:sha256:5a248b851c5f2faf418094b155d7d20bcb71df75a1274a1eb11db50236550a6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0YjNkMmZjZTQ5YTdhMGIwNzAyNTJmM2YwOGUyYmQxNDVhMDVhNzZiMTgxMjBhYTFjOGE1ODE0NDI3OGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ3MDM2MTI1ZWJhODRkYTE1OTMzZDdjNjk1OTM5NmQ5YjljNzY2Y2E4NzFjM2I4ZjhjMDY2NGVjNzQ0ZDhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0MTcyOGViN2IxZTBiYmVjOWMyMWI3NzBkMTRjMTc4YTA4M2JhOWJhZGNhMzlmZmRlZDQxZGIwM2UxNmNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU3ZTg0N2QzNTg2ZDUxNGE5MzE2YzNhOTVkODQ5NjA0MDhlZDE2MDIxYjY0YTQ3NDg1OTgyNWVlMzdlZjVhOSJ9"
         },
         {
@@ -559,11 +559,11 @@
       "statement": "In the agent's environment debug line, base-URL override keys including OPENROUTER_BASE_URL_ENV_KEY are formatted through formatUrlDebugValue, which redacts any embedded username/password, query, and hash from the URL before printing, so overridden endpoints are surfaced without leaking credentials.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L2853-L2875",
+          "resource": "repo://src/agent/index.ts#L2941-L2963",
           "version": "repo-lines-v1:sha256:42261f6a6adb7ae2e4b232aaf653cacc129e294022da9d1776abba734dd41b30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMzg0ZWU2ZTNiZDgxYjAxYjZmMTRlODUwZTk4ZDQwZGI4NGUzYjkzZWQ1YzM3ZDFhOGI2NDMwYzk4MGVhOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMzI3MTJlYmFkOGFiMDEzNTBhZTEyNzAwYjk0ZjU3MWRlNjIzMmM3OTE0ODVhMzEyYjNmNWFkYjVhNmMyYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NDUxY2Y2ZDExOGNlYWI1MjYxMTllNzAwN2FlZTgxMWI2MzJkNmFjNWZhODBjMjFlYzU5NDRlOTU3ZWZlNjcifQ"
         },
         {
-          "resource": "repo://src/agent/index.ts#L2911-L2941",
+          "resource": "repo://src/agent/index.ts#L2999-L3029",
           "version": "repo-lines-v1:sha256:8de791b965f97ef72dc0d9f37d4e90020243abf68150acb21cf9f0e5fc7c3425:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlY2IzOTJmOTNmNmYyMmQ0MTQ1MjIyYWY5ZWMxY2U5Y2RlMzVlMGM1NzE5MzdhZDk4NTNmOWYzNzg3M2NhZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YTJmY2Q4MmJmZjYwODU2MzlmOWI1MTE2NGI4NDk2NDg5YmZlZWUwODQzMTVhZjM4NGNkMGRhOTQ0NjE4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -573,15 +573,15 @@
       "statement": "OPENWIKI_MAX_INPUT_TOKENS caps the estimated prompt size of repository worker transcripts. resolveMaxInputTokens returns undefined when unset and otherwise requires a positive safe integer (^[1-9]\\d*$), throwing 'Expected a positive integer' for invalid input. resolveRunConfig reads the resolved budget into runConfig.maxInputTokens (emitted on --debug as model.maxInputTokens) and runOpenWikiAgent passes it into runNativeRepositoryGeneration, which threads it to the planner and page workers. transcriptBoundingMiddleware mounts createTranscriptBoundingMiddleware only when a budget is configured (off by default); the middleware estimates prompt chars as maxInputTokens * ESTIMATED_CHARS_PER_TOKEN (4), counting system prompt, message content, and assistant tool-call JSON, and when the estimate exceeds the budget it cuts earlier-turn tool results oldest-first to their first DEFAULT_HISTORICAL_TOOL_RESULT_CHAR_LIMIT (2000) chars plus an omission notice, stopping once the estimate drops back under half the budget (CUT_TARGET_BUDGET_SHARE = 0.5, so a maxInputTokens of 20000 targets 10000 tokens worth of chars), never cutting current-turn results after the latest assistant message and keeping stored state full. In diagnostics the key is non-secret (shown verbatim) and validated by its own getMaxInputTokensWarnings ('invalid input token limit'), distinct from the output-token validators.",
       "evidence": [
         {
-          "resource": "repo://src/agent/index.ts#L386-L400",
+          "resource": "repo://src/agent/index.ts#L404-L418",
           "version": "repo-lines-v1:sha256:c84133fb6b1349097d1d185d3597d05243debfd1596644035c3ae60eecad4bab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNzVhNTJmNTk4M2I3MDliZjI5MjFjMjM1MzkzOTYwYjNiMGE2YzAwYzgyNjJlM2VhYTBkZjZjYzQzOWE4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZmQwMzJkM2NkNjNjMDVjZjZjMTI2OWU4NGEwOGFmNWQyNWQyYjM2N2M3MTVhNGExMGM4ZWNhZmM3MDZiZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmMWQ3MDQ3OTYwZjRkODdhODFkYzQ2YjAzZDNiOWEwYWViNGZmYTkzNWI5ODNhMGQ1OWE1NjNjZDE2YTk1MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ZTFmMjQzM2EyYTVjNGVlMmU0YjBmMzIyYmJkNzdkMTBiZjlkNDQ3MjBkNzdlZjVmNDQyMWE5M2QzNzRkYWIifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L320-L336",
+          "resource": "repo://src/agent/repository-runner.ts#L333-L349",
           "version": "repo-lines-v1:sha256:3e8fb70c476becb382140d26daf6d5408ec0a7a167c332ceb306555e40c81ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiODcxZTM4NjEyZWQ4YWIwMzViYTVlMWI4ZjI3YTlmZDI2MmFkZTVhNjc3Njk4YjkyMGNjMDM5ODZhZDA0NzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjk3YTM5ZGVlZGI5Y2Q4ZDMwOGQ0NzY2OTk4ZWZmYjNiYTBkMTE2MDAzNzQ1OWM0YzAxYmY1Y2JlMjVkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOTZlOGQzOTlhMjYxNjg3NmY1NzlkZDZhZGNjM2QwMGY2NzBmY2FiYmFkMDFiMDVmMWIwNjJiNDg2MDNhZmYifQ"
         },
         {
-          "resource": "repo://src/agent/repository-runner.ts#L338-L495",
+          "resource": "repo://src/agent/repository-runner.ts#L351-L508",
           "version": "repo-lines-v1:sha256:23582ed5c0f706420ee8b8c0cb82819bfea427cce92e01a446d48d826422d4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMmZjMWVlOTlkMjJhNjc0NjBmOTk3YjVkOTA2ZGVmZTBhOTUzOGZjOTMxMzY0MzNhY2M0YTRjYWExODIyMzc3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2OWUyMGM5MGFiYjZlN2U0ZmNlZjRmZDYzYWRhNTUzZWU3YTI0OWJmMjZjYjk0OWI4N2Q2ZjM1NWIzZWZiODNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNTFkYzZhYTMzMTI0ZTYxYzcxYTFiYzE3MWQwNTRmNzA2MzA1YTdhMTFhYWVmYmYyMzYzMTgzODhhMDU0OTM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjgwMmJjODIwODRhNTM1NjhjMGJmZDU3ODRmNzczZDQzNGQ3NDBlMzA5MGVkNDcxZjBhOTk1OWNlYzkyODQ5In0"
         },
         {
@@ -611,10 +611,172 @@
           "version": "repo-lines-v1:sha256:f873b9496d8b4071ca28e9ff8835365b01d81106c543de349f69a3b93e8ed0e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NzMwM2ZmNDU3NjBmMWZiNzNkOWQ2ZWNhZDJjOWM2OGYyN2M4ZGEzMTZjMDQ3YWIwMmY1ZWYzZGI2NGQ1YTNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlZTcxMTI3ZjdmNWYxNzE3Yjk2ZTdlOTc2OTBhN2QxODFhNTA3MjM3ZmNhZDE4ODQwYmJiMDkzNDAyMmE5MjBiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZDhlMDEyMjRiMDk2OTU1ZWI3MzNhOWRmYTlhM2QyZjhjMTcwMTgzNTNlNWUyM2RiYzU4NjkxNWJhZThiMTk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMDczZTMxNDkyNjM0NzA5MzZhODEwYTEwODNiN2JkZjE2MGFjOTJkMjQ5NzM1ZTM3Nzk4ZmM3MWYzZTEzOTI2In0"
         }
       ]
+    },
+    {
+      "id": "claim_2552b7f9bb6f432b87d6df1b0a6cc949",
+      "statement": "A per-repository .openwiki.json file at the repository root (REPOSITORY_WIKI_CONFIG_FILE) holds one JSON object with exactly a wikiDirectory string field; readRepositoryWikiConfig rejects malformed JSON, non-objects, null, arrays, prototype-tainted objects, multi/unknown-key objects, and non-string directories, normalizing the value via normalizeRepositoryWikiDirectory (which rejects whitespace, empty/dot/traversal/absolute/Windows-drive/control-char/.git segments) and surfacing failures as RepositoryWikiConfigError (Invalid .openwiki.json: ...); a missing file returns null (not an error).",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L14-L15",
+          "version": "repo-lines-v1:sha256:8fcafa4bc5497313585f28fd096fefcd33390e343bd47134903bdc383a98d522:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY4YjQ0MTAyMmRhYzNhYzVhNDQxZWRkNGViZDFmMDFhNmM3NmY2N2NmZGRkNjZhYTYzY2QxZGE3YWI2ZTk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkwNjhjNzY2OTNhZjg0MTc1NTEwNjdkZGJlYmQxYmU0MDJjMjUxMjM4YjZhMGIwYjE4YmYzODFlMjU2ZjM3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYwYjAzN2JjYmNiMzQ3NzQzM2NkNmYzMzc0Yjc1MmYyNWE3NjgxMGQyZDU4ZmIzZDYxODBhNTFjNzNjMThiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZjMTgyYmYzMGU5OGFkMjA4ZTdhOTE1ODg3NTBlNDhiMjFhY2Y5MzEyMWYxNWMyZTA5MzVlMzdmNmEzNzJiMCJ9"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L281-L318",
+          "version": "repo-lines-v1:sha256:2218edb053c4db9b79090bcc102a1e91db023aad0e969523b6966594277cbb68:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMWU0NDM3ZjBiNGIwYzM1NjQ3NjNiMDQzZGFhNTdkYzlmNjhlYzg0OTc3Nzk3MzJiYzA4OTIzMTEwNzE2MTEifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L16-L64",
+          "version": "repo-lines-v1:sha256:82077bbc91ed8b4a5a93bb616969e6f91bac003db0fd70aecd71b7b0bd67b477:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYzVjM2U4ZWUxY2Q5YzI0MTRmMjIzMzIzNjAwODZlMDFkYWZiMDliZjAzNzEyY2YxNGU3NzI0ZDAzOTYxNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MjhlYjNkNWZkMTM4MTA3NmRlNDZmNTk1NzBjY2FjMDAyMDc4OGJhOTFhYmZhYTRhODY0MWI2MzdiYzVkNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzMjBmNzcyZTI0NTFiMTczZWNhNmQzOTEyMDAzMGYxZWIxMDE2YjhiYzk1ZGQzMTcwOGQzNDBiNTg5ZWZkZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad2417a8a77541aeb97ea3d2ec29697d",
+      "statement": "readRepositoryWikiConfig opens .openwiki.json with O_RDONLY | O_NOFOLLOW (symlinks fail with ELOOP and report 'cannot be a symbolic link'), rejects non-regular files, then re-stats the path with lstat and confirms the opened and pathname metadata identify the same file (sameFileIdentity compares dev/ino, treating ino 0 as no identity) to close the TOCTOU window ('must remain a regular file while being read'); it caps size at MAX_REPOSITORY_WIKI_CONFIG_BYTES (16 KiB) before and after reading. readRepositoryWikiConfigSync performs the same descriptor-backed validation for startup.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L120-L165",
+          "version": "repo-lines-v1:sha256:612997bcdd1e82d47fb25abf5baa5cefa04b96f81528392a3600e5aceb2a18fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZDlhYmY5ZjljY2M0NDVkZmRkNTFlZDA1MzVhMGRlM2NlMmNlY2Q3MGI5N2ViZWM4MjYzNGU5Mjk1Yzc5ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNDQwODNhNzY1MjE2Y2FkOGJhNDhkZmIzMzJkMzBmOGQxMzM0ZDVmZDVjMDA3MzU5ZDU4NDU0YjFhNTQxZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YjMyMmU0NmUxN2RhMTNhY2U4NjZlY2U5ZmU4OTYxYjU2ZDkzNmI1NDVkYWZkZmRlZDBhNjQ3OGZjYzEyMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MjMwNTA4M2Y1ZThlYmYzODc5ZmFhNDI1MTk4MzAwYzA5OWUyYmJlYWU2YmZmODEwOTY1NjdlNzU3YzJmMWMifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L339-L355",
+          "version": "repo-lines-v1:sha256:84b15e305411ce0cd475903aff0da0ee41ae8f92bff5799f41d0235cb15e7c5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOGZlYTU2YjllNzRlZGQzOTc3NWY0NjhhYmVhOWQ0Y2Y4Y2EyNzA2NjQ2ZDEzZjUwMjkwMjBiMDY4ZWY3NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMjhhZmNiNDM0YzYyNDY3ZjQzMjAwZGYyNmQwMmM1YjYyZjhkNjgyNWMyODU4MWU5MDY3NzQ2NzJjZmFmMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZmIzYzkwODVkMzY3ODIzYmYxYzY2ODIyMjBlYzliYTg0ZDhkZDA1ZGVmNDQ4MjkxMzcwNzBiMzY5ZWQ3N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L54-L107",
+          "version": "repo-lines-v1:sha256:4d4048787aeca77b8d038c3c5040bd521f68aa9cc49ab523311184543d929a5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YWI2YmM2ZWU0Zjc5N2JlODE0M2ZkYmVlZmY0ZDdhNDZlNDRlMzBhMzAzMGY1ODdiMDJhZGE5NzNhNDM4MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5N2ZkZjJjOTM3ZmZlZGZhMTIwMzc2YWNlMjJiMDFjNTNiZmNhNjg0NDdiNjA3ZjEyMTJjZTc2OWZhMGI0NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYzc2YTRhZDllYzI1NWEyNTZjNjk4ZDM3ZTBiNzAyMTM2YzhmNzA4MGEzNTU2NDdlMWQ3MmQ2MzczY2NhMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b2048f0f28a4a389393c25d12fffe1e",
+      "statement": "resolveRepositoryWikiLocation resolves the wiki directory in precedence order: the .openwiki.json config file (source 'config') when present, then an explicit requestedDirectory option (source 'option'), then DEFAULT_REPOSITORY_WIKI_DIRECTORY ('openwiki', source 'default'). When both a config file and an explicit selection are present they must agree; a mismatch throws RepositoryWikiConfigError 'Moving a repository wiki is not supported', while a matching option keeps the config authoritative (source 'config'). A synchronous resolveRepositoryWikiLocationSync mirrors this for startup.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L172-L199",
+          "version": "repo-lines-v1:sha256:fb08d6f1a78e7686538055d99ada937365398cd7f055668b191d1818bf6c3c3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkOTMzZGViYjI0ZDk3OGRmOGFlMjNiMDBmYzQ3MjM4NDYxYjc3MDAwMjZmMDA4NmVjZTAwMDA0NTdlNjA0YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YzAyZTU2NmM4MDk1ZDgzNDBkYTBlYjU2NjYxZWY2YmU5NTVhOTQ0MWM2OTY5YzU3OTVhYTlkMDdiOTg5OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NjhjNTZlODQ2MTM3MjYyNjZkM2VhYjA2Y2I4NjIzMGU3NzMzZDIzNWJhNDI5MWJmOWYzYzM2MzlkM2I2N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NzU5OTc2NjcxYmVlZTY3NjAwZDRhYThiZjIzY2RkMzI3MmNmNzY2ZmJmNjc1OGRkNGM2MTgyMmJiYjNjNTQifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L207-L225",
+          "version": "repo-lines-v1:sha256:a53b9ccf559a95186009ded16cc5f566c7eb37bce1dd9b9f0a098ed921b0a752:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OWU1NTZhM2M0MDA5OWM0NWNiNWM3MjAwOGUxOTU0ZDVlMWMzYjQ5MGI0MmJiY2QyYzgyYjEyMmRjOWRjZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYmU1OWEyYTVlNjM1Y2I0ZDEyMjVkZjMxYTBiYjM3NWZlNzc3ZDFlYzA1YzMyOTkzM2M2MDA4Y2Y3MTA0ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYTNlNTA1MzQyMWQyOGM3MzE4NDA3NjRlODhmNWM0OWNmMjdjNGY5MWM1OWQ4ZGY1NjI5OTI4ZTZkOWVhZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MjkxODc0NGRhOTVkNWU4YTJmZmM1ODkzYTMxMGJmNzYzYjg0NDFhNzEzNDA5ZWFiNTE1ODY5ZjNmZTNjZTAifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L8-L10",
+          "version": "repo-lines-v1:sha256:8e1bef9e54e3d139da24090c71f406baab128c5a9d98dd966a2839f680eae8fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjRlOTZiYzllZTc5NjQ5MTFlNjBiYWVhZDE2MGY1NjQ0MWVkMmQ5MGNjMjE2ZWE5OTE3YzE0NWE2Y2FjMmQ0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNhMWQ2ZTgwZWI0Y2MzYTYyMDA5NThlMzc3ODEzNzgxMjE0YmY4NzdkNTEwNTRiMjQ0OTA3MTE2ZWU1MjllMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_96a80a07ad9444a788e225f578ca3176",
+      "statement": "persistRepositoryWikiConfig writes a custom wiki-directory selection durably and atomically (via writeTextAtomic -> renameAtomicFile, two-space-indented JSON) but is idempotent: it is a no-op for the default 'openwiki' directory (no file is written) and a no-op when an existing config already selects the same directory (preserving the existing file and mode bits). It refuses to overwrite an existing config that selects a different directory with the 'Moving a repository wiki is not supported' conflict error.",
+      "evidence": [
+        {
+          "resource": "repo://src/integrations/install/atomic-file.ts#L21-L39",
+          "version": "repo-lines-v1:sha256:6f2d302ed3ff1971da1c40d2649c9ed5934cbe3ecc7cf9b43d86c1ebf1785ee2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZTQ0YTBkYTRiZjNjZDA1OGY2NTRlYzIwYjMzMTQ5ZTRjZmEyOTNiMDUzZjQ0ZDFiYjZjMmQ4NjhmYTc5NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiOTZhYWNkNmI2NGU5YmM5ZmUwZDg4YjBkNTUxODkyNzZlOTkwMGZmMTllMWM4YTU4ODFhODYyZjk1N2U4YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L231-L257",
+          "version": "repo-lines-v1:sha256:a4dbb1065ebb909aad16524b9ed5b7b2e232d4682ef3e133e07861f5cedbf93a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4Nzk2MWY0NmZjNDVkYWM2ZDZkZTFiODRkNmYzNTBlNDFlMWMyMzUyMDBlZmZlMjVjMzMzZWEwYjk4OWViNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYmY4YWUyNDM0ODQzODU5MWRkOTlkNDdlYTY4Y2Y2NjY3Mzg5MTJiYTQyOTcxYzE3ZmMyMjk0MDdmOTNiNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjZjYwNzdjNzBhNDA0NjUxNTE3ZWZlMDNhMTJhMGZlZTkxNjA1NzhkZjE1YzY2NGMyYTE0YjFmODkxODIwNjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5dd3abe267e4d938559212cc2b0a3c2",
+      "statement": "inspectRepositoryWikiOwnership classifies a proposed custom wiki root read-only (never moving, writing, or deleting content) into one of six statuses: absent (missing directory), empty (no entries), instructions-only (exactly one regular INSTRUCTIONS.md file), managed (contains OpenWiki ownership markers .last-update.json/.page-manifest.json files or a .claims directory, all of the expected type), unmanaged (entries present but no markers), or unsafe (a path component is a symlink or non-directory, or an ownership marker / INSTRUCTIONS.md is a symlink or wrong file type). inspectPathComponents walks the configured directory segments first and rejects symlink or non-directory components as unsafe before the target is read.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/ownership.ts#L130-L172",
+          "version": "repo-lines-v1:sha256:da45a3593fd4c672cb0696dd41da38945e6e1d2dc4017045abbb8716520c2ad9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ODk1MDY2NzMyYWFjNjFiZDIzNWUyZGI2ZWI3MWViNjA3NTE0Yjc1NDdmNDczNDJmNGM3ZDg0YjMzNzE4ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZWNlYzVmMTY2MTgyNWMxNzE1YzUyYWNiOWQ4OTA3Y2RkNjNhZTJhODI3OTg0NmFlYzE3ZDQ4NDBmYTc1NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZGFmMmE2MDlhZDI1OGRhYzZlMGJjNzcxZDZlNzMzNDVmZDgxOTBmMmRlZTBkZThjYTk0MjIyY2Q3MjVkMTkifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/ownership.ts#L17-L37",
+          "version": "repo-lines-v1:sha256:d142f5929dd339a33d3afd6ad1300700375a52a4b3ee04a5d10b4a6818e2dd2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMGU2NDM1MjE5NDQzM2JkNjNiZGJlOWIzYWI2NjM2MjE2YWQ2YTgwMGFiMzRlMjk0MmIyNzhlYTQyOWY1M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5MzYzNWM4Mzc3ZDY4ODMzYWMyNjM4YTZkNmIxM2Q4NmIxYWRhNzhmMmQ0NjkxMDcwMWVmM2JlMjJhNjliMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTdiOWQxZDYwNTRkNGRiODBlZGU0MDcxMTk4MjZmYjc1ZjI3NWU0OThjOGQyYjc2ZmYwZTM4OTAyMjAyZmUifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/ownership.ts#L39-L114",
+          "version": "repo-lines-v1:sha256:73e0bf28786d094957ac19b27ff255f72b0f763389c2bf58fa9b36ffcfd8dcb8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODU3MTE3Y2Y2MGJlMzk5YTllNzllMjQzNTc5MzRlMGI1MDU4Y2QzNzdmZjA4NmRiZjk5MDcxMjVkMGFmOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZWI0ZjQ4ZGJiNmExYzhjNzg4ZGQ2M2RkNGQzNTBkODA1ZDVkM2MwZTFmOTE4Y2VhMzg1YWFjNmRkNTAwMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjMWMzMzUyMDA3MzU2OGRmMTMzZmJkMGI3Y2VmZjM3ZjY0ZGRjNmQzNmI0Y2U4NjU5MTViYTQ5ODUwYWY4YWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_586b7dd4d9804115aa722b31eb9d2f1e",
+      "statement": "prepareRepositoryWikiLocation applies lifecycle assertions on top of ownership: when the source is 'config' or the directory is the default 'openwiki/', it returns configAction 'none' and skips ownership inspection and persistence; otherwise it inspects ownership and rejects an unsafe target for both init and update, requires update to target a 'managed' directory (rejecting non-managed as 'not an existing OpenWiki-managed wiki'), and rejects init into an 'unmanaged' directory ('contains N unmanaged entries') while allowing absent/empty/instructions-only/managed init targets. On success it persists the config (or returns configAction 'planned' when dryRun is set, writing nothing), and never persists the default directory.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/preparation.ts#L115-L126",
+          "version": "repo-lines-v1:sha256:2dd23895f61faea062ccf17583943c9283fcae73c6e8b93c0c8c4ef818559bf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3NzI3OGU5ZmZmNGE3MjAxZGQ3OTZiZGY1NjI4MmIxNzIxMDdjOWRlNDRjZTBkNTg0MTg1NWE3ZmIzZGJiMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/preparation.ts#L62-L107",
+          "version": "repo-lines-v1:sha256:d85c01df354aac2d2d3850540330d88259df2f6a21c80bf11494d40ff2fb1565:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzU4Y2M3M2NkMTdkZjg5YTkxYjQ2MWNjZDM4YTUyOTg1NzhhMTg0MDVhODZhM2MxZmE0NzljZjFkNjZmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMzczM2I1MWEyMWVlZjQwYjgyNTU0MjczODdiYzA5NzI1NWUxZjk4MjcxOTA1NzMwNGU1ZmFkMzg1NTgzZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NTVlYTcwODFmZjY0NzY2OGFmNGI4YjIzMmM3OThkN2UxNGI5OWU1YzU0MjM2MWRjNjQ2MGQ4MjY3ODhjNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNGMzOWZkOGNhNTE4MmFiOTc4MzVhNjFiMDNkMzY2NGVjNDBhM2Q5YWQ5YjA4MDE1MTFmNTg0ODYwMjYzYzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6933574846c14f66a3d70c5a16dd9fa7",
+      "statement": "renameAtomicFile renames a temp file into place atomically and, on Windows only, retries an EPERM or EBUSY rename with a backoff schedule of [10, 20, 40, 80, 160] ms before re-throwing the original error; on non-Windows platforms or once the schedule is exhausted the original error is rethrown unchanged. This primitive backs writeTextAtomic (used by the env save and the .openwiki.json config write) and the persisted page-manifest/run-state/claim-sidecar writers, so a transient Windows antivirus/indexing lock does not truncate a file or abort a run mid-page.",
+      "evidence": [
+        {
+          "resource": "repo://src/generation/page-manifest.ts#L210-L217",
+          "version": "repo-lines-v1:sha256:7c3da1e56e6d8a9c2973187ddfb102b3392bd234a811bbf6257b19ac98af8872:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY1OTVmNGVlNWZmNjNkNTA5NTA0MTlkYzM0NDE0NTEzODUxZGM5NzM2ZmQxN2E0ZjdiZmE5MzBiMjYxYjZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ3N2YwYzE1MGMzNDc0MDVhNzBlNDQ1NDNhODRjZGVlY2YxZTgxOWE5ZDZiZTc4ZWZhNDg3NzRhNzNmYzY0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzgwNGNkZTI3ZjkyNDA2YTcxNmQxNjg5MGEwZTE1NTllYmZjMDFiYzI5OTYyMWFlMjZmZjM1NjRlOGIzNmIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSJ9"
+        },
+        {
+          "resource": "repo://src/generation/run-state.ts#L404-L410",
+          "version": "repo-lines-v1:sha256:4bde4cd254d5e54a8a44f9ef101ed8924eaf955a8bcd5af9b6eecff4a614242f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNkOTcxMjMwNDIwZjY0OWI4ZjkxYmQwNGI4NjIzNDAxMjJhYTI0ZWY3OWM2NzA5ODA2YWU2MDJkZTMyNjE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ3N2YwYzE1MGMzNDc0MDVhNzBlNDQ1NDNhODRjZGVlY2YxZTgxOWE5ZDZiZTc4ZWZhNDg3NzRhNzNmYzY0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE1N2Y5ZWExZDMxYmM5MWYzY2YwNGIzZTZkMDdlOTAzMjZkZTExM2VhNjIyNTI0YTFhZTA2ZjU3MmE0NWM1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSJ9"
+        },
+        {
+          "resource": "repo://src/integrations/install/atomic-file.ts#L21-L39",
+          "version": "repo-lines-v1:sha256:6f2d302ed3ff1971da1c40d2649c9ed5934cbe3ecc7cf9b43d86c1ebf1785ee2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZTQ0YTBkYTRiZjNjZDA1OGY2NTRlYzIwYjMzMTQ5ZTRjZmEyOTNiMDUzZjQ0ZDFiYjZjMmQ4NjhmYTc5NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiOTZhYWNkNmI2NGU5YmM5ZmUwZDg4YjBkNTUxODkyNzZlOTkwMGZmMTllMWM4YTU4ODFhODYyZjk1N2U4YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/platform/atomic-rename.ts#L5-L29",
+          "version": "repo-lines-v1:sha256:1bc3bca3fda1a59e38d02538ef0e33460cf52e0fb32a71335d8a84f3f0caa641:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNWJiYzRlYTJkMjg4OTYwNDUwZjdjZjE2M2YyOTI0MTNlYTVlNGViZjcxYzg5MzVmZjZiZWNlYTJhYTgxNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMmNlMDZhMzI5MDI2ZWNhYmZmYmY4YzEzODFmNWU5OGZkODlhNzE4ZGM0ZGQwZWQ0ZWRiMjg4MmZhNGM0YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aa84f92702748c6be28d679b17898b2",
+      "statement": "OPENWIKI_PRESERVE_LAYOUT and the configured wiki directory are independent but cooperate: the resolved repository wiki directory (from .openwiki.json, --wiki-dir, or the default 'openwiki/') selects where the wiki lives, while OPENWIKI_PRESERVE_LAYOUT governs what happens to its existing on-disk layout during initialization. resolvePreserveLayout accepts 'true'/'false' (case-insensitive, trimmed) returning undefined when unset (opt-in), and throws 'OPENWIKI_PRESERVE_LAYOUT must be true or false.' for any other value; when enabled (or a prior lastUpdate layout fingerprint exists) the run reuses the existing page set within the configured directory so unchanged pages keep their content and placement.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/constants.ts#L111-L111",
+          "version": "repo-lines-v1:sha256:72f4fde3c964c0704a488ec8ac6d01c2cccc6fe315fd6800105e90f6336b8c2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJmNGZkZTNjOTY0YzA3MDRhNDg4ZWM4YWM2ZDAxYzJjY2NjNmZlMzE1ZmQ2ODAwMTA1ZTkwZjYzMzZiOGMyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJmNGZkZTNjOTY0YzA3MDRhNDg4ZWM4YWM2ZDAxYzJjY2NjNmZlMzE1ZmQ2ODAwMTA1ZTkwZjYzMzZiOGMyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI5MDYyOTdmNDEyNGRjYzc0OWU3ZGU1MDQwZDEzYTgzNTZiY2JkZTY1OGMzYzljNTk5MmMzNWU2YmQ3ZDU3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ0OGEwYTc0NGJmNjAxZmZkMjQyZTNmNmViMzFjMjQ4MjFhZjQxNjE4MTFmMDVmYWJhNmE1MmU0OWExODIwNSJ9"
+        },
+        {
+          "resource": "repo://src/config/constants.ts#L1172-L1180",
+          "version": "repo-lines-v1:sha256:a5fd96563935be5da210836449832cae2ebb7f6c909c151015c3e5398b0bf29c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGFjMTMxZTkwODAxYWFmYWY5ZWY3MWQ1NjYxZjM0MjE4ZGVjN2NmM2QyZGM0Y2JmMmRkYzA5OTU1NTZhNDIwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTllMGMzODYzNDQ4YWM0YThmOGRmMzEzMGZjOWFjODkyMmVhYjA4ZGU1ZjkxZDYxNjI0ZWJiNTVkMmY5ZTc3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTE2NGRjNzQyNzY3NjBmNzc5MTJmMmRlZTRmNDEwZDkxODE5YzkzMjdkNzQzYjUyYTgzZTkwYzQ0NDJkNTQ3YiJ9"
+        },
+        {
+          "resource": "repo://src/repository-wiki/config.ts#L172-L199",
+          "version": "repo-lines-v1:sha256:fb08d6f1a78e7686538055d99ada937365398cd7f055668b191d1818bf6c3c3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkOTMzZGViYjI0ZDk3OGRmOGFlMjNiMDBmYzQ3MjM4NDYxYjc3MDAwMjZmMDA4NmVjZTAwMDA0NTdlNjA0YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YzAyZTU2NmM4MDk1ZDgzNDBkYTBlYjU2NjYxZWY2YmU5NTVhOTQ0MWM2OTY5YzU3OTVhYTlkMDdiOTg5OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NjhjNTZlODQ2MTM3MjYyNjZkM2VhYjA2Y2I4NjIzMGU3NzMzZDIzNWJhNDI5MWJmOWYzYzM2MzlkM2I2N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NzU5OTc2NjcxYmVlZTY3NjAwZDRhYThiZjIzY2RkMzI3MmNmNzY2ZmJmNjc1OGRkNGM2MTgyMmJiYjNjNTQifQ"
+        },
+        {
+          "resource": "repo://src/repository-wiki/paths.ts#L8-L10",
+          "version": "repo-lines-v1:sha256:8e1bef9e54e3d139da24090c71f406baab128c5a9d98dd966a2839f680eae8fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjRlOTZiYzllZTc5NjQ5MTFlNjBiYWVhZDE2MGY1NjQ0MWVkMmQ5MGNjMjE2ZWE5OTE3YzE0NWE2Y2FjMmQ0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNhMWQ2ZTgwZWI0Y2MzYTYyMDA5NThlMzc3ODEzNzgxMjE0YmY4NzdkNTEwNTRiMjQ0OTA3MTE2ZWU1MjllMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_311aba0d16e44ebe8686bdd6b92fa234",
+      "statement": "needsCredentialSetup (src/setup/credentials/steps.ts) gates interactive credential setup before a run: it runs when the configured provider is missing a credential, needs AWS/region/base-URL/secret-key repair, lacks a model selection, or has not completed onboarding, and for repository (code) mode it also checks isRepositoryCodeOnboardingCompleteSync against the requested wiki directory so a fresh --wiki-dir triggers re-onboarding. The wizard persists credentials via buildCredentialEnvUpdates into ~/.openwiki/.env (the Entra scope only when Entra mode is chosen), while the per-repository wiki-directory selection is persisted separately through persistRepositoryWikiConfig into .openwiki.json.",
+      "evidence": [
+        {
+          "resource": "repo://src/repository-wiki/preparation.ts#L95-L104",
+          "version": "repo-lines-v1:sha256:67943a356239ef930ddea142d4a6f059429332ced21d808eba1cb1c94eea9d75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NzI4YTI3ZDZmNmYxODc4Y2I5OWEwZTQwM2E3OWE2ZDFmN2ZlNTc2Y2U0MDM1ZmRhNGZlYWM0NWFjMDA0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNGVjOWVlZDMxZTc4YmNiOWI4Y2ZmZjExMjRkYTExMmM1YjUwMWVhMmM3MDhkOTE3MGMzZGM5MWI3NDVhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZmYwYjA0Mjc4ODNmY2NjZmJiNjQxOGNiNDU1ZjM5OGQ4MmNjMmZlN2MyZDM1ODllODgyM2E4NWIxZmVmNzEifQ"
+        },
+        {
+          "resource": "repo://src/setup/credentials/persistence.ts#L33-L64",
+          "version": "repo-lines-v1:sha256:4c653ab175caf85da78fdd219eaaa534e6153636ce51de233d9d2fdfda8a86cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmIxNTk4Y2YyODg1YTQ4NGE3MDI4Yjk0MDdlM2U0MDQ1YzQyYmRmNzI3MjRkZjA5MjgwNzc2NmU2ZDM0MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YTBlODY1M2NkZGJjY2M4NTRhYmQxNjNhMjJhMDkxYzM4YTUwNzA5NzRhNGExOTA2ZjU1NWZkYmE4NzI0ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMTU3MzM0NjcwNmQzMjY1YmM1ZTMyMjc2OTQ1ODA1NDU2ZDZhYmVhMjc3MmE2MzFhYjIzYTNkNWRmM2FmZDMifQ"
+        },
+        {
+          "resource": "repo://src/setup/credentials/steps.ts#L44-L76",
+          "version": "repo-lines-v1:sha256:063bef4bc29a686bf63d2be913db6068c4054425ddb613b729174ba83b7c12f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNzFlNDU5Y2Y2NTZjZjZkMDRiOThiYzZmNjE2MmI5Mjg0YzdkOWJiNThjYjM1NzQyMzYwNmVjZTIzNmFmMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNmY0NGJmMGI2OWYwMzgzMjg3YjBmZTM2OWViYzM4Yjk4Yjg5MzUwMWU3MDRmNjhhZmM5YmM5YzQ3OWU1YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzYzQ4NGVkMzAzODY5ZTBhNmU2NmU0Mjk3ZDY5YzVlODIwNDQwZjNlMGQxMDUzZWNjMzVlZTkyNjM3MGE5NGYifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.0",
-    "at": "2026-12-18T08:05:14.651Z"
+    "by": "openwiki/0.11.0",
+    "at": "2027-01-02T08:04:53.445Z"
   }
 }

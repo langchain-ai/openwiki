@@ -46,10 +46,10 @@ sources:
     resource: repo://src/okf/claim-sources.ts
   - id: openwiki-source-95484b6dcd037757691dcbb2
     resource: repo://src/okf/claims-verification.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Grounded Claims
@@ -129,16 +129,20 @@ deferred Claim page — and is left untouched.
 ## Where Claim state persists
 
 Claim state is not stored inside the generated Markdown. Each grounded page has a
-JSON **sidecar** under `openwiki/.claims/`, mirroring the page's path below
-`openwiki/` with a `.json` extension. Sidecars are OpenWiki-owned control state:
-they carry the persisted schema version, a `pageVersion` hash of the generated
-Markdown bytes, the complete `claims` array, and an optional `verification`
-event.
+JSON **sidecar** under `<wikiDirectory>/.claims/`, mirroring the page's path
+below the configured wiki directory with a `.json` extension. Paths are scoped
+through `RepositoryWikiPaths`, so the claims sidecar root tracks the configured
+`wikiDirectory` rather than a hard-coded `openwiki/`. Sidecars are OpenWiki-owned
+control state: they carry the persisted schema version, a `pageVersion` hash of
+the generated Markdown bytes, the complete `claims` array, and an optional
+`verification` event.
 
 Only pages that own factual state receive a sidecar. Structural and reserved
 files (`index.md`, `log.md`, `instructions.md`) and anything inside the
 `.claims` directory are excluded from grounding, and evidence itself can never
-point back at Git metadata or generated `openwiki/` output.
+point back at Git metadata or generated `openwiki/` output. Grounding is decided
+by `isGroundedCanonicalWikiPage`, which rejects any page whose path contains a
+`.claims` segment or whose basename is a reserved file.
 
 Sidecars are written atomically: the store serializes validated state to a
 temporary file and renames it into place, cleaning up the temporary file on

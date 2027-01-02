@@ -28,12 +28,14 @@ sources:
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
   - id: openwiki-source-f5f9f9512cc2874a9127f6e1
     resource: repo://test/cli/diagnostics/error-diagnostics.test.ts
-generated: { by: "openwiki/0.7.3", at: "2026-11-04T08:06:10.698Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-04T08:06:10.698Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # CLI Commands and Flags
@@ -136,6 +138,34 @@ Mode determines the run's working directory and output target:
 `getRunModeCwd`/`getRunModeOutputMode` map `code` to the current repository and
 `repository` output, and `personal` to the local wiki directory and `local-wiki`
 output.
+
+### The `--wiki-dir` flag
+
+`--wiki-dir <directory>` (or `--wiki-dir=<directory>`) sets the
+repository-relative directory that a code-mode `init`/`update` run writes the
+wiki into, stored on the parsed `run` command as `wikiDirectory`. It is parsed
+inside `parseRunCommand` and may only be specified once; a second occurrence is
+rejected with `--wiki-dir may only be specified once.`. The value is validated at
+parse time through `normalizeRepositoryWikiDirectory`
+([Repository wiki paths](../../src/repository-wiki/paths.ts)), which rejects absolute
+paths (`/`, Windows drive roots such as `C:`, and `isAbsolute` results), path
+traversal (`..` and `.` segments), empty segments, control characters
+(`\p{Cc}`), leading/trailing whitespace on the whole value, whitespace-padded
+individual segments, and the reserved `.git` directory, then returns a
+slash-normalized path. A value that looks like another flag (begins with `-`),
+or a missing value, is rejected with `--wiki-dir requires a repository-relative
+directory.`
+
+The flag is only meaningful for a real repository run: it is accepted on `init`
+and `update`, and on the default `chat` command only when `--init` or `--update`
+is also set (the parsed `command` is determined by those flags, so a bare chat
+with `--wiki-dir` is rejected with `--wiki-dir requires --init or --update.`). It
+is rejected in personal mode with `--wiki-dir is only supported for repository
+code mode.`, so it never applies to the local-wiki target. The validated value is
+forwarded to `prepareRepositoryWikiLocation` by both the print path
+(`runPrintCommand`) and the interactive `App`, which pass it as
+`requestedDirectory` so the repository wiki is laid out under the requested name
+rather than the default `openwiki`.
 
 ### Non-interactive vs interactive runs
 

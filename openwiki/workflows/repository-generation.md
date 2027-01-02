@@ -22,6 +22,8 @@ sources:
     resource: repo://src/agent/repository-runner.ts
   - id: openwiki-source-69abc6f0f641147820a274bc
     resource: repo://src/agent/utils.ts
+  - id: openwiki-source-0a92e09462f540e5e005c7e4
+    resource: repo://src/agent/wiki-link-validator.ts
   - id: openwiki-source-9697823032111d36e2d4caa9
     resource: repo://src/agent/wiki-replacement.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
@@ -30,6 +32,8 @@ sources:
     resource: repo://src/generation/errors.ts
   - id: openwiki-source-1197594de038075f3570340c
     resource: repo://src/generation/page-jobs.ts
+  - id: openwiki-source-674d6e5badef7368ab04f064
+    resource: repo://src/generation/page-manifest.ts
   - id: openwiki-source-7c5ecb56558cc061dab24f9d
     resource: repo://src/generation/repository-run.ts
   - id: openwiki-source-080c4525024a9b689e361cbb
@@ -44,16 +48,18 @@ sources:
     resource: repo://src/okf/index-sync.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
   - id: openwiki-source-ec5a58d1a89689ead79b8150
     resource: repo://test/agent/repository-runner.test.ts
   - id: openwiki-source-dc16b63edff640369faec755
     resource: repo://test/agent/repository-worker-recovery.test.ts
   - id: openwiki-source-77febf5d49f26cc2405db8dd
     resource: repo://test/generation/repository-run.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Repository Generation Lifecycle
@@ -124,6 +130,35 @@ language, the pre-run page inventory (`initialPages`), the source fingerprint,
 planning context, the stable actor, prior successful metadata, a pre-run content
 snapshot, serialized wiki-preparation state, and — once installed — the ordered
 `plan`.
+
+### Configurable wiki directory
+
+The checkpoint path, the page manifest, and the Claims sidecar are all scoped to
+one configurable repository wiki directory. `beginRepositoryRun` receives a
+`RepositoryWikiLocation` (a directory plus resolved root and source).
+`RepositoryWikiPaths` provides the canonical page-path policy for that
+directory — its `canonicalRoot` (for example `/openwiki`), the invariant
+`quickstartPage` and `instructionsPage` paths, and the
+`normalizePage`/`normalizePath`/`contains` operations that every layer of the
+lifecycle shares. The run-state checkpoint path is resolved beneath that
+directory (`repositoryRunStatePath` joins `resolveRepositoryWikiRoot(root,
+directory)` with the fixed `.run.json` basename), so two runs in different wiki
+directories keep independent checkpoints. The page manifest and Claims sidecar
+are likewise rooted in the configured directory, and the Zod checkpoint schema
+asserts every persisted page identity is canonical and below the wiki root
+(`assertRepositoryRunStatePaths`).
+
+Because plan validation uses `wikiPaths`, `createRepositoryPlan` enforces the
+mode-specific quickstart rules against the configured directory's
+`quickstartPage`: an init plan must include it, it can never be deleted, and the
+queue is sorted with that page last. The same `wikiPaths` threads into every
+prompt (`createRepositoryPlannerPrompt` and `createRepositoryPagePrompt` inject
+the directory's `canonicalRoot` and `quickstartPage`), the source snapshot (which
+excludes the configured wiki root from the fingerprint), the docs-only backend
+(which confines writes to the wiki tree), and the host adapter (which validates
+`wikiDirectory` and routes the begin view through `toHostActiveBeginView`).
+`begin` also records the resolved `wikiDirectory` in every begin view so later
+operations know the authoritative root.
 
 The checkpoint is loaded and schema-validated on read; a malformed checkpoint
 raises `invalid_state` rather than being silently discarded, so resumable work is
@@ -474,6 +509,25 @@ fresh path fails before commit, an init rollback removes any written state and
 restores the previous wiki, while a failed update never deletes a successfully
 written checkpoint.
 
+### Layout preservation
+
+A fresh run may lock the existing page layout so a repeat run with unchanged
+inputs keeps the prior wiki paths. `resolvePreserveLayout` reads
+`OPENWIKI_PRESERVE_LAYOUT` (which must be `true` or `false`); when it is `true`,
+or when the prior run's `layoutFingerprint` is unchanged, `begin` records a
+`pageLayout` on the run state whose `paths` are the surviving non-working pages
+plus the configured `quickstartPage`, and marks it `forced` only when
+`OPENWIKI_PRESERVE_LAYOUT=true`. The planner prompt then carries a locked-layout
+directive (from the begin view's `lockedPagePaths`) that pins the planner to
+those existing paths and forbids adding, moving, renaming, or deleting pages.
+`createRepositoryPlan` enforces that directive: with `lockedPagePaths` it
+rejects any deletions, any `pages`/`relatedPages` outside the allowed set, and
+(init only) any locked path the planner omitted. On resume, a non-forced
+`pageLayout` whose layout fingerprint has drifted is dropped, so a source change
+frees the planner to re-architect; a `forced` layout survives drift because the
+operator asked for it explicitly. `OPENWIKI_PRESERVE_LAYOUT=true` therefore keeps
+paths even as the repository changes.
+
 Resume validates that the caller owns the durable run: a mode mismatch raises
 `conflict`, and a requested language change is refused with `conflict` by
 `requireResolvedLanguage`, which compares the resolved language against the
@@ -533,6 +587,22 @@ page was skipped or source changed during the finish window, otherwise
 `complete` — and, last of all, removes `openwiki/.run.json`. The checkpoint is
 deleted last on purpose: every earlier failure leaves the run resumable so
 `begin` can reconstruct and retry.
+
+### Page-relative link normalization
+
+Page workers link by repository-root path: the page-worker prompt tells them to
+write links like `[Repository runner](/src/agent/repository-runner.ts)` and
+`[Model Providers](/openwiki/concepts/model-providers.md)`. Deterministic
+finalization converts those absolute wiki links into paths relative to each
+page, at any folder depth. The wiki-link normalizer (`normalizePageLinks` in
+`src/agent/wiki-link-validator.ts`) extracts every Markdown link, resolves
+absolute in-wiki destinations (stripping a `repo://` scheme), computes
+`path.posix.relative(directory, target)` from the page's own directory, and
+rewrites the destination in place. A link from `/openwiki/workflows/x.md` to
+`/openwiki/concepts/model-providers.md` becomes `../concepts/model-providers.md`.
+External links and already-relative destinations are left unchanged. This runs
+during the finalization pass, so the on-disk wiki the run persists uses
+page-relative links regardless of how deeply the worker nested the page.
 
 After the checkpoint is removed, finish emits the captured frontmatter report
 as a non-fatal `text` event (when an `onEvent` consumer was supplied) listing

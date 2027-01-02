@@ -4,8 +4,10 @@ title: Personal Mode Ingestion
 description: How personal-mode ingestion resolves an ingestion target to configured source instances, pulls connector data within a 24-hour window, and drives per-source agent update runs that synthesize the local personal wiki.
 tags: [ingestion, connectors, personal-mode, local-wiki, agent-run, scheduling]
 sources:
-  - id: openwiki-source-6fd9c8ed42336141de43b3c2
-    resource: repo://src/agent/okf-middleware.ts
+  - id: openwiki-source-a953060a04ccefcf777de48e
+    resource: repo://src/agent/index.ts
+  - id: openwiki-source-bb14c2efecc5270451683a4b
+    resource: repo://src/agent/prompts/personal.ts
   - id: openwiki-source-3fc16f0371ced4d94330f06c
     resource: repo://src/cli/commands.ts
   - id: openwiki-source-106c72a9cb6dd904077fc747
@@ -26,10 +28,10 @@ sources:
     resource: repo://test/ingestion/ingestion-run.test.ts
   - id: openwiki-source-578c3bdefeb989094f3d457f
     resource: repo://test/ingestion/ingestion.test.ts
-generated: { by: "openwiki/0.7.1", at: "2026-10-07T08:10:39.081Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-02T08:07:01.639Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Personal Mode Ingestion
@@ -49,6 +51,12 @@ watchlist, saved-context), not as verifiable repository-anchored propositions.
 See [connectors](../integrations/connectors.md),
 [onboarding](./onboarding.md), and
 [CI scheduling](../operations/ci-scheduling.md) for related surfaces.
+
+The configurable repository wiki directory (`--wiki-dir`) is a
+[code mode](../concepts/two-modes.md)-only feature: it selects where a
+repository's generated documentation lives. Personal ingestion always writes
+to the fixed local wiki under `~/.openwiki/wiki`, so `--wiki-dir` does not
+affect this workflow.
 
 ## Entrypoint and orchestration
 
@@ -189,6 +197,13 @@ For a source that reaches the agent step, `runSourceIngestion` builds
 so per-source ingestion update runs land in telemetry the same way CLI update
 runs do.
 
+Because this is a `local-wiki` run, the agent is assembled with
+`createOpenWikiIndexMiddleware` but receives `claimSources: undefined`, so the
+OKF finalizer that syncs indexes and stamps `generated` provenance runs without
+any Claims-evidence projection. Personal-mode prompts never mention Claim
+submission, and connector facts become confidence-labeled wiki prose rather than
+grounded repository Claims.
+
 On success the source result is `agent-updated` and carries the `agentResult`,
 `deterministicPull`, `rawFiles`, `displayName`, `connectorId`, and
 `sourceInstanceId`. Any thrown error during the source's run is caught, logged
@@ -213,9 +228,11 @@ the CLI derives its process exit code from whether any result is `error`.
 Personal-mode ingestion uses a fixed 24-hour window (`INGESTION_WINDOW_HOURS`)
 for both the deterministic pull's `windowHours` and the agent's scope framing.
 This contrasts with code mode, where `runCodeModeConnectors` derives its window
-from the elapsed time since the last documented commit via
-`windowHoursSince(await readLastUpdatedAt(repoRoot))` — undefined on the first
-run, meaning "no floor" so a connector bootstraps with its most recent data.
+from the elapsed time since the last recorded documentation update (the
+`updatedAt` field in the wiki root's `.last-update.json`) via
+`windowHoursSince(await readLastUpdatedAt(wikiLocation))`. When that metadata is
+absent or unparseable on a first run, `windowHoursSince` returns `undefined`,
+meaning "no floor" so a connector bootstraps with its most recent data.
 
 ## Focused tests
 
