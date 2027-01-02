@@ -4,8 +4,8 @@ title: Open Knowledge Format Output
 description: How OpenWiki produces OKF v0.3-compliant pages — validated YAML frontmatter, code-owned generation provenance, synchronized directory indexes, and Mermaid diagrams that are validated and degraded before they reach a renderer.
 tags: [okf, frontmatter, provenance, index, mermaid, wiki-finalization]
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 sources:
   - id: openwiki-source-adcadc660c1888613ec50f9a
     resource: repo://src/agent/wiki-finalizer.ts
@@ -27,7 +27,7 @@ sources:
     resource: repo://src/okf/index-sync.ts
   - id: openwiki-source-4a038504622ac182ad669f20
     resource: repo://src/okf/version.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 ---
 
 # Open Knowledge Format Output
@@ -55,16 +55,29 @@ flowchart LR
     B --> C["agent authors pages"]
     C --> D["validate Mermaid fences"]
     D --> E["synchronize indexes"]
-    E --> F["normalize repository links"]
-    F --> G["validate internal links"]
-    G --> H["synchronize claim sources"]
-    H --> I["finalize generated provenance"]
+    E --> F{"repository output?"}
+    F -->|"yes"| G["normalize repository links"]
+    F -->|"no"| H["validate internal links"]
+    G --> H
+    H --> I{"claim evidence supplied?"}
+    I -->|"yes"| J["synchronize claim sources"]
+    I -->|"no"| K["finalize generated provenance"]
+    J --> K
 ```
 
 Preparation migrates pages and snapshots provenance; finalization then runs
 Mermaid validation, index sync, repository link normalization (repository output
 only), link validation, claim-source sync, and provenance finalization in that
-fixed order.
+fixed order. Claim-source sync runs only when the caller supplies claim
+evidence; every other step runs unconditionally (repository link normalization
+aside).
+
+Every pass is scoped to the configured wiki directory through
+`RepositoryWikiPaths`: the finalizer passes `wikiPaths.canonicalRoot` — the
+configured wiki directory as a virtual root (`/openwiki` by default) — to each
+operation, so `local-wiki` output is rooted at `/` and `repository` output at
+that canonical root. This lets a repository keep its wiki under a custom
+directory without the deterministic passes assuming a hardcoded `/openwiki`.
 
 ## Frontmatter fields and validation
 
@@ -185,14 +198,18 @@ every existing concept, a SHA-256 hash of the exact Markdown body (frontmatter
 excluded, whitespace retained) and the prior valid `generated` event.
 
 After authoring, `finalizeGeneratedProvenance` walks every concept again and
-compares body hashes: a new page or any page whose body changed receives the run
-stamp (`{by: producerActor, at: now}`, and any legacy `timestamp` field is
-removed); an unchanged body has its prior stamp restored, so an agent rewrite
+compares body hashes: a new page (absent from the snapshot) or any page whose
+body changed receives the run stamp (`{by: producerActor, at: now}`, with the
+legacy `timestamp` field removed and terminal line endings canonicalized to a
+single LF); an unchanged body has its prior stamp restored, so an agent rewrite
 that removed or altered the event cannot spuriously advance it, and a page that
-was previously unstamped stays unstamped. The finalizer refuses to run with an
-empty producer actor (or an empty page-specific override). The snapshot is
-serialized in a deterministic sorted order so it survives a process restart
-between the two phases.
+was previously unstamped stays unstamped. Page-specific producer overrides in
+`producerActorsByPage` take precedence over the default `producerActor`. The
+finalizer refuses to run with an empty producer actor (or an empty page-specific
+override). A page that cannot be read during this best-effort pass is skipped so
+provenance never fails the whole run, and a write error leaves the already
+persisted page in place. The snapshot is serialized in a deterministic sorted
+order so it survives a process restart between the two phases.
 
 ```mermaid
 sequenceDiagram
@@ -318,8 +335,9 @@ comment), and length-caps the result.
 
 `validateWikiMermaid` drives this across the whole generated wiki. It walks the
 wiki through the backend virtual filesystem (rooted at `/` for `local-wiki`
-output and `/openwiki` for `code` output), scans every non-reserved Markdown
-file, degrades invalid fences in place, and reports how many files were scanned,
-how many fences were checked, how many were degraded, and which files were
-rewritten. Files with no failing fences are left byte-for-byte unchanged, and a
-missing wiki root yields an empty scan rather than an error.
+output and at the configured repository wiki root for `repository` output),
+scans every non-reserved Markdown file, degrades invalid fences in place, and
+reports how many files were scanned, how many fences were checked, how many were
+degraded, and which files were rewritten. Files with no failing fences are left
+byte-for-byte unchanged, and a missing wiki root yields an empty scan rather
+than an error.

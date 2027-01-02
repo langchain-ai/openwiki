@@ -3,6 +3,9 @@ type: orientation-guide
 title: OpenWiki Quickstart
 description: Entry-point orientation for a coding agent working on the OpenWiki CLI codebase, with a task-routing map into the architecture, workflow, concept, operations, integration, and testing pages.
 tags: [openwiki, quickstart, cli, orientation, task-routing, deepagents]
+verified:
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 sources:
   - id: openwiki-source-ca6cb4b1a14fd7969dfae3ec
     resource: repo://CHANGELOG.md
@@ -52,12 +55,13 @@ sources:
     resource: repo://src/integrations/install/registry.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
   - id: openwiki-source-619574be5673e1bc96e66fd0
     resource: repo://test/gitlab-example-security.test.ts
-generated: { by: "openwiki/0.10.1", at: "2026-12-20T08:04:43.886Z" }
-verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-20T08:04:43.886Z
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 ---
 
 # OpenWiki Quickstart
@@ -73,7 +77,7 @@ matches your task. Read this first, then follow the links below.
 
 ## What OpenWiki is
 
-OpenWiki is published as the `openwiki` npm package (v0.10.1), a Node.js
+OpenWiki is published as the `openwiki` npm package (v0.11.0), a Node.js
 (>=22.22.0) CLI whose binary resolves to `dist/cli/cli.js`. Its purpose, per the
 package manifest, is "a CLI that uses a DeepAgents documentation agent to
 generate and maintain an OpenWiki for a codebase." The runtime is a DeepAgents
@@ -84,7 +88,7 @@ interactively (an Ink TUI) or one-shot (print mode).
 The CLI has two operating modes:
 
 - **Code** _(default)_ — documents the current repository and writes the wiki to
-  `openwiki/` inside the repo.
+  a configurable directory inside the repo (`openwiki/` by default).
 - **Personal** — documents your connected sources and writes to
   `~/.openwiki/wiki`.
 
@@ -115,6 +119,35 @@ Before opening a PR, run `pnpm run format`, `pnpm run lint`, and `pnpm test`;
 To exercise the CLI against another local repository, link the package globally
 (`pnpm link --global`) or alias `openwiki` to `node /path/to/openwiki/dist/cli/cli.js`,
 then run it from the target repo's working directory.
+
+## Configurable repository wiki directory
+
+In code mode the repository wiki can live in any repository-relative directory.
+Selection is optional and resolves in this order:
+
+1. `.openwiki.json` at the repository root, whose single `wikiDirectory` field
+   names the directory (e.g. `{ "wikiDirectory": "docs" }`). The file must be a
+   regular file (no symlink), valid JSON, and at most 16 KB.
+2. The `--wiki-dir <directory>` flag on `openwiki --init` and
+   `openwiki --update` (code mode only), which selects a location for that run.
+3. The default `openwiki/` when neither config nor an explicit selection exists.
+
+`--init --wiki-dir docs` writes the wiki to `docs/` and persists the choice to
+`.openwiki.json`, so a later `openwiki --update` reads it automatically without
+the flag. If `.openwiki.json` is deleted but the custom directory still holds an
+OpenWiki-managed wiki, `--update --wiki-dir docs` recovers the selection.
+Moving an existing wiki is not supported: a config that conflicts with an
+explicit selection fails before any run starts, and `init` refuses to overwrite
+a non-empty directory OpenWiki does not manage. Host-driven runs accept an
+optional `wikiDirectory` parameter on `openwiki_begin` with the same validation;
+once a run begins the returned directory is authoritative for every later path.
+The directory is validated to stay below the repository root (no absolute paths,
+dot, or traversal segments; `.git` is reserved). See
+[Configuration and Environment](./operations/configuration.md),
+[CLI Reference](./operations/cli-reference.md),
+[Architecture Overview](./architecture/overview.md),
+[Source Map](./architecture/source-map.md), and
+[Coding-Agent Integrations](./integrations/coding-agents.md).
 
 ## Entrypoint and control flow
 
@@ -177,9 +210,9 @@ the canonical wiki pages; each one links into the deeper source map.
 
 | I want to…                                                                                                          | Read                                                        |
 | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Get the top-level picture of how the CLI, agent, the two mode/driver axes, durable page-job lifecycle, parallel page workers and worker resilience (model-call budget with seed-coverage gating, transcript bounding, tool-call recovery, roleless stream normalization), Claims, deterministic OKF finalization with page-relative link normalization, ENOENT-tolerant restore/skip/delete, connectors, and the visualizer fit together | [Architecture Overview](./architecture/overview.md) |
-| Understand the agent runtime: model provider resolution, the DeepAgents graph, the sandboxed docs-only filesystem backend (with parenthesized glob/grep pattern rejection and conversation-history offload), middleware, worker tool-call recovery, transcript bounding, roleless stream-delta normalization, stream parsing, and the native repository runner's planner and page workers | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) |
-| Find which subsystem lives where under `/src`                                                                       | [Source Map](./architecture/source-map.md)          |
+| Get the top-level picture of how the CLI, agent, the two mode/driver axes, durable page-job lifecycle, parallel page workers and worker resilience (model-call budget with seed-coverage gating, transcript bounding, tool-call recovery, roleless stream normalization), Claims, deterministic OKF finalization with page-relative link normalization, ENOENT-tolerant restore/skip/delete, connectors, the visualizer, and the configurable wiki directory fit together | [Architecture Overview](./architecture/overview.md) |
+| Understand the agent runtime: model provider resolution, the DeepAgents graph, the sandboxed docs-only filesystem backend (with parenthesized glob/grep pattern rejection and conversation-history offload), middleware, worker tool-call recovery, transcript bounding, roleless stream-delta normalization, stream parsing, the configurable wiki directory threading, and the native repository runner's planner and page workers | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) |
+| Find which subsystem lives where under `/src` (including the `src/repository-wiki/` wiki-directory subsystem and `src/platform/atomic-rename.ts`)                                                                       | [Source Map](./architecture/source-map.md)          |
 
 ### Learn the core concepts
 
@@ -188,13 +221,14 @@ the canonical wiki pages; each one links into the deeper source map.
 | Understand grounded Claims: material facts tied to versioned repository evidence   | [Grounded Claims](./concepts/grounded-claims.md)             |
 | See what OKF output looks like (frontmatter, provenance, validated Mermaid)        | [Open Knowledge Format Output](./concepts/okf-output.md)     |
 | Look up supported model providers, their env keys, base URLs, auth methods (API keys, OAuth, AWS SDK, external CLI, IBM Bob, Entra ID), and credentials | [Model Providers and Credentials](./concepts/model-providers.md) |
+| Understand the two operating modes: Code (default, repository wiki in a configurable directory) and Personal (`~/.openwiki/wiki`) | [Code and Personal Modes](./concepts/two-modes.md) |
 
 ### Follow a workflow end to end
 
 | I want to…                                                                                                              | Read                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Set up OpenWiki for the first time (provider/model, credentials, repo setup)                                            | [First-Run Onboarding](./workflows/onboarding.md)             |
-| Trace the resumable page-job generation flow (`begin → submit_plan → next_page → submit_page → finish`, with on-demand `inspect_page_claims`)                  | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
+| Set up OpenWiki for the first time (provider/model, credentials, repo setup, and how the wiki directory selection threads through setup)                                            | [First-Run Onboarding](./workflows/onboarding.md)             |
+| Trace the resumable page-job generation flow (`begin → submit_plan → next_page → submit_page → finish`, with on-demand `inspect_page_claims`), and how the configurable wiki directory threads through the run                  | [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand repository-run tracing: how one planner and one page worker per page share a single LangSmith thread named "planning agent" and "worker agent: <page>", resolved from `OPENWIKI_TRACE_THREAD_ID` or the durable run id | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand how repository worker tool-call recovery retries truncated output-limit stops and unparseable `submit_plan`/`submit_page` calls (bounded by retries) before a planner fails or a page worker is skipped, surfacing the underlying failure when retries are exhausted | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Repository Generation Lifecycle](./workflows/repository-generation.md) |
 | Understand how `OPENWIKI_MAX_INPUT_TOKENS` bounds worker transcripts by cutting earlier tool results to ~2,000 characters oldest-first (never the current turn), preserving provider prompt caching | [Agent Runtime, Models, and Middleware](./architecture/agent-runtime.md) and [Configuration and Environment](./operations/configuration.md) |
@@ -207,8 +241,8 @@ the canonical wiki pages; each one links into the deeper source map.
 
 | I want to…                                                                                   | Read                                                         |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Look up CLI commands and flags (init/update, mode, print, integrations, visualize, schedule) | [CLI Reference](./operations/cli-reference.md)        |
-| Understand environment loading, the `~/.openwiki` state directory, provider/token/reasoning settings, secret sanitization, and the `OPENWIKI_MAX_INPUT_TOKENS` prompt budget | [Configuration and Environment](./operations/configuration.md) |
+| Look up CLI commands and flags (init/update, mode, print, integrations, visualize, schedule, and `--wiki-dir`) | [CLI Reference](./operations/cli-reference.md)        |
+| Understand environment loading, the `~/.openwiki` state directory, the configurable repository wiki directory (`.openwiki.json`), provider/token/reasoning settings, secret sanitization, and the `OPENWIKI_MAX_INPUT_TOKENS` prompt budget | [Configuration and Environment](./operations/configuration.md) |
 | Override a hosted provider base URL — for example, retarget OpenRouter at a regional endpoint via `OPENROUTER_BASE_URL` (overridable alongside each provider's key; `--debug` OpenRouter request capture follows the overridden URL) | [Model Providers and Credentials](./concepts/model-providers.md) and [Configuration and Environment](./operations/configuration.md) |
 | Set up scheduled self-update in CI, including the GitLab CI ephemeral push credential helper that keeps `$OPENWIKI_GITLAB_TOKEN` out of remote URLs and traced commands | [CI Scheduling and Self-Update](./operations/ci-scheduling.md) |
 
@@ -216,7 +250,7 @@ the canonical wiki pages; each one links into the deeper source map.
 
 | I want to…                                                                  | Read                                             |
 | --------------------------------------------------------------------------- | ------------------------------------------------ |
-| Run OpenWiki inside IBM Bob, Codex, Claude Code, OpenCode, Cursor, Kiro, Oh My Pi, Antigravity CLI, or GitHub Copilot CLI | [Coding-Agent Integrations](./integrations/coding-agents.md) |
+| Run OpenWiki inside IBM Bob, Codex, Claude Code, OpenCode, Cursor, Kiro, Oh My Pi, Antigravity CLI, or GitHub Copilot CLI (including the `wikiDirectory` parameter on `openwiki_begin`) | [Coding-Agent Integrations](./integrations/coding-agents.md) |
 | Understand the built-in source connectors, the ConnectorRuntime contract, and how to add a new one | [Source Connectors](./integrations/connectors.md) |
 | Explore the interactive graph visualizer (live server and static export)    | [Interactive Visualizer](./integrations/visualizer.md) |
 
@@ -229,9 +263,10 @@ the canonical wiki pages; each one links into the deeper source map.
 
 ## Where OpenWiki keeps its state
 
-- **Repository (code) wiki:** written to `openwiki/` in the repo, alongside the
-  structured Claims sidecar under `openwiki/.claims/` and in-progress run state
-  in `openwiki/.run.json`.
+- **Repository (code) wiki:** written to the configured directory (`openwiki/`
+  by default) in the repo, alongside the structured Claims sidecar under
+  `.claims/` in that directory and in-progress run state in `.run.json` beneath
+  it.
 - **Local state:** credentials, the personal wiki, connector data, conversation
   history, and skills live under `~/.openwiki` by default; set
   `OPENWIKI_CONFIG_DIR` to relocate to a different writable directory.
@@ -249,7 +284,7 @@ jobs back to `pending` so they are re-attempted. The skip snapshot, skipped-page
 restore, abandoned-page deletion, and planned-page deletion paths tolerate
 ENOENT/`file_not_found` errors, so a never-written page can be skipped and a
 page that is already missing can be deleted without a hard failure. In-progress
-runs are recorded in `openwiki/.run.json`; on a persistent checkout, an interrupted run resumes the
+runs are recorded in `.run.json` beneath the configured wiki directory; on a persistent checkout, an interrupted run resumes the
 durable page queue, while ephemeral CI runners start fresh after failure unless
 their workspace is preserved. An update whose Claims preflight is clean, source
 fingerprint is unchanged, and every existing page has complete baseline coverage
@@ -297,8 +332,8 @@ carries its original page snapshot, restores skipped pages to their pre-worker
 Markdown and Claims, persists and proves the reconciled Claims durable,
 restamps the page manifest so only pages this run actually regenerated advance
 to the current source checkpoint while all other tracked pages keep their prior
-checkpoint, and only then removes `openwiki/.run.json` — so any earlier failure
-leaves the run resumable. If repository source changed while OpenWiki was
+checkpoint, and only then removes `.run.json` beneath the configured wiki
+directory — so any earlier failure leaves the run resumable. If repository source changed while OpenWiki was
 running (detected by re-fingerprinting the source before and after
 finalization), the run finalizes without advancing the source checkpoint and
 writes `interrupted` update metadata instead of `complete`, prompting a
@@ -317,7 +352,11 @@ durable queue, Claims reconciliation, source-drift handling, and deterministic
 finalization. Host-driven runs currently support repository code wikis (not
 personal brains), use the host's authenticated model session, and use repository
 source and tests only — connector context (including LangSmith) is not yet
-supported. An unrecognized `language` fails `openwiki_begin` with `invalid_input`
+supported. `openwiki_begin` accepts an optional `wikiDirectory` parameter
+(Repository-relative, e.g. `"docs"`) with the same validation as the CLI flag;
+once a run begins the returned directory is authoritative for every later path,
+and an active run rejects a different directory with `invalid_state`. An
+unrecognized `language` fails `openwiki_begin` with `invalid_input`
 instead of starting a run. `openwiki_begin` returns bounded `changedPaths` and
 per-update-window path lists capped at 200 paths, plus `claimIssues` capped at 50,
 but keeps the totals exact: `changedPathCount` and `claimIssueCount` are the true
@@ -325,7 +364,7 @@ counts, and `claimIssuePages` names every page with a Claims issue even when its
 issue is omitted. When `changedPathsTruncated` is set the host recovers the rest
 from its own Git (`git diff --name-only <baseGitHead>..HEAD` on a non-fullReview
 window, plus `git diff --name-only HEAD` and
-`git ls-files --others --exclude-standard`, omitting `openwiki/` and
+`git ls-files --others --exclude-standard`, omitting the wiki directory and
 `.openwikiignore` paths); a truncated per-window list likewise recovers from Git,
 and a truncated `claimIssues` list is still fully covered by `claimIssuePages`.
 The host submits only sparse Claim decisions for each page

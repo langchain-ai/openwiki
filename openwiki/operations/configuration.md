@@ -1,7 +1,7 @@
 ---
 type: operations-reference
 title: Configuration and Environment
-description: How OpenWiki loads, resolves, and persists configuration through environment variables and the ~/.openwiki state directory, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, and the preserve-layout and prompt-budget settings.
+description: How OpenWiki loads, resolves, and persists configuration through environment variables, the ~/.openwiki state directory, and the per-repository .openwiki.json wiki-directory config, including secret sanitization, atomic env writes, Entra ID auth, provider/token/reasoning settings, page concurrency, the model-call budget, preserve-layout, and the prompt budget.
 tags:
   [
     configuration,
@@ -31,12 +31,30 @@ sources:
     resource: repo://src/config/openwiki-home.ts
   - id: openwiki-source-f1dd0edb129e50f253618ff4
     resource: repo://src/config/reasoning.ts
+  - id: openwiki-source-674d6e5badef7368ab04f064
+    resource: repo://src/generation/page-manifest.ts
+  - id: openwiki-source-080c4525024a9b689e361cbb
+    resource: repo://src/generation/run-state.ts
+  - id: openwiki-source-2ee243215d1bc77f9f1a0473
+    resource: repo://src/integrations/install/atomic-file.ts
+  - id: openwiki-source-5027ec27e972cdf8d0384471
+    resource: repo://src/platform/atomic-rename.ts
   - id: openwiki-source-04a008dbe4969919f7141a55
     resource: repo://src/platform/diagnostics.ts
   - id: openwiki-source-27fbd70857f0fae28185fe91
     resource: repo://src/platform/windows-acl.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-b27cd664e538236eabb82410
+    resource: repo://src/repository-wiki/ownership.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
+  - id: openwiki-source-964ae6efe5fedf7f60c60d02
+    resource: repo://src/repository-wiki/preparation.ts
   - id: openwiki-source-c35800ddf00768a1fa848d13
     resource: repo://src/setup/credentials/persistence.ts
+  - id: openwiki-source-7388b63c6f928737a7109779
+    resource: repo://src/setup/credentials/steps.ts
   - id: openwiki-source-76702f01df0808033c14cf17
     resource: repo://test/agent/create-model-entra.test.ts
   - id: openwiki-source-6e76d6023798412a72871e94
@@ -45,10 +63,10 @@ sources:
     resource: repo://test/config/constants.test.ts
   - id: openwiki-source-3782823f29993efcdedd20ac
     resource: repo://test/config/env-behavior.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-18T08:05:14.651Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-18T08:05:14.651Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Configuration and Environment
@@ -90,6 +108,174 @@ then removes inherited ACEs. The grant runs before the inheritance reset so a
 failed grant can never lock the user out of the directory. It is best-effort by
 design: it returns `false` instead of throwing so ACL tooling problems never
 block a run, and it is a no-op on non-Windows platforms.
+
+## The configurable repository wiki directory
+
+Separate from the global state directory above, each repository can record where
+its wiki lives with a `.openwiki.json` file at the repository root. This is a
+per-repo configuration, not an environment variable: it is read by
+`readRepositoryWikiConfig` at the start of a repository run rather than from
+`~/.openwiki/.env` or `process.env`.
+
+### Schema and safe reads
+
+`.openwiki.json` (`REPOSITORY_WIKI_CONFIG_FILE`) holds a single JSON object with
+exactly one field:
+
+```json
+{
+  "wikiDirectory": "<repo-relative>"
+}
+```
+
+The file is validated strictly. Parsing rejects malformed JSON, a non-object,
+`null`, an array, an object whose prototype is not `Object.prototype` (so
+`__proto__` is harmless), any object with more or fewer than the single
+`wikiDirectory` key, and a non-string directory value. The directory is then
+normalized by `normalizeRepositoryWikiDirectory`, which rejects surrounding
+whitespace, empty/`/`/`..` segments, absolute paths, Windows drive prefixes,
+control characters, `.git` segments, and anything that does not stay below the
+repository root — bad values surface as `Invalid .openwiki.json: …` errors
+(`RepositoryWikiConfigError`).
+
+The read is hardened against symlink and TOCTOU attacks:
+
+- The file is opened with `O_RDONLY | O_NOFOLLOW`, so a symbolic link fails with
+  `ELOOP` and is reported as "cannot be a symbolic link" rather than followed.
+- A directory at that path is rejected as "must be a regular file".
+- After opening the descriptor, `readRepositoryWikiConfig` re-stats the path
+  with `lstat` and confirms the opened metadata and the pathname metadata are
+  the same file (`sameFileIdentity` compares `dev`/`ino`, treating an `ino` of
+  `0` as "no identity available"); if the path was swapped to a symlink or a
+  different file mid-read it throws "must remain a regular file while being
+  read", and a size check caps the file at `MAX_REPOSITORY_WIKI_CONFIG_BYTES`
+  (16 KiB) before and after the read.
+- A synchronous variant `readRepositoryWikiConfigSync` performs the same
+  descriptor-backed validation for startup checks that run before the async
+  setup lifecycle.
+
+A missing file is not an error: `readRepositoryWikiConfig` returns `null`, and
+`resolveRepositoryWikiLocation` falls through to the option or default.
+
+### Resolution precedence
+
+`resolveRepositoryWikiLocation(repositoryRoot, requestedDirectory?)` resolves
+the wiki directory for a run in this order:
+
+1. **Config file** — if `.openwiki.json` exists, its `wikiDirectory` is used and
+   the location is marked `source: "config"`.
+2. **`--wiki-dir` option** — if the file is absent but an explicit selection
+   was passed (the `--wiki-dir` flag on `openwiki --init`/`--update`, or the
+   `wikiDirectory` input in a host session), it is normalized and used, marked
+   `source: "option"`.
+3. **Default** — `openwiki/` (`DEFAULT_REPOSITORY_WIKI_DIRECTORY`) when neither
+   is present, marked `source: "default"`.
+
+When both a config file and an explicit selection are present they must agree:
+if they name different directories `resolveRepositoryWikiLocation` throws a
+`RepositoryWikiConfigError` ("`.openwiki.json` selects …, but the requested wiki
+directory was … Moving a repository wiki is not supported"). This means a
+repository that has committed `.openwiki.json` cannot be silently relocated by
+re-passing `--wiki-dir`; the run fails fast rather than splitting the wiki
+across two directories. A matching option is allowed and the config stays
+authoritative (`source: "config"`).
+
+### Persistence
+
+`persistRepositoryWikiConfig(repositoryRoot, wikiDirectory)` writes a custom
+selection durably. It is idempotent in two cases: it is a no-op when the
+directory is the default `openwiki/` (no file is written, so a default
+installation stays free of a `.openwiki.json`), and it is a no-op when an
+existing config already selects the same directory (preserving the existing
+file and its mode bits). When an existing config selects a *different*
+directory it refuses with the same "Moving a repository wiki is not supported"
+conflict error. Otherwise it atomically writes a two-space-indented JSON
+document (via `writeTextAtomic` → `renameAtomicFile`) so a crash mid-write
+cannot truncate the existing config.
+
+### Ownership inspection and init-vs-update assertions
+
+When a run selects a custom directory (option or a config that does not point
+at the default), preparation inspects the existing target through
+`inspectRepositoryWikiOwnership` before writing anything. The classification
+is read-only — it never moves, writes, or deletes content — and returns one of
+six statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `absent` | The directory does not exist yet. |
+| `empty` | The directory exists and contains no entries. |
+| `instructions-only` | The directory contains exactly one regular file, `INSTRUCTIONS.md` (symlinks or non-files here are `unsafe`). |
+| `managed` | The directory contains OpenWiki ownership markers — `.last-update.json` or `.page-manifest.json` files, or a `.claims` directory — and they are the expected file type (markers that are symlinks or the wrong type make the directory `unsafe`). |
+| `unmanaged` | The directory contains entries but no OpenWiki markers. |
+| `unsafe` | A path component is a symlink or non-directory, an ownership marker is a symlink/wrong type, or `INSTRUCTIONS.md` is not a regular file. |
+
+Path safety is checked first: `inspectPathComponents` walks each segment of the
+configured directory and rejects any symlink component or non-directory entry
+as `unsafe` before the target directory itself is read.
+
+`prepareRepositoryWikiLocation` applies lifecycle assertions on top of the
+ownership classification (`assertSelectableOwnership`):
+
+- An `unsafe` target is refused for both init and update, with the unsafe
+  reason in the error.
+- **Update** requires a `managed` target — recovering an update from an
+  `absent`, `empty`, `instructions-only`, or `unmanaged` directory is rejected
+  as "not an existing OpenWiki-managed wiki." This is how `--update --wiki-dir`
+  can recover a run whose `.openwiki.json` was lost: the directory must still
+  carry OpenWiki markers.
+- **Init** refuses an `unmanaged` target ("contains N unmanaged entries") so
+  init never clobbers a directory a user already populated; `absent`,
+  `empty`, `instructions-only`, and `managed` targets are allowed for init.
+
+When the source is `config` or the directory is the default `openwiki/`,
+preparation returns `configAction: "none"` and skips both ownership
+inspection and persistence. For a custom option selection that passes the
+assertions, it persists the config (unless `dryRun` is set, in which case it
+returns `configAction: "planned"` and writes nothing) and reports
+`configAction: "persisted"`. The default directory is never persisted, so a
+plain `openwiki --init` leaves no `.openwiki.json` behind.
+
+### The setup wizard
+
+The interactive credential setup (`needsCredentialSetup` in
+`src/setup/credentials/steps.ts`) is what first collects the provider/model/
+token settings described in the sections below. It runs before a repository
+run when the configured provider is missing a credential, needs AWS/region/
+base-URL/secret-key repair, lacks a model selection, or has not completed
+onboarding; for repository (`code`) mode it also checks
+`isRepositoryCodeOnboardingCompleteSync` against the requested wiki directory
+so a fresh `--wiki-dir` triggers re-onboarding. The wizard persists credentials
+through `buildCredentialEnvUpdates` into `~/.openwiki/.env` (for the Entra ID
+scope, only when Entra mode is chosen), while the wiki-directory selection
+itself is persisted through `persistRepositoryWikiConfig` as described above —
+the two stores are separate: global credentials live under `~/.openwiki`,
+per-repository layout lives in `.openwiki.json`.
+
+### Interaction with preserve layout
+
+`OPENWIKI_PRESERVE_LAYOUT` and the wiki directory are independent but
+cooperate: the resolved directory selects *where* the wiki lives, while
+preserve-layout governs *what* happens to its existing on-disk layout during
+initialization. When preserve-layout is enabled (or a prior `lastUpdate`
+layout fingerprint exists), the run reuses the existing page set within the
+configured directory rather than regenerating it, so unchanged pages keep
+their content and placement under the custom directory just as they do under
+the default `openwiki/`.
+
+## Atomic file replacement on Windows
+
+The same atomic-rename primitive backs the env-file save, the wiki-config
+write, and OpenWiki's persisted state (page manifests, run state, and claim
+sidecars). `renameAtomicFile` in `src/platform/atomic-rename.ts` renames a
+temp file into place, and on Windows it retries an `EPERM` or `EBUSY` rename
+with a short backoff (`[10, 20, 40, 80, 160]` ms) before giving up and
+re-throwing. Antivirus or indexing tools briefly lock a freshly written file
+on Windows, and without the retry an intermittent lock would surface as a hard
+rename failure. The retry is Windows-only: on other platforms, or once the
+backoff schedule is exhausted, the original error is rethrown unchanged, so a
+genuine failure is never hidden. This keeps generation finishing a page
+rather than skipping it because of a transient lock.
 
 ## Managed keys as the single source of truth
 

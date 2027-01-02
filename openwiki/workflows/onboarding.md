@@ -1,11 +1,16 @@
 ---
 type: workflow
 title: Onboarding and Setup
-description: How OpenWiki's first-run setup selects a provider and model, captures credentials, chooses a run mode, and bootstraps code-mode repositories, plus the layout and permissions of the ~/.openwiki state directory.
+description: How OpenWiki's first-run setup selects a provider and model, captures credentials, chooses a run mode, picks a code-mode wiki directory, and bootstraps code-mode repositories, plus the layout and permissions of the ~/.openwiki state directory.
 tags: [onboarding, setup, credentials, code-mode, openwiki-home, configuration]
+verified:
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 sources:
   - id: openwiki-source-a34c01da72fb3c9bee4f3cb9
     resource: repo://src/agent/openwiki-ignore.ts
+  - id: openwiki-source-3fc16f0371ced4d94330f06c
+    resource: repo://src/cli/commands.ts
   - id: openwiki-source-106c72a9cb6dd904077fc747
     resource: repo://src/cli/runners.ts
   - id: openwiki-source-d80f123259efa4712b198b63
@@ -22,6 +27,14 @@ sources:
     resource: repo://src/ingestion/code-mode.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-b27cd664e538236eabb82410
+    resource: repo://src/repository-wiki/ownership.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
+  - id: openwiki-source-964ae6efe5fedf7f60c60d02
+    resource: repo://src/repository-wiki/preparation.ts
   - id: openwiki-source-28a5ae6f5a5bb7466bd04868
     resource: repo://src/setup/credentials/constants.ts
   - id: openwiki-source-c35800ddf00768a1fa848d13
@@ -30,30 +43,32 @@ sources:
     resource: repo://src/setup/credentials/steps.ts
   - id: openwiki-source-7c7ce1305f8f14f43fec29de
     resource: repo://src/setup/credentials/use-init-setup.ts
+  - id: openwiki-source-18fa6de3421778ae43cf51fd
+    resource: repo://src/setup/credentials/view.tsx
   - id: openwiki-source-14d4f389b56575bb7afd1310
     resource: repo://src/setup/onboarding.ts
   - id: openwiki-source-224b03172757408e1b558fa7
     resource: repo://test/ingestion/code-mode.test.ts
-generated: { by: "openwiki/0.8.0", at: "2026-11-05T08:06:42.707Z" }
-verified:
-  - by: openwiki/0.8.0
-    at: 2026-11-05T08:06:42.707Z
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 ---
 
 # Onboarding and Setup
 
 OpenWiki's first run walks the operator through a short wizard that resolves a
-model provider, collects the credentials that provider needs, chooses between the
-two run modes (Personal vs. Code), captures a wiki brief, and — for code mode —
-bootstraps the target repository. All non-secret onboarding state and all secret
-credentials live under a single per-user state directory (`~/.openwiki` by
-default). This page documents the setup flow, its persisted artifacts, and the
-directory's contents and permission model.
+model provider, collects the credentials that provider needs, chooses between
+the two run modes (Personal vs. Code), captures a wiki brief, and — for code
+mode — resolves the repository wiki directory and bootstraps the target
+repository. All non-secret onboarding state and all secret credentials live
+under a single per-user state directory (`~/.openwiki` by default). This page
+documents the setup flow, its persisted artifacts, the wiki-directory selection
+that threads through code mode, and the state directory's contents and
+permission model.
 
 Related concepts: [Model Providers](../concepts/model-providers.md),
 [Two Modes](../concepts/two-modes.md). Related operations:
-[CLI Reference](../operations/cli-reference.md),
-[Configuration](../operations/configuration.md).
+[Configuration](../operations/configuration.md). Related workflows:
+[Personal Ingestion](personal-ingestion.md),
+[Quickstart](../quickstart.md).
 
 ## The `~/.openwiki` state directory
 
@@ -123,10 +138,21 @@ tracing: a non-empty key also sets `LANGCHAIN_PROJECT=openwiki` and
 `LANGCHAIN_TRACING_V2=true`, while a blank input sets `LANGCHAIN_TRACING_V2=false`
 so tracing is explicitly disabled rather than silently left on.
 
+Credentials always live in `~/.openwiki/.env` regardless of run mode and
+regardless of the code-mode wiki directory selection. The wiki directory is a
+repository-root concern (persisted in `.openwiki.json` under the repo); it never
+holds provider keys or model configuration. This keeps secrets out of the
+committed repository and means re-pointing code mode at a different wiki
+directory does not touch credentials.
+
 ## Setup wizard steps
 
-The setup UI is a thin composition root (`InitSetup`) that renders a view driven
-by a controller state machine. The steps that apply to a given provider and run
+The setup UI is a thin composition root (`InitSetup`) that renders a view
+([view.tsx](../../src/setup/credentials/view.tsx)) driven by a controller state
+machine. The view is pure render input — it calls no setters or handlers — and
+threads the resolved `codeWikiDirectory` into the code-repo prompts (the folder
+label and the `.langsmith.json` path) so the operator sees the directory the
+run will actually write. The steps that apply to a given provider and run
 mode, in walk order, are produced by `orderedSetupSteps`: an optional run-mode
 chooser, the provider selection, an `auth-mode` chooser **only** for the
 `openai-compatible` provider, the provider's primary credential step, any
@@ -176,7 +202,8 @@ applicable step even when already configured), whereas `orderedSetupSteps` and
 already-satisfied step. `needsCredentialSetup` decides whether the wizard is
 required at all: it returns true when the provider is invalid or missing any
 credential/model/LangSmith input, and otherwise defers to whether onboarding is
-complete for the mode.
+complete for the mode — for code mode that check is `isRepositoryCodeOnboardingCompleteSync`,
+which itself threads the requested wiki directory through to find the brief.
 
 A provider with a `fixedModel` (checked by `providerHasFixedModel`) always uses
 that single model ID and skips the model-selection step entirely — the value is
@@ -191,7 +218,7 @@ case: it pins `fixedModel: "premium"`, authenticates with an API key
 Most selectable providers are plain `api-key` providers (default
 `authMethod` when a config omits it): the wizard collects a pasted key via the
 `api-key` step and, where applicable, an optional base URL, then the model. The
-Mistral provider (`mistral`) is one such provider and is now offered in the
+Mistral provider (`mistral`) is one such provider and is offered in the
 first-run model-provider menu (it is last in `SELECTABLE_OPENWIKI_PROVIDERS`,
 after `nvidia`). It targets Mistral's OpenAI-compatible chat completions surface
 at `https://api.mistral.ai/v1` (overridable via `MISTRAL_BASE_URL`), collects
@@ -244,6 +271,109 @@ default), and `getProviderCredentialHint` points the operator to configure Azure
 Identity (`az login`, managed identity, workload identity, or environment
 credentials) and set the gateway scope for non-interactive use.
 
+## Run modes and wiki directory selection
+
+The setup wizard offers two run modes, chosen in the run-mode step
+(`RUN_MODE_OPTIONS`). **Personal** builds a local personal brain wiki in
+`~/.openwiki/wiki` from configured sources. **Code** builds repository
+documentation in the codebase's *configured* wiki directory. Each mode has an
+associated onboarding template (`ONBOARDING_TEMPLATES`): the Code template's
+default source is LangSmith (with a local Git repository as a suggested source),
+while the Personal template offers Gmail, Notion, Custom MCP, Web Search,
+Hacker News, and X/Twitter. The model-provider menu and credential steps are
+shared by both modes; only the trailing spine differs (personal mode goes
+straight from LangSmith to the wiki brief; code mode adds `code-repo-confirm`).
+
+In code mode the target repository defaults to the nearest ancestor of the
+working directory containing a `.git` directory (`findNearestGitRepoRoot`),
+falling back to the current directory when none is found. The wizard's
+`code-repo-confirm` step lets the operator accept that root or edit it
+(`code-repo-path`), and the wiki directory itself is derived from a request
+resolved against that root.
+
+The wiki directory is *not* hard-coded to `openwiki`. It is selected through a
+three-tier resolver, `resolveRepositoryWikiLocation`:
+
+1. **Config** — if the repository root contains a `.openwiki.json` file, its
+   `wikiDirectory` field is the authoritative selection (`source: "config"`).
+2. **Option** — otherwise, an explicit `--wiki-dir` value passed on the CLI
+   (or a wizard `requestedWikiDirectory`) is used (`source: "option"`).
+3. **Default** — otherwise the default directory `openwiki` is used
+   (`source: "default"`).
+
+A configured directory and a requested directory that disagree raise a
+migration-not-supported error rather than silently moving the wiki. The
+directory is normalized and validated by `normalizeRepositoryWikiDirectory`,
+which rejects absolute paths, Windows drive letters, control characters, empty
+or whitespace-padded segments, `.`/`..` traversal segments, and a `.git`
+segment; `resolveRepositoryWikiRoot` then confirms the resolved path stays
+beneath the repository root.
+
+During the `init` and `update` commands the resolved location is validated and
+persisted by `prepareRepositoryWikiLocation`, invoked in the CLI print runner
+before `ensureCodeModeRepoSetup`. Its behavior:
+
+- If the location came from `.openwiki.json` (`source: "config"`), nothing is
+  persisted — the config already records the selection (`configAction: "none"`).
+- If the location resolved to the default directory `openwiki` (whether from
+  option or default), nothing is persisted either — the default needs no config
+  file (`configAction: "none"`).
+- Only a **custom** non-default directory chosen via an explicit request is
+  persisted: `prepareRepositoryWikiLocation` inspects the target directory's
+  ownership (`inspectRepositoryWikiOwnership`), asserts the ownership is
+  selectable for the lifecycle mode, and atomically writes
+  `.openwiki.json` with `{ "wikiDirectory": ... }` (`configAction:
+  "persisted"`, or `"planned"` when `dryRun` is set). The repository config file
+  itself is read with `O_NOFOLLOW`, rejects symbolic links and non-regular
+  files, and is capped at 16 KiB.
+
+```mermaid
+flowchart TD
+  Req["--wiki-dir / wizard request"] --> Resolve["resolveRepositoryWikiLocation"]
+  Config[".openwiki.json"] --> Resolve
+  Resolve --> Src{source?}
+  Src -->|"config"| NonePersist["configAction: none"]
+  Src -->|"option/default"| DirQ{directory == openwiki?}
+  DirQ -->|"yes"| NonePersist
+  DirQ -->|"no (custom)"| Own["inspectRepositoryWikiOwnership"]
+  Own --> Assert["assertSelectableOwnership"]
+  Assert --> Persist["persistRepositoryWikiConfig -> .openwiki.json"]
+```
+
+How `prepareRepositoryWikiLocation` decides whether to persist a custom wiki
+directory selection during init/update.
+
+### Ownership inspection for custom directories
+
+Because a custom directory may already contain content, `inspectRepositoryWikiOwnership`
+classifies it without writing, moving, or deleting anything. A directory is:
+
+- **absent** — does not exist yet (safe to initialize).
+- **empty** — exists but has no entries (safe to initialize).
+- **instructions-only** — contains only a regular `INSTRUCTIONS.md` file (a
+  brief the operator may have written); a symlinked or non-regular
+  `INSTRUCTIONS.md` is **unsafe**.
+- **managed** — contains OpenWiki ownership markers (`.last-update.json`,
+  `.page-manifest.json`, the `.claims/` directory); symlinks or wrong-typed
+  markers are **unsafe**.
+- **unmanaged** — has content but none of the managed markers.
+- **unsafe** — any path component is a symlink or non-directory, or a marker
+  file has the wrong type.
+
+`assertSelectableOwnership` then gates the lifecycle:
+
+- **unsafe** ownership is always rejected.
+- For **update** mode, only **managed** ownership is accepted — recovering a
+  configuration onto a directory that is not an existing OpenWiki wiki is
+  refused, because it would treat unrelated content as a wiki to refresh.
+- For **init** mode, **unmanaged** ownership is rejected (initializing into a
+  directory with unmanaged content could clobber it), while absent/empty/
+  instructions-only/managed directories are allowed.
+
+Symbolic links are rejected both inside the wiki path (`assertRepositoryWikiPathSafe`
+walks each component and rejects symlinks) and in the config file read, so a
+symlink swap cannot redirect where the wiki is written or read.
+
 ## Onboarding config format and completion
 
 Non-secret onboarding state is persisted as JSON at
@@ -260,42 +390,50 @@ schedule up to the top-level `ingestionSchedule`, and re-derives the legacy
 
 The wiki brief (`wikiGoal`) is stored **outside** `onboarding.json`. On save the
 config's `wikiGoal` is stripped from the JSON and written to a separate
-`INSTRUCTIONS.md` file at `0o600`; on read it is re-attached by reading that file
-back. Where `INSTRUCTIONS.md` lives depends on the mode (see below).
+`INSTRUCTIONS.md` file; on read it is re-attached by reading that file back.
+Where `INSTRUCTIONS.md` lives depends on the mode:
+
+- **Personal mode** — `saveOpenWikiOnboardingConfig` writes the brief to
+  `~/.openwiki/INSTRUCTIONS.md` at `0o600` (it lives in the user state
+  directory alongside `onboarding.json`).
+- **Code mode** — the controller's `saveConfigForCurrentMode` writes the brief
+  with `saveRepositoryWikiInstructions` into the repository's configured wiki
+  root (`<repo>/<wikiDir>/INSTRUCTIONS.md`) at `0o644`, because the brief is
+  committed with the repository, and then saves `onboarding.json` with
+  `wikiGoal` cleared so the brief is not duplicated in the home directory.
 
 `isOnboardingComplete` treats onboarding as finished only when there is a
 `completedAt`, a non-empty `wikiGoal`, and either the config is code mode or an
 ingestion schedule is present. Synchronous variants read the state without async
 IO: `isOpenWikiOnboardingCompleteSync` reads the personal-mode brief from
 `~/.openwiki/INSTRUCTIONS.md`, while `isRepositoryCodeOnboardingCompleteSync`
-first requires the config to be code mode and reads the brief from the target
-repository instead.
+first requires the config to be code mode and resolves the brief from the
+target repository's configured wiki directory (threading the requested
+directory through `resolveRepositoryWikiLocationSync`) instead.
 
 ## Code-mode repository bootstrap
 
-In code mode the wiki brief is not stored in the home directory. When setup
-completes for code mode, `saveRepositoryWikiInstructions` writes the brief to
-`<repo>/openwiki/INSTRUCTIONS.md` (mode `0o644`, since it is committed alongside
-the repo), and `onboarding.json` is saved with `wikiGoal` cleared. The target
-repository defaults to the nearest ancestor of the working directory containing a
-`.git` directory (`findNearestGitRepoRoot`), falling back to the current
-directory when none is found.
-
 Repository setup for a code-mode run is performed by `ensureCodeModeRepoSetup`,
-invoked before both interactive/`--print` runs (in the CLI runner) and durable
-repository runs (`beginRepositoryRun`). It:
+invoked before both interactive/`--print` runs (in the CLI runner, after
+`prepareRepositoryWikiLocation`) and durable repository runs
+(`beginRepositoryRun`). It accepts the already-resolved `wikiLocation` (or
+re-resolves it), then refreshes the managed agent snippets and, only when
+`createWorkflow` is set (the `init` command), creates the scheduled-update
+workflow. It:
 
 - Refreshes the managed agent-instruction snippets in `AGENTS.md` and
-  `CLAUDE.md`. Only `AGENTS.md` is created when missing — `CLAUDE.md` is not,
-  because Claude Code falls back to reading `AGENTS.md` when no `CLAUDE.md` sits
-  beside it, so creating one would only shadow it. When present, only the region
-  between the `<!-- OPENWIKI:START -->` / `<!-- OPENWIKI:END -->` markers is
-  replaced, so operator content outside the markers survives. Both files are
-  prepared and validated before either is written, and malformed or duplicated
-  markers abort the update with the file left unchanged. By default the
-  `CLAUDE.md` managed block is deliberately minimal and just points to
-  `AGENTS.md` via the `@AGENTS.md` import, so `AGENTS.md` stays the single
-  canonical source of agent instructions.
+  `CLAUDE.md`, scoped to the resolved wiki directory (the snippet names the
+  actual `<wikiDir>/` evidence index and quickstart link). Only `AGENTS.md` is
+  created when missing — `CLAUDE.md` is not, because Claude Code falls back to
+  reading `AGENTS.md` when no `CLAUDE.md` sits beside it, so creating one would
+  only shadow it. When present, only the region between the
+  `<!-- OPENWIKI:START -->` / `<!-- OPENWIKI:END -->` markers is replaced, so
+  operator content outside the markers survives. Both files are prepared and
+  validated before either is written, and malformed or duplicated markers abort
+  the update with the file left unchanged. By default the `CLAUDE.md` managed
+  block is deliberately minimal and just points to `AGENTS.md` via the
+  `@AGENTS.md` import, so `AGENTS.md` stays the single canonical source of agent
+  instructions.
 - **Retrieval-first AGENTS.md block.** The `AGENTS.md` managed block
   (`createCodeModeAgentsSnippet`) is retrieval-first rather than eager-load: it
   tells the agent **not** to enumerate, preload, or search wikis at task start,
@@ -303,13 +441,13 @@ repository runs (`beginRepositoryRun`). It:
   (the relevant complete sections) when the user asks for it, when unfamiliar
   architecture or dependency behavior materially affects the task, or when
   source inspection leaves an important uncertainty — stopping once the
-  question is grounded. If a search
-  returns `workspace_required`, the agent asks which listed workspace to use and
-  retries with its ID; `openwiki_list_workspaces`/`openwiki_list_wikis` are for
-  discovering workspace membership itself. `openwiki/quickstart.md` and its
-  links are the fallback only when the retrieval tools are unavailable. Source
-  code and tests are treated as authoritative, and the brief's unknowns/review
-  items are verification gaps, not automatic requirements.
+  question is grounded. If a search returns `workspace_required`, the agent
+  asks which listed workspace to use and retries with its ID;
+  `openwiki_list_workspaces`/`openwiki_list_wikis` are for discovering workspace
+  membership itself. `openwiki/quickstart.md` and its links are the fallback only
+  when the retrieval tools are unavailable. Source code and tests are treated as
+  authoritative, and the brief's unknowns/review items are verification gaps,
+  not automatic requirements.
 - **Import-only CLAUDE.md preservation.** Two branches keep a forwarding
   `CLAUDE.md` intact. First, a `CLAUDE.md` whose trimmed content is exactly
   `@AGENTS.md` (the `CLAUDE_AGENTS_IMPORT` sentinel) is left entirely unchanged —
@@ -318,13 +456,13 @@ repository runs (`beginRepositoryRun`). It:
   `CLAUDE.md` that only forwards to `AGENTS.md` and keeps it as the operator
   wrote it. Second, `writeCodeModeAgentSnippets` calls `resolvesToSameFile` to
   detect when `CLAUDE.md` and `AGENTS.md` resolve to the same file on disk
-  (e.g. `CLAUDE.md` is a symlink to `AGENTS.md`, sharing inode and device). In
-  that case the `@AGENTS.md` import would point the file at itself, so the
-  `CLAUDE.md` snippet instead carries the full instructions inline — the same
-  snippet written into `AGENTS.md` — rather than the minimal pointer. A
-  `CLAUDE.md` that is neither the bare import nor the same file as `AGENTS.md`,
-  but contains marker regions or any other content, is refreshed in place like
-  `AGENTS.md`.
+  (e.g. `CLAUDE.md` is a symlink to `AGENTS.md`, sharing inode and device; inode
+  0 is treated as unknown). In that case the `@AGENTS.md` import would point the
+  file at itself, so the `CLAUDE.md` snippet instead carries the full
+  instructions inline — the same snippet written into `AGENTS.md` — rather than
+  the minimal pointer. A `CLAUDE.md` that is neither the bare import nor the same
+  file as `AGENTS.md`, but contains marker regions or any other content, is
+  refreshed in place like `AGENTS.md`.
 - **Legacy pre-marker section removal.** Pre-marker (0.0.x) releases wrote an
   unmarked `## OpenWiki` section straight into `AGENTS.md`/`CLAUDE.md`. Before
   deciding where the managed block goes, `prepareCodeModeAgentSnippet` strips

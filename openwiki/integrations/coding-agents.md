@@ -60,10 +60,12 @@ sources:
     resource: repo://src/integrations/pi/openwiki.ts
   - id: openwiki-source-349c953869b025f9d4935470
     resource: repo://src/platform/language.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+  - id: openwiki-source-964ae6efe5fedf7f60c60d02
+    resource: repo://src/repository-wiki/preparation.ts
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Coding-Agent Integrations (IBM Bob/Codex/Claude/OpenCode/Cursor/Kiro/Oh My Pi/Antigravity/Copilot)
@@ -110,7 +112,8 @@ instructions also describe the **bounded begin result** — exact
 `changedPathCount`/`claimIssueCount` totals, the `changedPathsTruncated`/
 `claimIssuesTruncated` flags with the `git` recovery commands for omitted
 paths, and the `claimIssuePages` list — so the host knows how to plan from a
-capped view.
+capped view, and direct the host not to edit OpenWiki-owned Claims sidecars,
+indexes, logs, provenance, run metadata, setup blocks, or scheduled workflows.
 
 ## The MCP tool set
 
@@ -142,24 +145,26 @@ In order, the six lifecycle tools are: `openwiki_begin`,
 `openwiki_submit_page`, and `openwiki_finish`.
 
 - **`openwiki_begin`** — Starts or resumes a run for an absolute Git root in
-  mode `init` or `update`, with optional `language` and `force`. It validates the
-  optional `language` via `resolveLanguage` and rejects an unrecognized BCP-47
-  value with `invalid_input` before any run state is created, so a rejected
-  request leaves nothing to clean up and can simply be retried with a real code.
-  It then resolves the root, calls `beginRepositoryRun`, and either records the
-  active run or returns a proven update **no-op** (`status=noop`) without an
-  active run. A clean update returns no-op so the host reports "no update
-  required" and stops. For an active run the begin result is **bounded** by
-  `toHostActiveBeginView` (`src/integrations/core/begin-view.ts`): `changedPaths`
-  is capped at `HOST_BEGIN_PATH_LIMIT` (200) and `claimIssues` at
-  `HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), each carrying exact
+  mode `init` or `update`, with optional `language`, `force`, and
+  `wikiDirectory`. It validates the optional `language` via `resolveLanguage`
+  and rejects an unrecognized BCP-47 value with `invalid_input` before any run
+  state is created, so a rejected request leaves nothing to clean up and can
+  simply be retried with a real code. It then resolves the root, prepares the
+  wiki location, calls `beginRepositoryRun`, and either records the active run
+  or returns a proven update **no-op** (`status=noop`) without an active run. A
+  clean update returns no-op so the host reports "no update required" and stops.
+  For an active run the begin result is **bounded** by
+  `toHostActiveBeginView` (`src/integrations/core/begin-view.ts`):
+  `changedPaths` is capped at `HOST_BEGIN_PATH_LIMIT` (200) and `claimIssues`
+  at `HOST_BEGIN_CLAIM_ISSUE_LIMIT` (50), each carrying exact
   `changedPathCount`/`claimIssueCount` totals and
-  `changedPathsTruncated`/`claimIssuesTruncated` flags, plus a `claimIssuePages`
-  list naming every page with a Claims issue. When a `changedPathsTruncated`
-  flag is true the host recovers omitted paths from its own Git
-  (`git diff --name-only <baseGitHead>..HEAD`, not on a `fullReview` window;
-  `git diff --name-only HEAD` and `git ls-files --others --exclude-standard`),
-  excluding `openwiki/` and `.openwikiignore`. The host loses no required work:
+  `changedPathsTruncated`/`claimIssuesTruncated` flags, plus a
+  `claimIssuePages` list naming every page with a Claims issue. When a
+  `changedPathsTruncated` flag is true the host recovers omitted paths from its
+  own Git (`git diff --name-only <baseGitHead>..HEAD`, not on a `fullReview`
+  window; `git diff --name-only HEAD` and
+  `git ls-files --others --exclude-standard`), excluding the run's
+  `wikiDirectory` and `.openwikiignore`. The host loses no required work:
   planning and page jobs read the run's own state, and each page's Claims come
   back from `openwiki_next_page`.
 - **`openwiki_submit_plan`** — Persists the run's final canonical page plan.
@@ -210,9 +215,9 @@ sequenceDiagram
     participant Host as Host Agent
     participant SM as HostSessionManager
     participant Core as Repository Run Core
-    Host->>SM: openwiki_begin(root, mode)
-    SM->>Core: resolve root + beginRepositoryRun
-    Core-->>Host: noop OR planning run
+    Host->>SM: openwiki_begin(root, mode, wikiDirectory?)
+    SM->>Core: resolve root + prepare wiki location + beginRepositoryRun
+    Core-->>Host: noop OR planning run (bounded view)
     Host->>SM: openwiki_submit_plan(pages, deletePages, deferUnplannedClaimIssues?)
     SM->>Core: submitRepositoryPlan
     loop until complete
@@ -236,6 +241,45 @@ The MCP page-job lifecycle a host agent drives end to end. The inspect step is
 optional and used only before intentionally revising or removing
 otherwise-current page content.
 
+## The `wikiDirectory` parameter
+
+`openwiki_begin` accepts an optional `wikiDirectory` on `BeginInput` (and the
+protocol schema declares it). It is passed through only when the user
+**explicitly** requests a repository-relative location: for `init`, when the
+user asks to initialize the wiki in a specific directory; for `update`, when
+the user explicitly identifies an existing custom wiki whose configuration must
+be recovered. A generic `docs/` or `wiki/` folder is never enough to infer a
+directory — the host must not guess.
+
+The returned `wikiDirectory` is **authoritative for every later path** in the
+run: the host reads it from the `openwiki_begin` response and uses actual page
+paths below that directory, never assuming the repository wiki is named
+`openwiki`. Planning, page jobs, and finalization all read the run's own
+resolved location, so the begin view is the only place the host learns it.
+
+Before `beginRepositoryRun`, `HostSessionManager.begin` normalizes the requested
+directory and resolves the wiki location through
+`prepareRepositoryWikiLocation`
+(`src/repository-wiki/preparation.ts`). This function **unifies wiki directory
+selection across the native CLI and host integrations**: it resolves the
+location (config, requested, or default), asserts the path is safe, and — when
+the selection is a custom (non-default, non-config) directory — inspects
+ownership via `inspectRepositoryWikiOwnership` and persists the choice to the
+repository config. Selection is refused when ownership is `unsafe`; `update`
+additionally requires an existing OpenWiki-**managed** wiki (so configuration
+can be recovered), while `init` refuses an `unmanaged` directory that already
+contains foreign entries. A plain default-`openwiki` selection or an
+already-configured location needs no config write.
+
+Because the directory is part of the active run's identity, `begin` rejects a
+conflicting selection: if an active run is already in process and the caller
+passes a `wikiDirectory` that differs from `this.active.location.directory`,
+the call fails with `invalid_state` ("…finish it before selecting…"). The host
+must finish the current run before selecting a different directory. The MCP
+server INSTRUCTIONS and the `openwiki_begin` tool description both instruct the
+host to pass `wikiDirectory` only for an explicit user-selected location and to
+treat the returned value as the actual wiki directory.
+
 ## Session lifecycle and invariants
 
 `HostSessionManager` is a **single-run** adapter over the transport-neutral
@@ -251,9 +295,11 @@ several invariants:
   the guard is always released in a `finally` block.
 - **Bounded, mapped errors.** `mapRepositoryRunError` converts internal
   `RepositoryRunError` codes into stable `HostIntegrationError` codes
-  (`conflict`, `invalid_input`, `invalid_state`). The MCP transport further wraps
-  any non-`HostIntegrationError` as a generic "OpenWiki MCP operation failed."
-  so unexpected exception detail never leaks through the transport.
+  (`conflict`, `invalid_input`, `invalid_state`), and also maps
+  `RepositoryWikiConfigError`/`RepositoryWikiPathError` to `invalid_input`. The
+  MCP transport further wraps any non-`HostIntegrationError` as a generic
+  "OpenWiki MCP operation failed." so unexpected exception detail never leaks
+  through the transport.
 
 The begin result is the one place the host-visible view diverges from the
 in-process planner's view. `HostSessionManager.begin` passes an active run
@@ -289,9 +335,9 @@ without exposing the offending path.
 
 The repository-generation core accepts an optional `planningContext` (user and
 connector context) for planning and replanning, but `HostSessionManager.begin`
-does not forward one — it passes only `root`, `mode`, `language`, `force`, and
-actor identities. Host-driven runs therefore run without connector context in
-this path today.
+does not forward one — it passes only `root`, `mode`, `wikiLocation`,
+`language`, `force`, and actor identities. Host-driven runs therefore run
+without connector context in this path today.
 
 ## The MCP transport
 
@@ -300,7 +346,8 @@ this path today.
 connects a `StdioServerTransport`. The adapter registers each tool's schema and
 description with the MCP SDK and executes it through `executeTool`. The server
 is invoked by the CLI's `openwiki mcp --host <id>` command, which looks up the
-host's registry entry to supply the correct provenance actor.
+host's registry entry to supply the correct provenance actor; an unregistered
+id (such as `pi`) falls back to using the host id itself as the producer actor.
 
 ```mermaid
 sequenceDiagram
@@ -557,7 +604,9 @@ no markers (appends a fresh block) or exactly one ordered `START`/`END` pair
 error and leave the file unchanged. Legacy pre-marker (0.0.x) `## OpenWiki`
 sections are detected by their heading plus the exact released template
 sentence and removed before marker validation, so an old bare section never
-sits beside a fresh managed block.
+sits beside a fresh managed block. A CLAUDE.md that reduces to only the
+`@AGENTS.md` import after legacy removal is kept as that import rather than
+gaining a managed block.
 
 ## Contributing a new host
 

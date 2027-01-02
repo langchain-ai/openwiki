@@ -59,8 +59,8 @@ sources:
     resource: repo://test/telemetry/with-run-telemetry.test.ts
 generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # Telemetry and Diagnostics

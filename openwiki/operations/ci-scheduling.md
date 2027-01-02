@@ -39,10 +39,10 @@ sources:
     resource: repo://test/gitlab-example-security.test.ts
   - id: openwiki-source-7cf549510278a62e11ae8280
     resource: repo://test/scheduling/schedules.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-16T08:06:54.597Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-16T08:06:54.597Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 ---
 
 # CI Scheduling and Self-Update
@@ -207,6 +207,14 @@ Every example follows the same shape:
    environment variables/secrets (for example `OPENWIKI_PROVIDER`,
    `OPENROUTER_API_KEY`, `OPENWIKI_MODEL_ID`), with LangSmith tracing variables
    set for observability.
+
+   The examples all write to the default `openwiki/` directory and never pass
+   `--wiki-dir`. To keep the generated wiki in another directory in CI, commit a
+   `.openwiki.json` to the repository root recording that selection — later
+   commands read it automatically, so a normal `openwiki code --update` continues
+   to use the custom directory and CI needs no `--wiki-dir` flag on every run.
+   Repositories without the config file remain fully compatible and keep using
+   `openwiki/`.
 3. **Open a docs PR only on change.** The GitHub example uses
    `peter-evans/create-pull-request`, which no-ops when nothing changed. The
    GitLab and Bitbucket examples make the change check explicit: they run
@@ -413,14 +421,18 @@ substitute their own provider and model.
 
 ### Ephemeral-runner resume caveat
 
-Repository generation and update are resumable: OpenWiki records in-progress work
-in `openwiki/.run.json` and can resume the durable page queue when the same
-checkout persists across a rerun. **CI runners are ephemeral** — their workspace
-is discarded after the job ends — so a scheduled CI run that fails does not retain
-uncommitted run state and the next run starts fresh rather than resuming. Resume
-only helps on a persistent checkout (for example a developer's machine). This is
-why the CI examples treat each run as a full pass and rely on the committed wiki,
-plus full git history, as the only durable state carried between runs.
+Repository generation and update are resumable: on a persistent checkout
+OpenWiki records in-progress generation in `.run.json` beneath the wiki
+directory (for example `openwiki/.run.json`) and can resume the durable page
+queue when the same checkout persists across a rerun. **CI runners are
+ephemeral** — their workspace is discarded after the job ends — so a scheduled
+CI run that fails does not retain uncommitted run state and the next run
+starts fresh rather than resuming. (The live GitHub workflow also deletes the
+transient `openwiki/.run.json` before creating the PR, so the partial progress
+that survives is the committed wiki, not leftover in-process state.) Resume
+only helps on a persistent checkout (for example a developer's machine). This
+is why the CI examples treat each run as a full pass and rely on the committed
+wiki, plus full git history, as the only durable state carried between runs.
 
 ## Focused tests
 

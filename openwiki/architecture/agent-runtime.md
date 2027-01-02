@@ -11,8 +11,8 @@ tags:
   - filesystem-sandbox
   - langchain
 verified:
-  - by: openwiki/0.10.0
-    at: 2026-12-19T08:04:23.900Z
+  - by: openwiki/0.11.0
+    at: 2027-01-02T08:04:53.445Z
 sources:
   - id: openwiki-source-0ad86abe7202c4e4d6897f34
     resource: repo://src/agent/agent-backend.ts
@@ -36,27 +36,33 @@ sources:
     resource: repo://src/agent/translation-middleware.ts
   - id: openwiki-source-06902db4574f065a9a6ad95d
     resource: repo://src/agent/vertex-surface.ts
+  - id: openwiki-source-adcadc660c1888613ec50f9a
+    resource: repo://src/agent/wiki-finalizer.ts
+  - id: openwiki-source-0a92e09462f540e5e005c7e4
+    resource: repo://src/agent/wiki-link-validator.ts
   - id: openwiki-source-278e7e180eac811fc1a24f7a
     resource: repo://src/config/constants.ts
   - id: openwiki-source-f1dd0edb129e50f253618ff4
     resource: repo://src/config/reasoning.ts
   - id: openwiki-source-ada7fcb0bef11e183302d637
     resource: repo://src/integrations/core/begin-view.ts
-  - id: openwiki-source-3c86ca0bb7fbb79f2be66a2b
-    resource: repo://src/integrations/core/retrieval-tools.ts
   - id: openwiki-source-58835b77ce38a0dd1fed8d09
     resource: repo://src/integrations/core/session-manager.ts
   - id: openwiki-source-6f06cc988142430d18f2233e
     resource: repo://src/integrations/mcp/stdio.ts
   - id: openwiki-source-ebe194cbeaa2594a6699f9a1
     resource: repo://src/model-availability.ts
+  - id: openwiki-source-242af4858d26d1fea5f91cd7
+    resource: repo://src/repository-wiki/config.ts
+  - id: openwiki-source-5d25ecd98f558445d230232f
+    resource: repo://src/repository-wiki/paths.ts
   - id: openwiki-source-21fe6d4741a8225393c37599
     resource: repo://test/agent/create-model.test.ts
   - id: openwiki-source-6e76d6023798412a72871e94
     resource: repo://test/agent/entra-auth.test.ts
   - id: openwiki-source-d485c898eb60ebb173072eab
     resource: repo://test/agent/stream-redaction.test.ts
-generated: { by: "openwiki/0.10.0", at: "2026-12-19T08:04:23.900Z" }
+generated: { by: "openwiki/0.11.0", at: "2027-01-02T08:04:53.445Z" }
 ---
 
 # Agent Runtime, Models, and Middleware
@@ -76,7 +82,8 @@ The shared graph factory `createOpenWikiAgentGraph` refuses to build for reposit
 ```mermaid
 flowchart TD
   Start["runOpenWikiAgent(command, cwd, options)"] --> Load["loadOpenWikiEnv and syncBundledSkills"]
-  Load --> Repo{"repository init or update"}
+  Load --> Wiki["resolveRepositoryWikiLocation: config, --wiki-dir, or default → RepositoryWikiPaths"]
+  Wiki --> Repo{"repository init or update"}
   Repo -->|yes| Native["resolveRunConfig then createModel then runNativeRepositoryGeneration"]
   Repo -->|no| Core["runOpenWikiAgentCore"]
   Core --> Cfg["resolveRunConfig: provider, credentials, modelId, limits, concurrency"]
@@ -88,6 +95,12 @@ flowchart TD
 ```
 
 Control flow from the entrypoint to either the native page-job runner or the shared DeepAgent graph stream.
+
+## Configurable wiki directory threading
+
+Before any model is built, `runOpenWikiAgent` resolves where the repository wiki lives. For repository output mode it resolves a `RepositoryWikiLocation` via `resolveRepositoryWikiLocation(runtimeCwd)`, which composes three sources in priority order: the repository-root `.openwiki.json` config file (`wikiDirectory`), an explicit `--wiki-dir` option (`options.wikiLocation`, set by the caller from `--wiki-dir`), and the `DEFAULT_REPOSITORY_WIKI_DIRECTORY` (`openwiki`) fallback. The resolved `directory` is a slash-normalized repository-relative path, and the `source` field records which axis selected it (`config`, `option`, or `default`). A config file and an explicit option that disagree fail closed rather than silently picking one. The caller (`options.wikiLocation`) is itself the result of `prepareRepositoryWikiLocation`, which validates and physically prepares the directory; when `options.wikiLocation` is already supplied `runOpenWikiAgent` uses it directly so the same prepared location threads through the whole run.
+
+From the resolved location a `RepositoryWikiPaths` is constructed once at the top of `runOpenWikiAgent` (using `wikiLocation?.directory ?? DEFAULT_REPOSITORY_WIKI_DIRECTORY` so personal/local-wiki runs still get a default policy). It carries the canonical quickstart path (`<canonicalRoot>/quickstart.md`), the instructions path (`<canonicalRoot>/INSTRUCTIONS.md`), the root-absolute `canonicalRoot` (`/<directory>`), and path normalization/containment methods that the docs-only backend, prompt builders, and index middleware all share so every component refers to the same wiki tree. This single `wikiPaths` is threaded through both execution paths: into `runNativeRepositoryGeneration` (via `requireRepositoryWikiLocation(wikiLocation)` which narrows the optional to a required location for repository runs) for the durable lifecycle, and into `runOpenWikiAgentCore` and `createOpenWikiAgentGraph` for the shared graph, where the backend uses it for docs-only confinement and `referencesClaimsState`, the prompt uses it for `REPOSITORY_WIKI_DIRECTORY`/`REPOSITORY_WIKI_ROOT`/`REPOSITORY_QUICKSTART_PATH`/`REPOSITORY_INSTRUCTIONS_PATH` substitution, and the OKF middleware uses it for index and containment checks.
 
 ## Resolving the run configuration
 
@@ -389,7 +402,7 @@ Chat runs use no generation middleware. `createOpenWikiAgentGraph` mounts, in or
 
 0. **Filesystem middleware** (personal `local-wiki` mode only). Personal runs have no shell tool regardless of command, so `createFilesystemMiddleware` is mounted over the composite backend with `AGENT_FILESYSTEM_PERMISSIONS` and the six filesystem tools (`ls`, `read_file`, `glob`, `grep`, `write_file`, `edit_file`). Repository runs do not mount this — they rely on the native page-job runner's own tool surface.
 1. **Translation middleware** (updates only, and only when a translation plan is resolved). Its `beforeAgent` hook brings every existing page into the run's target language before the agent starts, so an incremental update never leaves a mix of old and new language. `resolveTranslationPlan` returns a plan for every `update`: a real language switch (different primary subtag) retranslates every page, while a plain update only retries pages a prior run marked `openwiki_translation_pending`, and a sweep with nothing to do makes zero model calls. A single page's failure never aborts the run — the page keeps its previous language, is stamped pending for the next update, and the failure is reported through a sanitized warning sink. Translation model calls are tagged `langsmith:nostream` so their raw Markdown stays out of the token stream; one status line is shown instead.
-2. **OKF index middleware** (always, for non-chat runs). Its `beforeAgent` hook migrates existing pages to valid OKF front matter and snapshots their bodies; its `wrapToolCall` decorates successful write/edit results with a front-matter warning without catching tool throws (LangChain's tool node already converts a thrown tool error into a recoverable `ToolMessage`, so catching and rethrowing here would make every recoverable tool error fatal); and its `afterAgent` hook synchronizes the deterministic directory indexes and stamps code-owned `generated` provenance on every new or changed page, using the single run timestamp threaded through the run. A deferred `claimSources` projection supplied by a repository Claims runtime is read only during finalization, so it reflects every mutation accepted during the run.
+2. **OKF index middleware** (always, for non-chat runs). Its `beforeAgent` hook migrates existing pages to valid OKF front matter and snapshots their bodies; its `wrapToolCall` decorates successful write/edit results with a front-matter warning without catching tool throws (LangChain's tool node already converts a thrown tool error into a recoverable `ToolMessage`, so catching and rethrowing here would make every recoverable tool error fatal); and its `afterAgent` hook runs the deterministic wiki finalizer (`finalizeWikiArtifacts` in [wiki-finalizer.ts](../../src/agent/wiki-finalizer.ts)) in order: Mermaid fence validation, index synchronization, repository-only link normalization (`normalizeRepositoryWikiLinks` rewrites repository-root Markdown destinations to wiki-relative paths), broken-link validation (`validateWikiInternalLinks` stamps broken internal links in place rather than failing the run), optional Claims-source synchronization, and `generated` provenance stamping on every new or changed page using the single run timestamp threaded through the run. A deferred `claimSources` projection supplied by a repository Claims runtime is read only during finalization, so it reflects every mutation accepted during the run. [wiki-link-validator.ts](../../src/agent/wiki-link-validator.ts) implements the link normalization and validation passes: it collects Markdown pages under the wiki root, rewrites absolute repository paths to wiki-relative links right-to-left so earlier offsets stay valid, and validates relative links and GitHub-style heading anchors, stamping any broken link with an HTML comment so a later update run can find and repair it inline.
 
 Both middleware hooks operate purely on file text read and written through the sandboxed docs-only backend; model output is never executed.
 
